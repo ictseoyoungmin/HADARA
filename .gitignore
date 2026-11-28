@@ -35,7 +35,8 @@ venv/
 *.sqlite
 *.sqlite3
 build/
-docs/specs/*
+# Reviewed specifications are tracked; only explicitly local scratch is ignored.
+docs/specs/local/
 docs/archive/local-specs/
 docs/archive/specs/temp_plan/
 docs/design/mockups/*
@@ -48,12 +49,3 @@ docs/design/mockups/*
 
 # Phase 5.6 dashboard visual baselines (generated)
 .dashboard-visual/
-
-!docs/specs/0.4.1/
-!docs/specs/0.4.1/**
-!docs/specs/0.5/
-!docs/specs/0.5/**
-!docs/specs/0.5.0-rc2/
-!docs/specs/0.5.0-rc2/**
-!docs/specs/0.5.0-rc6/
-!docs/specs/0.5.0-rc6/**

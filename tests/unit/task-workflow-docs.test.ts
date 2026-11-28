@@ -128,6 +128,6 @@ describe('task workflow command semantics docs', () => {
     expect(hadaraWorkflow).toContain('Agents must follow this read order:');
     expect(workflow).toContain('## Required Reading Tier');
     expect(workflow).toContain('`docs/TASK_WORKFLOW_COMMANDS.md` is `task-work` required reading.');
-    expect(workflow).toContain('Start from `.hadara/context/HADARA_CONTEXT.md`, Task Board, and the selected Task Capsule');
+    expect(workflow).toContain('Start from `task status`, `.hadara/context/READ_MAP.md`, and the selected Task Capsule');
   });
 });

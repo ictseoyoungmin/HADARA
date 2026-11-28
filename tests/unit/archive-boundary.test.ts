@@ -6,9 +6,9 @@ import { listCommandRegistryEntries } from '../../src/services/capability-regist
 const root = process.cwd();
 
 describe('HADARA-dev archive boundary', () => {
-  it('keeps only current and future version lines in docs/specs', () => {
+  it('keeps the implemented version reference directories in docs/specs', () => {
     const specsPath = path.join(root, 'docs', 'specs');
-    const entries = fs.existsSync(specsPath) ? fs.readdirSync(specsPath).sort() : [];
+    const entries = fs.existsSync(specsPath) ? fs.readdirSync(specsPath, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort() : [];
 
     expect(entries).toEqual(['0.5.0-rc2', '0.5.0-rc3', '0.5.0-rc6']);
   });

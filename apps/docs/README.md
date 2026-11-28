@@ -1,15 +1,16 @@
 # HADARA Documentation Site
 
-This is the absorbed static documentation site for HADARA. It lives under the
-main repository so the RC6 source candidate contains the exact site runtime,
-Markdown content, assets, and content-contract tests used to build the public
-documentation surface.
+This is the static documentation application for HADARA. It lives under
+`apps/docs/` so the main repository contains the exact site runtime, Markdown
+content, assets, and content-contract tests used to build the public
+documentation surface. It was originally absorbed under `docs/site/` for RC6
+and moved here during the S0 repository organization.
 
 The site is a separate nested frontend and is not part of the root HADARA npm
 package. External GitHub Pages publication is a separate operator capsule.
 
 ```bash
-cd docs/site
+cd apps/docs
 npm ci
 npm test
 npm run build
@@ -22,7 +23,7 @@ not maintained independently.
 ## GitHub Pages
 
 The repository workflow at `.github/workflows/docs-pages.yml` builds this site
-and deploys `docs/site/dist` to GitHub Pages on pushes to `main` or a manual
+and deploys `apps/docs/dist` to GitHub Pages on pushes to `main` or a manual
 workflow dispatch.
 
 After the workflow is committed, enable it once in the repository settings:

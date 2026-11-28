@@ -8,20 +8,20 @@ It is not positioned as a full agent controller, provider runtime, cloud queue, 
 
 ## Layers
 
-```text
-[Human Operators / Coding Agents]
-              ↓
-[CLI / TUI / read-only MCP]
-              ↓
-[Task / Current State / Evidence / Docs / Policy Services]
-              ↓
-[Portable Project Store + Harness / Release Gates]
-
-Optional or deferred adapters:
-[Bounded Agent Loop / Provider Adapters / Tool Runtime]
+```mermaid
+flowchart TD
+  A["Human operators and coding agents"] --> B["CLI · TUI · MCP"]
+  B --> C["Task · Evidence · Docs · Policy services"]
+  C --> D["Project files and portable store"]
+  C --> E["Harness and release gates"]
+  E --> F["Bounded deterministic provider fixtures"]
 ```
 
-## Current Bootstrap Scope
+MCP remains read-only by default, with the separately gated evidence-attach exception. The diagram describes implemented boundaries; it does not imply autonomous provider or shell execution.
+
+## Current Runtime
+
+S0 accepts a future storage contract in [D-0018](DECISIONS.md#d-0018-project-owned-capsule-store-with-on-demand-document-views). It does not activate SQLite, move capsules, or change the current CLI. The dated source/release observations are recorded in the [development baseline](development/BASELINE.md).
 
 Implemented:
 
@@ -39,6 +39,7 @@ Implemented:
 - Task Capsule draft/done validation
 - Evidence append and managed public text artifact copy
 - Evidence index schema validation
+- Explicit `validation run` command execution, bounded capture, and evidence recording; direct-result mode records an already-run assertion instead of launching a command
 - Handoff update
 - Hermes context export
 - CLI JSON envelopes for core commands
@@ -50,15 +51,15 @@ Implemented:
 - Adaptive task-status read model; top-level `status` is a deprecated alias, not a second evaluator
 - Integrated read-only terminal TUI with snapshot, interactive, cache, and shared read-model paths
 - Release artifact, package smoke, clean-checkout smoke, release gate, dry-run, and approval-gated publish planning surfaces
-- Context graph, code index, context pack/slice, session-start routing, and local cache read models
+- Context graph, code index, exact source slices, bounded routing models, and local caches; public work selection starts with `task status`
 - Document registry, read maps, managed section patch plans, and protocol consistency diagnostics
-- Markdown-first task routing with a command-owned 0.5.x compatibility checkpoint
+- Markdown-first task routing from Task Board, capsule, and task-local handoff sources
 - Init v1 canonical model, deterministic plan/report contract, and reviewed safe-apply transaction
 
 Partially implemented:
 
 - Agent Controller: bounded deterministic loop exists; full autonomous controller is deferred.
-- Tool Runtime: fake shell observations and policy preflight exist; real shell execution is deferred.
+- Tool Runtime: fake shell observations and policy preflight exist; a general agent-controlled execution runtime is deferred. Explicit CLI validation execution is a separate implemented surface.
 - MCP bridge: read tools and opt-in evidence attach exist; broad write tools, shell execution, and provider calls remain deferred.
 - Context routing: bounded and cache-backed paths exist; cold/live graph reads remain filesystem-sensitive on mounted workspaces.
 - Release automation: artifact and readiness surfaces exist; public publish mutation remains operator-approved and intentionally narrow.
@@ -70,18 +71,33 @@ Not implemented:
 - Tool runtime execution engine
 - Broad write-capable MCP tools
 - Private evidence encryption
+- SQLite capsule persistence, DB migration, and DB-mode exchange/restore commands
 
 ## Portable/Project Store Boundary
 
 ### Portable Store
 
-`data/` belongs to the local HADARA installation, often on USB.
+`data/` is relative to the resolved portable root. That root is the explicit
+portableRoot, then HADARA_HOME, then `.hadara/local/portable` by default
+([path resolver](../src/core/paths.ts)). Its private evidence, configuration,
+secrets, sessions, and audit records are durable user data, including when the
+default location is inside ignored `.hadara/local/`. They are not cache.
 
 ### Project Store
 
-`docs/`, `tasks/`, `.hadara/context`, `.hadara/state`, and agent context files belong to the project repository.
+`docs/`, `tasks/`, static `.hadara/` protocol metadata, and intentional agent context files belong to the project repository. Removed global state checkpoints are historical records, not current store paths.
 
 `docs/TASK_BOARD.md`, Task Capsules, and task-local `HANDOFF.md` own inspectable task and project intent. Default task selection reads those Markdown sources and command read models; removed global continuation checkpoints are historical inputs only.
+
+Evidence records in `evidence.jsonl` are append-only canonical evidence; generated `EVIDENCE.md` is a human summary. Physical capsule paths are still part of current lifecycle/read contracts. Existing `tasks/` and artifact paths therefore remain in place through S0 and until a later validated migration.
+
+### Accepted DB Target — Not Active in S0
+
+[DB Capsule Store](design/DB_CAPSULE_STORE.md) defines the accepted S1-S7 contract. A migrated project will use typed services over one SQLite store, with immutable capsule revisions and evidence, short atomic domain writes, and explicit Markdown views. Static project configuration, registered human documentation, and source code stay in Git.
+
+The future project store, objects, worktree bindings, and backups are durable ignored data. Only identified cache subtrees are disposable; preserve existing private portable data and pending recovery journals under `.hadara/local/`. Missing stores do not mean empty projects. Backup/restore, complete exchange bundles, private export filtering, qualified runtime support, and legacy-writer fencing are prerequisites to changing authority.
+
+The current file backend remains valid for unmigrated projects. There is no canonical file/DB dual-write mode, no automatic branch-dependent fallback to an old writer, and no automatic multi-host merge. CLI/TUI/MCP will share the same snapshot model; storing capsules in a DB does not expand TUI or MCP mutation permissions.
 
 ### TUI Boundary
 

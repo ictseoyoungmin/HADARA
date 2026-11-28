@@ -5,356 +5,183 @@
 </p>
 
 <p align="center">
-  <img alt="Source release" src="https://img.shields.io/badge/source-0.5.0--rc.2-blue">
-  <img alt="Published npm release" src="https://img.shields.io/badge/npm-0.4.6-lightgrey">
-  <img alt="Node.js" src="https://img.shields.io/badge/node-%3E%3D22-brightgreen">
+  <img alt="Source version" src="https://img.shields.io/github/package-json/v/ictseoyoungmin/HADARA/main">
+  <img alt="Published npm release" src="https://img.shields.io/npm/v/hadara">
+  <img alt="Node.js" src="https://img.shields.io/badge/node-22-brightgreen">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-lightgrey">
 </p>
 
-**HADARA** is a local-first evidence control plane for trustworthy agentic development.
+**HADARA** is a local-first evidence control plane for resumable human and agent
+software development. Task Capsules keep intent, acceptance, validation evidence,
+and handoff together. A guarded close records what actually passed.
 
 > Unbroken Context, Verified Development.
 
-It turns non-deterministic agent work into inspectable Task Capsules, append-only evidence, explicit current state, and guarded handoffs—without requiring a cloud service or a full agent runtime.
-
-Portable current-state guidance lives in the Task Board, Task Capsules, and task-local handoff docs. A new session should start with `hadara task status --json`.
-
-This repository is both the HADARA source checkout and the HADARA protocol workspace used to build it.
+[Documentation](docs/README.md) · [Getting started](docs/GETTING_STARTED.md) ·
+[Current baseline](docs/development/BASELINE.md) · [Roadmap](docs/ROADMAP.md)
 
 ## Install
 
-Requires Node.js 22.
-
-Install the stable release:
+Use Node.js 22 for the supported source/CI workflow. Install the stable channel:
 
 ```bash
-npm install -g hadara@0.4.6
+npm install -g hadara@latest
+hadara version --json
 hadara help
-hadara doctor --json
 ```
 
-## Resume A Session
-
-Start from the lifecycle-aware status ingress rather than rereading the repository:
+The walkthrough below targets the **0.5 CLI** in this checkout and the published
+RC6. To use that version explicitly:
 
 ```bash
-hadara task status --json
-hadara task status --task T-XXXX --json
+npm install -g hadara@0.5.0-rc.6
+hadara version --json
 ```
 
-`task status --json` is the current primary ingress. Use `task status --task T-XXXX --json` for an explicit capsule and `context pack --task T-XXXX --json` when you need routed file context. Historical docs remain available through the indexes when a task actually needs them.
+Check `packageVersion` and `cliEntry` when multiple installations are present.
+See the dated [baseline](docs/development/BASELINE.md) and evidence-derived
+[release readiness](docs/RELEASE_READINESS.md) for source, npm, and GitHub identity.
+A source checkout and a published package with the same version can contain
+changes from different commits.
 
-Run the stable release without a global install:
-
-```bash
-npx hadara@0.4.6 help
-npx hadara@0.4.6 doctor --json
-```
-
-## First Project
-
-Full walkthrough: [Getting Started](docs/GETTING_STARTED.md).
+## Start a 0.5 project
 
 ```bash
 mkdir my-workspace
 cd my-workspace
-hadara init --profile standard --json
+hadara init --preset standard --json
+```
+
+JSON init is a **zero-write plan**. Review it, then apply with the returned hash:
+
+```bash
+hadara init --preset standard --execute --plan-hash sha256:... --json
 hadara doctor --json
 ```
 
-If you capture init JSON before the scaffold exists, write it outside the target
-directory, for example `hadara init --json > /tmp/hadara-init.json`.
+Replace `sha256:...` with the exact reviewed plan hash. Non-interactive and agent
+flows keep planning and applying separate. Existing projects may require explicit
+adoption; follow the plan's diagnostics. The presets are `minimal`, `standard`,
+and `governed`; they select initial static documents, not separate lifecycles.
 
-Profiles:
+If saving the plan before the scaffold exists, write it outside the target
+project, for example `hadara init --json > /tmp/hadara-init.json`.
 
-| Profile | Use When |
-|---|---|
-| `basic` | Small project, only task/handoff discipline needed. |
-| `standard` | Default multi-session project with planning and validation docs. |
-| `governed` | Long-lived project with security, roadmap, or operational governance needs. |
+## Work and resume
 
-## First Capsule
-
-Lifecycle walkthrough: [Task Workflow Commands](docs/TASK_WORKFLOW_COMMANDS.md).
-
-Use a Task Capsule for each focused change:
-
-```bash
-hadara task status --json
-hadara task create "ship the smallest useful change" --json
-hadara task status --task T-0001 --summary-json
-```
-
-Do the work, run a real check, and record evidence:
-
-```bash
-hadara validation run --task T-0001 --check "Smoke test" -- npm test
-# Or record an already-run check:
-hadara evidence add-command --task T-0001 --summary "Smoke test passed" --result passed --category validation --json
-```
-
-Close with the guarded close flow:
-
-```bash
-hadara task close --task T-0001 --json
-hadara task close --task T-0001 --dry-run --json
-hadara task close --task T-0001 --execute --plan-hash sha256:... --json
-```
-
-`task close --json` is the ordinary guarded close path: it performs the review internally, rechecks the current plan, and succeeds only after close audit is valid. Use `task close --dry-run --json` and the explicit `--plan-hash` form when a separate human or automation flow reviews and carries the dry-run plan.
-
-## Release Status
-
-| Surface | Status |
-|---|---|
-| Prepared source | [`hadara@0.5.0-rc.5`](docs/RELEASE_NOTES.md#050-rc5) after T-0776 evidence-binding hardening; RC5 readiness evidence is being regenerated |
-| Published stable npm | `hadara@0.4.6` |
-| Published GitHub Release | [`v0.4.6`](https://github.com/ictseoyoungmin/HADARA/releases/tag/v0.4.6) |
-| Published RC npm | `hadara@0.5.0-rc.4` on `next`; `0.5.0-rc.5` is the current unpublished source candidate |
-| Published RC GitHub Release | [`v0.5.0-rc.3`](https://github.com/ictseoyoungmin/HADARA/releases/tag/v0.5.0-rc.3), public prerelease |
-| Stable recycle decision | `0.4.6` published and installed-package recycle passed from `hadara@latest`; `0.5.0-rc.1` npm/GitHub publication and Docker installed-package dogfood passed from `hadara@next` |
-| RC history | [`hadara@0.4.2-rc.0`](docs/RELEASE_NOTES.md#042-rc0) remains previous prerelease history |
-| Historical releases | [Release Notes](docs/RELEASE_NOTES.md) |
-| Docker image / installer | Deferred |
-| PyPI bridge | `hadara==0.2.0rc1` preview bridge |
-
-Release mutation remains operator-approved. The ordinary user path is install, init, create a capsule, record evidence, and finalize.
-
-## What HADARA Gives You
-
-| Capability | Purpose |
-|---|---|
-| Task Capsules | Keep each unit of work scoped, evidenced, and resumable. |
-| Evidence Logs | Record public, reduced proof of validation without raw private logs. |
-| Handoff Protocol | Preserve current state for the next operator or agent. |
-| Structured Current State | Let a new session recover the active task, intent, problems, and validation baseline without replaying project history. |
-| Structured Help | Separate primary lifecycle commands from diagnostics, advanced, release, UI, and integration surfaces. |
-| Document Governance | Classify canonical, active, reference, historical, superseded, and archived docs. |
-| Managed Markdown Safety | Patch declared generated sections with dry-run and hash guards. |
-| Read-only MCP Bridge | Expose project/task/evidence state without default write tools. |
-| Read-only TUI | Provide a local terminal observation surface over existing read models. |
-
-HADARA is deliberately conservative. Read surfaces are broad; write and release surfaces are narrow, explicit, and evidence-oriented.
-
-## Command Discovery
-
-Ask the CLI for the workflow before choosing commands:
-
-```bash
-hadara help
-hadara help lifecycle
-hadara task status --json
-```
-
-Use structured discovery when an agent or tool needs machine-readable command metadata:
-
-```bash
-hadara commands --json
-hadara commands --family capsule-lifecycle --json
-hadara help command task.close
-```
-
-## Lifecycle Details
-
-The canonical agent loop, in the same `T-XXXX` form documented in `docs/HADARA_WORKFLOW.md` and `docs/TASK_WORKFLOW_COMMANDS.md`:
+Start a session with the read-only lifecycle ingress:
 
 ```bash
 hadara task status --json
 hadara task status --task T-XXXX --json
+```
 
+When no suitable capsule exists, create one and fill its goal, scope, plan,
+acceptance, validation, and handoff:
+
+```bash
+hadara task create "ship a verifiable change" --json
+```
+
+Use the returned task ID for real validation. `validation run` executes the
+command and appends its result as evidence:
+
+```bash
+hadara validation run --task T-XXXX --check "Focused tests" -- npm test
+```
+
+For a check that already ran, record an accurate reduced report instead:
+
+```bash
 hadara evidence add-command --task T-XXXX --summary "..." --result passed --category validation --artifact-file artifacts/reduced-report.json --idempotency-key "command:T-XXXX:check" --json
 
 # Finalize Task Capsule docs and Task Board state before closing.
-
 hadara task close --task T-XXXX --json
+```
+
+Use `task close --task T-XXXX --json` for the default proof-last close transaction.
+It guards the write set and reports success only after the final audit. Successful
+`closed-valid` is terminal for that capsule; a confirming status call is unnecessary.
+Task Board command-owned cells are projected by close; finish human-owned prose
+before closing. `task status` itself is read-only, and `ok:true` means a report was
+generated, not that the work passed validation.
+
+A separate reviewer can inspect and execute an exact plan when needed:
+
+```bash
 hadara task close --task T-XXXX --dry-run --json
 hadara task close --task T-XXXX --execute --plan-hash sha256:... --json
 ```
 
-When `evidence add-command` uses both legacy `--result` and v2 `--outcome`, matching outcomes must agree with the legacy result. `recorded` and `not-applicable` outcomes keep legacy result `unknown`; incompatible combinations fail before evidence is appended.
-
-Use `hadara evidence list --task T-XXXX` to discover evidence ids before writing exact resolution markers. Text output shows `[id] time | category/outcome | visibility | summary`; JSON output includes `id`, `idSource`, `idStability`, `persistedSchemaVersion`, `category`, `outcome`, and `tags`. For long-lived references, copy only durable persisted `ev:` ids:
-
-```bash
-hadara evidence list --task T-XXXX
-hadara evidence add-command --task T-XXXX --summary "Fix verified" --result passed --category validation --resolves ev:T-XXXX:aaaaaaaaaaaaaaaaaaaaaaaa --json
-```
-
-Legacy compatibility ids are inspection-only and are not the preferred durable reference for `resolves:` or `supersedes:` examples.
-
-Deferred Evidence v2 scope is explicit: rebuild preview/execute, `check-id`, `subject`, and a new add-command report schema id are future candidates, not current command behavior. Treat `evidence.jsonl` as canonical append-only evidence and `EVIDENCE.md` as a non-canonical human summary.
-
-Use read-only lifecycle diagnostics when you want a current-stage report, next recommended action, or close-proof explanation:
-
-```bash
-hadara task status --task T-XXXX --json
-hadara context pack --task T-XXXX --json
-```
-
-Use `task close --task T-XXXX --json` for the default proof-last close transaction. Use `task close --dry-run --json` or `task status --task T-XXXX --detail full --json` for diagnostics.
-
-Important boundaries:
-
-| Command | Boundary |
-|---|---|
-| `task status` | Read-only operator console. `ok:true` means the report was generated, not that the task is ready. `--detail full` includes done-level diagnostics and `state.closeState`. |
-| `task close` | Default agent close path. Executes the guarded proof-last transaction by default; `--dry-run` previews and `--execute --plan-hash <hash>` executes a reviewed plan. |
-
-Before executing `task close`, finish Task Capsule docs, acceptance/tests/handoff notes, evidence summaries, and Task Board updates. After final close proof, changing close-source docs intentionally invalidates the previous close proof and requires rerunning task close.
-
 The full command semantics live in `docs/TASK_WORKFLOW_COMMANDS.md`.
+See [that contract](docs/TASK_WORKFLOW_COMMANDS.md) for diagnostics, vocabulary,
+evidence resolution, and recovery. New capsules use TASK.md, HANDOFF.md,
+EVIDENCE.md, and evidence.jsonl; legacy sidecars are compatibility inputs.
 
-## Proof and Diagnostics
+## Current product and accepted storage direction
 
-Diagnostics are useful, but they are not the primary lifecycle:
+| Surface | Responsibility |
+|---|---|
+| CLI and shared services | Task workflow, guarded writes, evidence, and bounded context |
+| Terminal TUI | Read-only observation of the same services |
+| MCP | Read tools by default; evidence attach is separately enabled, approval-recorded, and audited |
+| Document registry | Static routing, ownership, and current/reference/history classification |
+| Repo-local tools | Maintainer release, package, and debt workflows |
+
+The running 0.5 implementation is file-backed. Task Board, capsule Markdown,
+append-only JSONL evidence, and task-local handoff remain its operational sources.
+EVIDENCE.md is a human view of the canonical evidence index.
+
+[D-0018](docs/DECISIONS.md) accepts **one project-owned SQLite store with Markdown
+rendered on demand**. Static configuration, code, policy, and human design docs
+remain in Git. This target is not active in S0: typed contracts, import, transactional
+writes, export/edit, backup/restore, worktree binding, and compatible writer fencing
+must pass their gates before cutover. See the [design](docs/design/DB_CAPSULE_STORE.md)
+and [S0–S7 execution plan](docs/DEVELOPMENT_SLICES.md).
+
+The browser dashboard was removed. A full autonomous controller, default real
+provider runtime, cloud queue, and broad MCP mutation remain outside this program.
+Public evidence keeps the existing text, secret-scanning, and privacy boundaries.
+
+## Find the right interface
 
 ```bash
-hadara evidence lint --task T-0001 --json
-hadara evidence list --task T-0001 --json
-hadara task status --task T-0001 --detail full --json
-hadara task close --task T-0001 --json
-hadara status --compat v1 --json
-hadara status --detail full --json
-hadara protocol doctor --json
-```
-
-Use strict gates before Done/close/release claims. Use advisory gates while exploring.
-
-## Document Governance
-
-HADARA projects can register and classify their operating documents:
-
-```bash
-hadara docs list --json
-hadara docs doctor --json
-hadara docs explain --path docs/TASK_BOARD.md --json
+hadara help lifecycle
+hadara help command task.close
+hadara commands --json
 hadara docs required-reading --json
 ```
 
-`docs doctor --json` separates command success from document currentness. `ok` reports whether the doctor completed without error-severity issues, the legacy `health` field remains compatible, and `summary.currentnessVerdict` reports `clean`, `warning`, or `drifted`. Semantic drift includes stale install/removed-command guidance and Task Board/capsule task-state mismatches.
+Use the [documentation index](docs/README.md) for conditional contracts. Historical
+records are not session-start reading. [Hermes/MCP](HERMES.md) and
+[release tooling](docs/RELEASE_READINESS.md) have their own guides.
 
-The document registry distinguishes canonical, active, reference, historical, superseded, and archived docs. `docs required-reading` reports the effective default reading set and excludes historical, superseded, and archived docs.
+## Develop from source
 
-Docs cleanup is metadata-first:
-
-```bash
-hadara docs mark --path docs/specs/old.md --status superseded --by docs/specs/new.md --reason "Replaced" --json
-hadara docs list --status superseded --json
-hadara docs doctor --json
-```
-
-`docs mark --execute` is hash-guarded and writes only `.hadara/docs-registry.json`. Historical file movement is deliberate repository work, not a standalone HADARA CLI mutation.
-
-## Managed Markdown Safety
-
-HADARA can update declared managed sections only. Managed patch execution is dry-run-first and hash-guarded. User-authored prose remains outside automated writes.
+This repository is both the CLI source and the protocol workspace used to develop
+it. Follow [AGENTS.md](AGENTS.md), [the workflow](docs/HADARA_WORKFLOW.md), and the
+[repository layout](docs/development/REPOSITORY_LAYOUT.md).
 
 ```bash
-hadara docs managed list --json
-hadara docs managed explain --path docs/TASK_BOARD.md --json
-hadara docs patch --path docs/TASK_BOARD.md --section task-board --content-file .hadara/local/patches/task-board.md --json
-hadara docs patch --path docs/TASK_BOARD.md --section task-board --content-file .hadara/local/patches/task-board.md --execute --before-hash sha256:... --json
-```
-
-Managed patch reports describe target hashes, section hashes, planned operations, and issues before any write is applied.
-
-## Source Checkout Developer Surfaces
-
-Repo-local HADARA-dev release/package tooling lives under `tools/` and is not part of the ordinary published lifecycle surface:
-
-```bash
-node --import tsx tools/dev-surfaces.ts smoke package --dry-run --json
-node --import tsx tools/dev-surfaces.ts smoke package --execute --attach-evidence --task T-0001 --json
-node --import tsx tools/dev-surfaces.ts smoke clean-checkout --execute --attach-evidence --task T-0001 --json
-node --import tsx tools/dev-surfaces.ts release artifact --execute --source-root /tmp/hadara-release-src --output /tmp/hadara-release-out --journal /tmp/hadara-release-artifact.json --json
-node --import tsx tools/dev-surfaces.ts release artifact --from-journal /tmp/hadara-release-artifact.json --evidence-root . --attach-evidence --task T-0001 --json
-node --import tsx tools/dev-surfaces.ts release gate --mode strict --json
-node --import tsx tools/dev-surfaces.ts release dry-run --json
-node --import tsx tools/dev-surfaces.ts release publish --mode dry-run --json
-```
-
-These commands create local validation artifacts and reduced public evidence only. They must not publish packages, create GitHub Releases, build Docker images, push images, or load publish token values unless a separate approval-gated release capsule explicitly proceeds to the operator helper flow.
-
-TUI, Hermes, MCP, installer, and repo-local developer surfaces stay out of the primary lifecycle unless a task explicitly needs them.
-
-## Safety Boundaries
-
-HADARA 0.4.x is not:
-
-- a full agent runtime;
-- Rack/enterprise behavior;
-- automatic broad document rewriting;
-- automatic historical document deletion;
-- default shell execution through agents;
-- default MCP write tooling;
-- release or publish automation without operator approval.
-
-HADARA separates portable runtime state from project-owned development state.
-
-Portable/local runtime state:
-
-```text
-data/
-  config/
-  secrets/
-  sessions/
-  logs/
-  audit/
-  cache/
-  exports/
-```
-
-Project-owned reproducible state:
-
-```text
-docs/
-tasks/
-.hadara/
-AGENTS.md
-```
-
-Portable/local state is not committed. Project docs, Task Capsules, and reduced public evidence are committed when they represent reproducible context.
-
-### Evidence Rebuild Boundary
-
-`evidence.jsonl` is the canonical Task Capsule evidence source. `EVIDENCE.md` is a non-canonical human summary that can help review validation history, but it must not be treated as the source of truth for rebuild, migration, or resolution logic.
-
-0.4.x does not implement `hadara evidence rebuild --json` or an execute mode. Future rebuild work must first define whether a difference is formatting regeneration, managed-section drift, or data inconsistency before reporting `wouldChange`. Any later write-capable rebuild flow must be dry-run-first, reviewed, and before-hash guarded before it rewrites derived Markdown.
-
-## Development / Contributing
-
-Every Init v1 preset generates a compact agent entry, canonical project configuration and document registry, a workflow guide, and the proof-last task lifecycle loop.
-
-Init maintenance commands dry-run by default unless `--execute` is supplied:
-
-```bash
-hadara init doctor --json
-hadara init upgrade --json
-hadara docs register --path docs/specs/LOCAL.md --title "Local spec" --kind spec --status active --read-when task-start --json
-hadara init enable-integration --integration mcp --json
-```
-
-Develop from source with Node.js 22:
-
-```bash
-npm install
+npm ci
 npm run build
-node dist/cli/main.js doctor --json
+node dist/cli/main.js task status --json
 npm run check
 ```
 
-Optional integrations are not generated by `hadara init` and are not part of the default scaffold:
+The documentation website is an independent app under [apps/docs](apps/docs/README.md):
 
 ```bash
-hadara init enable-integration --integration hermes --execute --json
-hadara init enable-integration --integration mcp --execute --json
-hadara hermes detect --json
-hadara hermes export-context --json
-hadara mcp serve
+npm --prefix apps/docs ci
+npm --prefix apps/docs test
+npm --prefix apps/docs run build
 ```
 
-The default MCP server remains read-only. Evidence attach is opt-in, approval-recorded, and audited.
+Source code belongs in src/, maintainer services in tools/, application code in
+apps/, and human contracts in docs/. Existing tasks/ evidence remains in place
+until the verified storage migration. Archived plans are indexed under
+[docs/archive](docs/archive/README.md).
 
 ## License
 
-HADARA is released under the MIT License. You can use, copy, modify, distribute, and build on it under the terms in `LICENSE`.
+[MIT](LICENSE).

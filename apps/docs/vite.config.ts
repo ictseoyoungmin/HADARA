@@ -14,7 +14,7 @@ const SITE_URL = "https://ictseoyoungmin.github.io/HADARA";
 
 const configDir = new URL(".", import.meta.url);
 
-// The site is absorbed under HADARA-dev/docs/site/, so the repository root
+// The site lives under apps/docs/, so the repository root
 // package is the single source for the displayed HADARA version.
 function readHadaraVersion(): string | null {
   const pkg = JSON.parse(readFileSync(new URL("../../package.json", configDir), "utf-8"));

@@ -60,7 +60,8 @@ function runWorkersConcurrently(
 ): Promise<WorkerResult[]> {
   const startAt = Date.now() + 1500;
   const children = Array.from({ length: count }, (_unused, index) => {
-    const args = [tsxBin as string, workerPath, projectRoot, taskId, `${options.summaryPrefix} ${index}`, String(startAt)];
+    // The loader runs the same worker without the tsx CLI's unrelated IPC socket.
+    const args = ['--import', 'tsx', workerPath, projectRoot, taskId, `${options.summaryPrefix} ${index}`, String(startAt)];
     if (options.idempotencyKey) args.push(options.idempotencyKey);
     return new Promise<WorkerResult>((resolve, reject) => {
       const child = spawn(process.execPath, args, { cwd: repoRoot });

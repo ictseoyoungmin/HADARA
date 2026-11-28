@@ -58,6 +58,34 @@
       }
     },
     {
+      "path": "apps/docs/README.md",
+      "title": "Documentation Application",
+      "owner": "project",
+      "kind": "implementation-guide",
+      "status": "reference",
+      "scope": "project",
+      "profiles": [
+        "governed"
+      ],
+      "origin": {
+        "type": "project-authored"
+      },
+      "readWhen": [
+        "only-when-linked"
+      ],
+      "requiredReading": false,
+      "updateOwner": "human",
+      "updatedByCommands": [
+        "docs.register"
+      ],
+      "managedSections": [],
+      "closeSourceRole": "task-dependent",
+      "supersedes": [],
+      "editPolicy": "agent-editable-with-review",
+      "readTier": "conditional-reference",
+      "authority": "reference-only"
+    },
+    {
       "path": "docs/ARCHITECTURE.md",
       "title": "ARCHITECTURE",
       "owner": "hadara-docs",
@@ -115,6 +143,174 @@
         "type": "hadara-scaffold",
         "generator": "hadara init"
       }
+    },
+    {
+      "path": "docs/archive/pre-db-redesign-2026-11-28/DEVELOPMENT_SLICES.md",
+      "title": "Pre-S0 DEVELOPMENT_SLICES",
+      "owner": "project",
+      "kind": "historical-plan",
+      "status": "historical",
+      "scope": "project",
+      "profiles": [
+        "governed"
+      ],
+      "origin": {
+        "type": "project-authored"
+      },
+      "readWhen": [
+        "never-default"
+      ],
+      "requiredReading": false,
+      "updateOwner": "human",
+      "updatedByCommands": [
+        "docs.register"
+      ],
+      "managedSections": [],
+      "closeSourceRole": "task-dependent",
+      "supersedes": [],
+      "editPolicy": "agent-editable-with-review",
+      "readTier": "historical",
+      "authority": "historical"
+    },
+    {
+      "path": "docs/archive/pre-db-redesign-2026-11-28/RC2_CONTRACT_FREEZE.md",
+      "title": "Historical RC2 Contract Freeze",
+      "owner": "project",
+      "kind": "release",
+      "status": "historical",
+      "scope": "project",
+      "profiles": [
+        "governed"
+      ],
+      "origin": {
+        "type": "project-authored"
+      },
+      "readWhen": [
+        "never-default"
+      ],
+      "requiredReading": false,
+      "updateOwner": "human",
+      "updatedByCommands": [
+        "docs.register"
+      ],
+      "managedSections": [],
+      "closeSourceRole": "task-dependent",
+      "supersedes": [],
+      "editPolicy": "agent-editable-with-review",
+      "readTier": "historical",
+      "authority": "historical"
+    },
+    {
+      "path": "docs/archive/pre-db-redesign-2026-11-28/README.md",
+      "title": "Pre-S0 README",
+      "owner": "project",
+      "kind": "historical-plan",
+      "status": "historical",
+      "scope": "project",
+      "profiles": [
+        "governed"
+      ],
+      "origin": {
+        "type": "project-authored"
+      },
+      "readWhen": [
+        "never-default"
+      ],
+      "requiredReading": false,
+      "updateOwner": "human",
+      "updatedByCommands": [
+        "docs.register"
+      ],
+      "managedSections": [],
+      "closeSourceRole": "task-dependent",
+      "supersedes": [],
+      "editPolicy": "agent-editable-with-review",
+      "readTier": "historical",
+      "authority": "historical"
+    },
+    {
+      "path": "docs/archive/pre-db-redesign-2026-11-28/RELEASE_NOTES.md",
+      "title": "Pre-S0 RELEASE_NOTES",
+      "owner": "project",
+      "kind": "historical-plan",
+      "status": "historical",
+      "scope": "project",
+      "profiles": [
+        "governed"
+      ],
+      "origin": {
+        "type": "project-authored"
+      },
+      "readWhen": [
+        "never-default"
+      ],
+      "requiredReading": false,
+      "updateOwner": "human",
+      "updatedByCommands": [
+        "docs.register"
+      ],
+      "managedSections": [],
+      "closeSourceRole": "task-dependent",
+      "supersedes": [],
+      "editPolicy": "agent-editable-with-review",
+      "readTier": "historical",
+      "authority": "historical"
+    },
+    {
+      "path": "docs/archive/pre-db-redesign-2026-11-28/RELEASE_READINESS.md",
+      "title": "Pre-S0 RELEASE_READINESS",
+      "owner": "project",
+      "kind": "historical-plan",
+      "status": "historical",
+      "scope": "project",
+      "profiles": [
+        "governed"
+      ],
+      "origin": {
+        "type": "project-authored"
+      },
+      "readWhen": [
+        "never-default"
+      ],
+      "requiredReading": false,
+      "updateOwner": "human",
+      "updatedByCommands": [
+        "docs.register"
+      ],
+      "managedSections": [],
+      "closeSourceRole": "task-dependent",
+      "supersedes": [],
+      "editPolicy": "agent-editable-with-review",
+      "readTier": "historical",
+      "authority": "historical"
+    },
+    {
+      "path": "docs/archive/pre-db-redesign-2026-11-28/ROADMAP.md",
+      "title": "Pre-S0 ROADMAP",
+      "owner": "project",
+      "kind": "historical-plan",
+      "status": "historical",
+      "scope": "project",
+      "profiles": [
+        "governed"
+      ],
+      "origin": {
+        "type": "project-authored"
+      },
+      "readWhen": [
+        "never-default"
+      ],
+      "requiredReading": false,
+      "updateOwner": "human",
+      "updatedByCommands": [
+        "docs.register"
+      ],
+      "managedSections": [],
+      "closeSourceRole": "task-dependent",
+      "supersedes": [],
+      "editPolicy": "agent-editable-with-review",
+      "readTier": "historical",
+      "authority": "historical"
     },
     {
       "path": "docs/archive/README.md",
@@ -2063,6 +2259,34 @@
       }
     },
     {
+      "path": "docs/design/DB_CAPSULE_STORE.md",
+      "title": "DB Capsule Store Accepted Design",
+      "owner": "project",
+      "kind": "spec",
+      "status": "active",
+      "scope": "project",
+      "profiles": [
+        "governed"
+      ],
+      "origin": {
+        "type": "project-authored"
+      },
+      "readWhen": [
+        "only-when-linked"
+      ],
+      "requiredReading": false,
+      "updateOwner": "human",
+      "updatedByCommands": [
+        "docs.register"
+      ],
+      "managedSections": [],
+      "closeSourceRole": "task-dependent",
+      "supersedes": [],
+      "editPolicy": "agent-editable-with-review",
+      "readTier": "active-spec",
+      "authority": "normative"
+    },
+    {
       "path": "docs/DEVELOPMENT_SLICES.md",
       "title": "DEVELOPMENT_SLICES",
       "owner": "hadara-docs",
@@ -2089,6 +2313,62 @@
       }
     },
     {
+      "path": "docs/development/BASELINE.md",
+      "title": "Dated S0 Baseline",
+      "owner": "project",
+      "kind": "implementation-guide",
+      "status": "reference",
+      "scope": "project",
+      "profiles": [
+        "governed"
+      ],
+      "origin": {
+        "type": "project-authored"
+      },
+      "readWhen": [
+        "only-when-linked"
+      ],
+      "requiredReading": false,
+      "updateOwner": "human",
+      "updatedByCommands": [
+        "docs.register"
+      ],
+      "managedSections": [],
+      "closeSourceRole": "task-dependent",
+      "supersedes": [],
+      "editPolicy": "agent-editable-with-review",
+      "readTier": "conditional-reference",
+      "authority": "reference-only"
+    },
+    {
+      "path": "docs/development/REPOSITORY_LAYOUT.md",
+      "title": "Repository Layout and Document Ownership",
+      "owner": "project",
+      "kind": "implementation-guide",
+      "status": "reference",
+      "scope": "project",
+      "profiles": [
+        "governed"
+      ],
+      "origin": {
+        "type": "project-authored"
+      },
+      "readWhen": [
+        "only-when-linked"
+      ],
+      "requiredReading": false,
+      "updateOwner": "human",
+      "updatedByCommands": [
+        "docs.register"
+      ],
+      "managedSections": [],
+      "closeSourceRole": "task-dependent",
+      "supersedes": [],
+      "editPolicy": "agent-editable-with-review",
+      "readTier": "conditional-reference",
+      "authority": "reference-only"
+    },
+    {
       "path": "docs/GETTING_STARTED.md",
       "title": "Getting Started",
       "owner": "hadara-docs",
@@ -2111,11 +2391,11 @@
       "supersedes": []
     },
     {
-      "path": "docs/GRAPHIFY_FOR_HADARA_AGENTS.md",
+      "path": "docs/guides/GRAPHIFY_FOR_HADARA_AGENTS.md",
       "title": "Graphify for HADARA Agents",
       "owner": "project",
       "kind": "implementation-guide",
-      "status": "active",
+      "status": "reference",
       "scope": "project",
       "profiles": [
         "governed"
@@ -2136,12 +2416,7 @@
       "supersedes": [],
       "editPolicy": "agent-editable-with-review",
       "readTier": "conditional-reference",
-      "authority": "reference-only",
-      "drift": {
-        "risk": "low",
-        "reviewRequiredBeforeUse": false,
-        "reason": "docs/GRAPHIFY_FOR_HADARA_AGENTS.md is marked as low drift risk."
-      }
+      "authority": "reference-only"
     },
     {
       "path": "docs/HADARA_WORKFLOW.md",
@@ -2171,11 +2446,11 @@
       }
     },
     {
-      "path": "docs/RC2_CONTRACT_FREEZE.md",
-      "title": "RC2 Contract Freeze",
+      "path": "docs/README.md",
+      "title": "Documentation Index",
       "owner": "project",
-      "kind": "release",
-      "status": "active",
+      "kind": "workflow-guide",
+      "status": "reference",
       "scope": "project",
       "profiles": [
         "governed"
@@ -2184,7 +2459,7 @@
         "type": "project-authored"
       },
       "readWhen": [
-        "release-work"
+        "only-when-linked"
       ],
       "requiredReading": false,
       "updateOwner": "human",
@@ -2194,9 +2469,9 @@
       "managedSections": [],
       "closeSourceRole": "task-dependent",
       "supersedes": [],
-      "editPolicy": "human-only",
+      "editPolicy": "agent-editable-with-review",
       "readTier": "conditional-reference",
-      "authority": "normative"
+      "authority": "reference-only"
     },
     {
       "path": "docs/ROADMAP.md",
@@ -2253,7 +2528,7 @@
       "title": "HADARA Task Close Transaction Specification",
       "owner": "project",
       "kind": "spec",
-      "status": "active",
+      "status": "reference",
       "scope": "project",
       "profiles": [
         "governed"
@@ -2272,14 +2547,20 @@
       "managedSections": [],
       "closeSourceRole": "task-dependent",
       "supersedes": [],
-      "editPolicy": "agent-editable-with-review"
+      "editPolicy": "agent-editable-with-review",
+      "readTier": "implemented-reference",
+      "authority": "historical",
+      "activeForTasks": [
+        "T-0747"
+      ],
+      "notes": "S0 retains the implemented file-backend contract as conditional reference; the new storage program is D-0018. Cleanup reason: S0 retains this implemented 0.5 compatibility contract at a stable path, without treating it as active backlog or default reading."
     },
     {
-      "path": "docs/specs/0.5.0-rc6/00_TERMINAL_LIFECYCLE_EVIDENCE_AND_CLOSE_CURRENTNESS_HARDENING.md",
-      "title": "RC6 Terminal Lifecycle Evidence and Close Currentness Hardening",
+      "path": "docs/specs/0.5.0-rc3/00_Init_V1_Document_Routing_Authority.md",
+      "title": "RC3 Init v1 Document Routing",
       "owner": "project",
       "kind": "spec",
-      "status": "active",
+      "status": "reference",
       "scope": "project",
       "profiles": [
         "governed"
@@ -2290,7 +2571,103 @@
       "readWhen": [
         "only-when-linked"
       ],
-      "requiredReading": true,
+      "requiredReading": false,
+      "updateOwner": "human",
+      "updatedByCommands": [
+        "docs.register"
+      ],
+      "managedSections": [],
+      "closeSourceRole": "task-dependent",
+      "supersedes": [],
+      "editPolicy": "agent-editable-with-review",
+      "readTier": "implemented-reference",
+      "authority": "historical",
+      "activeForTasks": [
+        "T-0757"
+      ],
+      "notes": "S0 classifies the completed RC3 implementation as conditional compatibility history. Cleanup reason: S0 retains this implemented 0.5 compatibility contract at a stable path, without treating it as active backlog or default reading."
+    },
+    {
+      "path": "docs/specs/0.5.0-rc3/01_RC3_Read_Routing_and_Delegated_Lifecycle.md",
+      "title": "RC3 Read Routing Acceptance",
+      "owner": "project",
+      "kind": "spec",
+      "status": "reference",
+      "scope": "project",
+      "profiles": [
+        "governed"
+      ],
+      "origin": {
+        "type": "project-authored"
+      },
+      "readWhen": [
+        "only-when-linked"
+      ],
+      "requiredReading": false,
+      "updateOwner": "human",
+      "updatedByCommands": [
+        "docs.register"
+      ],
+      "managedSections": [],
+      "closeSourceRole": "task-dependent",
+      "supersedes": [],
+      "editPolicy": "agent-editable-with-review",
+      "readTier": "implemented-reference",
+      "authority": "historical",
+      "activeForTasks": [
+        "T-0758"
+      ],
+      "notes": "S0 classifies the completed RC3 implementation as conditional compatibility history. Cleanup reason: S0 retains this implemented 0.5 compatibility contract at a stable path, without treating it as active backlog or default reading."
+    },
+    {
+      "path": "docs/specs/0.5.0-rc3/02_RC3_Release_Readiness.md",
+      "title": "RC3 Release Readiness",
+      "owner": "project",
+      "kind": "spec",
+      "status": "reference",
+      "scope": "project",
+      "profiles": [
+        "governed"
+      ],
+      "origin": {
+        "type": "project-authored"
+      },
+      "readWhen": [
+        "only-when-linked"
+      ],
+      "requiredReading": false,
+      "updateOwner": "human",
+      "updatedByCommands": [
+        "docs.register"
+      ],
+      "managedSections": [],
+      "closeSourceRole": "task-dependent",
+      "supersedes": [],
+      "editPolicy": "agent-editable-with-review",
+      "readTier": "implemented-reference",
+      "authority": "historical",
+      "activeForTasks": [
+        "T-0759"
+      ],
+      "notes": "S0 classifies the completed RC3 implementation as conditional compatibility history. Cleanup reason: S0 retains this implemented 0.5 compatibility contract at a stable path, without treating it as active backlog or default reading."
+    },
+    {
+      "path": "docs/specs/0.5.0-rc6/00_TERMINAL_LIFECYCLE_EVIDENCE_AND_CLOSE_CURRENTNESS_HARDENING.md",
+      "title": "RC6 Terminal Lifecycle Evidence and Close Currentness Hardening",
+      "owner": "project",
+      "kind": "spec",
+      "status": "reference",
+      "scope": "project",
+      "profiles": [
+        "governed"
+      ],
+      "origin": {
+        "type": "project-authored"
+      },
+      "readWhen": [
+        "only-when-linked"
+      ],
+      "requiredReading": false,
       "updateOwner": "human",
       "updatedByCommands": [
         "docs.register"
@@ -2299,8 +2676,8 @@
       "closeSourceRole": "included",
       "supersedes": [],
       "editPolicy": "agent-editable-with-review",
-      "readTier": "active-spec",
-      "authority": "normative",
+      "readTier": "implemented-reference",
+      "authority": "historical",
       "activeForTasks": [
         "T-0779",
         "T-0780",
@@ -2311,14 +2688,15 @@
         "risk": "high",
         "reviewRequiredBeforeUse": true,
         "reason": "RC6 implementation and release acceptance must remain aligned with the frozen semantic evidence contract."
-      }
+      },
+      "notes": "S0 retains the implemented file-backend contract as conditional reference; the new storage program is D-0018. Cleanup reason: S0 retains this implemented 0.5 compatibility contract at a stable path, without treating it as active backlog or default reading."
     },
     {
       "path": "docs/specs/0.5.0-rc6/01_RELEASE_IDENTITY_AND_RETAINED_ARTIFACT_PUBLICATION_HARDENING.md",
       "title": "Release Identity and Retained Artifact Publication Hardening",
       "owner": "project",
       "kind": "spec",
-      "status": "active",
+      "status": "reference",
       "scope": "project",
       "profiles": [
         "governed"
@@ -2327,7 +2705,7 @@
         "type": "project-authored"
       },
       "readWhen": [
-        "release-work"
+        "only-when-linked"
       ],
       "requiredReading": false,
       "updateOwner": "human",
@@ -2338,8 +2716,40 @@
       "closeSourceRole": "task-dependent",
       "supersedes": [],
       "editPolicy": "agent-editable-with-review",
-      "readTier": "active-spec",
-      "authority": "normative"
+      "readTier": "implemented-reference",
+      "authority": "historical",
+      "activeForTasks": [
+        "T-0787"
+      ],
+      "notes": "S0 retains the implemented file-backend contract as conditional reference; the new storage program is D-0018. Cleanup reason: S0 retains this implemented 0.5 compatibility contract at a stable path, without treating it as active backlog or default reading."
+    },
+    {
+      "path": "docs/specs/README.md",
+      "title": "Versioned Implementation References",
+      "owner": "project",
+      "kind": "implementation-guide",
+      "status": "reference",
+      "scope": "project",
+      "profiles": [
+        "governed"
+      ],
+      "origin": {
+        "type": "project-authored"
+      },
+      "readWhen": [
+        "only-when-linked"
+      ],
+      "requiredReading": false,
+      "updateOwner": "human",
+      "updatedByCommands": [
+        "docs.register"
+      ],
+      "managedSections": [],
+      "closeSourceRole": "task-dependent",
+      "supersedes": [],
+      "editPolicy": "agent-editable-with-review",
+      "readTier": "conditional-reference",
+      "authority": "reference-only"
     },
     {
       "path": "docs/TASK_BOARD.md",
@@ -2424,7 +2834,7 @@
       "authority": "historical"
     }
   ],
-  "generatedAt": "2026-08-12T11:33:22.965Z",
+  "generatedAt": "2026-11-28T10:09:28.022Z",
   "project": {
     "id": "hadara-dev",
     "hadaraProfile": "governed"

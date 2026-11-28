@@ -1,7 +1,7 @@
 # Validation History
 
 This document records historical external validation observations that are not current release
-contracts. Current RC2 acceptance is based on task-local evidence and reproducible local source,
+contracts. Current acceptance is based on task-local evidence and reproducible local source,
 build, package, clean-checkout, and release-gate checks.
 
 The current task evidence plane uses the reduced `hadara.packageSmoke.v1` report and
@@ -14,4 +14,5 @@ remote observation below is current.
   `8b4f33d1bf926d051cf63e13ca2de222bfc22d8c`.
 - Historical run URL: `https://github.com/ictseoyoungmin/HADARA-dev/actions/runs/26497664485`.
 - This observation is retained for release-gate compatibility and must not be interpreted as current
-  `0.5.0-rc.2` remote acceptance.
+  current remote acceptance. See [the dated S0 baseline](development/BASELINE.md)
+  for the later main CI and Pages observations.
