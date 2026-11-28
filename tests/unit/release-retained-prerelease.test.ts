@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { assertSchema } from '../../src/core/schema';
 import {
-  createOperatorPublication, createPublicVerification, extractRetainedArchive, publishRetained, validateQualificationRun,
+  clients, createOperatorPublication, createPublicVerification, extractRetainedArchive, publishRetained, validateQualificationRun,
   validateReleaseRequest, validateRetainedArtifact, verifyPublicConsumer
 } from '../../scripts/release/publish-retained-prerelease.mjs';
 
@@ -94,6 +94,32 @@ function remote(f = fixture()) {
   };
   return { state, reports, client, dependencies: { client, npmPublish, save, assertSchema } };
 }
+
+describe('publication HTTP transport', () => {
+  it.each([
+    { name: 'Actions artifact ZIP', route: `/repos/${repository}/actions/artifacts/456/zip`, binary: true, accept: 'application/vnd.github+json' },
+    { name: 'release asset bytes', route: `/repos/${repository}/releases/assets/789`, binary: true, accept: 'application/octet-stream' },
+    { name: 'JSON API metadata', route: `/repos/${repository}/actions/runs/123`, binary: false, accept: 'application/vnd.github+json' }
+  ])('negotiates $name and preserves the response representation', async ({ route, binary, accept }) => {
+    const metadata = { id: 123, status: 'completed' };
+    const bytes = binary ? Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x00, 0xff, 0x80, 0xc3, 0x28]) : Buffer.from(JSON.stringify(metadata));
+    const requestFetch = vi.fn(async (_url: string, options: RequestInit = {}) => {
+      if (new Headers(options.headers).get('Accept') !== accept) {
+        return new Response('{"message":"Unsupported Media Type"}', { status: 415 });
+      }
+      return new Response(new Uint8Array(bytes), { status: 200 });
+    });
+    const client = clients('test-token', requestFetch);
+    const result = await client.github(route, 'GET', undefined, binary);
+    expect(result).toEqual(binary ? bytes : metadata);
+    expect(Buffer.isBuffer(result)).toBe(binary);
+    expect(requestFetch).toHaveBeenCalledTimes(1);
+    const [url, options] = requestFetch.mock.calls[0];
+    expect(url).toBe(`https://api.github.com${route}`);
+    expect(options).toMatchObject({ method: 'GET', headers: { Authorization: 'Bearer test-token', Accept: accept,
+      'X-GitHub-Api-Version': '2022-11-28' }, signal: expect.any(AbortSignal) });
+  });
+});
 
 describe('retained prerelease request and provenance', () => {
   it('accepts the explicit prerelease request and only its capsule path', () => {

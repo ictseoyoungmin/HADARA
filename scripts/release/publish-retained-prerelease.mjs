@@ -152,10 +152,10 @@ function requestContext() {
 
 // Only GitHub API requests receive the workflow token. Registry metadata and
 // tarballs are fetched publicly; redirects never receive a manually copied token.
-function clients(token) {
+export function clients(token, requestFetch = fetch) {
   const fetchBody = async (url, options = {}, binary = false, optional = false) => {
     let response;
-    try { response = await fetch(url, { ...options, signal: AbortSignal.timeout(60000) }); }
+    try { response = await requestFetch(url, { ...options, signal: AbortSignal.timeout(60000) }); }
     catch { throw new Error('REMOTE_REQUEST_FAILED'); }
     if (optional && response.status === 404) return null;
     check(response.ok, `REMOTE_HTTP_${response.status}`);
@@ -171,8 +171,11 @@ function clients(token) {
   };
   const github = (route, method = 'GET', body, binary = false) => {
     check(route.startsWith(`/repos/${REPOSITORY}/`), 'INVALID_GITHUB_API_ROUTE');
+    // Actions ZIP redirects use JSON negotiation; release asset bytes require octet-stream.
+    const accept = method === 'GET' && binary && route.startsWith(`/repos/${REPOSITORY}/releases/assets/`)
+      ? 'application/octet-stream' : 'application/vnd.github+json';
     return fetchBody(`https://api.github.com${route}`, { method, headers: { Authorization: `Bearer ${token}`,
-      Accept: binary ? 'application/octet-stream' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28',
+      Accept: accept, 'X-GitHub-Api-Version': '2022-11-28',
       ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) }, binary, method === 'GET');
   };
   return {

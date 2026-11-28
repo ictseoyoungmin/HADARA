@@ -24,7 +24,7 @@
 
 | Step | Disposition | Create Task | Reason | Required Reading |
 |---|---|---|---|---|
-| Successful main qualification and the exact reviewed request/notes are complete. | terminal | no | All five main workflows, required S7 jobs, source identities, retained bytes and all 352 package files passed; the next action is the authorized request commit. | TASK.md; release-request.json; docs/RELEASE_READINESS.md |
+| Qualify repaired main and retain a fresh S7 artifact before replacing the request. | actionable | no | The first actual prepare failed with HTTP415; the owner regression is fixed and passes all 34 cases, but new source identities require real main qualification. | TASK.md; release-request.json; docs/RELEASE_READINESS.md |
 | Commit the reviewed request to main using the intended tree and main lease; observe the existing Actions owner and retain every attempt. | actionable | no | This commit starts the explicitly authorized external mutation. No extra PR is required by the repository runbook for an operational release request. | .github/workflows/release-prerelease.yml; docs/RELEASE_READINESS.md |
 | Verify real public npm/GitHub identities and actual installed consumer lifecycle; bind original reports, update the managed projection, finish prose and close. | actionable | no | Candidate and local package verification do not establish public registry acceptance. Partial/blocked/uncertain publication cannot satisfy all acceptance criteria. | TASK.md; tools/dev-surface/release-current-state.ts; docs/TASK_WORKFLOW_COMMANDS.md |
 

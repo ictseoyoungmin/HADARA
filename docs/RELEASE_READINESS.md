@@ -56,6 +56,25 @@ unchanged. Local credentials are absent; actual Actions outcomes, including any
 authentication refusal or partial publication, must be recorded before managed
 public release fields change.
 
+## Alpha.2 Publication Execution (T-0809)
+
+The user-authorized request was committed at
+`64f859407880bc888df4868e446dfdd174852d46`, after all five workflows on merged
+main `7aceca81fcd07e99fa58f0ba81b5f5be1253c88f` passed. Its retained package
+matches T-0808's exact tarball and all 352 installed files. Actual publication
+run [46187464617](https://github.com/ictseoyoungmin/HADARA/actions/runs/46187464617)
+passed request/main qualification, then failed while downloading the Actions
+artifact with `REMOTE_HTTP_415`. Publish and public-consumer steps were skipped;
+this attempt performed no npm or GitHub release mutation.
+
+The failure is `ev:T-0809:da57ca502ec840ff91eab47e`, with exact downloaded
+failure reports and workflow observations retained separately. The owning client
+now separates Actions ZIP JSON negotiation from release-asset octet-stream
+negotiation. The actual regression first reproduced HTTP 415, then all 34 cases
+passed (`ev:T-0809:7a7333eeec8d4d96a1b91d7e`). A repaired main qualification and
+replacement request are required before retrying; unit success does not resolve
+the original hosted failure or establish publication.
+
 ## Retained Alpha.1 Qualification (T-0807)
 
 T-0807 retains `hadara-0.6.0-alpha.1.tgz` from source

@@ -1,0 +1,140 @@
+{
+  "schemaVersion": "hadara.t0809.publication-attempt.v1",
+  "runId": 46187464617,
+  "runAttempt": 1,
+  "headCommit": "64f859407880bc888df4868e446dfdd174852d46",
+  "workflow": ".github/workflows/release-prerelease.yml",
+  "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46187464617",
+  "conclusion": "failure",
+  "jobId": 141110476054,
+  "steps": [
+    {
+      "number": 1,
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 2,
+      "name": "Set retained release directories",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 3,
+      "name": "Run actions/checkout@v4",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 4,
+      "name": "Run actions/setup-node@v4",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 5,
+      "name": "Pin the publisher",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 6,
+      "name": "Run npm ci --ignore-scripts",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 7,
+      "name": "Check the committed approval and successful main qualification",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "number": 8,
+      "name": "Publish the exact approved bytes and verify public assets",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 9,
+      "name": "Exercise the independently downloaded public npm consumer",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 10,
+      "name": "Bind public lifecycle success to the retained bytes",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 11,
+      "name": "Preserve publication and failure reports",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 21,
+      "name": "Post Run actions/setup-node@v4",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 22,
+      "name": "Post Run actions/checkout@v4",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 23,
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "requestValidationPassed": true,
+  "failure": {
+    "ok": false,
+    "stage": "prepare",
+    "code": "REMOTE_HTTP_415"
+  },
+  "publishStepsSkipped": true,
+  "transport": {
+    "schemaVersion": "hadara.t0809.publication-artifact-transport.v1",
+    "ok": true,
+    "runId": 46187464617,
+    "runAttempt": 1,
+    "artifactId": 15279774362,
+    "sha256": "sha256:1d9478ddcd3e9f124987f590f0b6dfc9599107e6f591804af302061f0b527163",
+    "byteLength": 765,
+    "advertisedDigestMatched": true,
+    "advertisedSizeMatched": true
+  },
+  "reports": [
+    {
+      "name": "prepare-failure.json",
+      "sha256": "sha256:bd27e002b0c4120182b3a3f32d7f8bbb8c64ce2701ab40f9b9e4820e096dd55e",
+      "byteLength": 69,
+      "schemaVersion": null,
+      "ok": false,
+      "status": null,
+      "code": "REMOTE_HTTP_415",
+      "npm": null,
+      "github": null,
+      "issues": null
+    },
+    {
+      "name": "request-validation.json",
+      "sha256": "sha256:aae7a801e38399fd271688f0094f12a87a84ae2a55715cf930a393472e3f869d",
+      "byteLength": 672,
+      "schemaVersion": null,
+      "ok": true,
+      "status": null,
+      "code": null,
+      "npm": null,
+      "github": null,
+      "issues": null
+    }
+  ]
+}
