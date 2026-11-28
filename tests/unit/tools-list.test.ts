@@ -37,12 +37,12 @@ describe('tools list read model', () => {
           schemaVersion: 'hadara.evidence.collect.v1'
         }),
         expect.objectContaining({
-          name: 'hadara mcp serve [--enable-evidence-attach]',
+          name: 'hadara mcp serve [--enable-evidence-attach] [--db <development-db> --project-id <id>]',
           category: 'read',
           readOnly: true
         }),
         expect.objectContaining({
-          name: 'hadara tui [--snapshot] [--compact] [--json]',
+          name: 'hadara tui [--snapshot] [--compact] [--json] [--db <development-db> --project-id <id> [--task <alias-or-id>] [--view <BOARD|TASK|HANDOFF|EVIDENCE>]]',
           category: 'read',
           readOnly: true
         }),

@@ -1,10 +1,10 @@
 # DB Capsule Store
 
-Status: **Accepted for staged implementation. S1 supplies the typed legacy boundary; S2 supplies sealed SQLite import/inspection; S3 supplies explicit transactional development stores. Default SQLite authority remains inactive.**
+Status: **Accepted for staged implementation. S1 supplies the typed legacy boundary; S2 supplies sealed SQLite import/inspection; S3 supplies explicit transactional development stores; S4 supplies shared reads and revision-guarded documents. Default SQLite authority remains inactive.**
 
 Decision: [D-0018](../DECISIONS.md#d-0018-project-owned-capsule-store-with-on-demand-document-views). Acceptance capsule: [T-0799](../../tasks/T-0799-establish-s0-baseline-and-reorganize-repository-documentation/TASK.md).
 
-This contract governs S1-S7. The [baseline](../development/BASELINE.md) describes the S0 source and release observations; [Architecture](../ARCHITECTURE.md) describes current runtime boundaries. [T-0801](../../tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation/TASK.md) owns S1, [T-0802](../../tasks/T-0802-implement-staged-sqlite-capsule-import-and-inspection/TASK.md) owns S2 staging, and [T-0803](../../tasks/T-0803-implement-transactional-sqlite-capsule-writes-and-close/TASK.md) owns S3 development stores. Existing file-mode projects still use Task Board, capsule Markdown, task-local handoff, and append-only evidence JSONL. The implemented DB surfaces are bounded by sections 14 and 15; default activation and broader recovery/exchange operations remain gated.
+This contract governs S1-S7. The [baseline](../development/BASELINE.md) describes the S0 source and release observations; [Architecture](../ARCHITECTURE.md) describes current runtime boundaries. [T-0801](../../tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation/TASK.md) owns S1, [T-0802](../../tasks/T-0802-implement-staged-sqlite-capsule-import-and-inspection/TASK.md) owns S2 staging, [T-0803](../../tasks/T-0803-implement-transactional-sqlite-capsule-writes-and-close/TASK.md) owns S3 development stores, and [T-0804](../../tasks/T-0804-implement-shared-sqlite-reads-and-revision-guarded-documents/TASK.md) owns S4 documents and transports. Existing file-mode projects still use Task Board, capsule Markdown, task-local handoff, and append-only evidence JSONL. The implemented DB surfaces are bounded by sections 14–16; default activation and broader recovery/exchange operations remain gated.
 
 ## 1. Authority and Scope
 
@@ -474,7 +474,72 @@ The S3 read-only promise applies to domain state. Live WAL readers may need SQLi
 
 S3 uses a versioned source-manifest policy excluding the declared durable store, object, backup, and export outputs in addition to the existing operational exclusions. Recording a result must not make its own source subject stale in a fresh project without a Git ignore file. Historical v1 observations keep their original input policy and are not reinterpreted under the new exclusions.
 
-## 16. Program Gates and Validation
+## 16. S4 Shared Read and Document Contract
+
+The source build adds `store render`, `store export`, `store edit` and
+`store apply-edit` for the same explicit schema-2 development namespace. The
+[public command/request contract](../CLI_JSON_CONTRACT.md) owns exact options and
+report versions. Ordinary `task` commands and unselected MCP/TUI keep file
+authority; S4 neither installs a binding nor upgrades a sealed S2 store.
+
+One read transaction supplies the Board page, counts, commit sequence and selected
+capsule. `services/operational-read-model` projects those facts for CLI, DB MCP,
+and DB TUI. Selection outside the bounded Board page still returns the selected
+capsule; truncation is explicit. Logical `capsule:<id>@<revision>` references
+replace guessed physical capsule paths. Missing or incompatible stores fail
+visibly without initialization, repair, or file fallback.
+
+The pure renderer emits TASK, HANDOFF, EVIDENCE and BOARD with schema/template,
+visibility, source snapshot digest and capsule revision provenance. It produces
+well-formed UTF-8/LF bytes without capture time or local DB path. Identical full
+snapshot/template/visibility inputs produce identical bytes. A revision number
+alone is not the complete snapshot: later evidence, attachment availability or
+current source applicability can change a truthful read without an authored
+revision. Unrelated store writes do not change a selected capsule's document.
+Rendering/export/deletion never changes the stored revision, evidence or proof.
+
+Export publishes a completed individual Markdown file inside `.hadara/exports/`
+without replacing different existing bytes; identical output is reused. A
+post-publication synchronization/cleanup error retains the actual published
+output and its digest. These are public report-only views with secret-pattern
+redaction and per-reference private exclusions, not restorable exchange bundles.
+Export limits and incomplete/truncated views remain visible.
+
+Edit materialization is separate from public rendering. A private draft under
+`.hadara/local/edits/` preserves original authored text, stable section/item IDs,
+and immutable project/store/generation/task/revision/digest/lifecycle metadata.
+Narrative text remains readable Markdown; structured collections use JSON.
+Unusual control text and isolated surrogate code units use lossless JSON-string
+encoding. The parser rejects unknown, missing, duplicate, or reordered sections,
+unknown fields and ambiguous duplicate JSON keys. It never silently drops extra
+user prose, rewrites an existing draft, or treats an ordinary export as an edit.
+
+Explicit apply verifies the historical base, then passes only authored content
+and expectedRevision to the S3 mutation owner. Historical validation precedes
+replay so a successful request can be retried after its input revision advanced.
+An identical request retains its original receipt; changed authored payload or
+request identity conflicts under S3 rules. A new request from an old revision
+conflicts and retains both stored state and submitted draft. Success also retains
+the draft. Closed work requires explicit reopen before later authoring; no edit
+field can assign execution provenance, evidence, status completion or proof.
+
+DB MCP exposes read/render and policy/discovery only and rejects the legacy
+evidence-attach option. DB TUI supports snapshot and interactive Board/document
+navigation without file task readers, workers or caches. It sanitizes terminal
+control bytes. Both transports require explicit DB and project selection and
+retain the same public read effects and errors as the shared owner. WAL readers
+may create SQLite-managed coordination files; domain state remains read-only.
+
+Private store/draft publication verifies Git ignore/index state through one owner.
+Missing, failed or timed-out Git inspection is not permission to publish private
+bytes. A genuine non-repository is recognized explicitly; tracked-but-deleted
+targets and repository/index environment overrides cannot bypass the check.
+
+S4 adds no editor process launcher, watcher, automatic Markdown writeback, binary
+export, history merge, backup/restore or worktree attachment. Those boundaries
+stay distinct from the completed read/document experience and S5/S6 gates.
+
+## 17. Program Gates and Validation
 
 | Stage | Outcome | Gate |
 |---|---|---|

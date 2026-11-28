@@ -1,3 +1,12 @@
+import storeReadSchemaJson from '../schemas/store-read.schema.json';
+import storeDocumentSchemaJson from '../schemas/store-document.schema.json';
+import storeRenderSchemaJson from '../schemas/store-render.schema.json';
+import storeExportSchemaJson from '../schemas/store-export.schema.json';
+import storeEditSchemaJson from '../schemas/store-edit.schema.json';
+import storeApplyEditSchemaJson from '../schemas/store-apply-edit.schema.json';
+import storeEditRequestSchemaJson from '../schemas/store-edit-request.schema.json';
+import capsuleEditSchemaJson from '../schemas/capsule-edit.schema.json';
+import tuiStoreSnapshotSchemaJson from '../schemas/tui-store-snapshot.schema.json';
 import schemaIndexJson from '../schemas/schema-index.json';
 import actorContextSchemaJson from '../schemas/actor-context.schema.json';
 import activeRunProjectionSchemaJson from '../schemas/active-run-projection.schema.json';
@@ -123,6 +132,15 @@ interface SchemaIndex {
 const schemaIndex = schemaIndexJson as SchemaIndex;
 
 const registeredSchemas: Record<string, JsonObject> = {
+  'hadara.store.read.v1': storeReadSchemaJson as JsonObject,
+  'hadara.store.document.v1': storeDocumentSchemaJson as JsonObject,
+  'hadara.store.render.v1': storeRenderSchemaJson as JsonObject,
+  'hadara.store.export.v1': storeExportSchemaJson as JsonObject,
+  'hadara.store.edit.v1': storeEditSchemaJson as JsonObject,
+  'hadara.store.apply_edit.v1': storeApplyEditSchemaJson as JsonObject,
+  'hadara.store.edit.request.v1': storeEditRequestSchemaJson as JsonObject,
+  'hadara.capsule.edit.v1': capsuleEditSchemaJson as JsonObject,
+  'hadara.tui.store.snapshot.v1': tuiStoreSnapshotSchemaJson as JsonObject,
   'hadara.actor_context.v1': actorContextSchemaJson as JsonObject,
   'hadara.active_run.projection.v1': activeRunProjectionSchemaJson as JsonObject,
   'hadara.active_run.resume.v1': activeRunResumeSchemaJson as JsonObject,
@@ -209,6 +227,12 @@ const registeredSchemas: Record<string, JsonObject> = {
   'hadara.write.preflight.v1': writePreflightSchemaJson as JsonObject
 };
 
+/** URI resolution is limited to bundled, registered schemas; it never opens files or the network. */
+const registeredSchemaUris = new Map(Object.values(registeredSchemas)
+  .filter((schema) => typeof schema.$id === 'string').map((schema) => [schema.$id as string, schema]));
+interface ValidationState { depth: number; references: Set<string> }
+const MAX_SCHEMA_VALIDATION_DEPTH = 128;
+
 export function loadSchema(schemaId: string): JsonObject {
   const indexEntry = schemaIndex.schemas.find((entry) => entry.id === schemaId);
   const schema = registeredSchemas[schemaId];
@@ -236,16 +260,33 @@ export function assertSchema(schemaId: string, value: unknown): void {
   }
 }
 
-function validateValue(value: unknown, schema: JsonObject, rootSchema: JsonObject, valuePath: string, issues: SchemaValidationIssue[]): void {
-  const ref = stringProperty(schema, '$ref');
-  if (ref) {
-    validateValue(value, resolveLocalRef(rootSchema, ref), rootSchema, valuePath, issues);
+function validateValue(value: unknown, schema: JsonObject, rootSchema: JsonObject, valuePath: string, issues: SchemaValidationIssue[], state: ValidationState = { depth: 0, references: new Set() }): void {
+  if (state.depth > MAX_SCHEMA_VALIDATION_DEPTH) {
+    issues.push({ path: valuePath, code: 'SCHEMA_DEPTH_LIMIT', message: 'schema validation exceeded its bounded nesting depth' });
     return;
+  }
+  const childState = { depth: state.depth + 1, references: state.references };
+  const ref = stringProperty(schema, '$ref');
+  if (ref !== undefined) {
+    let resolved: { schema: JsonObject; root: JsonObject; key: string };
+    try { resolved = resolveSchemaRef(rootSchema, ref); }
+    catch {
+      issues.push({ path: valuePath, code: 'SCHEMA_REFERENCE_INVALID', message: 'schema reference does not resolve to a bundled registered schema and valid local pointer' });
+      return;
+    }
+    const key = `${resolved.key}@${valuePath}`;
+    if (state.references.has(key)) {
+      issues.push({ path: valuePath, code: 'SCHEMA_REFERENCE_CYCLE', message: 'schema reference contains a cycle without descending into the input' });
+      return;
+    }
+    state.references.add(key);
+    try { validateValue(value, resolved.schema, resolved.root, valuePath, issues, childState); }
+    finally { state.references.delete(key); }
   }
 
   const oneOf = arrayProperty(schema, 'oneOf');
   if (oneOf) {
-    const matchCount = oneOf.filter((candidate) => validateCandidate(value, candidate, rootSchema)).length;
+    const matchCount = oneOf.filter((candidate) => validateCandidate(value, candidate, rootSchema, valuePath, childState)).length;
     if (matchCount !== 1) {
       issues.push({
         path: valuePath,
@@ -253,12 +294,11 @@ function validateValue(value: unknown, schema: JsonObject, rootSchema: JsonObjec
         message: `must match exactly one schema option, matched ${matchCount}`
       });
     }
-    return;
   }
 
   const anyOf = arrayProperty(schema, 'anyOf');
   if (anyOf) {
-    const matchCount = anyOf.filter((candidate) => validateCandidate(value, candidate, rootSchema)).length;
+    const matchCount = anyOf.filter((candidate) => validateCandidate(value, candidate, rootSchema, valuePath, childState)).length;
     if (matchCount < 1) {
       issues.push({
         path: valuePath,
@@ -266,7 +306,6 @@ function validateValue(value: unknown, schema: JsonObject, rootSchema: JsonObjec
         message: 'must match at least one schema option'
       });
     }
-    return;
   }
 
   const constValue = schema.const;
@@ -345,15 +384,15 @@ function validateValue(value: unknown, schema: JsonObject, rootSchema: JsonObjec
   }
 
   if (isPlainObject(value)) {
-    validateObject(value, schema, rootSchema, valuePath, issues);
+    validateObject(value, schema, rootSchema, valuePath, issues, childState);
   }
 
   if (Array.isArray(value)) {
-    validateArray(value, schema, rootSchema, valuePath, issues);
+    validateArray(value, schema, rootSchema, valuePath, issues, childState);
   }
 }
 
-function validateObject(value: JsonObject, schema: JsonObject, rootSchema: JsonObject, valuePath: string, issues: SchemaValidationIssue[]): void {
+function validateObject(value: JsonObject, schema: JsonObject, rootSchema: JsonObject, valuePath: string, issues: SchemaValidationIssue[], state: ValidationState): void {
   const required = arrayProperty(schema, 'required')?.filter((item): item is string => typeof item === 'string') ?? [];
   for (const key of required) {
     if (!Object.prototype.hasOwnProperty.call(value, key)) {
@@ -381,11 +420,11 @@ function validateObject(value: JsonObject, schema: JsonObject, rootSchema: JsonO
   for (const [key, propertySchema] of Object.entries(properties)) {
     if (!Object.prototype.hasOwnProperty.call(value, key)) continue;
     if (!isPlainObject(propertySchema)) continue;
-    validateValue(value[key], propertySchema, rootSchema, `${valuePath}.${key}`, issues);
+    validateValue(value[key], propertySchema, rootSchema, `${valuePath}.${key}`, issues, state);
   }
 }
 
-function validateArray(value: unknown[], schema: JsonObject, rootSchema: JsonObject, valuePath: string, issues: SchemaValidationIssue[]): void {
+function validateArray(value: unknown[], schema: JsonObject, rootSchema: JsonObject, valuePath: string, issues: SchemaValidationIssue[], state: ValidationState): void {
   const minItems = numberProperty(schema, 'minItems');
   if (minItems !== undefined && value.length < minItems) {
     issues.push({
@@ -404,31 +443,34 @@ function validateArray(value: unknown[], schema: JsonObject, rootSchema: JsonObj
   }
   const items = objectProperty(schema, 'items');
   if (!items) return;
-  value.forEach((item, index) => validateValue(item, items, rootSchema, `${valuePath}[${index}]`, issues));
+  value.forEach((item, index) => validateValue(item, items, rootSchema, `${valuePath}[${index}]`, issues, state));
 }
 
-function validateCandidate(value: unknown, schema: unknown, rootSchema: JsonObject): boolean {
+function validateCandidate(value: unknown, schema: unknown, rootSchema: JsonObject, valuePath: string, state: ValidationState): boolean {
   if (!isPlainObject(schema)) return false;
   const issues: SchemaValidationIssue[] = [];
-  validateValue(value, schema, rootSchema, '$', issues);
+  validateValue(value, schema, rootSchema, valuePath, issues, state);
   return issues.length === 0;
 }
 
-function resolveLocalRef(rootSchema: JsonObject, ref: string): JsonObject {
-  if (!ref.startsWith('#/')) {
-    throw new Error(`Unsupported schema ref: ${ref}`);
-  }
-  let current: unknown = rootSchema;
-  for (const part of ref.slice(2).split('/')) {
-    if (!isPlainObject(current)) {
-      throw new Error(`Invalid schema ref: ${ref}`);
-    }
+function resolveSchemaRef(rootSchema: JsonObject, ref: string): { schema: JsonObject; root: JsonObject; key: string } {
+  const separator = ref.indexOf('#');
+  const identifier = separator < 0 ? ref : ref.slice(0, separator);
+  const fragment = separator < 0 ? '' : ref.slice(separator + 1);
+  const root = identifier ? (Object.hasOwn(registeredSchemas, identifier) ? registeredSchemas[identifier] : registeredSchemaUris.get(identifier)) : rootSchema;
+  if (!root) throw new Error('Unregistered schema reference');
+  if (!fragment) return { schema: root, root, key: `${String(root.$id)}#` };
+  const pointer = decodeURIComponent(fragment);
+  if (!pointer.startsWith('/')) throw new Error('Unsupported schema pointer');
+  let current: unknown = root;
+  for (const escaped of pointer.slice(1).split('/')) {
+    if (!isPlainObject(current) || /~[^01]/.test(escaped) || escaped.endsWith('~')) throw new Error('Invalid schema pointer');
+    const part = escaped.replace(/~1/g, '/').replace(/~0/g, '~');
+    if (!Object.hasOwn(current, part)) throw new Error('Missing schema pointer');
     current = current[part];
   }
-  if (!isPlainObject(current)) {
-    throw new Error(`Invalid schema ref: ${ref}`);
-  }
-  return current;
+  if (!isPlainObject(current)) throw new Error('Schema pointer does not name an object');
+  return { schema: current, root, key: `${String(root.$id)}#${pointer}` };
 }
 
 function matchesType(value: unknown, schemaType: unknown): boolean {

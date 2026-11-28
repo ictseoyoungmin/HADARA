@@ -7,14 +7,26 @@ import { createEvidenceListReport } from '../services/evidence-list';
 import { createPolicyEvaluateReport } from '../services/policy-service';
 import { createTaskListReport, createTaskReadReport } from '../services/task-read-model';
 import { createToolsListReport } from '../services/tools-list';
-import { McpToolDefinition } from './tool-dispatch';
-import { HADARA_MCP_EVIDENCE_ATTACH_SCHEMA, HADARA_MCP_TOOL_SCHEMAS } from './tool-schemas';
+import { HADARA_MCP_READ_CAPABILITIES, HADARA_MCP_STORE_READ_CAPABILITIES } from '../services/capability-registry';
+import { readOperationalReadModel, type OperationalStoreSelection } from '../services/operational-read-model';
+import { renderOperationalStoreReport } from '../services/operational-documents';
+import { assertOperationalProjectIdentity, resolveOperationalTarget } from '../services/operational-store-input';
+import { McpToolDefinition, McpToolDispatchError } from './tool-dispatch';
+import { HADARA_MCP_EVIDENCE_ATTACH_SCHEMA, HADARA_MCP_STORE_TOOL_SCHEMAS, HADARA_MCP_TOOL_SCHEMAS } from './tool-schemas';
 
 export interface McpToolRegistryOptions {
   enableEvidenceAttach?: boolean;
+  developmentStore?: OperationalStoreSelection;
 }
 
 export function createMcpToolRegistry(projectRoot: string, options: McpToolRegistryOptions = {}): McpToolDefinition[] {
+  if (options.developmentStore !== undefined) {
+    assertDevelopmentStoreOptions(projectRoot, options);
+    return HADARA_MCP_STORE_TOOL_SCHEMAS.map((metadata) => ({
+      metadata, phaseAllowed: true,
+      handler: (args) => handleDevelopmentStoreTool(projectRoot, metadata.name, args, options.developmentStore!)
+    }));
+  }
   const readTools: McpToolDefinition[] = HADARA_MCP_TOOL_SCHEMAS.map((metadata) => ({
     metadata,
     phaseAllowed: true,
@@ -29,6 +41,47 @@ export function createMcpToolRegistry(projectRoot: string, options: McpToolRegis
       handler: (args: Record<string, unknown>) => handleEvidenceAttachTool(projectRoot, args)
     }
   ];
+}
+
+function assertDevelopmentStoreOptions(projectRoot: string, options: McpToolRegistryOptions): void {
+  const selected = options.developmentStore as unknown;
+  if (selected === null || typeof selected !== 'object' || Array.isArray(selected)
+    || Object.keys(selected).some((key) => key !== 'dbPath' && key !== 'projectId')
+    || typeof (selected as OperationalStoreSelection).dbPath !== 'string'
+    || typeof (selected as OperationalStoreSelection).projectId !== 'string') {
+    throw new McpToolDispatchError({ severity: 'error', code: 'TOOL_INPUT_INVALID', message: 'A development-store selection requires both dbPath and projectId.' });
+  }
+  if (options.enableEvidenceAttach) {
+    throw new McpToolDispatchError({ severity: 'error', code: 'TOOL_WRITE_FORBIDDEN', message: 'The development-store MCP profile is read-only. Evidence attach is available only in the separately selected legacy profile.' });
+  }
+  try {
+    resolveOperationalTarget(projectRoot, options.developmentStore!.dbPath);
+    assertOperationalProjectIdentity(projectRoot, options.developmentStore!.projectId);
+  } catch {
+    throw new McpToolDispatchError({ severity: 'error', code: 'TOOL_INPUT_INVALID', message: 'The development-store path and project identity must be valid local selections. No legacy fallback was attempted.' });
+  }
+}
+
+function handleDevelopmentStoreTool(projectRoot: string, name: string, args: Record<string, unknown>, selection: OperationalStoreSelection): unknown {
+  const options = { ...selection, taskId: typeof args.taskId === 'string' ? args.taskId : undefined,
+    limit: typeof args.limit === 'number' ? args.limit : undefined };
+  switch (name) {
+    case 'hadara.store.read':
+      return readOperationalReadModel(projectRoot, options);
+    case 'hadara.store.render':
+      return renderOperationalStoreReport(projectRoot, { ...options, view: args.view as 'TASK' | 'HANDOFF' | 'EVIDENCE' | 'BOARD' });
+    case 'hadara.policy.evaluate':
+      return createPolicyEvaluateReport(String(args.command), typeof args.mode === 'string' ? args.mode : 'assisted');
+    case 'hadara.tools.list': {
+      const report = createToolsListReport();
+      return { ...report, surfaces: { ...report.surfaces, mcp: [
+        ...HADARA_MCP_STORE_READ_CAPABILITIES,
+        ...HADARA_MCP_READ_CAPABILITIES.filter(({ name: toolName }) => toolName === 'hadara.policy.evaluate' || toolName === 'hadara.tools.list')
+      ].map(({ surface }) => ({ ...surface, enabledByDefault: true, availability: 'default' })) } };
+    }
+    default:
+      throw new McpToolDispatchError({ severity: 'error', code: 'TOOL_NOT_FOUND', message: 'This tool is unavailable in the selected development-store profile.' });
+  }
 }
 
 function handleReadOnlyTool(projectRoot: string, name: string, args: Record<string, unknown>, options: McpToolRegistryOptions): unknown {

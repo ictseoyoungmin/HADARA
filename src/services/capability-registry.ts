@@ -85,6 +85,8 @@ export type CommandWriteBoundary =
   | 'staged-store-import'
   | 'development-store-create'
   | 'development-store-mutation'
+  | 'document-export'
+  | 'private-edit-document'
   | 'sqlite-wal-coordination'
   | 'integration-opt-in';
 
@@ -177,6 +179,54 @@ function commandEntry(entry: CommandRegistryEntry): CommandRegistryEntry {
 export const HADARA_COMMAND_REGISTRY_VERSION = 1;
 
 export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
+  commandEntry({
+    id: 'store.render',
+    command: 'hadara store render --project-id <id> --db <development-db> --view <TASK|HANDOFF|EVIDENCE|BOARD> [--task <alias-or-id>] [--limit <1-100>] [--json]',
+    summary: 'Render a deterministic public Markdown view from one coherent development-store snapshot.',
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'task', lifecycleStage: 'inspect',
+    requiredness: 'diagnostic', writeBoundary: 'sqlite-wal-coordination', readOnly: true, risk: 'low', actor: 'agent-worker', status: 'experimental',
+    schemaVersion: 'hadara.store.render.v1', implementationFiles: ['src/cli/store-documents.ts', 'src/services/operational-documents.ts', 'src/services/operational-render.ts'],
+    testFiles: ['tests/unit/operational-documents.test.ts'], docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example('Read TASK Markdown', 'hadara store render --project-id example --db .hadara/store/development/work.sqlite3 --task T-0001 --view TASK', 'Writes only stdout; the task remains in the DB.')],
+    related: ['store.read', 'store.export', 'store.edit'], conflictsWith: [],
+    notes: 'Public read-only projection, with logical references and snapshot provenance. No capsule files or domain mutations; live SQLite coordination sidecars may occur.'
+  }),
+  commandEntry({
+    id: 'store.export',
+    command: 'hadara store export --project-id <id> --db <development-db> --view <TASK|HANDOFF|EVIDENCE|BOARD> [--task <alias-or-id>] [--limit <1-100>] --output .hadara/exports/<name>.md [--json]',
+    summary: 'Publish one complete public Markdown view without overwriting a different existing file.',
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'task', lifecycleStage: 'inspect',
+    requiredness: 'advanced', writeBoundary: 'document-export', readOnly: false, risk: 'medium', actor: 'operator', status: 'experimental',
+    schemaVersion: 'hadara.store.export.v1', implementationFiles: ['src/cli/store-documents.ts', 'src/services/operational-documents.ts', 'src/services/operational-document-files.ts'],
+    testFiles: ['tests/unit/operational-documents.test.ts'], docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example('Export a public handoff', 'hadara store export --project-id example --db .hadara/store/development/work.sqlite3 --task T-0001 --view HANDOFF --output .hadara/exports/T-0001-HANDOFF.md --json', 'An explicit file view, not a backup or an editable authority.')],
+    related: ['store.render', 'store.edit'], conflictsWith: [],
+    notes: 'Does not change revision, proof, or backend authority. Identical existing bytes are reused; different bytes remain untouched. Inspect output even if post-publication cleanup reports a warning.'
+  }),
+  commandEntry({
+    id: 'store.edit',
+    command: 'hadara store edit --project-id <id> --db <development-db> --task <alias-or-id> --output .hadara/local/edits/<name>.md [--json]',
+    summary: 'Prepare a private lossless edit document with immutable base metadata and authored fields.',
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'task', lifecycleStage: 'work',
+    requiredness: 'advanced', writeBoundary: 'private-edit-document', readOnly: false, risk: 'medium', actor: 'operator', status: 'experimental',
+    schemaVersion: 'hadara.store.edit.v1', implementationFiles: ['src/cli/store-documents.ts', 'src/services/operational-documents.ts', 'src/services/operational-edit.ts'],
+    testFiles: ['tests/unit/operational-edit.test.ts', 'tests/unit/operational-documents.test.ts'], docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example('Prepare a revision-bound draft', 'hadara store edit --project-id example --db .hadara/store/development/work.sqlite3 --task T-0001 --output .hadara/local/edits/T-0001.md --json', 'Edit the generated authored sections, then explicitly apply a versioned request.')],
+    related: ['store.apply-edit', 'store.render'], conflictsWith: [],
+    notes: 'Preserves original authored text in an ignored private namespace. No editor process, watcher, automatic import, or domain change. Existing different drafts are never overwritten.'
+  }),
+  commandEntry({
+    id: 'store.apply-edit',
+    command: 'hadara store apply-edit --db <development-db> --request-file <relative.json> [--json]',
+    summary: 'Import a prepared edit through the existing revision and idempotency checks.',
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'task', lifecycleStage: 'work',
+    requiredness: 'advanced', writeBoundary: 'development-store-mutation', readOnly: false, risk: 'medium', actor: 'agent-worker', status: 'experimental',
+    schemaVersion: 'hadara.store.apply_edit.v1', implementationFiles: ['src/cli/store-documents.ts', 'src/services/operational-documents.ts', 'src/services/operational-edit.ts'],
+    testFiles: ['tests/unit/operational-documents.test.ts'], docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example('Apply an edited draft', 'hadara store apply-edit --db .hadara/store/development/work.sqlite3 --request-file .hadara/local/apply-edit.json --json', 'The request binds actor, store generation, request key and an editFile prepared by store edit.')],
+    related: ['store.edit', 'store.write'], conflictsWith: [],
+    notes: 'Only authored content can change. Unknown sections or forged base metadata fail visibly; a stale draft conflicts without rewriting either version. Identical retries return the original receipt.'
+  }),
   commandEntry({
     id: 'store.create',
     command: 'hadara store create --project-id <id> --db .hadara/store/development/<name>.sqlite3 [--json]',
@@ -1576,7 +1626,7 @@ export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
   }),
   commandEntry({
     id: 'mcp.serve',
-    command: 'hadara mcp serve [--enable-evidence-attach]',
+    command: 'hadara mcp serve [--enable-evidence-attach] [--db <development-db> --project-id <id>]',
     summary: 'Start the stdio MCP server with read-only defaults and opt-in evidence attach.',
     canonical: true,
     appearsInDefaultHelp: false,
@@ -1947,7 +1997,7 @@ export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
   }),
   commandEntry({
     id: 'tui',
-    command: 'hadara tui [--snapshot] [--compact] [--json]',
+    command: 'hadara tui [--snapshot] [--compact] [--json] [--db <development-db> --project-id <id> [--task <alias-or-id>] [--view <BOARD|TASK|HANDOFF|EVIDENCE>]]',
     summary: 'Start or snapshot the read-only terminal work console.',
     canonical: true,
     appearsInDefaultHelp: false,
@@ -2124,6 +2174,28 @@ export const HADARA_MCP_READ_CAPABILITIES: McpCapabilityDefinition[] = [
       properties: {}
     },
     surface: { ...DEFAULT_READ, name: 'hadara.active.run.resume', schemaVersion: 'hadara.active_run.resume.v1' }
+  }
+];
+
+export const HADARA_MCP_STORE_READ_CAPABILITIES: McpCapabilityDefinition[] = [
+  {
+    name: 'hadara.store.read',
+    description: 'Read a coherent public snapshot from the explicitly selected development store; no domain writes.',
+    inputSchema: { type: 'object', additionalProperties: false, properties: {
+      taskId: { type: 'string', minLength: 1 }, limit: { type: 'integer', minimum: 1, maximum: 100, default: 20 }
+    } },
+    surface: { ...DEFAULT_READ, name: 'hadara.store.read', stable: false, enabledByDefault: false,
+      availability: 'opt-in', schemaVersion: 'hadara.store.read.v1', notes: 'Only available when the server explicitly selects a development DB and project identity.' }
+  },
+  {
+    name: 'hadara.store.render',
+    description: 'Render TASK, HANDOFF, EVIDENCE, or BOARD in memory from one development-store snapshot; no document writes.',
+    inputSchema: { type: 'object', required: ['view'], additionalProperties: false, properties: {
+      taskId: { type: 'string', minLength: 1 }, limit: { type: 'integer', minimum: 1, maximum: 100, default: 20 },
+      view: { type: 'string', enum: ['TASK', 'HANDOFF', 'EVIDENCE', 'BOARD'] }
+    } },
+    surface: { ...DEFAULT_READ, name: 'hadara.store.render', stable: false, enabledByDefault: false,
+      availability: 'opt-in', schemaVersion: 'hadara.store.render.v1', notes: 'Only available in an explicitly selected development DB server. Materialization and editing remain CLI-only.' }
   }
 ];
 

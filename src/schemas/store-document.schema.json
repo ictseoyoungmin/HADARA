@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hadara:schema:store.document.v1",
+  "x-hadara-schema-id": "hadara.store.document.v1",
+  "title": "HADARA Deterministic Public Markdown Document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "templateVersion",
+    "view",
+    "content",
+    "sha256",
+    "byteLength",
+    "snapshotDigest"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.store.document.v1"
+    },
+    "templateVersion": {
+      "const": "hadara.markdown.v1"
+    },
+    "view": {
+      "enum": [
+        "TASK",
+        "HANDOFF",
+        "EVIDENCE",
+        "BOARD"
+      ]
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\r]*\\n$",
+      "maxLength": 16777216
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "byteLength": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16777216
+    },
+    "snapshotDigest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "taskId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "view": {
+          "const": "BOARD"
+        },
+        "taskId": {
+          "const": null
+        },
+        "revision": {
+          "const": null
+        }
+      }
+    },
+    {
+      "required": [
+        "taskId",
+        "revision"
+      ],
+      "properties": {
+        "view": {
+          "enum": [
+            "TASK",
+            "HANDOFF",
+            "EVIDENCE"
+          ]
+        }
+      }
+    }
+  ]
+}

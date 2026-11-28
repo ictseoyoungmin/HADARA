@@ -4,6 +4,7 @@ import path from 'node:path';
 import { Readable, Writable } from 'node:stream';
 import { dispatchMcpToolCall, McpToolDispatchError } from './tool-dispatch';
 import { createMcpToolRegistry } from './tool-registry';
+import type { OperationalStoreSelection } from '../services/operational-read-model';
 
 type JsonRpcId = string | number | null;
 
@@ -33,6 +34,7 @@ interface JsonRpcError {
 export interface McpServerOptions {
   projectRoot?: string;
   enableEvidenceAttach?: boolean;
+  developmentStore?: OperationalStoreSelection;
 }
 
 const serverPackageVersion = readServerPackageVersion();
@@ -68,7 +70,15 @@ export function startMcpStdioServer(options: McpServerOptions = {}, input: Reada
 
 function handleMcpRequest(request: JsonRpcRequest, options: McpServerOptions): JsonRpcSuccess | JsonRpcError {
   const projectRoot = options.projectRoot ?? process.cwd();
-  const tools = createMcpToolRegistry(projectRoot, { enableEvidenceAttach: options.enableEvidenceAttach });
+  let tools;
+  try {
+    tools = createMcpToolRegistry(projectRoot, { enableEvidenceAttach: options.enableEvidenceAttach, developmentStore: options.developmentStore });
+  } catch (configurationError) {
+    if (configurationError instanceof McpToolDispatchError) {
+      return error(request.id ?? null, configurationError.jsonRpcCode, configurationError.message, { issue: configurationError.issue });
+    }
+    return error(request.id ?? null, -32603, 'The selected MCP profile could not be initialized. No legacy fallback was attempted.');
+  }
   const writeEnabled = options.enableEvidenceAttach === true;
   switch (request.method) {
     case 'initialize':
@@ -88,12 +98,15 @@ function handleMcpRequest(request: JsonRpcRequest, options: McpServerOptions): J
             'hadara/writes': writeEnabled,
             'hadara/evidenceAttach': writeEnabled,
             'hadara/shellExecution': false,
-            'hadara/providerCalls': false
+            'hadara/providerCalls': false,
+            ...(options.developmentStore ? { 'hadara/storage': 'sqlite-development', 'hadara/authority': 'development-only', 'hadara/readEffects': 'sqlite-wal-coordination' } : {})
           }
         },
         instructions: writeEnabled
           ? 'HADARA MCP evidence attach is enabled only for this server process. Evidence writes require per-call approval metadata, are audited privately, and never execute shell commands or call providers.'
-          : 'HADARA MCP is running in default read-only mode. Evidence attach, shell execution, and provider calls are disabled for this server process.'
+          : options.developmentStore
+            ? 'HADARA MCP reads the explicitly selected development store. Only public read/render tools are available; live SQLite reads may use WAL coordination sidecars. No legacy fallback or domain writes are enabled.'
+            : 'HADARA MCP is running in default read-only mode. Evidence attach, shell execution, and provider calls are disabled for this server process.'
       });
 
     case 'tools/list':

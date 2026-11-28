@@ -6,6 +6,7 @@ interface SchemaIndex {
   schemaVersion: string;
   schemas: Array<{
     id: string;
+    uri?: string;
     path: string;
     status: string;
     owner: string;
@@ -27,6 +28,7 @@ describe('schema fixtures', () => {
       'hadara.active_run.projection.v1',
       'hadara.active_run.resume.v1',
       'hadara.actor_context.v1',
+      'hadara.capsule.edit.v1',
       'hadara.cleanCheckoutSmoke.v1',
       'hadara.closeSource.v1',
       'hadara.codeIndex.v1',
@@ -95,9 +97,16 @@ describe('schema fixtures', () => {
       'hadara.slice.report.v1',
       'hadara.smokeEvidenceSummary.v1',
       'hadara.stateProjection.v1',
+      'hadara.store.apply_edit.v1',
       'hadara.store.development.v1',
+      'hadara.store.document.v1',
+      'hadara.store.edit.request.v1',
+      'hadara.store.edit.v1',
+      'hadara.store.export.v1',
       'hadara.store.import_legacy.v1',
       'hadara.store.inspect.v1',
+      'hadara.store.read.v1',
+      'hadara.store.render.v1',
       'hadara.store.request.v1',
       'hadara.task.audit_close.v1',
       'hadara.task.close.v1',
@@ -110,6 +119,7 @@ describe('schema fixtures', () => {
       'hadara.taskContext.v1',
       'hadara.taskSelection.status.v2',
       'hadara.tools.list.v1',
+      'hadara.tui.store.snapshot.v1',
       'hadara.validation.run.v1',
       'hadara.validation.run.v2',
       'hadara.write.preflight.v1'
@@ -120,13 +130,16 @@ describe('schema fixtures', () => {
       expect(fs.existsSync(schemaPath), `${entry.path} should exist`).toBe(true);
       const schema = readJson<Record<string, any>>(schemaPath);
       expect(schema.$schema).toBe('https://json-schema.org/draft/2020-12/schema');
-      expect(schema.$id).toBe(entry.id);
+      expect(schema.$id).toBe(entry.uri ?? entry.id);
       expect(schema['x-hadara-schema-id']).toBe(entry.id);
       expect(schema.properties?.schemaVersion?.const).toBe(entry.id);
       expect(schema.required).toContain('schemaVersion');
       if (schema.properties?.command?.const) {
         expect(schema.required).toContain('command');
-        expect(schema.required).toContain('issues');
+        if (entry.id === 'hadara.tui.store.snapshot.v1') {
+          expect(schema.required).toContain('readModel');
+          expect(schema.properties.readModel.$ref).toBe('urn:hadara:schema:store.read.v1');
+        } else expect(schema.required).toContain('issues');
       }
       expect(entry.status).toBe('fixture');
       expect(entry.owner).toMatch(/^[a-z-]+\/[a-z-]+/);

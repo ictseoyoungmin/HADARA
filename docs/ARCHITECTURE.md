@@ -35,6 +35,12 @@ validation intents/results, and atomic final revisions/close proofs.
 owns its evidence. The explicit `store create/write/read/validate` commands work
 without capsule Markdown. They do not change the default backend.
 
+S4 connects explicit development-store reads in CLI, MCP, and TUI to one
+transactionally coherent snapshot. Deterministic document views and private edit
+drafts remain projections; only explicit apply imports authored fields through
+the S3 mutation owner. [T-0804](../tasks/T-0804-implement-shared-sqlite-reads-and-revision-guarded-documents/TASK.md)
+owns its implementation and evidence.
+
 Implemented:
 
 - CLI seed
@@ -163,6 +169,34 @@ are domain-read-only and may use SQLite coordination sidecars; sealed S2 reads
 retain their zero-filesystem-write contract. Neither reader initializes a missing
 store or upgrades it. The development namespace has its own private Git-ignore
 policy, and create rejects a target that remains tracked in the Git index.
+
+### S4 Shared Reads and Documents
+
+`storage/sqlite-operational-reader.readView` reads Board metadata, counts, and
+selected capsule content/evidence/proof in one SQLite read transaction. The
+shared `services/operational-read-model` owns public field allowlists, redaction,
+logical capsule references and snapshot identity. Existing S3 `store.read`
+retains its envelope while consuming this same owner. Explicit DB MCP uses
+versioned `hadara.store.read` and `hadara.store.render` tools; its profile omits
+legacy path-based tools and rejects evidence attachment. The DB TUI bypasses
+legacy task readers and caches and supports Board and document navigation.
+
+`services/operational-render` is a pure renderer for TASK, HANDOFF, EVIDENCE and
+Board views. Output contains template/schema/visibility/snapshot provenance and
+no render-time clock or local DB path. Snapshot identity includes relevant evidence
+and proof applicability; a revision number alone does not freeze later evidence
+or changes to the source being checked. Unrelated task writes do not alter a
+selected capsule view. Public views are inspection material, not recovery bundles.
+
+Explicit exports are completed in a temporary file and published without
+overwriting any different target. Identical bytes can be reused; post-publication
+errors retain the completed output metadata. Private edit drafts preserve exact
+authored text with stable section/item identities, immutable base metadata,
+readable narrative Markdown and typed JSON sections. Unknown sections fail
+explicitly. Apply verifies immutable historical base content before using the
+normal expected-revision/idempotency writer, so a successful replay works even
+after the capsule advanced. Neither a conflict nor a successful apply rewrites
+the submitted draft. Lifecycle completion, evidence and proof remain noneditable.
 
 ### Accepted Default DB Target — Not Active
 

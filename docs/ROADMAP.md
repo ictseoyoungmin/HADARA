@@ -29,6 +29,11 @@ S0 fixes the current baseline and storage decision. S1 separates typed task sema
 
 After the importer, S3 implements transactional writes and close, S4 provides shared reads and on-demand document editing/output, and S5 provides backup, restore, exchange bundles, worktree attachment, and CI proof input. These tracks may overlap where their contracts are stable. A database writer alone is not a usable replacement for the current product.
 
+S3/S4 development surfaces are explicit selections and do not enable the default
+DB backend. S4 document export is a public inspection view; private edit drafts
+and revision-guarded imports are authoring tools. None of these outputs substitutes
+for S5's consistent backup, object closure, complete exchange or restore contract.
+
 ### Cut over only after recovery and exchange work
 
 S6 makes migration explicit, selects one writer authority, checks old-writer compatibility, and performs any separately selected Git cleanup. S7 validates actual work in external projects and supported operating environments before a release candidate is promoted. The exact deliverables and gates are in [Development Slices](DEVELOPMENT_SLICES.md).

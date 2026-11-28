@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hadara:schema:tui.store.snapshot.v1",
+  "x-hadara-schema-id": "hadara.tui.store.snapshot.v1",
+  "title": "HADARA Read-only Development Store TUI Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "command",
+    "ok",
+    "authority",
+    "domainWrites",
+    "readEffects",
+    "view",
+    "text",
+    "readModel",
+    "maxScroll",
+    "scroll"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.tui.store.snapshot.v1"
+    },
+    "command": {
+      "const": "tui.snapshot"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "authority": {
+      "const": "development-only"
+    },
+    "domainWrites": {
+      "const": false
+    },
+    "readEffects": {
+      "enum": [
+        "none",
+        "sqlite-wal-coordination"
+      ]
+    },
+    "view": {
+      "enum": [
+        "TASK",
+        "HANDOFF",
+        "EVIDENCE",
+        "BOARD"
+      ]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000000
+    },
+    "readModel": {
+      "$ref": "urn:hadara:schema:store.read.v1"
+    },
+    "maxScroll": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "scroll": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "readModel": {
+          "properties": {
+            "ok": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "readModel": {
+          "properties": {
+            "ok": {
+              "const": false
+            }
+          }
+        }
+      }
+    }
+  ]
+}

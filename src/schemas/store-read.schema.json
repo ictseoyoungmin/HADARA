@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hadara:schema:store.read.v1",
+  "x-hadara-schema-id": "hadara.store.read.v1",
+  "title": "HADARA Coherent Development Store Read",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "command",
+    "ok",
+    "authority",
+    "activationChanged",
+    "restoreQualified",
+    "domainWrites",
+    "readEffects",
+    "dbPath",
+    "issues",
+    "visibility",
+    "references"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.store.read.v1"
+    },
+    "command": {
+      "const": "store.read"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "authority": {
+      "const": "development-only"
+    },
+    "activationChanged": {
+      "const": false
+    },
+    "restoreQualified": {
+      "const": false
+    },
+    "domainWrites": {
+      "const": false
+    },
+    "readEffects": {
+      "enum": [
+        "none",
+        "sqlite-wal-coordination"
+      ]
+    },
+    "dbPath": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "store": {
+      "$ref": "hadara.store.development.v1#/$defs/identity"
+    },
+    "issues": {
+      "$ref": "hadara.store.development.v1#/properties/issues"
+    },
+    "visibility": {
+      "const": "public"
+    },
+    "inspection": {
+      "$ref": "hadara.store.development.v1#/$defs/inspection"
+    },
+    "snapshot": {
+      "$ref": "hadara.store.development.v1#/$defs/snapshot"
+    },
+    "snapshotDigest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "references": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "$ref": "urn:hadara:schema:store.read.v1#/$defs/reference"
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "store",
+        "inspection",
+        "snapshotDigest"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "readEffects": {
+          "const": "sqlite-wal-coordination"
+        }
+      }
+    },
+    {
+      "properties": {
+        "ok": {
+          "const": false
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "taskId",
+        "alias",
+        "revision",
+        "reference"
+      ],
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "alias": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "^capsule:[^\\x00-\\x1f\\x7f]+@[1-9][0-9]*$"
+        }
+      }
+    }
+  }
+}

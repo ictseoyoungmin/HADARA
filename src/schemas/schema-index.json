@@ -623,6 +623,78 @@
       "status": "fixture",
       "owner": "tools/dev-surface/release-artifact",
       "notes": "Documents generated release artifact manifest files for tarball hash and package file lists without publish or GitHub Release mutation."
+    },
+    {
+      "id": "hadara.store.read.v1",
+      "uri": "urn:hadara:schema:store.read.v1",
+      "path": "src/schemas/store-read.schema.json",
+      "status": "fixture",
+      "owner": "services/operational-read-model",
+      "notes": "HADARA Coherent Development Store Read. Explicit development authority; shared bundled schemas preserve nested ownership and privacy contracts."
+    },
+    {
+      "id": "hadara.store.document.v1",
+      "uri": "urn:hadara:schema:store.document.v1",
+      "path": "src/schemas/store-document.schema.json",
+      "status": "fixture",
+      "owner": "services/operational-documents",
+      "notes": "HADARA Deterministic Public Markdown Document. Explicit development authority; shared bundled schemas preserve nested ownership and privacy contracts."
+    },
+    {
+      "id": "hadara.store.render.v1",
+      "uri": "urn:hadara:schema:store.render.v1",
+      "path": "src/schemas/store-render.schema.json",
+      "status": "fixture",
+      "owner": "services/operational-documents",
+      "notes": "HADARA On-demand Document Render Report. Explicit development authority; shared bundled schemas preserve nested ownership and privacy contracts."
+    },
+    {
+      "id": "hadara.store.export.v1",
+      "uri": "urn:hadara:schema:store.export.v1",
+      "path": "src/schemas/store-export.schema.json",
+      "status": "fixture",
+      "owner": "services/operational-documents",
+      "notes": "HADARA Explicit Document Export Report. Explicit development authority; shared bundled schemas preserve nested ownership and privacy contracts."
+    },
+    {
+      "id": "hadara.store.edit.v1",
+      "uri": "urn:hadara:schema:store.edit.v1",
+      "path": "src/schemas/store-edit.schema.json",
+      "status": "fixture",
+      "owner": "services/operational-documents",
+      "notes": "HADARA Revision-bound Editable Document Report. Explicit development authority; shared bundled schemas preserve nested ownership and privacy contracts."
+    },
+    {
+      "id": "hadara.store.apply_edit.v1",
+      "uri": "urn:hadara:schema:store.apply_edit.v1",
+      "path": "src/schemas/store-apply-edit.schema.json",
+      "status": "fixture",
+      "owner": "services/operational-documents",
+      "notes": "HADARA Revision-guarded Edit Apply Report. Explicit development authority; shared bundled schemas preserve nested ownership and privacy contracts."
+    },
+    {
+      "id": "hadara.store.edit.request.v1",
+      "uri": "urn:hadara:schema:store.edit.request.v1",
+      "path": "src/schemas/store-edit-request.schema.json",
+      "status": "fixture",
+      "owner": "services/operational-documents",
+      "notes": "HADARA Explicit Edit Apply Request. Explicit development authority; shared bundled schemas preserve nested ownership and privacy contracts."
+    },
+    {
+      "id": "hadara.capsule.edit.v1",
+      "uri": "urn:hadara:schema:capsule.edit.v1",
+      "path": "src/schemas/capsule-edit.schema.json",
+      "status": "fixture",
+      "owner": "services/operational-edit",
+      "notes": "HADARA Decoded Authored Capsule Edit. Explicit development authority; shared bundled schemas preserve nested ownership and privacy contracts."
+    },
+    {
+      "id": "hadara.tui.store.snapshot.v1",
+      "uri": "urn:hadara:schema:tui.store.snapshot.v1",
+      "path": "src/schemas/tui-store-snapshot.schema.json",
+      "status": "fixture",
+      "owner": "tui/operational",
+      "notes": "HADARA Read-only Development Store TUI Snapshot. Explicit development authority; shared bundled schemas preserve nested ownership and privacy contracts."
     }
   ]
 }
