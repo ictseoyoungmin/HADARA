@@ -187,6 +187,11 @@ describe('Init v1 core model', () => {
         readPolicy: 'on-target',
         appliesTo: []
       }]
+    })).toThrow(/\$\.documents\[0\]\.appliesTo: must contain at least 1 item/);
+    const { appliesTo: _appliesTo, ...withoutTargets } = base.documents[0];
+    expect(() => assertInitDocuments({
+      ...base,
+      documents: [{ ...withoutTargets, id: 'targeted', readPolicy: 'on-target' }]
     })).toThrow(/requires appliesTo/);
     expect(() => assertInitDocuments({
       schemaVersion: 'hadara.documents.v1',

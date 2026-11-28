@@ -30,6 +30,8 @@ export interface ValidationAttemptMetadata {
 }
 
 export const VALIDATION_SOURCE_POLICY = 'hadara.validation.git-inputs.v1' as const;
+export const VALIDATION_OPERATIONAL_SOURCE_POLICY = 'hadara.validation.git-inputs.v2' as const;
+export type ValidationSourcePolicy = typeof VALIDATION_SOURCE_POLICY | typeof VALIDATION_OPERATIONAL_SOURCE_POLICY;
 
 /** Scope is deliberately narrower than every input a non-hermetic command can read. */
 export interface ValidationSourceScope {
@@ -43,10 +45,31 @@ export interface ValidationSourceScope {
   excludedPaths: string[];
 }
 
+/** A policy version fixes its complete input boundary; callers cannot supply exclusions. */
+export function validationSourceScopeForPolicy(policy: ValidationSourcePolicy): ValidationSourceScope {
+  if (policy !== VALIDATION_SOURCE_POLICY && policy !== VALIDATION_OPERATIONAL_SOURCE_POLICY) {
+    throw new Error('Unsupported validation source policy.');
+  }
+  return {
+    trackedFiles: true,
+    nonIgnoredUntrackedFiles: true,
+    ignoredFiles: 'excluded',
+    gitMetadata: 'excluded',
+    symlinksAndSubmodules: 'unsupported',
+    fileMode: 'executable-bit',
+    excludedPrefixes: [
+      'tasks/', '.hadara/local/',
+      ...(policy === VALIDATION_OPERATIONAL_SOURCE_POLICY
+        ? ['.hadara/store/', '.hadara/objects/', '.hadara/backups/', '.hadara/exports/'] : [])
+    ],
+    excludedPaths: ['docs/TASK_BOARD.md', 'docs/DEVELOPMENT_SLICES.md', 'docs/VALIDATION_HISTORY.md', 'docs/RELEASE_READINESS.md']
+  };
+}
+
 export type ValidationSubjectSnapshot = {
   state: 'available';
   kind: 'git-worktree-input-manifest';
-  policy: typeof VALIDATION_SOURCE_POLICY;
+  policy: ValidationSourcePolicy;
   /** Hash of sorted existing path, content hash and executable-bit entries, independent of staging. */
   manifestHash: string;
   fileCount: number;
@@ -55,7 +78,7 @@ export type ValidationSubjectSnapshot = {
   scope: ValidationSourceScope;
 } | {
   state: 'unavailable';
-  policy: typeof VALIDATION_SOURCE_POLICY;
+  policy: ValidationSourcePolicy;
   reason: 'git-unavailable' | 'project-root-is-not-git-root' | 'manifest-limit' | 'unsupported-file-type' | 'source-unreadable' | 'source-changed-during-capture';
 };
 
@@ -100,26 +123,28 @@ export function isValidationAttemptMetadata(value: unknown): value is Validation
     || !['none', 'assertion', 'timeout', 'environment-setup'].includes(String(execution.failureClass))) return false;
   const subject = value.subject;
   if (!isObject(subject) || !onlyKeys(subject, ['state', 'before', 'after']) || !['stable', 'unstable', 'unavailable'].includes(String(subject.state))
-    || !isValidationSubjectSnapshot(subject.before) || !isValidationSubjectSnapshot(subject.after)) return false;
+    || !isValidationSubjectSnapshot(subject.before) || !isValidationSubjectSnapshot(subject.after)
+    || subject.before.policy !== subject.after.policy) return false;
   if (subject.state === 'stable') {
     return subject.before.state === 'available' && subject.after.state === 'available' && subject.before.manifestHash === subject.after.manifestHash;
   }
   return true;
 }
 
-function isValidationSubjectSnapshot(value: unknown): value is ValidationSubjectSnapshot {
-  if (!isObject(value) || value.policy !== VALIDATION_SOURCE_POLICY) return false;
+export function isValidationSubjectSnapshot(value: unknown): value is ValidationSubjectSnapshot {
+  if (!isObject(value) || (value.policy !== VALIDATION_SOURCE_POLICY && value.policy !== VALIDATION_OPERATIONAL_SOURCE_POLICY)) return false;
   if (value.state === 'unavailable') return onlyKeys(value, ['state', 'policy', 'reason']) && ['git-unavailable', 'project-root-is-not-git-root', 'manifest-limit', 'unsupported-file-type', 'source-unreadable', 'source-changed-during-capture'].includes(String(value.reason));
   if (!onlyKeys(value, ['state', 'kind', 'policy', 'manifestHash', 'fileCount', 'headCommit', 'scope'])
     || value.state !== 'available' || value.kind !== 'git-worktree-input-manifest' || !isHash(value.manifestHash)
     || !Number.isInteger(value.fileCount) || Number(value.fileCount) < 0
     || !(value.headCommit === null || (typeof value.headCommit === 'string' && /^[a-f0-9]{40,64}$/.test(value.headCommit)))) return false;
   const scope = value.scope;
+  const expectedScope = validationSourceScopeForPolicy(value.policy);
   return isObject(scope) && onlyKeys(scope, ['trackedFiles', 'nonIgnoredUntrackedFiles', 'ignoredFiles', 'gitMetadata', 'symlinksAndSubmodules', 'fileMode', 'excludedPrefixes', 'excludedPaths'])
     && scope.trackedFiles === true && scope.nonIgnoredUntrackedFiles === true && scope.ignoredFiles === 'excluded'
     && scope.gitMetadata === 'excluded' && scope.symlinksAndSubmodules === 'unsupported' && scope.fileMode === 'executable-bit'
-    && Array.isArray(scope.excludedPrefixes) && scope.excludedPrefixes.every((item) => typeof item === 'string')
-    && Array.isArray(scope.excludedPaths) && scope.excludedPaths.every((item) => typeof item === 'string');
+    && Array.isArray(scope.excludedPrefixes) && JSON.stringify(scope.excludedPrefixes) === JSON.stringify(expectedScope.excludedPrefixes)
+    && Array.isArray(scope.excludedPaths) && JSON.stringify(scope.excludedPaths) === JSON.stringify(expectedScope.excludedPaths);
 }
 
 function onlyKeys(value: Record<string, unknown>, keys: string[]): boolean {

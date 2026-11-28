@@ -325,7 +325,10 @@ export function createInitV1UpgradeFiles(
 
 export function assertInitProjectConfig(value: unknown): asserts value is InitProjectConfigV1 {
   const schemaResult = validateSchema('hadara.project.v1', value);
-  if (!schemaResult.ok) fail('INIT_PROJECT_CONFIG_INVALID', schemaResult.issues[0]?.message ?? 'schema validation failed');
+  if (!schemaResult.ok) {
+    const issue = schemaResult.issues[0];
+    fail('INIT_PROJECT_CONFIG_INVALID', issue ? `${issue.path}: ${issue.message}` : 'schema validation failed');
+  }
   const object = asObject(value);
   assertExactKeys(object, ['schemaVersion', 'projectId', 'lifecycleVersion', 'presetOrigin', 'features', 'documentPacks'], 'project config');
   if (typeof object.projectId !== 'string' || object.projectId.trim().length === 0 || object.projectId !== object.projectId.trim()) {
@@ -353,7 +356,10 @@ export function assertInitProjectConfig(value: unknown): asserts value is InitPr
 
 export function assertInitDocuments(value: unknown): asserts value is InitDocumentsV1 {
   const schemaResult = validateSchema('hadara.documents.v1', value);
-  if (!schemaResult.ok) fail('INIT_DOCUMENT_REGISTRY_INVALID', schemaResult.issues[0]?.message ?? 'schema validation failed');
+  if (!schemaResult.ok) {
+    const issue = schemaResult.issues[0];
+    fail('INIT_DOCUMENT_REGISTRY_INVALID', issue ? `${issue.path}: ${issue.message}` : 'schema validation failed');
+  }
   const object = asObject(value);
   assertExactKeys(object, ['schemaVersion', 'documents'], 'documents registry', 'INIT_DOCUMENT_REGISTRY_INVALID');
   if (!Array.isArray(object.documents)) fail('INIT_DOCUMENT_REGISTRY_INVALID', 'documents must be an array.');

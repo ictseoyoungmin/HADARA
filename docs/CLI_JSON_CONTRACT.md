@@ -62,6 +62,81 @@ These commands are experimental advanced CLI capabilities. They do not add MCP
 mutation permission or general DB editing. Unknown/duplicate/contradictory CLI
 options fail before mutation; early parse failures use `hadara.cli.error.v1`.
 
+### S3 Development Store Reports and Requests
+
+The source build exposes four explicit advanced commands. They return
+`hadara.store.development.v1`, `authority:development-only`,
+`activationChanged:false`, and `restoreQualified:false`.
+
+| Command | Operation and success meaning |
+|---|---|
+| `store create --project-id <id> --db .hadara/store/development/<name>.sqlite3` | Create a new private schema-2 store and return its identity. Existing targets are never replaced. |
+| `store write --db <development-db> --request-file <relative.json>` | Apply one typed request and return the committed receipt, or the original receipt on an identical replay. |
+| `store read --project-id <id> --db <development-db> [--task <alias-or-id>] [--limit <1-100>]` | Read bounded task metadata or a selected typed capsule; no domain mutation or missing-DB initialization. |
+| `store validate --db <development-db> --request-file <relative.json> [--timeout-ms <ms>] -- <command...>` | Persist an execution intent, run the explicit command outside the transaction, then record its observed result. `ok` means a passing result was recorded or replayed. |
+
+Use `--json` before the child-command separator. Arguments after `--`, including
+`--project`, `--json`, and `--help`, belong only to the child. Leading HADARA global
+options remain before this boundary after normalization.
+
+Request files use `hadara.store.request.v1` with exactly `schemaVersion`,
+`context`, and `command`. The context contains `projectId`, `storeId`,
+`storeGeneration`, `actorId`, `workspaceId`, `operationId`, `requestKey`, and an
+optional `runId`. Store identity and generation come from the created store's
+response. Actor/workspace labels record provenance; they do not authenticate an
+actor or grant a lease. A present `.hadara/project.json` must be valid and match
+the selected project. Request files must be bounded UTF-8 JSON inside the project
+without symlink traversal. Put operational request files under `.hadara/local/`
+so changing them does not change the source being validated.
+
+Creation installs an owned exclusion file inside the development-store directory
+before publishing private data, including when the project has no root Git ignore
+file. It preserves an existing conflicting ignore policy and fails visibly rather
+than overwriting it. This directory and its DBs remain durable state, not cache.
+
+| Typed command | Command-owned preconditions |
+|---|---|
+| `capsule.create` | Native typed `content`, optional unique alias; the store assigns permanent identity and initial revision. |
+| `capsule.update` | `taskId`, `expectedRevision`, complete authored `content`; cannot assign lifecycle or proof fields. |
+| `capsule.handoff` | `taskId`, `expectedRevision`, typed `items`; every item is validated. |
+| `capsule.transition` | `taskId`, `expectedRevision`, `Draft`, `In Progress`, or `Blocked` status and a reason. |
+| `capsule.reopen` | `taskId`, `expectedRevision`, and a reason; preserves the earlier proof as history. |
+| `evidence.append` | `taskId` and an asserted evidence input; arbitrary executed metadata is rejected. |
+| `capsule.close` | `taskId`, `expectedRevision`; the service captures the source and the store builds the proof. |
+| `validation.interrupt` | `taskId`, `attemptId`, and an explicit reason; an unfinished attempt is never silently treated as successful. |
+| `validation.begin` | Only through `store validate`: `taskId`, `expectedRevision`, and declared `checkId`. The actual argv hash, timeout, and source policy bind the request. |
+
+The [request schema](../src/schemas/store-request.schema.json) defines the native
+content and command shapes. Native content stores authored narrative plus typed
+acceptance, checks, risks, decisions, and handoff; it has no independently editable
+Markdown copy of those tables. Assigning acceptance `Met` remains an explicit
+authoring decision with actual evidence references.
+
+`domainWrites` describes committed domain changes in this invocation. Identical
+replays return `replayed:true` and `domainWrites:false`; a failed post-commit or
+post-publication cleanup retains the committed receipt or identity. Inspect those
+facts even when `ok:false`. Live reads report
+`readEffects:sqlite-wal-coordination`: SQLite may manage WAL coordination files,
+while the main database and capsule state remain read-only. This is distinct from
+S2 sealed inspection's zero-filesystem-write guarantee.
+
+A validation response includes the intent `receipt`, the `resultReceipt` when a
+result is durable, and explicit attempt state. Repeating a completed request does
+not execute the process again and returns the recorded outcome. A pending or
+interrupted request remains visible and never automatically reruns; use a new
+request for a deliberate new execution. A result observed but not recorded is
+reported as `result-unrecorded`. No receipt guarantees exactly-once external
+execution or sandboxed child effects.
+
+The public projection omits private evidence records and private artifact
+references, and redacts bounded command/output/error previews. Small UTF-8
+attachments are stored as verified inline objects with per-reference visibility;
+external/binary/oversized objects are rejected in S3. A private reference is not
+made public by a second public reference to identical bytes. Source policy v2
+excludes the declared store/object/backup/export paths and preserves v1 semantics
+for historical and ordinary legacy observations. Native close separates its
+recorded verdict from current source applicability and object availability.
+
 ### Existing Command Reports
 
 If a command can safely construct its normal report, it should return that command's JSON schema even when `ok` is `false`.

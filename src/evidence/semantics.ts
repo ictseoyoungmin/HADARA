@@ -6,6 +6,7 @@ import {
   NormalizedEvidenceRecord
 } from './normalizer';
 import type { AcceptanceRow } from '../task/acceptance';
+import { canResolveEvidence, resolveTypedNegativeEvidence, type EvidencePolicyRecord, type EvidenceRiskDisposition } from './domain-policy';
 
 export type EvidenceStrength =
   | 'substantive-positive'
@@ -85,7 +86,7 @@ const STRENGTHS: EvidenceStrength[] = [
   'not-applicable'
 ];
 
-export function classifyEvidenceStrength(record: NormalizedEvidenceRecord): EvidenceStrength {
+export function classifyEvidenceStrength(record: Pick<NormalizedEvidenceRecord, 'outcome' | 'category'>): EvidenceStrength {
   if (record.outcome === 'failed') return 'substantive-negative';
   if (record.outcome === 'blocked') return 'blocked';
   if (record.outcome === 'not-applicable') return 'not-applicable';
@@ -166,28 +167,7 @@ export function resolveNegativeEvidence(
   laterRecords: NormalizedEvidenceRecord[],
   taskDocs: AnalyzeTaskEvidenceSemanticsInput['taskDocs'] = {}
 ): EvidenceResolution {
-  const exactResolver = laterRecords.find((candidate) => hasExactResolutionMarker(candidate, record.id));
-  if (exactResolver) return { resolved: true, reference: exactResolver.id };
-  if (record.outcome === 'failed') {
-    const legacyResolver = laterRecords.find(
-      (candidate) =>
-        candidate.persistedSchemaVersion === 'hadara.evidence.v1' &&
-        candidate.outcome === 'passed' &&
-        candidate.category === record.category
-    );
-    if (usesLegacySameCategoryFallback(record, laterRecords)) {
-      return { resolved: true, reference: legacyResolver?.id };
-    }
-    if (hasStructuredRiskDisposition(record, taskDocs, ['mitigated', 'resolved', 'accepted risk'])) {
-      return { resolved: true, reference: 'TASK.md#Risks / Follow-ups' };
-    }
-  }
-  if (record.outcome === 'blocked') {
-    if (hasStructuredRiskDisposition(record, taskDocs, ['deferred', 'accepted risk', 'out of scope', 'not applicable', 'blocked'])) {
-      return { resolved: true, reference: 'TASK.md#Risks / Follow-ups' };
-    }
-  }
-  return { resolved: false };
+  return resolveTypedNegativeEvidence(record, laterRecords, parseRiskDispositions(taskDocs?.risks ?? ''));
 }
 
 export function analyzeTaskEvidenceSemantics(input: AnalyzeTaskEvidenceSemanticsInput): {
@@ -279,6 +259,14 @@ export function analyzeAcceptanceEvidenceSemantics(
   records: NormalizedEvidenceRecord[],
   taskDir: string
 ): EvidenceSemanticIssue[] {
+  return analyzeTypedAcceptanceEvidenceSemantics(rows, records).map((issue) => ({ ...issue, path: `${taskDir}/TASK.md` }));
+}
+
+/** Shared typed acceptance/evidence gate; the file adapter adds its own diagnostic paths. */
+export function analyzeTypedAcceptanceEvidenceSemantics(
+  rows: AcceptanceRow[],
+  records: EvidencePolicyRecord[]
+): EvidenceSemanticIssue[] {
   const issues: EvidenceSemanticIssue[] = [];
   const recordsById = new Map(records.map((record, index) => [record.id, { record, index }]));
 
@@ -288,7 +276,6 @@ export function analyzeAcceptanceEvidenceSemantics(
         severity: 'error',
         code: 'ACCEPTANCE_MET_WITHOUT_EVIDENCE',
         message: `${row.id} is marked Met but cites no durable evidence record.`,
-        path: `${taskDir}/TASK.md`,
         expected: 'at least one ev:T-XXXX:<id> reference',
         actual: 'no evidence reference'
       });
@@ -303,7 +290,6 @@ export function analyzeAcceptanceEvidenceSemantics(
         code: 'ACCEPTANCE_EVIDENCE_NOT_FOUND',
         message: `${row.id} cites evidence that is not present in evidence.jsonl.`,
         evidenceId: missing[0],
-        path: `${taskDir}/TASK.md`,
         expected: 'every cited evidence id to exist',
         actual: missing.join(', ')
       });
@@ -316,7 +302,6 @@ export function analyzeAcceptanceEvidenceSemantics(
         code: 'ACCEPTANCE_EVIDENCE_OUTCOME_INVALID',
         message: `${row.id} is marked Met but none of its cited evidence has a successful outcome.`,
         evidenceId: present[0]?.record.id,
-        path: `${taskDir}/TASK.md`,
         expected: 'passed, recorded, or not-applicable cited evidence',
         actual: present.length > 0 ? present.map(({ record }) => record.outcome).join(', ') : 'no cited evidence found'
       });
@@ -324,13 +309,12 @@ export function analyzeAcceptanceEvidenceSemantics(
 
     for (const { record, index } of present) {
       if (!['failed', 'blocked'].includes(record.outcome)) continue;
-      if (records.slice(index + 1).some((candidate) => hasExactResolutionMarker(candidate, record.id))) continue;
+      if (records.slice(index + 1).some((candidate) => canResolveEvidence(record, candidate))) continue;
       issues.push({
         severity: 'error',
         code: 'ACCEPTANCE_EVIDENCE_UNRESOLVED_NEGATIVE',
         message: `${row.id} directly cites unresolved ${record.outcome} evidence while marked Met.`,
         evidenceId: record.id,
-        path: `${taskDir}/TASK.md`,
         expected: `a later passed or recorded evidence record tagged resolves:${record.id} or supersedes:${record.id}`,
         actual: `${record.outcome} evidence has no exact resolution marker`
       });
@@ -365,41 +349,21 @@ function isRecordOnlyCategory(category: EvidenceCategory): boolean {
   return (RECORD_ONLY_EVIDENCE_CATEGORIES as readonly string[]).includes(category);
 }
 
-function hasExactResolutionMarker(record: NormalizedEvidenceRecord, evidenceId: string): boolean {
-  if (record.outcome !== 'passed' && record.outcome !== 'recorded') return false;
-  return record.tags.includes(`supersedes:${evidenceId}`) || record.tags.includes(`resolves:${evidenceId}`);
-}
-
-function usesLegacySameCategoryFallback(record: NormalizedEvidenceRecord, laterRecords: NormalizedEvidenceRecord[]): boolean {
-  if (record.persistedSchemaVersion !== 'hadara.evidence.v1') return false;
-  return laterRecords.some(
-    (candidate) =>
-      candidate.persistedSchemaVersion === 'hadara.evidence.v1' &&
-      candidate.outcome === 'passed' &&
-      candidate.category === record.category
-  );
-}
-
-function hasStructuredRiskDisposition(
-  record: NormalizedEvidenceRecord,
-  taskDocs: AnalyzeTaskEvidenceSemanticsInput['taskDocs'],
-  allowedStates: string[]
-): boolean {
-  const risks = taskDocs?.risks ?? '';
+function parseRiskDispositions(risks: string): EvidenceRiskDisposition[] {
   const lines = risks.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.startsWith('|'));
   const headerLine = lines.find((line) => /\bID\b/i.test(line) && /\bState\b/i.test(line) && /\bLink\b/i.test(line));
-  if (!headerLine) return false;
+  if (!headerLine) return [];
   const headers = splitMarkdownTableCells(headerLine).map((cell) => cell.toLowerCase());
   const stateIndex = headers.indexOf('state');
   const linkIndex = headers.indexOf('link');
-  if (stateIndex < 0 || linkIndex < 0) return false;
-  return lines.some((line) => {
-    if (line === headerLine || /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?$/.test(line)) return false;
+  if (stateIndex < 0 || linkIndex < 0) return [];
+  return lines.flatMap((line) => {
+    if (line === headerLine || /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?$/.test(line)) return [];
     const cells = splitMarkdownTableCells(line);
-    if (cells.length <= Math.max(stateIndex, linkIndex)) return false;
+    if (cells.length <= Math.max(stateIndex, linkIndex)) return [];
     const state = cells[stateIndex].replace(/`/g, '').trim().toLowerCase();
     const links = cells[linkIndex].split(',').map((link) => link.replace(/`/g, '').trim());
-    return allowedStates.includes(state) && links.includes(record.id);
+    return [{ state, evidenceRefs: links }];
   });
 }
 

@@ -4,38 +4,25 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   VALIDATION_SOURCE_POLICY,
+  validationSourceScopeForPolicy,
   type ValidationSourceBinding,
+  type ValidationSourcePolicy,
   type ValidationSourceScope,
   type ValidationSubjectSnapshot
 } from '../evidence/validation-attempt';
 
 const MAX_FILES = 100_000;
 const MAX_TOTAL_BYTES = 256 * 1024 * 1024;
-const EXCLUDED_PREFIXES = ['tasks/', '.hadara/local/'];
-const EXCLUDED_PATHS = [
-  'docs/TASK_BOARD.md',
-  'docs/DEVELOPMENT_SLICES.md',
-  'docs/VALIDATION_HISTORY.md',
-  'docs/RELEASE_READINESS.md'
-];
-
-export function validationSourceScope(): ValidationSourceScope {
-  return {
-    trackedFiles: true,
-    nonIgnoredUntrackedFiles: true,
-    ignoredFiles: 'excluded',
-    gitMetadata: 'excluded',
-    symlinksAndSubmodules: 'unsupported',
-    fileMode: 'executable-bit',
-    excludedPrefixes: [...EXCLUDED_PREFIXES],
-    excludedPaths: [...EXCLUDED_PATHS]
-  };
+export function validationSourceScope(policy: ValidationSourcePolicy = VALIDATION_SOURCE_POLICY): ValidationSourceScope {
+  return validationSourceScopeForPolicy(policy);
 }
 
 /** Capture actual worktree bytes, never the index's potentially stale blob contents. */
-export function captureValidationSubject(projectRoot: string): ValidationSubjectSnapshot {
+export function captureValidationSubject(projectRoot: string, options: { policy?: ValidationSourcePolicy } = {}): ValidationSubjectSnapshot {
+  const policy = options.policy ?? VALIDATION_SOURCE_POLICY;
+  const scope = validationSourceScope(policy);
   const unavailable = (reason: Extract<ValidationSubjectSnapshot, { state: 'unavailable' }>['reason']): ValidationSubjectSnapshot => ({
-    state: 'unavailable', policy: VALIDATION_SOURCE_POLICY, reason
+    state: 'unavailable', policy, reason
   });
   const git = (args: string[]) => spawnSync('git', ['-C', projectRoot, ...args], {
     encoding: 'utf8', timeout: 5000, maxBuffer: 16 * 1024 * 1024, windowsHide: true
@@ -48,13 +35,13 @@ export function captureValidationSubject(projectRoot: string): ValidationSubject
       const result = git(['ls-files', '--cached', '--others', '--exclude-standard', '-z']);
       if (result.error || result.status !== 0) return null;
       return [...new Set(result.stdout.split('\0').filter(Boolean))]
-        .filter((file) => !EXCLUDED_PREFIXES.some((prefix) => file.startsWith(prefix)) && !EXCLUDED_PATHS.includes(file))
+        .filter((file) => !scope.excludedPrefixes.some((prefix) => file.startsWith(prefix)) && !scope.excludedPaths.includes(file))
         .sort();
     };
     const files = inventory();
     if (!files) return unavailable('git-unavailable');
     if (files.length > MAX_FILES) return unavailable('manifest-limit');
-    const hash = crypto.createHash('sha256').update(`${VALIDATION_SOURCE_POLICY}\0${JSON.stringify(validationSourceScope())}\0`);
+    const hash = crypto.createHash('sha256').update(`${policy}\0${JSON.stringify(scope)}\0`);
     let totalBytes = 0;
     let fileCount = 0;
     const checkedDirectories = new Set<string>();
@@ -96,10 +83,10 @@ export function captureValidationSubject(projectRoot: string): ValidationSubject
     if (!afterFiles || JSON.stringify(files) !== JSON.stringify(afterFiles)) return unavailable('source-changed-during-capture');
     const head = git(['rev-parse', '--verify', 'HEAD']);
     return {
-      state: 'available', kind: 'git-worktree-input-manifest', policy: VALIDATION_SOURCE_POLICY,
+      state: 'available', kind: 'git-worktree-input-manifest', policy,
       manifestHash: `sha256:${hash.digest('hex')}`, fileCount,
       headCommit: head.status === 0 && /^[a-f0-9]{40,64}$/.test(head.stdout.trim()) ? head.stdout.trim() : null,
-      scope: validationSourceScope()
+      scope
     };
   } catch {
     return unavailable('source-unreadable');
@@ -107,6 +94,7 @@ export function captureValidationSubject(projectRoot: string): ValidationSubject
 }
 
 export function bindValidationSubject(before: ValidationSubjectSnapshot, after: ValidationSubjectSnapshot): ValidationSourceBinding {
+  if (before.policy !== after.policy) throw new Error('A validation observation cannot combine different source policies.');
   const changedDuringCapture = [before, after].some((snapshot) => snapshot.state === 'unavailable' && snapshot.reason === 'source-changed-during-capture');
   if (changedDuringCapture) return { state: 'unstable', before, after };
   if (before.state !== 'available' || after.state !== 'available') return { state: 'unavailable', before, after };

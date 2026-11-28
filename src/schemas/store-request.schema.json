@@ -1,0 +1,282 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "context",
+    "command"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.store.request.v1"
+    },
+    "context": {
+      "$ref": "#/$defs/context"
+    },
+    "command": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "content"
+          ],
+          "properties": {
+            "kind": {
+              "const": "capsule.create"
+            },
+            "alias": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "content": {
+              "$ref": "#/$defs/content"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "taskId",
+            "expectedRevision",
+            "content"
+          ],
+          "properties": {
+            "kind": {
+              "const": "capsule.update"
+            },
+            "taskId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "expectedRevision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "content": {
+              "$ref": "#/$defs/content"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "taskId",
+            "expectedRevision",
+            "items"
+          ],
+          "properties": {
+            "kind": {
+              "const": "capsule.handoff"
+            },
+            "taskId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "expectedRevision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "$ref": "#/$defs/handoff"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "taskId",
+            "expectedRevision",
+            "status",
+            "reason"
+          ],
+          "properties": {
+            "kind": {
+              "const": "capsule.transition"
+            },
+            "taskId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "expectedRevision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "status": {
+              "enum": [
+                "Draft",
+                "In Progress",
+                "Blocked"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 65536
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "taskId",
+            "expectedRevision",
+            "reason"
+          ],
+          "properties": {
+            "kind": {
+              "const": "capsule.reopen"
+            },
+            "taskId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "expectedRevision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 65536
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "taskId",
+            "evidence"
+          ],
+          "properties": {
+            "kind": {
+              "const": "evidence.append"
+            },
+            "taskId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "evidence": {
+              "$ref": "#/$defs/assertedEvidence"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "taskId",
+            "expectedRevision"
+          ],
+          "properties": {
+            "kind": {
+              "const": "capsule.close"
+            },
+            "taskId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "expectedRevision": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "taskId",
+            "attemptId",
+            "reason"
+          ],
+          "properties": {
+            "kind": {
+              "const": "validation.interrupt"
+            },
+            "taskId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "attemptId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 65536
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "taskId",
+            "expectedRevision",
+            "checkId"
+          ],
+          "properties": {
+            "kind": {
+              "const": "validation.begin"
+            },
+            "taskId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "expectedRevision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "checkId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hadara.store.request.v1",
+  "x-hadara-schema-id": "hadara.store.request.v1",
+  "title": "HADARA Explicit Development Store Request",
+  "$defs": {
+    "acceptance": {"type": "object","additionalProperties": false,"required": ["id","criterion","origin","required","deferrable","status","rawStatus","evidenceRefs","decisionRefs","riskRefs","followUpRefs"],"properties": {"id": {"type": "string","minLength": 1,"maxLength": 256},"criterion": {"type": "string","maxLength": 65536},"origin": {"enum": ["original","planned","discovered","reviewer-feedback","generated","migration"]},"required": {"type": "boolean"},"deferrable": {"type": "boolean"},"status": {"enum": ["Met","Not Met","In Progress","Pending","TBD","Deferred","Blocked","Partial","Not Applicable","Superseded","Follow-up Created","Accepted Risk","Unknown"]},"rawStatus": {"type": "string","maxLength": 65536},"evidenceRefs": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}},"decisionRefs": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}},"riskRefs": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}},"followUpRefs": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}}}},
+    "check": {"type": "object","additionalProperties": false,"required": ["id","label","required","argvHash","requiredProvenance","evidenceRefs"],"properties": {"id": {"type": "string","minLength": 1,"maxLength": 256},"label": {"type": "string","maxLength": 65536},"required": {"type": "boolean"},"argvHash": {"type": "string","pattern": "^sha256:[a-f0-9]{64}$"},"requiredProvenance": {"enum": ["executed","asserted","either"]},"evidenceRefs": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}}}},
+    "handoff": {"type": "object","additionalProperties": false,"required": ["id","phase","action","disposition","createTaskAllowed","reason","requiredReading","resolutionRefs"],"properties": {"id": {"type": "string","minLength": 1,"maxLength": 256},"phase": {"enum": ["pre-close","post-close"]},"action": {"type": "string","maxLength": 65536},"disposition": {"enum": ["actionable","waiting-for-operator","blocked","terminal","unresolved"]},"createTaskAllowed": {"type": "boolean"},"reason": {"type": "string","maxLength": 65536},"requiredReading": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 65536}},"resolutionRefs": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}}}},
+    "risk": {"type": "object","additionalProperties": false,"required": ["id","summary","status","evidenceRefs","decisionRefs"],"properties": {"id": {"type": "string","minLength": 1,"maxLength": 256},"summary": {"type": "string","maxLength": 65536},"status": {"enum": ["open","mitigated","resolved","accepted-risk","deferred","out-of-scope","not-applicable","blocked"]},"evidenceRefs": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}},"decisionRefs": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}}}},
+    "decision": {"type": "object","additionalProperties": false,"required": ["id","summary"],"properties": {"id": {"type": "string","minLength": 1,"maxLength": 256},"summary": {"type": "string","maxLength": 65536}}},
+    "content": {"type": "object","additionalProperties": false,"required": ["title","goalMarkdown","scopeMarkdown","planMarkdown","notesMarkdown","acceptance","validationChecks","risks","handoff"],"properties": {"title": {"type": "string","maxLength": 65536},"goalMarkdown": {"type": "string","maxLength": 65536},"scopeMarkdown": {"type": "string","maxLength": 65536},"planMarkdown": {"type": "string","maxLength": 65536},"notesMarkdown": {"type": "string","maxLength": 65536},"acceptance": {"type": "array","maxItems": 1000,"items": {"$ref": "#/$defs/acceptance"}},"validationChecks": {"type": "array","maxItems": 1000,"items": {"$ref": "#/$defs/check"}},"risks": {"type": "array","maxItems": 1000,"items": {"$ref": "#/$defs/risk"}},"handoff": {"type": "array","maxItems": 1000,"items": {"$ref": "#/$defs/handoff"}},"decisions": {"type": "array","maxItems": 1000,"items": {"$ref": "#/$defs/decision"}}}},
+    "context": {"type": "object","additionalProperties": false,"required": ["projectId","storeId","storeGeneration","actorId","workspaceId","operationId","requestKey"],"properties": {"projectId": {"type": "string","minLength": 1,"maxLength": 256},"storeId": {"type": "string","minLength": 1,"maxLength": 256},"storeGeneration": {"type": "string","minLength": 1,"maxLength": 256},"actorId": {"type": "string","minLength": 1,"maxLength": 256},"workspaceId": {"type": "string","minLength": 1,"maxLength": 256},"operationId": {"type": "string","minLength": 1,"maxLength": 256},"requestKey": {"type": "string","minLength": 1,"maxLength": 256},"runId": {"type": "string","minLength": 1,"maxLength": 256}}},
+    "attachment": {"type": "object","additionalProperties": false,"required": ["text","visibility","artifactType"],"properties": {"text": {"type": "string","maxLength": 1048576},"visibility": {"enum": ["public","private"]},"artifactType": {"enum": ["test-log","command-log","diff-summary","screenshot","note","unknown"]}}},
+    "assertedEvidence": {"type": "object","additionalProperties": false,"required": ["category","outcome","visibility","summary"],"properties": {"category": {"enum": ["validation","implementation","release","security","policy","operation","decision","handoff","audit","note","observation"]},"outcome": {"enum": ["passed","failed","blocked","unknown","recorded","not-applicable"]},"visibility": {"enum": ["public","private"]},"summary": {"type": "string","maxLength": 65536},"checkId": {"type": "string","minLength": 1,"maxLength": 256},"resolves": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}},"supersedes": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}},"attachments": {"type": "array","maxItems": 32,"items": {"$ref": "#/$defs/attachment"}}}}
+  }
+}

@@ -20,6 +20,12 @@ export interface IntegerOptionBounds {
   max?: number;
 }
 
+/** Tokens after -- belong to the child command, including familiar HADARA flags. */
+export function optionsBeforeSeparator(args: string[]): string[] {
+  const separator = args.indexOf('--');
+  return separator < 0 ? args : args.slice(0, separator);
+}
+
 export function getStringOption(args: string[], name: string, fallback?: string): string | undefined {
   const index = args.indexOf(name);
   if (index < 0) return fallback;

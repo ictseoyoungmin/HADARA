@@ -71,6 +71,15 @@ reference completeness and restore qualification. Inspection uses an explicit
 metadata allowlist and rejects raw/private fields. Existing task read/list schemas
 retain their file-backend path contracts; SQLite does not fabricate those paths.
 
+S3 registers `hadara.store.request.v1` for explicit native commands and
+`hadara.store.development.v1` for create/write/read/validate reports. Context,
+command variants, expected revisions, native content and public projections have
+closed field sets. Runtime domain validators additionally enforce identity,
+reference existence, byte/count bounds, policy/source coherence, provenance and
+transactional preconditions. Generic JSON cannot carry an executed result or a
+preconstructed close proof. Live read effects name SQLite WAL coordination;
+`domainWrites:false` does not promise absence of coordination sidecars.
+
 `hadara.privateEvidence.v2` is a private immutable manifest, not a public report.
 It binds the canonical task/evidence ID to its opaque manifest identity and
 expected artifact bytes. Canonical v2 evidence may retain the internal

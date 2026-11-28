@@ -81,6 +81,18 @@ export function validateHandoffContinuationSemantics(input: {
   return null;
 }
 
+/** Close-time prose checks are shared by typed handoff and legacy table adapters. */
+export function hasExplicitSameTaskCloseInstruction(step: string, taskId: string): boolean {
+  const escapedTaskId = taskId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`\\b(?:hadara\\s+)?task\\s+(?:close|finalize)\\b[^.\\n]{0,120}\\b${escapedTaskId}\\b`, 'i').test(step)
+    || /\b(?:run|review|execute|finish|complete)\b[^.\n]{0,80}\b(?:task\s+close|close\s+(?:dry-run|execute|plan|proof))\b/i.test(step);
+}
+
+export function explicitSeparateCapsuleIntent(step: string): boolean {
+  return /\b(?:separate|separately|future|new|next)\b[^.\n]{0,80}\b(?:capsule|task)\b/i.test(step)
+    || /\bcreate\b[^.\n]{0,80}\b(?:capsule|task|T-\d{4})\b/i.test(step);
+}
+
 const PLACEHOLDER_STEP_PATTERN = /^(tbd|step|)$/i;
 
 // Narrow terminal detection: a no-work sentence must contain both negation and work

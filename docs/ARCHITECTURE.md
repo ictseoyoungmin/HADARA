@@ -29,6 +29,12 @@ identity, explicit unresolved references, and bounded import/inspection commands
 records its implementation and validation. A staging store never selects the
 backend for ordinary task, TUI, or MCP commands.
 
+S3 adds native transactional development stores, shared typed readiness, durable
+validation intents/results, and atomic final revisions/close proofs.
+[T-0803](../tasks/T-0803-implement-transactional-sqlite-capsule-writes-and-close/TASK.md)
+owns its evidence. The explicit `store create/write/read/validate` commands work
+without capsule Markdown. They do not change the default backend.
+
 Implemented:
 
 - CLI seed
@@ -61,6 +67,7 @@ Implemented:
 - Document registry, read maps, managed section patch plans, and protocol consistency diagnostics
 - Markdown-first task routing from Task Board, capsule, and task-local handoff sources
 - Init v1 canonical model, deterministic plan/report contract, and reviewed safe-apply transaction
+- Explicit schema-2 development SQLite stores with revision/state checks, immutable evidence, idempotent operation receipts, and guarded atomic close
 
 Partially implemented:
 
@@ -77,7 +84,7 @@ Not implemented:
 - Tool runtime execution engine
 - Broad write-capable MCP tools
 - Private evidence encryption
-- Operational DB mutations/close, live schema upgrades, backend cutover, and DB-mode exchange/restore commands
+- Live schema upgrades, default DB transport routing/backend cutover, and DB-mode exchange/restore commands
 
 ## Portable/Project Store Boundary
 
@@ -121,8 +128,8 @@ and publishes only a completed sealed file without replacing an existing target.
 The same source and target reuse the original receipt; changed input requires a
 new target. Reads verify the sealed store and its retained source hashes. They
 never initialize, migrate, repair, or create SQLite sidecars. S2 stores do not
-accept ordinary domain mutations. The target operational WAL store belongs to
-the later write/recovery program.
+accept ordinary domain mutations. The schema-2 development WAL store is a separate
+S3 surface; live recovery and default activation remain later gates.
 
 Private artifacts recorded by the corrected file writer have an opaque immutable
 manifest binding to their canonical evidence ID. The writer completes the blob
@@ -131,7 +138,33 @@ explicitly linked private objects; old unlinked private material remains
 unresolved. Public inspection exposes bounded metadata and counts, with raw
 sources, evidence payloads, and private storage references omitted.
 
-### Accepted Operational DB Target — Not Active
+### S3 Transactional Development Boundary
+
+`storage/sqlite-operational-store` owns native schema-2 state in an explicitly
+created `.hadara/store/development/<name>.sqlite3`. Requests bind project/store
+identity, generation, actor/workspace labels, operation ID, and request key.
+Current revision and per-task state version are checked in short WAL transactions;
+immutable revision/evidence/object/proof records, current pointers, operation
+receipts, and audit facts commit together. No Markdown is emitted by a write.
+The labels record provenance; they do not provide authentication or lease fencing.
+
+The shared validation executor observes real child processes independently of
+either persistence adapter. A DB attempt commits its intent before execution and
+records its result afterward. Replaying a pending intent never relaunches the
+process; interruption and late results remain explicit facts. Readiness evaluates
+actual declared checks, explicit acceptance decisions, evidence relations, and
+handoff actions. Final close freezes a proof against the new final revision and
+rechecks the observed task state before commit. Historical verdict and current
+source/evidence applicability remain separate.
+
+S3 supports bounded inline immutable UTF-8 attachments with per-reference
+visibility. Its readers verify bytes and stored record digests. Live WAL reads
+are domain-read-only and may use SQLite coordination sidecars; sealed S2 reads
+retain their zero-filesystem-write contract. Neither reader initializes a missing
+store or upgrades it. The development namespace has its own private Git-ignore
+policy, and create rejects a target that remains tracked in the Git index.
+
+### Accepted Default DB Target — Not Active
 
 [DB Capsule Store](design/DB_CAPSULE_STORE.md) defines the accepted S1-S7 contract. A migrated project will use typed services over one SQLite store, with immutable capsule revisions and evidence, short atomic domain writes, and explicit Markdown views. Static project configuration, registered human documentation, and source code stay in Git.
 
@@ -139,7 +172,7 @@ The future project store, objects, worktree bindings, and backups are durable ig
 
 The current file backend remains valid for unmigrated projects. There is no canonical file/DB dual-write mode, no automatic branch-dependent fallback to an old writer, and no automatic multi-host merge. CLI/TUI/MCP will share the same snapshot model; storing capsules in a DB does not expand TUI or MCP mutation permissions.
 
-The target model separates authored content/acceptance from derived recaps and machine-owned lifecycle transitions. It also separates the recorded proof verdict, current subject applicability, evidence availability and later delivery observations. Adding a PR or merge observation need not rewrite closed substantive handoff content; deployment must still finish before close when it is itself an acceptance condition. These DB revision/observation semantics are specified for later stages, not claimed as existing atomic file behavior.
+The target model separates authored content/acceptance from derived recaps and machine-owned lifecycle transitions. It also separates the recorded proof verdict, current subject applicability, evidence availability and later delivery observations. Adding a PR or merge observation need not rewrite closed substantive handoff content; deployment must still finish before close when it is itself an acceptance condition. S3 implements these proof/revision semantics in explicit development stores; they are not claims of atomic file-backend behavior or default backend activation.
 
 ### TUI Boundary
 

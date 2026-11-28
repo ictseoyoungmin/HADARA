@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "hadara.dev.s3_focused_transcript.v1",
+  "recording": "Assertions describing directly executed development checks, not a claim that this recorder launched those earlier commands.",
+  "records": [
+    {
+      "log": "validation-resolver-before.log",
+      "sha256": "df1a1cd5216ccdc648e75f7f37ce9499b6a3b7bd7c2504164693d1d05ae28c38",
+      "bytes": 1322,
+      "observedResult": "1 failed, 9 skipped",
+      "finding": "A manual resolution tag hid an executed failure in the legacy recorder; shared provenance-aware resolution now owns both paths."
+    },
+    {
+      "log": "validation-resolver-after.log",
+      "sha256": "a3d6f90616004052d3fddd099212c07d49fd2862c1c4a738a0367b0e7b284baf",
+      "bytes": 225,
+      "observedResult": "78 passed",
+      "finding": "Shared recorder, attempt, execution and policy tests after the owner fix."
+    },
+    {
+      "log": "cli-pass-through.log",
+      "sha256": "74bf6d56635449d684717421fc79666a0bba94e725f89c77e97978c6aa810c4c",
+      "bytes": 2408,
+      "observedResult": "2 failed, 1 passed",
+      "finding": "Initial CLI fixture lacked required protocol metadata; corrected the fixture without weakening the protocol guard."
+    },
+    {
+      "log": "cli-pass-through-after.log",
+      "sha256": "ff85c35109d8c3c2b41ea3dda85285b3e08a4e3f27cc7c0c88e4ffb258ed4fce",
+      "bytes": 222,
+      "observedResult": "3 passed",
+      "finding": "Child project/json/help flags remain literal argv; parent option ownership is preserved."
+    },
+    {
+      "log": "store-cli-integration-1.log",
+      "sha256": "71029b28f16077340faa12c6f9e01dffded9da584dbb9e9be8b2ed1a7f38f623",
+      "bytes": 3416,
+      "observedResult": "8 failed, 3 passed",
+      "finding": "Source-loader could not resolve a synchronous require of the new CLI module; replaced it with a static import, keeping SQLite runtime loading lazy."
+    },
+    {
+      "log": "store-cli-integration-2.log",
+      "sha256": "ea2f9c3c017d75a96e1c7ab44610bfe59d967a1bac460c34e7a022b1426ff90e",
+      "bytes": 390,
+      "observedResult": "11 passed",
+      "finding": "Initial public CLI lifecycle, privacy, retry, conflict and option-boundary integration."
+    },
+    {
+      "log": "core-focus.log",
+      "sha256": "7c74662d6001e385e524af3a39a6ffe61bfffc42e4bc83a88a6850d1a31ef538",
+      "bytes": 1862,
+      "observedResult": "1 failed, 20 passed",
+      "finding": "Proof-corruption assertion expected a different error name; aligned with the shared STORE_PROOF_INVALID contract."
+    },
+    {
+      "log": "core-final-focus.log",
+      "sha256": "db0a9e7fef52ca0b4ffb6ef48c0c50b673a50db76bcfea68adab170ae894ca13",
+      "bytes": 3304,
+      "observedResult": "1 failed, 87 passed",
+      "finding": "Core/policy/S2 tests passed; expanded close diagnostics exposed a test that incorrectly required a one-item issue array. Assertion now requires both the blocked summary and detailed provenance rejection."
+    },
+    {
+      "log": "operational-reporting.log",
+      "sha256": "330080990254d077bd2b34d03ff94abae0caa7b5262e151a24904be5b1735476",
+      "bytes": 390,
+      "observedResult": "27 passed",
+      "finding": "Actual postcommit and postpublication report regressions plus published schema tests passed."
+    }
+  ],
+  "scope": "Failures are retained. The final executed full-source gate must establish repair for the final tree; focused counts are overlapping and must not be summed as unique coverage."
+}

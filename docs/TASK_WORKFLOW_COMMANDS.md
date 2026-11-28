@@ -236,6 +236,28 @@ hadara protocol remediate --fix evidence-jsonl --task T-XXXX --execute --before-
 - Task close reports additive close-evidence idempotency metadata. Repeating close with the same task/source/report hash is a no-op in execute mode; a changed source/report hash may append a new close proof with supersedes metadata for the previous proof. T-0264 rechecks `evidence.jsonl` immediately before append, so an execute report created before another same-key close proof was appended is converted to a no-op instead of appending a duplicate. This is a local append race recheck, not a global lock service.
 - Audit-close is no longer public and is normally reached through `task close`.
 
+## Explicit S3 Development Stores
+
+The ordinary task loop above remains file-backed. S3 offers the experimental
+`store create/write/read/validate` surfaces for new native stores under
+`.hadara/store/development/`; see the versioned request examples and reports in
+[CLI JSON Contract](CLI_JSON_CONTRACT.md). A native capsule needs no physical
+TASK/HANDOFF/EVIDENCE files. Authored acceptance and handoff remain explicit typed
+decisions, while the transaction owns revisions, lifecycle completion, evidence
+provenance, and proof.
+
+`store validate` requires a `validation.begin` request and explicit child argv
+after `--`. It commits an intent before executing. Reusing its request never
+launches the command again; inspect an unfinished attempt and record an explicit
+interruption before deliberately requesting another execution. A committed
+result remains reported as committed even if a later observation fails. Use
+`capsule.close` for guarded native close and `capsule.reopen` before further
+authored changes to a completed capsule. Generic assertions satisfy a declared
+check only when that check permits asserted provenance. `store read` reports
+historical completion separately from current proof applicability and identifies
+possible SQLite WAL coordination effects. These commands do not activate DB
+mode for ordinary task, TUI, or MCP commands.
+
 ## State Documents
 
 `task close` never creates optional shared documents or invents broad prose. It updates Task Board state and treats Development Slices as applicable only when the selected task is explicitly linked. Product narrative remains human-owned.

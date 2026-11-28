@@ -135,9 +135,13 @@ EVIDENCE.md is a human view of the canonical evidence index.
 [D-0018](docs/DECISIONS.md) accepts **one project-owned SQLite store with Markdown
 rendered on demand**. Static configuration, code, policy, and human design docs
 remain in Git. S1 supplies the typed storage boundary; S2 adds explicit staged
-SQLite import and read-only inspection. The normal task lifecycle still uses the
-file backend. Transactional writes, export/edit, backup/restore, worktree binding,
-and compatible writer fencing must pass their gates before cutover. See the [design](docs/design/DB_CAPSULE_STORE.md)
+SQLite import and read-only inspection. S3 adds explicit development-store
+creation, typed updates, evidence, validation execution, handoff, and transactional
+close without a physical capsule folder. Use `hadara help command store.create`
+and the [development-store contract](docs/CLI_JSON_CONTRACT.md) for that experimental
+surface. The normal task lifecycle still uses the file backend. Shared DB reads,
+export/edit, backup/restore, worktree binding, and compatible writer fencing must
+pass their gates before cutover. See the [design](docs/design/DB_CAPSULE_STORE.md)
 and [S0–S7 execution plan](docs/DEVELOPMENT_SLICES.md).
 
 The browser dashboard was removed. A full autonomous controller, default real

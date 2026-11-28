@@ -1,5 +1,5 @@
 import { createValidationRunReport, createValidationRunV1CompatReport } from '../services/validation-run';
-import { CliArgsError, getFlag, getIntegerOption, getRequiredStringOption, getStringOption } from './args';
+import { CliArgsError, getFlag, getIntegerOption, getRequiredStringOption, getStringOption, optionsBeforeSeparator } from './args';
 import { renderCommandHelp } from './help';
 import { createLegacyMutationBlockedReport, printLegacyMutationBlockedReport } from './legacy-boundary';
 
@@ -12,7 +12,7 @@ export interface ValidationCommandInput {
 export function handleValidationCommand(input: ValidationCommandInput): boolean {
   const sub = input.args[1];
   if (sub !== 'run') return false;
-  if (getFlag(input.args, '--help') || getFlag(input.args, '-h')) {
+  if (getFlag(optionsBeforeSeparator(input.args), '--help') || getFlag(optionsBeforeSeparator(input.args), '-h')) {
     console.log(renderCommandHelp('validation.run'));
     return true;
   }
