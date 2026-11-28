@@ -8,7 +8,7 @@ import { canonicalOperationalJson, operationalDigest, operationalRevisionDigest,
 import { assertOperationalCloseEvaluation, assertOperationalContent, assertOperationalEvidenceRecord, evaluateOperationalProofApplicability } from './operational-policy';
 import { assertOperationalHeader, configureOperationalSqlite, OperationalStoreError, operationalSqliteError } from './sqlite-operational-runtime';
 import type { OperationalAuthoredRevision, OperationalCapsuleReadSnapshot, OperationalCapsuleSnapshot, OperationalCloseProof, OperationalMutationReceipt, OperationalOpenOptions, OperationalStoreIdentity, OperationalStoreInspection, OperationalStoreView, OperationalValidationIntent } from './sqlite-operational-types';
-import { legacyMetadata, readHistoricalCapsule, validateStoredLegacyHistory } from './sqlite-operational-history';
+import { legacyMetadata, readHistoricalCapsule, readHistoricalSummary, validateStoredLegacyHistory } from './sqlite-operational-history';
 import { pragmaNumber, sha256, sqliteDriver } from './sqlite-runtime';
 import { SQLITE_STORE_APPLICATION_ID, SQLITE_STORE_BUSY_TIMEOUT_MS } from './sqlite-schema';
 
@@ -32,6 +32,29 @@ export interface OperationalMetaRow {
 export function openOperationalConnection(dbPath: string, options: OperationalOpenOptions): {
   db: DatabaseSync; identity: OperationalStoreIdentity; sqliteVersion: string; readOnly: boolean;
 } {
+  const connection = openOperationalIdentityConnection(dbPath, options);
+  try {
+    // Even constructor validation must see a single snapshot of the retained
+    // corpus. Actual read/write transactions revalidate their own current view.
+    connection.db.exec('BEGIN');
+    if (connection.identity.schemaVersion === 4) validateStoredLegacyHistory(connection.db, connection.identity.projectId);
+    connection.db.exec('COMMIT');
+    return connection;
+  } catch (error) {
+    connection.db.close();
+    throw operationalSqliteError(error);
+  }
+}
+
+/** Authority selection checks identity; it does not certify or expose task data. */
+export function readOperationalStoreIdentity(dbPath: string, options: Pick<OperationalOpenOptions, 'expectedProjectId' | 'expectedStoreId' | 'expectedGeneration'>): OperationalStoreIdentity {
+  const connection = openOperationalIdentityConnection(dbPath, { ...options, readOnly: true });
+  try { return connection.identity; } finally { connection.db.close(); }
+}
+
+function openOperationalIdentityConnection(dbPath: string, options: OperationalOpenOptions): {
+  db: DatabaseSync; identity: OperationalStoreIdentity; sqliteVersion: string; readOnly: boolean;
+} {
   const resolved = path.resolve(dbPath);
   assertOperationalHeader(resolved);
   const readOnly = options.readOnly !== false;
@@ -45,7 +68,6 @@ export function openOperationalConnection(dbPath: string, options: OperationalOp
     if (pragmaNumber(db, 'user_version') !== meta.schema_version) throw new OperationalStoreError('STORE_VERSION_UNSUPPORTED', 'The database header and operational schema do not agree.');
     assertOperationalIdentity(meta, options);
     if (db.prepare('PRAGMA quick_check').all().some((row) => Object.values(row)[0] !== 'ok') || db.prepare('PRAGMA foreign_key_check').all().length > 0) throw new OperationalStoreError('STORE_CORRUPT', 'The operational database failed structural integrity checks.');
-    if (meta.schema_version === 4) validateStoredLegacyHistory(db, meta.project_id);
     return { db, identity: identityFromMeta(meta), sqliteVersion: version, readOnly };
   } catch (error) {
     db?.close();
@@ -199,7 +221,7 @@ export class OperationalSqliteReader {
     const taskCount = options.taskId === undefined ? counts.tasks : ids.length;
     const tasks = ids.slice(0, limit).map((taskId) => {
       if (this.identity.schemaVersion === 4 && !this.db.prepare('SELECT 1 FROM tasks WHERE task_id=?').get(taskId)) {
-        const capsule = readHistoricalCapsule(this.db, taskId)!;
+        const capsule = readHistoricalSummary(this.db, taskId)!;
         return { identity: capsule.identity, title: redactSecrets(capsule.title), lifecycle: { ...capsule.lifecycle, rawStatus: redactSecrets(capsule.lifecycle.rawStatus) },
           contentRevision: capsule.contentRevision, evidenceFrontier: 0, historical: true as const };
       }
@@ -361,6 +383,7 @@ JOIN operations o ON o.operation_id = i.operation_id LEFT JOIN validation_result
     let started = false;
     try {
       this.db.exec('BEGIN'); started = true;
+      this.assertTransactionIntegrity();
       const result = read();
       this.db.exec('COMMIT'); started = false;
       return result;
@@ -368,5 +391,13 @@ JOIN operations o ON o.operation_id = i.operation_id LEFT JOIN validation_result
       if (started) this.db.exec('ROLLBACK');
       throw operationalSqliteError(error);
     }
+  }
+
+  /** Never retain a successful check across SQLite transaction boundaries. */
+  protected assertTransactionIntegrity(): void {
+    const meta = readOperationalMeta(this.db);
+    assertOperationalIdentity(meta, { expectedProjectId: this.identity.projectId, expectedStoreId: this.identity.storeId, expectedGeneration: this.identity.generation });
+    if (canonicalOperationalJson(identityFromMeta(meta)) !== canonicalOperationalJson(this.identity)) throw new OperationalStoreError('STORE_IDENTITY_MISMATCH', 'The connection identity changed; reopen through the declared store binding.');
+    if (meta.schema_version === 4) validateStoredLegacyHistory(this.db, meta.project_id);
   }
 }

@@ -6,6 +6,32 @@ Use [Release Readiness](RELEASE_READINESS.md) for the command-owned release proj
 
 The S0 documentation reorganization did not publish a new version, migrate any project to DB storage, or modify an existing release artifact. The subsequent storage implementation follows [D-0018](DECISIONS.md) and the [DB capsule-store design](design/DB_CAPSULE_STORE.md).
 
+## 0.6.0-alpha.2 — Imported-history reads and snapshot integrity
+
+This prerelease retains the 0.6 SQLite workflow below and reduces repeated work
+when reading migrated capsule history. [T-0808](../tasks/T-0808-accelerate-imported-history-reads-and-qualify-the-sqlite-prerele/TASK.md)
+owns source, package and measured qualification. Release Readiness owns the
+publication state; these notes do not assert that a registry upload has occurred.
+
+- Validate each retained evidence ledger's physical lines once per validation,
+  compare complete reconstructed rows directly, and reuse only canonical-checked
+  record encodings within that same validation call.
+- Resolve authority metadata separately from reading task content. Bounded Board
+  views project summaries directly; all retained history, including records
+  outside the displayed page, remains checked.
+- Validate the current history and connection generation inside every read and
+  native write transaction. A long-lived reader or writer cannot rely on an
+  earlier successful open after underlying history changes.
+- Keep full database checks in doctor, public authority inspection, reviewed Git
+  tracking cleanup and committed-error reporting. Failed checks preserve the
+  original files/index and accurately report a committed recovery outcome.
+
+The representative benchmark keeps the S7 804-capsule/4443-evidence input and exact
+output semantics. Raw measurements, support limits and the selected same-host
+latency budget belong to the qualification record. Native Node 22.23.5 Linux and
+Windows remain the selected platform matrix; the stable npm channel is unchanged
+by a prerelease publication.
+
 ## 0.6.0-alpha.1 Candidate — Unpublished
 
 The source candidate connects the S1–S6 storage owners to ordinary task work and

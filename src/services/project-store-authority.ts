@@ -6,7 +6,7 @@ import { assertInitProjectConfig, readValidatedInitV1State } from '../init/model
 import type { InitProjectConfigV1 } from '../init/types';
 import { assertNoSymlinkComponents, isSafeRelativePath } from '../storage/legacy-import-capture';
 import { canonicalOperationalJson } from '../storage/operational-domain';
-import { openOperationalSqliteStore } from '../storage/sqlite-operational-store';
+import { readOperationalStoreIdentity } from '../storage/sqlite-operational-reader';
 import type { OperationalStoreIdentity } from '../storage/sqlite-operational-types';
 import { sha256 } from '../storage/sqlite-runtime';
 import { OperationalInputError } from './operational-store-input';
@@ -83,10 +83,8 @@ export function resolveProjectStoreAuthority(projectRoot: string, options: { for
   const shadow = captureLegacyShadowInventory(root, binding.value.shadow.scope);
   if (shadow.digest !== binding.value.shadow.digest) fail('LEGACY_SHADOW_WRITE_DETECTED', 'Retained legacy capsule files changed after SQLite activation. Preserve and inspect the changed files; they were not imported or selected as authority.');
   const absolute = path.join(root, binding.value.dbPath);
-  const store = openOperationalSqliteStore(absolute, { expectedProjectId: config.projectId,
-    expectedStoreId: binding.value.store.storeId, expectedGeneration: binding.value.store.generation, readOnly: true });
-  let identity: OperationalStoreIdentity;
-  try { identity = { ...store.identity }; } finally { store.close(); }
+  const identity = readOperationalStoreIdentity(absolute, { expectedProjectId: config.projectId,
+    expectedStoreId: binding.value.store.storeId, expectedGeneration: binding.value.store.generation });
   if (canonicalOperationalJson(identity) !== canonicalOperationalJson(binding.value.store)) fail('STORE_BINDING_CONFLICT', 'Store metadata differs from the durable binding; an explicit recovery transition is required.');
   return { backend: 'sqlite', dbPath: absolute, projectId: config.projectId, identity,
     workspaceId: binding.value.workspaceId, bindingDigest: binding.digest, ownerRoot: root, ownerDbPath: binding.value.dbPath };

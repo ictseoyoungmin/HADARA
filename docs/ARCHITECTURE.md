@@ -58,6 +58,16 @@ existing development-store contracts; sealed schema-1 staging is never upgraded
 in place. The repository's historical development capsules remain in their
 original file authority; feature implementation does not silently migrate them.
 
+Authority resolution reads only the store identity after header, compatibility
+and structural checks; it does not construct a task reader or certify historical
+content. An actual store open validates the complete retained history, and every
+subsequent read or native write transaction validates its own history snapshot
+and connection identity before using it. No successful check survives a
+transaction boundary. The history validator compares every reconstructed column
+and decodes each retained evidence ledger once per invocation. Bounded Board
+views project historical summaries without loading their evidence; the complete
+corpus validation still covers records outside the displayed page.
+
 Implemented:
 
 - CLI seed

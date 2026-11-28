@@ -4,6 +4,7 @@ import packageJson from '../../package.json';
 import { HadaraPaths } from '../core/paths';
 import { redactSecrets } from '../core/redaction';
 import { resolveProjectStoreAuthority } from '../services/project-store-authority';
+import { openOperationalSqliteStore } from '../storage/sqlite-operational-store';
 import { readSlicesState, slicesProjectionDrift, SLICES_PROJECTION_PATH } from '../services/slices-state';
 
 export type DoctorCheckStatus = 'ok' | 'missing' | 'drift';
@@ -108,8 +109,11 @@ function resolveProjectContextPath(paths: HadaraPaths): string {
 function taskAuthorityCheck(paths: HadaraPaths): DoctorCheck {
   try {
     const authority = resolveProjectStoreAuthority(paths.projectRoot);
-    return authority.backend === 'legacy-files' ? pathCheck('tasks', paths.projectTasksDir)
-      : { id: 'project-store', status: 'ok', detail: 'The selected SQLite project identity, binding, retained originals and database are valid; physical capsule files are not required.' };
+    if (authority.backend === 'legacy-files') return pathCheck('tasks', paths.projectTasksDir);
+    const store = openOperationalSqliteStore(authority.dbPath, { expectedProjectId: authority.projectId,
+      expectedStoreId: authority.identity.storeId, expectedGeneration: authority.identity.generation, readOnly: true });
+    try { store.inspect({ limit: 0 }); } finally { store.close(); }
+    return { id: 'project-store', status: 'ok', detail: 'The selected SQLite project identity, binding, retained originals and database are valid; physical capsule files are not required.' };
   } catch (error) {
     const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : 'STORE_INSPECTION_FAILED';
     return { id: 'project-store', status: code === 'STORE_MISSING' ? 'missing' : 'drift',

@@ -179,6 +179,13 @@ registry, durable binding, root/environment, workspace and store generation must
 agree. Missing/corrupt/newer state never authorizes empty-store creation or
 legacy fallback. Exact primary paths use the same boundary as `@project`.
 
+Identity selection is not a successful content-integrity report. Actual store
+reads, native writes and diagnostics that certify the database validate retained
+history explicitly. Read and write transactions bind that validation to their
+own SQLite snapshot and recheck the connection identity/generation. A successful
+earlier open or read cannot authorize later corrupted history. Bounded displays
+still verify the full corpus; no persistent validation cache replaces those checks.
+
 Native commit and authority publication share a process-owned gate; real child
 execution holds none. An interrupted owner is never auto-stolen. Explicit
 recovery binds the inspected inactive gate/transition lock digests in the same

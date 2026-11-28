@@ -50,10 +50,12 @@ historical corpora. Its representative 804-capsule/4443-evidence distribution ha
 17.267/20.688 seconds and list is 17.344/18.846 seconds. The bounded S6 migrated
 baseline has only three samples per group and no p95. T-0807 retains the full raw
 observations, historical unresolved issues and shared-host measurement limits.
-A following development decision should target imported-history read cost while
-preserving full corpus integrity/currentness checks, then set measured budgets before broad large-history
-promotion. This is unassigned follow-up work, not an automatically created capsule
-or permission to publish the current candidate.
+The user selected this follow-up and authorized release. T-0808 targets
+imported-history read cost while preserving full corpus integrity/currentness
+checks, profiles actual execution and qualifies a fresh prerelease. Its capsule
+owns the new measurements and completion. After source delivery, a separate
+release capsule records authorized publication and public consumer verification;
+the retained S7 alpha.1 bytes and historical evidence remain unchanged.
 
 T-0807 resolves the published RC6 consumer recycle through an actual official
 registry install, exact tarball/installed-file comparison and terminal lifecycle

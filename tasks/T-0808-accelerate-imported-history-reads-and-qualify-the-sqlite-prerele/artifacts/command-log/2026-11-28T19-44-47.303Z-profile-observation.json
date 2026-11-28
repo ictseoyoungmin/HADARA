@@ -1,0 +1,512 @@
+{
+  "schemaVersion": "hadara.t0808.profile-observation.v1",
+  "ok": true,
+  "executionProvenance": "Standalone diagnostics: six unmodified installed CLI processes (two profiled, four baseline) and two fresh temporary export-wrapper processes invoking unchanged main(args). No HADARA validation or evidence append was claimed.",
+  "classification": "Completed standalone exploratory measurements; this attachment does not claim a validation-wrapper execution or a final candidate qualification.",
+  "sourceCheckoutAtStart": "53fa310cd7ef9e8f886f20fb0b01414020b4f8d9",
+  "privateRawReport": {
+    "sha256": "sha256:936f1ee048bd1f559b0abbdad346b31dfd1f6cb0d8b409cfdee80a0d699c81ac",
+    "byteLength": 75144
+  },
+  "runtimeAndPackage": {
+    "host": {
+      "node": "v22.23.5",
+      "executableSha256": "sha256:2f822d544601dfff107f57d945b649d15c5bf6302595735a6bd9cdc7ee9669bd",
+      "platform": "linux",
+      "architecture": "x64",
+      "osRelease": "6.18.57",
+      "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "logicalCpus": 9,
+      "availableParallelism": 9,
+      "totalMemoryBytes": 10475802624,
+      "hostFingerprint": "sha256:a9f4e75a8c943b939fd811fe3eead4ac5a8b874930f3d846e00de50c6f204821",
+      "loadAverage": [
+        0.54,
+        0.48,
+        0.34
+      ],
+      "note": "One shared host; scheduler load and OS page cache are uncontrolled. No OS-cache-cold or hardware-general speed claim."
+    },
+    "package": {
+      "name": "hadara",
+      "version": "0.6.0-alpha.1",
+      "cliEntry": "dist/cli/main.js",
+      "cliSha256": "sha256:a11559a23ee5f1692a391899be6add204b491a629f1439276acf9d2777a4abff",
+      "distDigest": "sha256:74c23732f356976787b1ceaa66605bad7d515034b29ed14a2b74e187f9276e57",
+      "distFiles": 349,
+      "packageJsonSha256": "sha256:1d4b5eb60a6cea1fa741ae554a6f9e36eca546d2740045f0294e2026d7651eb0",
+      "artifact": {
+        "filename": "hadara-0.6.0-alpha.1.tgz",
+        "sha256": "sha256:e2fad397f82e8bedf06b6407689cd56a443043c6731d06ff3321fcbac4a33055",
+        "byteLength": 662676
+      },
+      "publication": "No registry publication is inferred from a package version or local tarball."
+    }
+  },
+  "fixture": {
+    "manifestSha256": "sha256:6787c89baa75e7e324e6642178fd9512e310cb6583cca8da8584db4d18866b74",
+    "label": "historical-migrated",
+    "taskId": "T-0806",
+    "identity": {
+      "kind": "historical-migrated",
+      "sourceCommit": "daf144a69692235e5f422d1b39af2751f9307b16",
+      "capsuleFiles": 6828,
+      "capsuleBytes": 15743033,
+      "capsuleInventoryDigest": "sha256:cbb1faaef2bf257f257834562596feaf32025193b73c9377529160f5ba1d67a4",
+      "historicalCapsules": 804,
+      "nativeCapsules": 0,
+      "migration": {
+        "schemaVersion": 4,
+        "summary": null
+      }
+    },
+    "databaseSha256": "sha256:ca1c2cbc0cfb1db00a5e3c19bbb8196f83eae8be1cf4d20f7cb13061d3abdb64"
+  },
+  "definitions": {
+    "baseline": "Two fresh process invocations per workload, no profiler; exploratory observations only, no p95.",
+    "profile": "One fresh process per workload with V8 CPU sampling at 1000 microseconds; profiling overhead is not a production latency result.",
+    "cold": "Process-cold only. OS cache and scheduler are uncontrolled. Fixture copy and inventory reads precede the commands.",
+    "preservation": "No product mutation command. Exact preservation copy precedes reads; full before/after byte inventory follows them. SQLite transient shm is distinguished if changed.",
+    "cpuAttribution": "Weighted V8 sampling intervals; inclusive rows overlap. Nonoverlapping owner categories classify a sample by ancestor. Not exact CPU accounting or allocation bytes.",
+    "allocation": "GC time is sampled CPU-profiler activity, not allocation bytes. Source inspection identifies repeated stringify/map/join/base64/parse allocation paths; allocation byte attribution was not measured."
+  },
+  "observations": [
+    {
+      "workload": "status",
+      "baselineColdSamplesMs": [
+        15948.85,
+        15746.593
+      ],
+      "sampleCount": 2,
+      "p95Ms": null,
+      "actualInterceptedCallCounts": [
+        {
+          "function": "resolveProjectStoreAuthority",
+          "calls": 3,
+          "inclusiveElapsedMs": 14348.083
+        },
+        {
+          "function": "openOperationalSqliteStore",
+          "calls": 4,
+          "inclusiveElapsedMs": 14917.244
+        },
+        {
+          "function": "validateStoredLegacyHistory",
+          "calls": 4,
+          "inclusiveElapsedMs": 14739.589
+        },
+        {
+          "function": "validateImport",
+          "calls": 8,
+          "inclusiveElapsedMs": 1147.099
+        },
+        {
+          "function": "importPayloadDigest",
+          "calls": 8,
+          "inclusiveElapsedMs": 4469.193
+        },
+        {
+          "function": "readHistoricalCapsule",
+          "calls": 101,
+          "inclusiveElapsedMs": 1238.2
+        }
+      ],
+      "allFourOutputBodiesByteIdentical": true,
+      "stdoutSha256": "sha256:cba0b644aca735bdfd7ca672e74b8266ab1812c8936e8933bb4e644a914b1701",
+      "stdoutByteLength": 408242,
+      "semantics": {
+        "ok": true,
+        "phase": "historical",
+        "domainWrites": false,
+        "readEffects": "sqlite-wal-coordination",
+        "taskCount": 804,
+        "returnedTasks": 100,
+        "truncated": true,
+        "counts": {
+          "tasks": 804,
+          "revisions": 804,
+          "evidence": 4443,
+          "objects": 0,
+          "attempts": 0,
+          "pendingAttempts": 0,
+          "proofs": 0,
+          "operations": 0,
+          "auditEvents": 0
+        },
+        "commitSequence": 0,
+        "snapshotDigest": "sha256:712b9d07e69b5fd6701ab4809985e730438cf6d73ab595da7ebb460500389aca",
+        "issues": [
+          {
+            "code": "IMPORT_NEEDS_RESOLUTION",
+            "severity": "warning"
+          }
+        ]
+      },
+      "profile": {
+        "profile": "profile-status-1.cpuprofile",
+        "profileSha256": "4ac3d4294f195fe173804fd27cfa8dc7962ebeaf0735a40eac9a0ea258047826",
+        "sampleCount": 15767,
+        "sampledTimeMs": 17601.658,
+        "profileElapsedMs": 17602.869,
+        "definitions": "Weighted V8 sampling intervals; inclusive rows overlap. Nonoverlapping owner categories classify a sample by ancestor. Not exact CPU accounting or allocation bytes.",
+        "categories": [
+          {
+            "location": "validateStoredLegacyHistory descendants",
+            "sampleMs": 12015.75,
+            "percent": 68.265
+          },
+          {
+            "location": "unattributed garbage collector",
+            "sampleMs": 2163.599,
+            "percent": 12.292
+          },
+          {
+            "location": "other samples",
+            "sampleMs": 2055.903,
+            "percent": 11.68
+          },
+          {
+            "location": "captureLegacyShadowInventory descendants",
+            "sampleMs": 1194.411,
+            "percent": 6.786
+          },
+          {
+            "location": "other openOperationalConnection descendants",
+            "sampleMs": 171.995,
+            "percent": 0.977
+          }
+        ],
+        "largestSelfSamples": [
+          {
+            "location": "canonicalOperationalJson @ dist/storage/operational-domain.js:25",
+            "sampleMs": 5128.595,
+            "percent": 29.137
+          },
+          {
+            "location": "canonicalJson @ dist/storage/sqlite-runtime.js:149",
+            "sampleMs": 2205.066,
+            "percent": 12.528
+          },
+          {
+            "location": "(garbage collector) @ <native>:0",
+            "sampleMs": 2163.599,
+            "percent": 12.292
+          },
+          {
+            "location": "update @ node:internal/crypto/hash:132",
+            "sampleMs": 1490.476,
+            "percent": 8.468
+          },
+          {
+            "location": "validateStoredLegacyHistory @ dist/storage/sqlite-operational-history.js:96",
+            "sampleMs": 943.991,
+            "percent": 5.363
+          }
+        ]
+      }
+    },
+    {
+      "workload": "list",
+      "baselineColdSamplesMs": [
+        16447.818,
+        16222.037
+      ],
+      "sampleCount": 2,
+      "p95Ms": null,
+      "actualInterceptedCallCounts": [
+        {
+          "function": "resolveProjectStoreAuthority",
+          "calls": 3,
+          "inclusiveElapsedMs": 15889.456
+        },
+        {
+          "function": "openOperationalSqliteStore",
+          "calls": 4,
+          "inclusiveElapsedMs": 15872.964
+        },
+        {
+          "function": "validateStoredLegacyHistory",
+          "calls": 4,
+          "inclusiveElapsedMs": 15695.295
+        },
+        {
+          "function": "validateImport",
+          "calls": 8,
+          "inclusiveElapsedMs": 1237.383
+        },
+        {
+          "function": "importPayloadDigest",
+          "calls": 8,
+          "inclusiveElapsedMs": 4402.742
+        },
+        {
+          "function": "readHistoricalCapsule",
+          "calls": 100,
+          "inclusiveElapsedMs": 1129.851
+        }
+      ],
+      "allFourOutputBodiesByteIdentical": true,
+      "stdoutSha256": "sha256:5730b5186a9da8c2b773063b6913ccd160bc7ef51c14ddebb7b116d1d5cf4e2b",
+      "stdoutByteLength": 103927,
+      "semantics": {
+        "ok": true,
+        "phase": "select-task",
+        "domainWrites": false,
+        "readEffects": "sqlite-wal-coordination",
+        "taskCount": 804,
+        "returnedTasks": 100,
+        "truncated": true,
+        "counts": {
+          "tasks": 804,
+          "revisions": 804,
+          "evidence": 4443,
+          "objects": 0,
+          "attempts": 0,
+          "pendingAttempts": 0,
+          "proofs": 0,
+          "operations": 0,
+          "auditEvents": 0
+        },
+        "commitSequence": 0,
+        "snapshotDigest": "sha256:bcd2df3930277b0bb6d5bbe6c5aaaeece8353c4a1327bb8cae6490fc8614943d",
+        "issues": []
+      },
+      "profile": {
+        "profile": "profile-list-1.cpuprofile",
+        "profileSha256": "6212e4a2f8a175b75e0ae94f720bb7068d336facd29be572717574cabe7f8a24",
+        "sampleCount": 14869,
+        "sampledTimeMs": 16755.216,
+        "profileElapsedMs": 16755.973,
+        "definitions": "Weighted V8 sampling intervals; inclusive rows overlap. Nonoverlapping owner categories classify a sample by ancestor. Not exact CPU accounting or allocation bytes.",
+        "categories": [
+          {
+            "location": "validateStoredLegacyHistory descendants",
+            "sampleMs": 11440.757,
+            "percent": 68.282
+          },
+          {
+            "location": "other samples",
+            "sampleMs": 1909.222,
+            "percent": 11.395
+          },
+          {
+            "location": "unattributed garbage collector",
+            "sampleMs": 1841.608,
+            "percent": 10.991
+          },
+          {
+            "location": "captureLegacyShadowInventory descendants",
+            "sampleMs": 1395.292,
+            "percent": 8.328
+          },
+          {
+            "location": "other openOperationalConnection descendants",
+            "sampleMs": 168.337,
+            "percent": 1.005
+          }
+        ],
+        "largestSelfSamples": [
+          {
+            "location": "canonicalOperationalJson @ dist/storage/operational-domain.js:25",
+            "sampleMs": 4957.791,
+            "percent": 29.59
+          },
+          {
+            "location": "canonicalJson @ dist/storage/sqlite-runtime.js:149",
+            "sampleMs": 1950.352,
+            "percent": 11.64
+          },
+          {
+            "location": "(garbage collector) @ <native>:0",
+            "sampleMs": 1841.608,
+            "percent": 10.991
+          },
+          {
+            "location": "update @ node:internal/crypto/hash:132",
+            "sampleMs": 1407.757,
+            "percent": 8.402
+          },
+          {
+            "location": "lstat @ <native>:0",
+            "sampleMs": 856.338,
+            "percent": 5.111
+          }
+        ]
+      }
+    }
+  ],
+  "preservation": {
+    "schemaVersion": "hadara.t0808.profile-preservation.v1",
+    "allFixtureBytesUnchangedAfterAllEightReads": true,
+    "fixtureFiles": 14415,
+    "beforeInventorySha256": "sha256:8186974482c05cd8432eb71483a850243dd58b098ac80dc0d99bf56a17f9a70b",
+    "afterInventorySha256": "sha256:8186974482c05cd8432eb71483a850243dd58b098ac80dc0d99bf56a17f9a70b",
+    "installedArtifactParity": {
+      "expectedFiles": 352,
+      "installedFiles": 352,
+      "mismatchedPaths": []
+    }
+  },
+  "rawDiagnosticIdentities": [
+    {
+      "sha256": "sha256:4845465a755262e01bc3dabedf09b90a30e108bbb803d3c427f7e3ea04a6fe41",
+      "byteLength": 5443,
+      "filename": "collect.py"
+    },
+    {
+      "sha256": "sha256:be335c5a0776919d8153d634b952ad22f5aa08c89cac853681e0abd132e972de",
+      "byteLength": 3883,
+      "filename": "count-calls.cjs"
+    },
+    {
+      "sha256": "sha256:c7128f97b9bb3424fb8a8bdf7ec6233c6ba15e7ba1d911df3f17ec1259f8921a",
+      "byteLength": 2541,
+      "filename": "analyze-profiles.py"
+    },
+    {
+      "sha256": "sha256:699c4b576cf5c3dd5a821f10de5bfdac539f3daf8d56f2714285007bf62ff7ab",
+      "byteLength": 11512,
+      "filename": "collection.json"
+    },
+    {
+      "sha256": "sha256:3fe182f43b69b15be835c548419aae007b237ae54d7fec2e99781e9a2263ad75",
+      "byteLength": 56726,
+      "filename": "profile-analysis.json"
+    },
+    {
+      "sha256": "sha256:87a83a08e1912536998d03f2192d68e2816bddd9309df014e720e92de6538b7e",
+      "byteLength": 1361,
+      "filename": "runtime-package-identity.json"
+    },
+    {
+      "sha256": "sha256:ac6a1c17673c439f56026fe6082219cc805389df7b436317f0bef1011242208b",
+      "byteLength": 459,
+      "filename": "preservation.json"
+    },
+    {
+      "sha256": "sha256:8186974482c05cd8432eb71483a850243dd58b098ac80dc0d99bf56a17f9a70b",
+      "byteLength": 3254917,
+      "filename": "fixture-before.json"
+    },
+    {
+      "sha256": "sha256:8186974482c05cd8432eb71483a850243dd58b098ac80dc0d99bf56a17f9a70b",
+      "byteLength": 3254917,
+      "filename": "fixture-after.json"
+    },
+    {
+      "sha256": "sha256:8186974482c05cd8432eb71483a850243dd58b098ac80dc0d99bf56a17f9a70b",
+      "byteLength": 3254917,
+      "filename": "fixture-after-call-counts.json"
+    },
+    {
+      "sha256": "sha256:6212e4a2f8a175b75e0ae94f720bb7068d336facd29be572717574cabe7f8a24",
+      "byteLength": 790849,
+      "filename": "profile-list-1.cpuprofile"
+    },
+    {
+      "sha256": "sha256:4ac3d4294f195fe173804fd27cfa8dc7962ebeaf0735a40eac9a0ea258047826",
+      "byteLength": 825508,
+      "filename": "profile-status-1.cpuprofile"
+    },
+    {
+      "sha256": "sha256:cba0b644aca735bdfd7ca672e74b8266ab1812c8936e8933bb4e644a914b1701",
+      "byteLength": 408242,
+      "filename": "profile-status-1.stdout.json"
+    },
+    {
+      "sha256": "sha256:dc04660c8ff14e649367fe792413ac41ebeb067830b9b6bbd397cdfa45ddad55",
+      "byteLength": 267,
+      "filename": "profile-status-1.stderr"
+    },
+    {
+      "sha256": "sha256:5730b5186a9da8c2b773063b6913ccd160bc7ef51c14ddebb7b116d1d5cf4e2b",
+      "byteLength": 103927,
+      "filename": "profile-list-1.stdout.json"
+    },
+    {
+      "sha256": "sha256:665734570c4efad19b4c0fcc6fc2a5c166a0c9425677c2c57c08be9c8b3709ae",
+      "byteLength": 269,
+      "filename": "profile-list-1.stderr"
+    },
+    {
+      "sha256": "sha256:cba0b644aca735bdfd7ca672e74b8266ab1812c8936e8933bb4e644a914b1701",
+      "byteLength": 408242,
+      "filename": "baseline-status-1.stdout.json"
+    },
+    {
+      "sha256": "sha256:6127a7ce58ce34c8839537356d3d71abe4fb22d1393c3c7a0e9d86b7547525e3",
+      "byteLength": 269,
+      "filename": "baseline-status-1.stderr"
+    },
+    {
+      "sha256": "sha256:5730b5186a9da8c2b773063b6913ccd160bc7ef51c14ddebb7b116d1d5cf4e2b",
+      "byteLength": 103927,
+      "filename": "baseline-list-1.stdout.json"
+    },
+    {
+      "sha256": "sha256:29e981e34602794d9dd080006e174c380e1475d9a8b342d7ed6ad791f19e3750",
+      "byteLength": 269,
+      "filename": "baseline-list-1.stderr"
+    },
+    {
+      "sha256": "sha256:cba0b644aca735bdfd7ca672e74b8266ab1812c8936e8933bb4e644a914b1701",
+      "byteLength": 408242,
+      "filename": "baseline-status-2.stdout.json"
+    },
+    {
+      "sha256": "sha256:ad14f792c8d914d50cb345286521f12506e74df4abad9357759f0a2c23ee7b2d",
+      "byteLength": 269,
+      "filename": "baseline-status-2.stderr"
+    },
+    {
+      "sha256": "sha256:5730b5186a9da8c2b773063b6913ccd160bc7ef51c14ddebb7b116d1d5cf4e2b",
+      "byteLength": 103927,
+      "filename": "baseline-list-2.stdout.json"
+    },
+    {
+      "sha256": "sha256:7bd8b2095f8705ee40424385677bbb20b24be2861b50dc480e03a3c291ce88a5",
+      "byteLength": 269,
+      "filename": "baseline-list-2.stderr"
+    },
+    {
+      "sha256": "sha256:5c903bd4a5ee88dfcea7dcc50065d6e5bd3418f84a43e886bacd9b4956acd27e",
+      "byteLength": 172045,
+      "filename": "calls-status.json"
+    },
+    {
+      "sha256": "sha256:cba0b644aca735bdfd7ca672e74b8266ab1812c8936e8933bb4e644a914b1701",
+      "byteLength": 408242,
+      "filename": "calls-status.stdout.json"
+    },
+    {
+      "sha256": "sha256:946d8b1d491344a69ffec784685cf81717f142762d4e1792ae41192ae97b4733",
+      "byteLength": 518,
+      "filename": "calls-status.run.json"
+    },
+    {
+      "sha256": "sha256:01996d2cc081b6a84de0a83e15b9253896c68446d5ba16b7a872f4892861505a",
+      "byteLength": 267,
+      "filename": "calls-status.stderr"
+    },
+    {
+      "sha256": "sha256:6c0abf6fbe9c78912e65d7da06416cae672a45049bed70c12e8cc94aa357bac8",
+      "byteLength": 170525,
+      "filename": "calls-list.json"
+    },
+    {
+      "sha256": "sha256:5730b5186a9da8c2b773063b6913ccd160bc7ef51c14ddebb7b116d1d5cf4e2b",
+      "byteLength": 103927,
+      "filename": "calls-list.stdout.json"
+    },
+    {
+      "sha256": "sha256:c514a53a418a6c77f2480ab661d1e4d50694abb25d513fbcc9ce7ec1268bb120",
+      "byteLength": 518,
+      "filename": "calls-list.run.json"
+    },
+    {
+      "sha256": "sha256:8834a107edbe3f8deecd7ecea3236364de99777edc9796020adc3689ad30ba6e",
+      "byteLength": 269,
+      "filename": "calls-list.stderr"
+    }
+  ]
+}

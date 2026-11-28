@@ -30,9 +30,11 @@ hadara version --json
 hadara help
 ```
 
-The file-backed walkthrough below targets the published **0.5 RC6 CLI**. The current
-source candidate is `0.6.0-alpha.1` with the SQLite workflow described next. To use the
-published version explicitly:
+The SQLite workflow below requires a **0.6 prerelease**; the selected source
+version is `0.6.0-alpha.2`. Published prereleases use `hadara@next`. Inspect
+`hadara version --json` and the release readiness record before assuming a
+channel contains a particular candidate. The retained file-backed walkthrough
+targets **0.5 RC6**, which can be selected explicitly:
 
 ```bash
 npm install -g hadara@0.5.0-rc.6
@@ -45,14 +47,15 @@ See the dated [baseline](docs/development/BASELINE.md) and evidence-derived
 A source checkout and a published package with the same version can contain
 changes from different commits.
 
-## SQLite workflow in the 0.6 candidate
+## SQLite workflow in 0.6
 
 The S3–S7 source implementation provides ordinary capsule work without physical
 capsule Markdown. New Init v1 projects select SQLite; existing projects retain
-file mode until a reviewed migration. This is a source capability, not a new npm
-publication. Install the retained candidate tarball or use the built entrypoint
-from this checkout and inspect `hadara version --json` for `storageProtocol:1`
-and its actual `cliEntry`.
+file mode until a reviewed migration. Use a published 0.6 prerelease, its retained
+candidate tarball, or the built entrypoint from this checkout. Inspect
+`hadara version --json` for the selected version, `storageProtocol:1` and its
+actual `cliEntry`; source qualification and public registry verification are
+recorded separately in release readiness.
 
 `task status` and `task create` remain the normal ingress. Status returns a compact
 summary from the same verified snapshot; `task read` and `--detail full` expose the

@@ -1,6 +1,6 @@
 {
   "name": "hadara",
-  "version": "0.6.0-alpha.1",
+  "version": "0.6.0-alpha.2",
   "private": false,
   "license": "MIT",
   "description": "Local-first evidence control plane for trustworthy agentic development, resumable task capsules, and guarded handoffs.",

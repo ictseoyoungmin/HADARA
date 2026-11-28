@@ -158,6 +158,7 @@ export function inspectProjectStoreAuthority(projectRoot: string): ProjectStoreC
     const authority = resolveProjectStoreAuthority(projectRoot);
     report.authority = authority.backend === 'sqlite' ? 'project' : 'legacy-files';
     if (authority.backend === 'sqlite') {
+      openAndClose(authority.ownerRoot, authority.ownerDbPath, authority.identity);
       report.readEffects = 'sqlite-wal-coordination'; report.store = authority.identity; report.projectId = authority.projectId;
       report.bindingDigest = authority.bindingDigest; report.workspaceId = authority.workspaceId; report.dbPath = authority.ownerDbPath;
     }
@@ -238,6 +239,7 @@ export function cleanupLegacyTracking(projectRoot: string, options: { execute?: 
   try {
     const authority = resolveProjectStoreAuthority(projectRoot, { forWrite: true });
     if (authority.backend !== 'sqlite' || authority.ownerRoot !== path.resolve(projectRoot)) fail('CLEANUP_AUTHORITY_REQUIRED', 'Inspect the primary SQLite authority before selecting legacy Git cleanup.');
+    openAndClose(authority.ownerRoot, authority.ownerDbPath, authority.identity);
     const binding = readProjectStoreBinding(projectRoot)!.value;
     const transition = readTransition(projectRoot);
     if (!transition?.originalsPath || transition.phase !== 'committed') fail('CLEANUP_ORIGINALS_REQUIRED', 'A verified original archive is required before removing legacy tracking.');
@@ -400,7 +402,13 @@ function completeTransition(root: string, transition: Transition, hooks: Cutover
   } catch (error) {
     if (committed) {
       let authorityAvailable = false;
-      try { authorityAvailable = resolveProjectStoreAuthority(root).backend === 'sqlite'; } catch { /* Retain the committed observation with an unavailable authority. */ }
+      try {
+        const authority = resolveProjectStoreAuthority(root);
+        if (authority.backend === 'sqlite') {
+          openAndClose(authority.ownerRoot, authority.ownerDbPath, authority.identity);
+          authorityAvailable = true;
+        }
+      } catch { /* Retain the committed observation with an unavailable authority. */ }
       return { ...result(), authorityAvailable, recoveryRequired: true, issues: [issue(error, 'STORE_COMMITTED_RECOVERY_REQUIRED')] };
     }
     throw error;
