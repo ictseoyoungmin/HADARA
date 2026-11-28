@@ -1,10 +1,14 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { redactSecrets } from '../core/redaction';
 import { parseMarkdownRows, readMarkdownSection } from '../services/markdown-table';
 import * as vocab from '../services/controlled-vocabulary';
 import { createEvidenceLintReport } from '../services/evidence-lint';
 import { resolveTaskEvidenceReferences } from '../evidence/reference-resolver';
+import { isEvidenceRecordingReceipt, isValidationAttemptMetadata, type ValidationSubjectSnapshot } from '../evidence/validation-attempt';
+import { parseEvidenceIndexFile, type EvidenceListRecord } from './evidence-list';
+import { captureValidationSubject, validationSourceScope } from './validation-subject';
 import { analyzeAcceptanceReadiness } from '../task/acceptance';
 import { parseTaskBoard } from '../task/task-board';
 import { findTaskCapsule, isTaskCapsuleScaffoldContent, TaskCapsule } from '../task/task-capsule';
@@ -83,6 +87,8 @@ const DONE_SEMANTIC_EVIDENCE_CODES = new Set([
 
 export interface TaskValidationOptions {
   level?: TaskValidationLevel;
+  /** @internal Only virtual close previews use the original project's source inputs. Never a CLI option. */
+  validationSourceRoot?: string;
 }
 
 export function validateTaskCapsule(projectRoot: string, taskId: string, options: TaskValidationOptions = {}): TaskValidationResult {
@@ -135,7 +141,7 @@ export function validateTaskCapsule(projectRoot: string, taskId: string, options
   validateEvidenceMarkdown(projectRoot, task, issues);
   validateEvidenceIndex(projectRoot, task, issues);
   if (level === 'done') {
-    validateDoneLevel(projectRoot, task, issues, checkedFiles);
+    validateDoneLevel(projectRoot, task, issues, checkedFiles, options.validationSourceRoot ?? projectRoot);
   }
 
   return {
@@ -846,6 +852,8 @@ function validateEvidenceSchemaSpecificFields(
     artifacts?: unknown;
     tags?: unknown;
     legacy?: unknown;
+    validation?: unknown;
+    recording?: unknown;
   },
   lineNumber: number,
   relativePath: string,
@@ -869,7 +877,9 @@ function validateEvidenceSchemaSpecificFields(
     legacy !== null &&
     typeof legacy.kind === 'string' &&
     typeof legacy.result === 'string' &&
-    (legacy.evidencePath === undefined || typeof legacy.evidencePath === 'string');
+    (legacy.evidencePath === undefined || typeof legacy.evidencePath === 'string') &&
+    (record.validation === undefined || isValidationAttemptMetadata(record.validation)) &&
+    (record.recording === undefined || isEvidenceRecordingReceipt(record.recording));
   if (!valid) {
     issues.push({
       severity: 'error',
@@ -900,7 +910,7 @@ function isEvidenceOutcome(value: unknown): boolean {
   return value === 'passed' || value === 'failed' || value === 'blocked' || value === 'unknown' || value === 'recorded' || value === 'not-applicable';
 }
 
-function validateDoneLevel(projectRoot: string, task: TaskCapsule, issues: TaskValidationIssue[], checkedFiles: string[]): void {
+function validateDoneLevel(projectRoot: string, task: TaskCapsule, issues: TaskValidationIssue[], checkedFiles: string[], validationSourceRoot: string): void {
   validateTaskMetadataComplete(projectRoot, task, issues);
   validateTaskStatusDone(projectRoot, task, issues);
   validateTaskStatusHistoryDone(projectRoot, task, issues);
@@ -910,6 +920,7 @@ function validateDoneLevel(projectRoot: string, task: TaskCapsule, issues: TaskV
   validateEvidenceIndexHasRecords(projectRoot, task, issues);
   validateStructuredEvidenceReferences(projectRoot, task, issues);
   validateEvidenceSemanticGates(projectRoot, task, issues);
+  validateValidationCurrentness(projectRoot, validationSourceRoot, task, issues);
   validateHandoffDone(projectRoot, task, issues);
   validateHandoffCurrentStateTokens(projectRoot, task, issues);
   validatePlanStatusDrift(projectRoot, task, issues);
@@ -1224,6 +1235,68 @@ function validateEvidenceSemanticGates(projectRoot: string, task: TaskCapsule, i
           }
         : undefined
     });
+  }
+}
+
+function validateValidationCurrentness(projectRoot: string, sourceRoot: string, task: TaskCapsule, issues: TaskValidationIssue[]): void {
+  const records = parseEvidenceIndexFile(path.join(task.dir, 'evidence.jsonl'), task.id).records;
+  const taskPath = path.join(task.dir, 'TASK.md');
+  const declarations = sectionTable(fs.existsSync(taskPath) ? fs.readFileSync(taskPath, 'utf8') : '', '## Validation');
+  const normalizeCheck = (value: string) => redactSecrets(value).trim().replace(/\s+/g, ' ').toLowerCase();
+  const requiredChecks = new Set(declarations.dataRows
+    .filter((row) => tableCellAny(row, declarations.header, ['Gate', 'Required']) === 'Yes'
+      && !/\bev:/.test(tableCell(row, declarations.header, 'Evidence')))
+    .map((row) => normalizeCheck(tableCell(row, declarations.header, 'Check'))));
+  const latest = new Map<string, EvidenceListRecord>();
+  for (const record of records) {
+    if (record.schemaVersion !== 'hadara.evidence.v2' || record.category !== 'validation' || !isValidationAttemptMetadata(record.validation)) continue;
+    // Explicit row references select their exact attempt below. Without a reference, use
+    // the last declared-label observation, not every historical command under that label.
+    latest.set(`${normalizeCheck(record.validation.check)}:${record.validation.provenance.kind}`, record);
+  }
+  const candidates = new Map([...latest.values()].filter((record) => record.outcome === 'passed'
+    && record.schemaVersion === 'hadara.evidence.v2' && record.validation && requiredChecks.has(normalizeCheck(record.validation.check)))
+    .map((record) => [record.id, record]));
+  // A durable reference to an older pass is still a claim about that specific observation.
+  const references = resolveTaskEvidenceReferences(projectRoot, task).references.filter((reference) => reference.resolved && (
+    reference.section === 'Validation' || reference.section === 'Acceptance' || reference.sourcePath.endsWith('/ACCEPTANCE.md') || reference.sourcePath.endsWith('/TESTS.md')
+  ));
+  for (const reference of references) {
+    const sourceTask = reference.evidenceTaskId === task.id ? task : findTaskCapsule(projectRoot, reference.evidenceTaskId ?? '');
+    if (!sourceTask) continue;
+    const referenced = (sourceTask.id === task.id ? records : parseEvidenceIndexFile(path.join(sourceTask.dir, 'evidence.jsonl'), sourceTask.id).records)
+      .find((record) => record.id === reference.id && record.outcome === 'passed');
+    if (referenced) candidates.set(referenced.id, referenced);
+  }
+
+  let current: ValidationSubjectSnapshot | undefined;
+  for (const record of candidates.values()) {
+    // Do not assign provenance or a source guarantee to historical records, or change their close hashes.
+    if (record.schemaVersion !== 'hadara.evidence.v2' || !isValidationAttemptMetadata(record.validation)) continue;
+    const subject = record.validation.subject;
+    const issuePath = path.relative(projectRoot, path.join(task.dir, 'evidence.jsonl')).split(path.sep).join('/');
+    const add = (severity: TaskValidationSeverity, code: string, message: string) => issues.push({
+      severity, code, message: `${record.id}: ${message}`, path: issuePath,
+      fixHint: 'Run the qualifying validation again against the final source inputs and update any explicit evidence reference.'
+    });
+    if (subject.state === 'unstable') {
+      add('error', 'VALIDATION_SOURCE_UNSTABLE', 'Source inputs changed during this observation; this pass cannot qualify for close.');
+      continue;
+    }
+    if (subject.state === 'unavailable') {
+      const previouslyBound = subject.before.state === 'available' || subject.after.state === 'available';
+      add(previouslyBound ? 'error' : 'warning', 'VALIDATION_SOURCE_UNAVAILABLE', previouslyBound
+        ? 'A source manifest was lost during this observation; this pass cannot establish current source inputs.'
+        : 'Source binding was unavailable when this observation was recorded; currentness is unknown.');
+      continue;
+    }
+    if (subject.after.state !== 'available') continue; // Invalid metadata is rejected by structural validation.
+    current ??= captureValidationSubject(sourceRoot);
+    if (current.state !== 'available') {
+      add('error', 'VALIDATION_SOURCE_CURRENTNESS_UNAVAILABLE', 'The previously bound source inputs cannot currently be verified.');
+    } else if (JSON.stringify(subject.after.scope) !== JSON.stringify(validationSourceScope()) || current.manifestHash !== subject.after.manifestHash) {
+      add('error', 'VALIDATION_SOURCE_STALE', 'The current source input manifest differs from the one observed by this validation.');
+    }
   }
 }
 

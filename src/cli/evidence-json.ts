@@ -1,9 +1,12 @@
 import path from 'node:path';
 import {
-  appendEvidenceWithResult,
+  type EvidenceAppendResult,
   EvidenceAppendLockError,
   EvidenceArtifactPolicyError,
   EvidenceIdempotencyArtifactConflictError,
+  EvidenceRecordingPayloadConflictError,
+  EvidenceRecordingAttachmentUnsupportedError,
+  EvidenceValidationMetadataError,
   EvidenceRecord,
   EvidenceResultOutcomeMismatchError,
   EvidenceTaskDirectoryError,
@@ -11,6 +14,7 @@ import {
 } from '../evidence/evidence';
 import { listTaskCapsules } from '../task/task-capsule';
 import { WorkspaceFileError } from '../core/workspace';
+import { createLegacyFileStore } from '../storage/legacy-file-store';
 
 export interface EvidenceCollectInput {
   taskId: string;
@@ -35,7 +39,7 @@ export interface EvidenceCollectReport {
     markdownAppended: boolean;
     jsonlAppended: boolean;
     existing: boolean;
-    appendLock: ReturnType<typeof appendEvidenceWithResult>['appendLock'];
+    appendLock: EvidenceAppendResult['appendLock'];
   };
   issues: Array<{
     severity: 'error' | 'warning';
@@ -62,9 +66,9 @@ export function createEvidenceCollectReport(projectRoot: string, input: Evidence
     };
   }
 
-  let appendResult: ReturnType<typeof appendEvidenceWithResult>;
+  let appendResult: EvidenceAppendResult;
   try {
-    appendResult = appendEvidenceWithResult(projectRoot, {
+    appendResult = createLegacyFileStore(projectRoot).mutate({ kind: 'legacy.evidence.append', record: {
       taskId: input.taskId,
       kind: input.kind,
       path: input.path,
@@ -75,12 +79,15 @@ export function createEvidenceCollectReport(projectRoot: string, input: Evidence
       outcome: input.outcome,
       tags: input.tags,
       idempotencyKey: input.idempotencyKey
-    });
+    } });
   } catch (error) {
     if (
       error instanceof WorkspaceFileError ||
       error instanceof EvidenceArtifactPolicyError ||
       error instanceof EvidenceIdempotencyArtifactConflictError ||
+      error instanceof EvidenceRecordingPayloadConflictError ||
+      error instanceof EvidenceRecordingAttachmentUnsupportedError ||
+      error instanceof EvidenceValidationMetadataError ||
       error instanceof EvidenceAppendLockError ||
       error instanceof EvidenceResultOutcomeMismatchError ||
       error instanceof EvidenceTaskDirectoryError

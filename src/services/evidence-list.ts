@@ -3,6 +3,7 @@ import path from 'node:path';
 import { redactSecrets } from '../core/redaction';
 import { EvidenceCategory, EvidenceIndexRecord, EvidenceOutcome, EvidenceV2IndexRecord, PersistedEvidenceRecord } from '../evidence/evidence';
 import { normalizeEvidenceRecord } from '../evidence/normalizer';
+import { isEvidenceRecordingReceipt, isValidationAttemptMetadata } from '../evidence/validation-attempt';
 import { findTaskCapsule } from '../task/task-capsule';
 
 export interface EvidenceListInput {
@@ -178,7 +179,9 @@ function isEvidenceV2IndexRecord(value: unknown): value is EvidenceV2IndexRecord
     record.legacy !== null &&
     isEvidenceKind(record.legacy.kind) &&
     isEvidenceResult(record.legacy.result) &&
-    (record.legacy.evidencePath === undefined || typeof record.legacy.evidencePath === 'string')
+    (record.legacy.evidencePath === undefined || typeof record.legacy.evidencePath === 'string') &&
+    (record.validation === undefined || isValidationAttemptMetadata(record.validation)) &&
+    (record.recording === undefined || isEvidenceRecordingReceipt(record.recording))
   );
 }
 
@@ -232,6 +235,8 @@ function normalizeEvidenceV2IndexRecord(record: EvidenceV2IndexRecord, sourceLin
     summary: redactSecrets(record.summary),
     artifacts: record.visibility === 'public' ? record.artifacts.map((artifact) => ({ ...artifact })) : [],
     tags: record.tags.map(String),
+    ...(record.recording ? { recording: record.recording } : {}),
+    ...(record.validation ? { validation: { ...record.validation, check: redactSecrets(record.validation.check) } } : {}),
     legacy: {
       kind: record.legacy.kind,
       result: record.legacy.result,

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { redactSecrets } from '../core/redaction';
 import { EvidenceCategory, EvidenceIndexRecord, EvidenceOutcome, EvidenceV2IndexRecord, PersistedEvidenceRecord } from './evidence';
+import { isEvidenceRecordingReceipt, isValidationAttemptMetadata, type EvidenceRecordingReceipt, type ValidationAttemptMetadata } from './validation-attempt';
 
 export type { EvidenceCategory, EvidenceOutcome };
 
@@ -46,6 +47,8 @@ export interface NormalizedEvidenceRecord {
   artifacts: EvidenceArtifactRef[];
   issues: EvidenceRecordIssue[];
   tags: string[];
+  recording?: EvidenceRecordingReceipt;
+  validation?: ValidationAttemptMetadata;
   legacy: {
     kind?: string;
     result?: string;
@@ -159,8 +162,15 @@ function normalizeEvidenceV2Record(record: EvidenceV2IndexRecord, context: Norma
     visibility: record.visibility,
     summary,
     artifacts: normalizeV2ArtifactRefs(record, context.taskDir),
-    issues: [],
+    issues: [
+      ...(record.recording !== undefined && !isEvidenceRecordingReceipt(record.recording)
+        ? [{ severity: 'error' as const, code: 'EVIDENCE_RECORDING_METADATA_INVALID', message: 'Malformed recording metadata was not projected.' }] : []),
+      ...(record.validation !== undefined && !isValidationAttemptMetadata(record.validation)
+        ? [{ severity: 'error' as const, code: 'EVIDENCE_VALIDATION_METADATA_INVALID', message: 'Malformed validation metadata was not projected.' }] : [])
+    ],
     tags: record.tags.map(String),
+    ...(isEvidenceRecordingReceipt(record.recording) ? { recording: record.recording } : {}),
+    ...(isValidationAttemptMetadata(record.validation) ? { validation: { ...record.validation, check: redactSecrets(record.validation.check) } } : {}),
     legacy: {
       kind: record.legacy.kind,
       result: record.legacy.result,

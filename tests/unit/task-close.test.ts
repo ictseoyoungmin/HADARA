@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { handleTaskCommand } from '../../src/cli/task';
 import { validateSchema } from '../../src/core/schema';
@@ -13,6 +14,7 @@ import { createTaskClosePlanReport } from '../../src/task/close';
 import { createCloseGuardedWritePlan } from '../../src/task/close/guardedWrites';
 import type { TaskCloseProofAppendGuard } from '../../src/task/close/proof';
 import { createTaskWorkbenchReport } from '../../src/services/task-workbench';
+import { createValidationRunReport } from '../../src/services/validation-run';
 
 const roots: string[] = [];
 
@@ -35,6 +37,49 @@ afterEach(() => {
 });
 
 describe('task close report', () => {
+  it('checks the actual source root during virtual bookkeeping previews and completes a bound close', () => {
+    const root = tempProject();
+    const task = createTaskCapsule(root, 'Virtual source boundary');
+    completeTask(root, task.id, task.dir);
+    fs.writeFileSync(path.join(root, 'source.js'), 'source inputs');
+    expect(spawnSync('git', ['-C', root, 'init', '-q']).status).toBe(0);
+    const validation = createValidationRunReport(root, { taskId: task.id, check: 'Bound check', argv: [process.execPath, '-e', 'process.exit(0)'] });
+    expect(validation.attempt.subject?.state).toBe('stable');
+    rewriteFile(path.join(task.dir, 'TASK.md'), (content) => content
+      .replace('| Status | Done |', '| Status | In Progress |')
+      .replace(/## Validation\r?\n[\s\S]*?(?=\n## |$)/, `## Validation\n\n| Check | Gate | Status | Detail | Evidence |\n|---|---|---|---|---|\n| Bound check | Yes | Passed | Verified current inputs. | ${validation.evidence!.id} |\n`));
+    const preview = createTaskClosePlanReport(root, task.id);
+    expect(preview.issues.filter((issue) => issue.code.includes('VALIDATION_SOURCE_'))).toEqual([]);
+    expect(preview.blockingIssues).toEqual([]);
+    expect(preview.pendingWrites.length).toBeGreaterThan(0);
+    const close = createTaskCloseTransactionReport(root, task.id);
+    expect(close.issues.filter((issue) => issue.code.includes('VALIDATION_SOURCE_'))).toEqual([]);
+    expect(close.closeState).toBe('closed-valid');
+  });
+
+  it('blocks stale bound evidence in virtual previews and ignores source overrides for actual close', () => {
+    const root = tempProject();
+    const task = createTaskCapsule(root, 'Stale virtual source');
+    completeTask(root, task.id, task.dir);
+    fs.writeFileSync(path.join(root, 'source.js'), 'before');
+    expect(spawnSync('git', ['-C', root, 'init', '-q']).status).toBe(0);
+    const validation = createValidationRunReport(root, { taskId: task.id, check: 'Bound check', argv: [process.execPath, '-e', 'process.exit(0)'] });
+    rewriteFile(path.join(task.dir, 'TASK.md'), (content) => content
+      .replace('| Status | Done |', '| Status | In Progress |')
+      .replace(/## Validation\r?\n[\s\S]*?(?=\n## |$)/, `## Validation\n\n| Check | Gate | Status | Detail | Evidence |\n|---|---|---|---|---|\n| Bound check | Yes | Passed | Verified inputs. | ${validation.evidence!.id} |\n`));
+    const originalSource = tempProject();
+    fs.cpSync(root, originalSource, { recursive: true });
+    fs.writeFileSync(path.join(root, 'source.js'), 'after');
+    const beforeIndex = fs.readFileSync(path.join(task.dir, 'evidence.jsonl'), 'utf8');
+    const preview = createTaskClosePlanReport(root, task.id);
+    expect(preview.ok).toBe(false);
+    expect(preview.issues).toContainEqual(expect.objectContaining({ code: 'TASK_VALIDATION_VALIDATION_SOURCE_STALE' }));
+    const execute = createTaskCloseReport(root, task.id, 'execute', { validationSourceRoot: originalSource });
+    expect(execute.ok).toBe(false);
+    expect(execute.issues).toContainEqual(expect.objectContaining({ code: 'TASK_VALIDATION_VALIDATION_SOURCE_STALE' }));
+    expect(fs.readFileSync(path.join(task.dir, 'evidence.jsonl'), 'utf8')).toBe(beforeIndex);
+  });
+
   it('includes resolved structured reference sources in new close snapshots', () => {
     const root = tempProject();
     const task = createTaskCapsule(root, 'Close snapshot reference sources');

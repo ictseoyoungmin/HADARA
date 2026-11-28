@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "hadara.s1.sqliteQualificationObservation.v1",
+  "purpose": "S1 API/engine observation; not an operational DB or platform qualification",
+  "observedAt": "2026-11-28T11:08:37.079Z",
+  "runtime": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "x64",
+    "sqlite": "3.54.1"
+  },
+  "effectivePragmas": {
+    "foreignKeys": 1,
+    "journalMode": "wal",
+    "synchronous": 2,
+    "busyTimeoutMs": 1000
+  },
+  "checks": {
+    "preparedStatement": "passed",
+    "foreignKeyRejection": "passed",
+    "readOnlyRead": "passed",
+    "readOnlyWriteRejection": "passed",
+    "backup": "passed",
+    "backupRead": "passed",
+    "integrity": "passed",
+    "foreignKeyCheck": "passed"
+  },
+  "backupPages": 3,
+  "limits": [
+    "No contention or crash recovery exercised",
+    "No Windows, WSL or macOS qualification",
+    "No device durability claim",
+    "No HADARA schema/import/close transaction exercised",
+    "node:sqlite remains experimental in this observed Node runtime"
+  ]
+}

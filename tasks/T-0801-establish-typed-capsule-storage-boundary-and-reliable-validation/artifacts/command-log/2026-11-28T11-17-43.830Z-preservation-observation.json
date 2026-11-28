@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "hadara.s1.preservationObservation.v1",
+  "baselineCommit": "b0f347fa8594c2585499498a101ac39ecf35bae4",
+  "checks": {
+    "baselineTaskFilesUnchanged": 6741,
+    "slotRegistryUnchanged": true,
+    "slotRegistrySha256": "f275b853c927e283c717f16f4164f5f61380f447417c95c1fedd2494725ee244",
+    "historicalArchivesUnchanged": true,
+    "docsAppUnchangedSinceS0": true,
+    "packageAndLockfileUnchanged": true,
+    "diffWhitespaceCheck": "passed",
+    "operationalDbActivated": false
+  },
+  "limits": [
+    "This comparison preserves tracked baseline bytes; it is not a DB migration or restore test."
+  ]
+}

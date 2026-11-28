@@ -11,6 +11,7 @@ import { writePrivateEvidenceManifest } from './private-manifest';
 import { normalizeEvidenceRecordsInMemoryOrder } from './normalizer';
 import { resolveNegativeEvidence } from './semantics';
 import { readTaskEvidenceDocs } from './task-docs';
+import { isValidationAttemptMetadata, type EvidenceRecordingReceipt, type ValidationAttemptMetadata } from './validation-attempt';
 
 export interface EvidenceRecord {
   time: string;
@@ -24,6 +25,9 @@ export interface EvidenceRecord {
   outcome?: EvidenceOutcome;
   tags?: string[];
   idempotencyKey?: string;
+  /** Strict recording retry identity; unlike legacy idempotencyKey, payload changes conflict. */
+  recordingRequestId?: string;
+  validation?: ValidationAttemptMetadata;
   actor?: HadaraActorContext;
   closeEvidenceSnapshot?: CloseEvidenceSnapshot;
 }
@@ -88,6 +92,8 @@ export interface EvidenceV2IndexRecord {
   artifacts: EvidenceV2ArtifactRef[];
   tags: string[];
   idempotencyKey?: string;
+  recording?: EvidenceRecordingReceipt;
+  validation?: ValidationAttemptMetadata;
   actor?: HadaraActorContext;
   closeEvidenceSnapshot?: CloseEvidenceSnapshot;
   legacy: {
@@ -165,6 +171,9 @@ export type EvidenceAppendErrorCode =
   | 'EVIDENCE_APPEND_LOCK_TIMEOUT'
   | 'EVIDENCE_RESULT_OUTCOME_MISMATCH'
   | 'EVIDENCE_IDEMPOTENCY_ARTIFACT_CONFLICT'
+  | 'EVIDENCE_RECORDING_PAYLOAD_CONFLICT'
+  | 'EVIDENCE_RECORDING_ATTACHMENT_UNSUPPORTED'
+  | 'EVIDENCE_VALIDATION_METADATA_INVALID'
   | 'TASK_NOT_FOUND'
   | 'TASK_CAPSULE_AMBIGUOUS';
 
@@ -202,6 +211,33 @@ export class EvidenceIdempotencyArtifactConflictError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'EvidenceIdempotencyArtifactConflictError';
+  }
+}
+
+export class EvidenceRecordingPayloadConflictError extends Error {
+  public readonly code: EvidenceAppendErrorCode = 'EVIDENCE_RECORDING_PAYLOAD_CONFLICT';
+
+  constructor(message: string) {
+    super(message);
+    this.name = 'EvidenceRecordingPayloadConflictError';
+  }
+}
+
+export class EvidenceRecordingAttachmentUnsupportedError extends Error {
+  public readonly code: EvidenceAppendErrorCode = 'EVIDENCE_RECORDING_ATTACHMENT_UNSUPPORTED';
+
+  constructor() {
+    super('Strict recording requests currently support result metadata without attachments; record an artifact through the existing artifact append contract separately.');
+    this.name = 'EvidenceRecordingAttachmentUnsupportedError';
+  }
+}
+
+export class EvidenceValidationMetadataError extends Error {
+  public readonly code: EvidenceAppendErrorCode = 'EVIDENCE_VALIDATION_METADATA_INVALID';
+
+  constructor() {
+    super('Validation attempt metadata is malformed or contains fields outside the declared provenance and source scope.');
+    this.name = 'EvidenceValidationMetadataError';
   }
 }
 
@@ -290,6 +326,7 @@ export function appendEvidenceTextArtifact(
   artifact: { fileName: string; content: string; artifactDirName?: string },
   options: PublicEvidenceArtifactPolicyOptions = {}
 ): EvidenceAppendResult {
+  if (record.recordingRequestId) throw new EvidenceRecordingAttachmentUnsupportedError();
   const taskDir = findTaskDir(projectRoot, record.taskId);
   if (!taskDir) {
     throw new EvidenceTaskDirectoryError('TASK_NOT_FOUND', `Task Capsule not found: ${record.taskId}`);
@@ -439,15 +476,33 @@ function appendEvidenceRecord(input: {
   if (resultOutcomeIssue) {
     throw new EvidenceResultOutcomeMismatchError(resultOutcomeIssue);
   }
+  if (input.record.recordingRequestId && input.record.path !== undefined) throw new EvidenceRecordingAttachmentUnsupportedError();
+  if (input.record.validation !== undefined && !isValidationAttemptMetadata(input.record.validation)) throw new EvidenceValidationMetadataError();
+  const validation = input.record.validation ? { ...input.record.validation, check: redactSecrets(input.record.validation.check) } : undefined;
 
   const summary = redactSecrets(input.record.summary.replace(/\|/g, '/'));
   const markdownPath = path.join(input.taskDir, 'EVIDENCE.md');
 
   const locked = withEvidenceAppendLock(input.projectRoot, input.record.taskId, () => {
+    const recording = input.record.recordingRequestId
+      ? { requestId: input.record.recordingRequestId, payloadDigest: recordingPayloadDigest({ ...input.record, validation }, input.visibility, summary) }
+      : undefined;
+    if (recording) {
+      const existing = readEvidenceIndex(input.taskDir).find((record) => record.schemaVersion === 'hadara.evidence.v2' && record.recording?.requestId === recording.requestId);
+      if (existing && existing.schemaVersion === 'hadara.evidence.v2') {
+        if (existing.recording?.payloadDigest !== recording.payloadDigest) {
+          throw new EvidenceRecordingPayloadConflictError(`Evidence recording request ${recording.requestId} already exists with a different payload.`);
+        }
+        return { markdownPath, evidence: existing, markdownAppended: false, jsonlAppended: false, existing: true };
+      }
+    }
     const idempotencyKey = input.record.idempotencyKey;
     if (idempotencyKey) {
       const existing = readEvidenceIndex(input.taskDir).find((record) => persistedEvidenceIdempotencyKey(record) === idempotencyKey);
       if (existing) {
+        if (recording) {
+          throw new EvidenceRecordingPayloadConflictError('A strict recording request cannot reuse a legacy idempotency key belonging to a different recording request.');
+        }
         if (input.record.path && input.visibility === 'public') {
           const incoming = readPublicEvidenceSource(input.projectRoot, input.record.path);
           const existingArtifact = existing.schemaVersion === 'hadara.evidence.v2' ? existing.artifacts[0] : undefined;
@@ -484,6 +539,8 @@ function appendEvidenceRecord(input: {
       attachedArtifact,
       tags: input.record.tags,
       idempotencyKey: input.record.idempotencyKey,
+      recording,
+      validation,
       actor: input.record.actor,
       closeEvidenceSnapshot: input.record.closeEvidenceSnapshot
     });
@@ -511,6 +568,30 @@ function appendEvidenceRecord(input: {
   });
 
   return { ...locked.value, appendLock: locked.appendLock };
+}
+
+function recordingPayloadDigest(
+  record: Omit<EvidenceRecord, 'time'>,
+  visibility: NonNullable<EvidenceRecord['visibility']>,
+  summary: string
+): string {
+  return hashText(canonicalRecordingJson({
+    taskId: record.taskId, kind: record.kind, summary, result: record.result,
+    category: record.category ?? deriveEvidenceCategory(record.kind, summary),
+    outcome: record.outcome ?? normalizeEvidenceOutcome(record.result), visibility,
+    tags: [...new Set([...extractEvidenceTags(summary), ...(record.tags ?? [])])].sort(),
+    idempotencyKey: record.idempotencyKey,
+    actor: record.actor, closeEvidenceSnapshot: record.closeEvidenceSnapshot, validation: record.validation
+  }));
+}
+
+function canonicalRecordingJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonicalRecordingJson).join(',')}]`;
+  if (value !== null && typeof value === 'object') {
+    return `{${Object.entries(value).filter(([, field]) => field !== undefined).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+      .map(([key, field]) => `${JSON.stringify(key)}:${canonicalRecordingJson(field)}`).join(',')}}`;
+  }
+  return JSON.stringify(value);
 }
 
 export function createEvidenceProjectionReport(projectRoot: string, taskId: string, execute = false): EvidenceProjectionReport {
@@ -671,6 +752,8 @@ function createEvidenceV2Record(input: {
   attachedArtifact?: EvidenceArtifactBinding;
   tags?: string[];
   idempotencyKey?: string;
+  recording?: EvidenceRecordingReceipt;
+  validation?: ValidationAttemptMetadata;
   actor?: HadaraActorContext;
   closeEvidenceSnapshot?: CloseEvidenceSnapshot;
 }): EvidenceV2IndexRecord {
@@ -698,6 +781,8 @@ function createEvidenceV2Record(input: {
         : [],
     tags,
     ...(input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : {}),
+    ...(input.recording ? { recording: input.recording } : {}),
+    ...(input.validation ? { validation: input.validation } : {}),
     ...(input.actor ? { actor: input.actor } : {}),
     ...(input.closeEvidenceSnapshot ? { closeEvidenceSnapshot: input.closeEvidenceSnapshot } : {}),
     legacy
@@ -731,6 +816,8 @@ function createEvidenceV2Fingerprint(record: Omit<EvidenceV2IndexRecord, 'id' | 
         artifacts: record.artifacts,
         tags: record.tags,
         idempotencyKey: record.idempotencyKey,
+        recording: record.recording,
+        validation: record.validation,
         actor: record.actor,
         closeEvidenceSnapshot: record.closeEvidenceSnapshot,
         legacy: record.legacy

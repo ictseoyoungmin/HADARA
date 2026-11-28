@@ -261,7 +261,7 @@ function createAutoClosePlanPreflightBlockers(projectRoot: string, taskId: strin
   if (!guardedWritePlan.ok) return guardedWritePlan.issues.map(closeGuardedWriteIssueToClosePlanIssue);
   const tempRoot = createVirtualBookkeptProjectRoot(projectRoot, taskId, guardedWritePlan);
   try {
-    const closePlan = createTaskCloseReport(tempRoot, taskId, 'dry-run', { actor });
+    const closePlan = createTaskCloseReport(tempRoot, taskId, 'dry-run', { actor, validationSourceRoot: projectRoot });
     return closePlan.issues
       .filter((issue) => issue.severity === 'error')
       .map((issue) => ({
@@ -925,7 +925,7 @@ function createVirtualCloseReports(
 ): VirtualCloseReports {
   const tempRoot = createVirtualBookkeptProjectRoot(projectRoot, taskId, guardedWritePlan);
   try {
-    const close = createTaskCloseReport(tempRoot, taskId, 'dry-run', { actor });
+    const close = createTaskCloseReport(tempRoot, taskId, 'dry-run', { actor, validationSourceRoot: projectRoot });
     const ready = createCloseReadinessReport(taskId, close);
     const audit = ready.ok ? createTaskAuditCloseReport(tempRoot, taskId, { actor, closePlan: close }) : undefined;
     return { ready, close, audit };

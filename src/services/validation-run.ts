@@ -3,12 +3,15 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createRedactionReport } from '../core/redaction';
+import { createRedactionReport, redactSecrets } from '../core/redaction';
 import { startMonotonicTimer } from '../core/timing';
-import { appendEvidenceWithResult, persistedEvidenceKind, persistedEvidenceResult } from '../evidence/evidence';
+import { type EvidenceAppendResult, persistedEvidenceKind, persistedEvidenceResult } from '../evidence/evidence';
+import type { ValidationAttemptMetadata } from '../evidence/validation-attempt';
+import { createLegacyFileStore } from '../storage/legacy-file-store';
 import { findTaskCapsule } from '../task/task-capsule';
 import { parseEvidenceIndexFile, EvidenceListRecord } from './evidence-list';
 import { formatMarkdownTableRow, isSafeMarkdownTableCell } from './markdown-table';
+import { bindValidationSubject, captureValidationSubject } from './validation-subject';
 
 const OUTPUT_PREVIEW_LIMIT_BYTES = 16 * 1024;
 const ARGV_PREVIEW_LIMIT_BYTES = 16 * 1024;
@@ -67,6 +70,11 @@ export interface ValidationRunReport {
   /** @deprecated Use status. */
   result: 'Passed' | 'Failed' | 'Blocked';
   attempt: {
+    /** Absent only when input validation prevented any observation or spawn. */
+    id?: string;
+    recordingRequestId?: string;
+    provenance?: ValidationAttemptMetadata['provenance'];
+    subject?: ValidationAttemptMetadata['subject'];
     checkKey: string;
     previousFailedOrBlockedEvidenceIds: string[];
     autoResolvedEvidenceIds: string[];
@@ -79,7 +87,7 @@ export interface ValidationRunReport {
     markdownPath: string;
     jsonlAppended: boolean;
     markdownAppended: boolean;
-    appendLock: ReturnType<typeof appendEvidenceWithResult>['appendLock'];
+    appendLock: EvidenceAppendResult['appendLock'];
   };
   taskValidationRow: {
     mode: 'skipped' | 'updated';
@@ -130,7 +138,6 @@ type ValidationSpawnResult = SpawnSyncReturns<string> & { hadaraCapture?: Valida
 
 export function createValidationRunReport(projectRoot: string, options: ValidationRunOptions): ValidationRunReport {
   const task = findTaskCapsule(projectRoot, options.taskId);
-  const timer = startMonotonicTimer();
   const issues: ValidationRunReport['issues'] = [];
   if (!task) {
     return failedInputReport(projectRoot, options, 'TASK_NOT_FOUND', `Task Capsule not found: ${options.taskId}`);
@@ -139,6 +146,11 @@ export function createValidationRunReport(projectRoot: string, options: Validati
     return failedInputReport(projectRoot, options, 'VALIDATION_COMMAND_REQUIRED', 'validation run requires a command after --.');
   }
 
+  const attemptId = `va:${crypto.randomUUID()}`;
+  const recordingRequestId = `validation-record:${crypto.randomUUID()}`;
+  const sourceBefore = captureValidationSubject(projectRoot);
+  const observedAt = new Date().toISOString();
+  const timer = startMonotonicTimer();
   const directExecution = options.directResult ? directResultExecution(options.directResult) : null;
   const injectedSpawn = Boolean(options.spawnSyncFn);
   const spawn: ValidationSpawnSync = options.spawnSyncFn ?? spawnSyncWithFileCapture;
@@ -152,6 +164,8 @@ export function createValidationRunReport(projectRoot: string, options: Validati
     })
   ) as ValidationSpawnResult;
   const durationMs = timer.elapsedMs();
+  const completedAt = new Date().toISOString();
+  const subject = bindValidationSubject(sourceBefore, captureValidationSubject(projectRoot));
   const timedOut = !directExecution && Boolean(executed.error && (executed.error as NodeJS.ErrnoException).code === 'ETIMEDOUT');
   const executionSemantics = directExecution ? classifyDirectExecution(options.directResult ?? 'Blocked') : classifyExecution(executed, timedOut);
   const failureClass = classifyFailure(executionSemantics.failureKind);
@@ -183,12 +197,38 @@ export function createValidationRunReport(projectRoot: string, options: Validati
   ].join('; ');
   const legacyResult = result === 'Passed' ? 'passed' : result === 'Failed' ? 'failed' : 'blocked';
   const checkKey = validationCheckKey(options.check, options.argv);
-  const previousFailedOrBlockedEvidenceIds = findUnresolvedFailedOrBlockedAttempts(task.dir, options.check, checkKey, validationCommandText(options.argv));
-  const autoResolvedEvidenceIds = result === 'Passed' ? previousFailedOrBlockedEvidenceIds : [];
+  const validation: ValidationAttemptMetadata = {
+    schemaVersion: 'hadara.validation.attempt.v1',
+    id: attemptId, check: redactSecrets(options.check), checkKey, observedAt, completedAt, argvHash: argvFields.argvHash,
+    provenance: {
+      kind: options.directResult ? 'asserted' : 'executed',
+      executor: options.directResult ? 'direct-result' : injectedSpawn ? 'injected' : 'node-child-process',
+      recorder: { nodeVersion: process.version, platform: process.platform, arch: process.arch },
+      environment: 'inherited-not-captured'
+    },
+    execution: {
+      exitCode: executed.status, signal: executed.signal, timedOut, durationMs,
+      stdoutHash: hashText(executed.stdout ?? ''), stderrHash: hashText(executed.stderr ?? ''),
+      commandStarted: executionSemantics.commandStarted, failureKind: executionSemantics.failureKind, failureClass
+    },
+    subject
+  };
+  if (subject.state !== 'stable') {
+    issues.push({
+      severity: 'warning',
+      code: subject.state === 'unstable' ? 'VALIDATION_SOURCE_UNSTABLE' : 'VALIDATION_SOURCE_UNAVAILABLE',
+      message: subject.state === 'unstable'
+        ? 'Source inputs changed while this observation was captured; the result does not qualify as a current-source pass.'
+        : 'A complete Git input manifest was unavailable; this observation does not establish source currentness.'
+    });
+  }
+  const previousFailedOrBlockedEvidenceIds = findUnresolvedFailedOrBlockedAttempts(task.dir, options.check, checkKey, validationCommandText(options.argv), validation.provenance.kind);
+  const canResolve = subject.state === 'stable' || (subject.state === 'unavailable' && subject.before.state === 'unavailable' && subject.after.state === 'unavailable');
+  const autoResolvedEvidenceIds = result === 'Passed' && canResolve ? previousFailedOrBlockedEvidenceIds : [];
   const tags = Array.from(
     new Set([...(options.tags ?? []), `validation-check:${checkKey}`, ...autoResolvedEvidenceIds.map((id) => `resolves:${id}`)])
   );
-  const evidence = appendEvidenceWithResult(projectRoot, {
+  const evidence = createLegacyFileStore(projectRoot).mutate({ kind: 'legacy.evidence.append', record: {
     taskId: options.taskId,
     kind: 'command-log',
     summary,
@@ -197,8 +237,9 @@ export function createValidationRunReport(projectRoot: string, options: Validati
     outcome: legacyResult,
     tags,
     visibility: 'public',
-    idempotencyKey: `validation-run:${options.taskId}:${options.check}:${hashText(options.argv.join('\0'))}:${executed.status ?? 'null'}:${executed.signal ?? 'null'}:${hashText((options.tags ?? []).join('\0'))}`
-  });
+    recordingRequestId,
+    validation
+  } });
   const evidenceId = evidence.evidence.schemaVersion === 'hadara.evidence.v2' ? evidence.evidence.id : 'evidence.jsonl';
   if (evidence.appendLock.contended) {
     issues.push({
@@ -249,6 +290,10 @@ export function createValidationRunReport(projectRoot: string, options: Validati
     detail,
     result,
     attempt: {
+      id: attemptId,
+      recordingRequestId,
+      provenance: validation.provenance,
+      subject,
       checkKey,
       previousFailedOrBlockedEvidenceIds,
       autoResolvedEvidenceIds
@@ -756,12 +801,15 @@ function validationCommandText(argv: string[]): string {
   return argv.length > 0 ? argv.join(' ') : 'direct-result';
 }
 
-function findUnresolvedFailedOrBlockedAttempts(taskDir: string, check: string, checkKey: string, commandText: string): string[] {
+function findUnresolvedFailedOrBlockedAttempts(taskDir: string, check: string, checkKey: string, commandText: string, provenance: ValidationAttemptMetadata['provenance']['kind']): string[] {
   const parsed = parseEvidenceIndexFile(path.join(taskDir, 'evidence.jsonl'), taskIdFromTaskDir(taskDir));
   const records = parsed.records;
   const unresolved: string[] = [];
   for (const record of records) {
     if (!isValidationAttemptForCheck(record, check, checkKey, commandText)) continue;
+    // An assertion cannot erase an executed failure (or upgrade an unbound historical observation).
+    const previousProvenance = record.schemaVersion === 'hadara.evidence.v2' ? record.validation?.provenance.kind : undefined;
+    if (previousProvenance ? previousProvenance !== provenance : provenance === 'asserted') continue;
     if (record.outcome === 'passed' || record.outcome === 'recorded') {
       for (const tag of record.tags) {
         if (!tag.startsWith('resolves:') && !tag.startsWith('supersedes:')) continue;

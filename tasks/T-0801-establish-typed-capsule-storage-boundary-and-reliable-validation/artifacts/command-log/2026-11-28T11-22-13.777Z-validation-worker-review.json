@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "hadara.workerValidationReview.v1",
+  "taskId": "T-0801",
+  "recordingKind": "asserted-worker-observations",
+  "runtime": {
+    "nodeVersion": "v22.23.5",
+    "nodePath": ".hadara/local/s0/node22-runtime/node_modules/node-linux-x64/bin/node",
+    "pathOverride": "prepend the node executable parent to inherited PATH",
+    "nodeOptions": "preserve inherited options; append only --disable-warning=UNDICI-EHPA"
+  },
+  "observations": [
+    {
+      "command": [
+        "npm",
+        "run",
+        "test:focused",
+        "--",
+        "tests/unit/validation-attempts.test.ts",
+        "tests/unit/validation-run.test.ts",
+        "tests/unit/task-close.test.ts",
+        "tests/unit/task-validation.test.ts"
+      ],
+      "startedAt": "2026-11-28T20:15:46+09:00",
+      "exitCode": 1,
+      "testFiles": 4,
+      "passed": 151,
+      "failed": 2,
+      "durationSeconds": 11.76,
+      "note": "Initial review: obsolete asserted-to-executed automatic resolution expectation; new virtual preview test misread legacy close-plan ok semantics. Both assertions were corrected to the intended contracts."
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "test:focused",
+        "--",
+        "tests/unit/task-close.test.ts",
+        "-t",
+        "checks the actual source root"
+      ],
+      "startedAt": "2026-11-28T20:16:55+09:00",
+      "exitCode": 1,
+      "passed": 0,
+      "failed": 1,
+      "unselected": 62,
+      "durationSeconds": 2.61,
+      "note": "Diagnostic selection only. Actual issue output confirmed zero errors/source blockers and deferred guarded writes; final regression now asserts no blockers, pending writes, then actual closed-valid."
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "test:focused",
+        "--",
+        "tests/unit/validation-attempts.test.ts",
+        "tests/unit/validation-run.test.ts",
+        "tests/unit/task-close.test.ts",
+        "tests/unit/task-validation.test.ts"
+      ],
+      "startedAt": "2026-11-28T20:17:22+09:00",
+      "exitCode": 0,
+      "testFiles": 4,
+      "passed": 153,
+      "failed": 0,
+      "durationSeconds": 4.94
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "test:focused",
+        "--",
+        "tests/unit/evidence-json.test.ts",
+        "tests/unit/evidence-normalizer.test.ts",
+        "tests/unit/evidence-list.test.ts",
+        "tests/unit/evidence-parallel-append.test.ts"
+      ],
+      "startedAt": "2026-11-28T20:18:26+09:00",
+      "exitCode": 0,
+      "testFiles": 4,
+      "passed": 52,
+      "failed": 0,
+      "durationSeconds": 4.69
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "typecheck:src"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "finalFocusedTotals": {
+    "testFiles": 8,
+    "passed": 205,
+    "failed": 0
+  },
+  "limitations": [
+    "This is a compact worker observation report, not retained raw subprocess output.",
+    "The initial failed run remains an observation; final totals do not erase it.",
+    "Root owns final full check, task evidence recording and close.",
+    "Wall-clock times copied from Vitest Asia/Seoul output, not original runner timestamps; startedAt uses the explicit +09:00 offset."
+  ]
+}

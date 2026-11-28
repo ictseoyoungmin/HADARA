@@ -1,5 +1,4 @@
 import {
-  appendEvidenceWithResult,
   createEvidenceProjectionReport,
   EvidenceCategory,
   EvidenceOutcome,
@@ -8,6 +7,7 @@ import {
   persistedEvidenceResult,
   validateEvidenceResultOutcomeCompatibility
 } from '../evidence/evidence';
+import { createLegacyFileStore } from '../storage/legacy-file-store';
 import { createEvidenceCollectReport } from './evidence-json';
 import { createEvidenceLintReport } from '../services/evidence-lint';
 import { createEvidenceListReport, EvidenceListRecord } from '../services/evidence-list';
@@ -172,7 +172,7 @@ export function handleEvidenceCommand(input: EvidenceCommandInput): boolean {
       console.log(JSON.stringify({ ...report, command: 'evidence.add-command', ...(categoryParse.alias ? { categoryAlias: categoryParse.alias } : {}) }, null, 2));
       if (!report.ok) process.exitCode = 6;
     } else {
-      const appendResult = appendEvidenceWithResult(input.projectRoot, { taskId, kind: 'command-log', path: artifactFile, summary, result, visibility, category, outcome, tags, idempotencyKey });
+      const appendResult = createLegacyFileStore(input.projectRoot).mutate({ kind: 'legacy.evidence.append', record: { taskId, kind: 'command-log', path: artifactFile, summary, result, visibility, category, outcome, tags, idempotencyKey } });
       if (categoryParse.alias) {
         console.log(`[HADARA] evidence category "${categoryParse.alias.input}" normalized to "${categoryParse.alias.normalized}".`);
       }
