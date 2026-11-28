@@ -27,9 +27,11 @@ jobs:
     timeout-minutes: 20
     env:
       RELEASE_REQUEST_PATH: ${{ inputs.request_path }}
-      RELEASE_OUTPUT: ${{ runner.temp }}/hadara-publication
-      RELEASE_ARTIFACT: ${{ runner.temp }}/hadara-retained-candidate
     steps:
+      - name: Set retained release directories
+        run: |
+          printf 'RELEASE_OUTPUT=%s/hadara-publication\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          printf 'RELEASE_ARTIFACT=%s/hadara-retained-candidate\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
