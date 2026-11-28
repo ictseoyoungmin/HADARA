@@ -7,7 +7,7 @@ import { startMonotonicTimer } from '../core/timing';
 import { resolveProjectFile } from '../core/workspace';
 import type { HadaraActorContext } from '../core/actor-context';
 import type { ResolvedEvidenceReference } from './reference-resolver';
-import { writePrivateEvidenceManifest } from './private-manifest';
+import { privateEvidenceArtifactRef, privateEvidenceSourceMatches, verifyBoundPrivateEvidenceArtifact, writePrivateEvidenceManifest, type PrivateEvidenceArtifactRef } from './private-manifest';
 import { normalizeEvidenceRecordsInMemoryOrder } from './normalizer';
 import { resolveNegativeEvidence } from './semantics';
 import { readTaskEvidenceDocs } from './task-docs';
@@ -90,6 +90,8 @@ export interface EvidenceV2IndexRecord {
   visibility: NonNullable<EvidenceRecord['visibility']>;
   summary: string;
   artifacts: EvidenceV2ArtifactRef[];
+  /** Internal storage binding; public read/collect projections omit this field. */
+  privateArtifact?: PrivateEvidenceArtifactRef;
   tags: string[];
   idempotencyKey?: string;
   recording?: EvidenceRecordingReceipt;
@@ -118,6 +120,14 @@ export interface CloseEvidenceSnapshot {
 }
 
 export type PersistedEvidenceRecord = EvidenceIndexRecord | EvidenceV2IndexRecord;
+
+export type PublicEvidenceRecord = EvidenceIndexRecord | Omit<EvidenceV2IndexRecord, 'privateArtifact'>;
+
+export function toPublicEvidenceRecord(record: PersistedEvidenceRecord): PublicEvidenceRecord {
+  if (record.schemaVersion === 'hadara.evidence.v1') return record;
+  const { privateArtifact: _privateArtifact, ...publicRecord } = record;
+  return publicRecord;
+}
 
 export function persistedEvidenceKind(record: PersistedEvidenceRecord): EvidenceRecord['kind'] {
   return record.schemaVersion === 'hadara.evidence.v2' ? record.legacy.kind : record.kind;
@@ -516,6 +526,12 @@ function appendEvidenceRecord(input: {
             );
           }
         }
+        if (existing.schemaVersion === 'hadara.evidence.v2' && existing.privateArtifact) {
+          verifyBoundPrivateEvidenceArtifact(input.projectRoot, existing.taskId, existing.id, existing.privateArtifact);
+          if (input.record.path && input.visibility === 'private' && !privateEvidenceSourceMatches(input.projectRoot, input.record.path, existing.privateArtifact)) {
+            throw new EvidenceIdempotencyArtifactConflictError('Evidence idempotency key already binds different private artifact bytes; use a new key or the original artifact.');
+          }
+        }
         return {
           markdownPath,
           evidence: existing,
@@ -544,19 +560,26 @@ function appendEvidenceRecord(input: {
       actor: input.record.actor,
       closeEvidenceSnapshot: input.record.closeEvidenceSnapshot
     });
-    appendEvidenceIndex(input.taskDir, evidence);
-    const projection = projectEvidenceMarkdown(input.taskDir, input.record.taskId, true);
     if (input.visibility === 'private') {
-      writePrivateEvidenceManifest({
+      const manifest = writePrivateEvidenceManifest({
         projectRoot: input.projectRoot,
         taskId: input.record.taskId,
+        evidenceId: evidence.id,
         kind: input.record.kind,
         summary,
         result: input.record.result,
         sourcePath: input.record.path,
         time: input.time
       });
+      if (manifest) {
+        evidence.privateArtifact = privateEvidenceArtifactRef(manifest);
+        evidence.fingerprint = createEvidenceV2Fingerprint(evidence);
+      }
     }
+    // A private preparation failure can leave an unreferenced immutable object,
+    // but no canonical record is appended until its bytes and binding exist.
+    appendEvidenceIndex(input.taskDir, evidence);
+    const projection = projectEvidenceMarkdown(input.taskDir, input.record.taskId, true);
 
     return {
       markdownPath,
@@ -814,6 +837,7 @@ function createEvidenceV2Fingerprint(record: Omit<EvidenceV2IndexRecord, 'id' | 
         visibility: record.visibility,
         summary: redactSecrets(record.summary),
         artifacts: record.artifacts,
+        privateArtifact: record.privateArtifact,
         tags: record.tags,
         idempotencyKey: record.idempotencyKey,
         recording: record.recording,

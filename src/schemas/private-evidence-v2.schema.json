@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hadara.privateEvidence.v2",
+  "x-hadara-schema-id": "hadara.privateEvidence.v2",
+  "title": "HADARA Bound Private Evidence Manifest Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "manifestId", "taskId", "evidenceId", "kind", "summary", "result", "storage", "createdAt", "retention", "encryption"],
+  "properties": {
+    "schemaVersion": { "const": "hadara.privateEvidence.v2" },
+    "manifestId": { "type": "string", "pattern": "^pev_[a-f0-9]{32}$" },
+    "taskId": { "type": "string", "pattern": "^T-[0-9]{4}$" },
+    "evidenceId": { "type": "string", "pattern": "^ev:T-[0-9]{4}:[a-f0-9]{24}$" },
+    "kind": { "type": "string", "enum": ["test-log", "command-log", "diff-summary", "screenshot", "note"] },
+    "summary": { "type": "string" },
+    "result": { "type": "string", "enum": ["passed", "failed", "blocked", "unknown"] },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "relativePath", "encrypted", "hash", "byteLength"],
+      "properties": {
+        "kind": { "const": "portable-store" },
+        "relativePath": { "type": "string", "pattern": "^data/private-evidence/T-[0-9]{4}/pev_[a-f0-9]{32}\\.bin$" },
+        "encrypted": { "const": false },
+        "hash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "byteLength": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "createdAt": { "type": "string", "minLength": 1 },
+    "retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy", "includeInContextExport"],
+      "properties": {
+        "policy": { "const": "local-only" },
+        "includeInContextExport": { "const": false }
+      }
+    },
+    "encryption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason"],
+      "properties": {
+        "status": { "const": "deferred" },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

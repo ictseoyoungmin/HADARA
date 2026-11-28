@@ -82,6 +82,7 @@ export type CommandWriteBoundary =
   | 'external-subprocess'
   | 'release-mutation'
   | 'local-cache'
+  | 'staged-store-import'
   | 'integration-opt-in';
 
 export type CommandActor = 'agent-worker' | 'coordinator' | 'operator' | 'release-operator' | 'human-only';
@@ -173,6 +174,57 @@ function commandEntry(entry: CommandRegistryEntry): CommandRegistryEntry {
 export const HADARA_COMMAND_REGISTRY_VERSION = 1;
 
 export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
+  commandEntry({
+    id: 'store.import-legacy',
+    command: 'hadara store import-legacy --project-id <id> --db .hadara/store/staging/<name>.sqlite3 [--execute --plan-hash <hash>] [--json]',
+    summary: 'Plan or import legacy capsules into a new sealed staging DB without changing live file authority.',
+    canonical: true,
+    appearsInDefaultHelp: false,
+    family: 'advanced',
+    scope: 'project',
+    lifecycleStage: 'none',
+    requiredness: 'advanced',
+    writeBoundary: 'staged-store-import',
+    readOnly: false,
+    risk: 'medium',
+    actor: 'operator',
+    status: 'experimental',
+    schemaVersion: 'hadara.store.import_legacy.v1',
+    implementationFiles: ['src/cli/store.ts', 'src/storage/legacy-import.ts', 'src/storage/sqlite-store.ts'],
+    testFiles: ['tests/unit/store-command.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [
+      example('Review a staged legacy import', 'hadara store import-legacy --project-id example --db .hadara/store/staging/review.sqlite3 --json', 'Before explicitly executing the returned source-bound plan.'),
+      example('Execute a reviewed import', 'hadara store import-legacy --project-id example --db .hadara/store/staging/review.sqlite3 --execute --plan-hash sha256:... --json', 'After inspecting the inventory and incomplete-reference counts.')
+    ],
+    related: ['store.inspect', 'task.status'],
+    conflictsWith: [],
+    notes: 'Default invocation is read-only. Execute publishes only a completed new staging DB; same-input retries reuse its receipt. No binding, cutover, legacy rewrite, domain close, or generic DB writer is activated.'
+  }),
+  commandEntry({
+    id: 'store.inspect',
+    command: 'hadara store inspect --db .hadara/store/staging/<name>.sqlite3 [--project-id <id>] [--task <alias-or-id>] [--limit <1-100>] [--json]',
+    summary: 'Read bounded metadata and completeness summaries from a sealed staging DB without creating or migrating files.',
+    canonical: true,
+    appearsInDefaultHelp: false,
+    family: 'advanced',
+    scope: 'project',
+    lifecycleStage: 'inspect',
+    requiredness: 'diagnostic',
+    writeBoundary: 'read-only',
+    readOnly: true,
+    risk: 'low',
+    actor: 'agent-worker',
+    status: 'experimental',
+    schemaVersion: 'hadara.store.inspect.v1',
+    implementationFiles: ['src/cli/store.ts', 'src/services/store-inspect.ts', 'src/storage/sqlite-reader.ts'],
+    testFiles: ['tests/unit/store-command.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example('Inspect a staging import', 'hadara store inspect --db .hadara/store/staging/review.sqlite3 --task T-0001 --json', 'To review imported identity and unresolved material without exposing raw source content.')],
+    related: ['store.import-legacy'],
+    conflictsWith: [],
+    notes: 'Only completed S2 staging files are accepted. Live WAL stores, missing files, incompatible metadata, and corrupt stores fail explicitly. Import is not a new closed-valid verdict.'
+  }),
   commandEntry({
     id: 'help',
     command: 'hadara help [lifecycle|command <id>|family <family>]',

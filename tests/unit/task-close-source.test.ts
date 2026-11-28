@@ -124,6 +124,26 @@ describe('task close source', () => {
     ]));
   });
 
+  it.each([
+    'Publish and merge the already closed-valid TASK_ID changes.',
+    'Inspect the close-proof of completed TASK_ID for release.',
+    'Review the completed close proof of TASK_ID before publication.'
+  ])('keeps post-close work distinct from an instruction to close again: %s', (template) => {
+    const root = tempProject();
+    const task = createTaskCapsule(root, 'Done delivery guidance');
+    completeTask(root, task.id, task.dir);
+    const handoffPath = path.join(task.dir, 'HANDOFF.md');
+    fs.writeFileSync(handoffPath, fs.readFileSync(handoffPath, 'utf8').replace(
+      '| None. | terminal | no | Done. | docs/TASK_BOARD.md |',
+      `| ${template.replace('TASK_ID', task.id)} | actionable | no | Delivery is authorized. | docs/TASK_BOARD.md |`
+    ), 'utf8');
+    const issues: Array<{ code?: string }> = [];
+
+    collectCloseSourceQualityIssues(root, task.dir, issues as never);
+
+    expect(issues).not.toContainEqual(expect.objectContaining({ code: 'HANDOFF_PRE_CLOSE_ACTION_STALE_AFTER_DONE' }));
+  });
+
   it('routes task close-source through the CLI', () => {
     const root = tempProject();
     const task = createTaskCapsule(root, 'Close source CLI');

@@ -13,6 +13,8 @@ import { analyzeAcceptanceReadiness } from '../task/acceptance';
 import { parseTaskBoard } from '../task/task-board';
 import { findTaskCapsule, isTaskCapsuleScaffoldContent, TaskCapsule } from '../task/task-capsule';
 import { readHandoffContinuationSection } from '../task/handoff-sections';
+import { validateHandoffContinuationSemantics } from '../task/handoff-continuation';
+import { isPrivateEvidenceArtifactRef } from '../evidence/private-manifest';
 
 export type TaskValidationSeverity = 'error' | 'warning';
 export type TaskValidationLevel = 'draft' | 'done';
@@ -752,6 +754,7 @@ function validateEvidenceIndex(projectRoot: string, task: TaskCapsule, issues: T
         outcome?: unknown;
         visibility?: unknown;
         artifacts?: unknown;
+        privateArtifact?: unknown;
         tags?: unknown;
         legacy?: unknown;
       };
@@ -850,6 +853,8 @@ function validateEvidenceSchemaSpecificFields(
     category?: unknown;
     outcome?: unknown;
     artifacts?: unknown;
+    privateArtifact?: unknown;
+    visibility?: unknown;
     tags?: unknown;
     legacy?: unknown;
     validation?: unknown;
@@ -879,7 +884,8 @@ function validateEvidenceSchemaSpecificFields(
     typeof legacy.result === 'string' &&
     (legacy.evidencePath === undefined || typeof legacy.evidencePath === 'string') &&
     (record.validation === undefined || isValidationAttemptMetadata(record.validation)) &&
-    (record.recording === undefined || isEvidenceRecordingReceipt(record.recording));
+    (record.recording === undefined || isEvidenceRecordingReceipt(record.recording)) &&
+    (record.privateArtifact === undefined || (record.visibility === 'private' && isPrivateEvidenceArtifactRef(record.privateArtifact)));
   if (!valid) {
     issues.push({
       severity: 'error',
@@ -1417,6 +1423,13 @@ function validateCanonicalHandoffClosePhases(task: TaskCapsule, content: string,
   if (!pre || !post) {
     issues.push(taskTableIssue('HANDOFF_CLOSE_PHASE_TABLE_MISSING', 'Canonical HANDOFF close phases require both Pre-Close Operator Action and Post-Close Continuation tables.', relativePath, 'Pre-Close / Post-Close'));
     return;
+  }
+
+  for (const section of [pre, post]) {
+    for (const row of section.rows) {
+      const issue = validateHandoffContinuationSemantics(row);
+      if (issue) issues.push(taskTableIssue(issue.code, issue.message, relativePath, section.heading));
+    }
   }
 
   for (const row of pre.rows) {

@@ -12,13 +12,23 @@ export interface CapsuleIdentity {
   kind: 'legacy-alias' | 'permanent';
 }
 
-export interface CapsuleContentRevision {
+export interface LegacyCapsuleContentRevision {
   kind: 'content-digest';
   digest: string;
   scope: 'legacy-authored-documents';
   /** This token observes content. The legacy backend does not implement CAS. */
   persisted: false;
 }
+
+export interface PersistedCapsuleContentRevision {
+  kind: 'stored-revision';
+  revision: number;
+  digest: string;
+  scope: 'capsule-revision';
+  persisted: true;
+}
+
+export type CapsuleContentRevision = LegacyCapsuleContentRevision | PersistedCapsuleContentRevision;
 
 export interface CapsuleSummary {
   identity: CapsuleIdentity;
@@ -108,7 +118,7 @@ export interface CapsuleSnapshot extends CapsuleSummary {
     acceptanceReadiness: Omit<AcceptanceReadinessAnalysis, 'rows'> & { scope: 'structured-table' };
     proof: HistoricalProofApplicability;
     delivery: {
-      support: 'unavailable-in-legacy';
+      support: 'unavailable-in-legacy' | 'unavailable-in-staging';
       observations: CapsuleDeliveryObservation[];
     };
   };

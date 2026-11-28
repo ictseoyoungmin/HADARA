@@ -1,10 +1,10 @@
 # DB Capsule Store
 
-Status: **Accepted for staged implementation. S1 introduces the typed legacy boundary; SQLite authority remains inactive.**
+Status: **Accepted for staged implementation. S1 supplies the typed legacy boundary; S2 supplies sealed SQLite import/inspection. Operational SQLite authority remains inactive.**
 
 Decision: [D-0018](../DECISIONS.md#d-0018-project-owned-capsule-store-with-on-demand-document-views). Acceptance capsule: [T-0799](../../tasks/T-0799-establish-s0-baseline-and-reorganize-repository-documentation/TASK.md).
 
-This contract governs S1-S7. The [baseline](../development/BASELINE.md) describes the S0 source and release observations; [Architecture](../ARCHITECTURE.md) describes current runtime boundaries. [T-0801](../../tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation/TASK.md) owns the bounded S1 implementation and the refinements found while using S0. Existing file-mode projects still use Task Board, capsule Markdown, task-local handoff, and append-only evidence JSONL. S1 does not migrate these files, activate a DB driver, change the package version, or expose the proposed DB commands below.
+This contract governs S1-S7. The [baseline](../development/BASELINE.md) describes the S0 source and release observations; [Architecture](../ARCHITECTURE.md) describes current runtime boundaries. [T-0801](../../tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation/TASK.md) owns S1, and [T-0802](../../tasks/T-0802-implement-staged-sqlite-capsule-import-and-inspection/TASK.md) owns S2 staging. Existing file-mode projects still use Task Board, capsule Markdown, task-local handoff, and append-only evidence JSONL. Only the explicitly bounded S2 import/inspection commands in section 14 are implemented DB surfaces; the broader target operations below remain gated.
 
 ## 1. Authority and Scope
 
@@ -210,7 +210,7 @@ Current file-mode close proofs retain their existing capsule/readiness/policy ba
 
 ## 7. Read, Export, and Edit
 
-Preserve `task status` as the normal ingress and `task close` as the ordinary guarded close path. Proposed `task read/edit/update/export` and `store` surfaces are not current commands and must wait for implementation and report contracts.
+Preserve `task status` as the normal ingress and `task close` as the ordinary guarded close path. Proposed `task read/edit/update/export` and operational `store` surfaces remain gated. S2's explicit `store import-legacy` and `store inspect` operate only on sealed staging files under their separate versioned reports; they do not activate the operations in the following table.
 
 | Target operation | Effect |
 |---|---|
@@ -352,7 +352,95 @@ The existing Markdown acceptance entry parses rows and delegates to `analyzeAcce
 | Proof and delivery | Historical proof applicability is explicitly not evaluated by the read adapter; delivery observations are typed but unavailable in this backend |
 | Transport | Existing public reports remain; no DB-mode command or broader MCP/TUI permission is introduced |
 
-## 14. Program Gates and Validation
+## 14. S2 Staging Contract
+
+S2 is an explicit import and inspection capability. Its implementation capsule is
+[T-0802](../../tasks/T-0802-implement-staged-sqlite-capsule-import-and-inspection/TASK.md).
+Ordinary task create/read/selection/evidence/close, TUI, and MCP continue to use the
+legacy backend. No static declaration, store binding, existing capsule, or Board
+is rewritten by import.
+
+```bash
+hadara store import-legacy --project-id example --db .hadara/store/staging/review.sqlite3 --json
+hadara store import-legacy --project-id example --db .hadara/store/staging/review.sqlite3 --execute --plan-hash sha256:... --json
+hadara store inspect --db .hadara/store/staging/review.sqlite3 --project-id example --task T-0001 --json
+```
+
+Use the actual hash from the first report. `--project-id` is mandatory for import,
+including legacy projects without Init v1 configuration. It labels the staging
+identity; it is never inferred from a path or written into static configuration.
+An existing canonical project identity must match, and malformed configuration
+blocks import. The S2 destination is one safe filename in the durable ignored
+staging directory. Arbitrary external targets and store attachments wait for S5.
+
+### Frozen Sources and Preservation
+
+Capture every capsule-tree file and directory, relevant Task Board/configuration
+source, and explicitly bound private evidence source. Preserve full raw bytes,
+hashes, unknown Markdown/JSON fields, original task aliases, evidence IDs, actual
+physical line numbers, compatibility parser ordinals, and Board extra columns.
+The source digest binds the actual inventory; it never uses the old 796-capsule
+baseline as a fixed target. The typed public read projection is not a lossless
+migration input. Parser precedence remains shared with the file backend.
+
+Missing documents/indexes, malformed evidence, missing/corrupt artifacts, unknown
+references, ambiguous evidence IDs, and unlinked private material remain explicit
+`needs-resolution` records. Alias collisions block rather than assigning one
+folder's identity to another. Imported observation/recording times and original
+executed/asserted metadata survive; import time and importer provenance are separate.
+A stored lifecycle `Done` never implies a new `closed-valid` assertion.
+
+New private file-mode records now bind an immutable private manifest to their
+canonical evidence identity. The writer completes its bytes and manifest before
+canonical append. The importer verifies only those explicit links, with matching
+task/evidence identity, digest, size, and safe ownership. It does not scan an
+entire configured portable store or guess old manifest relationships from a
+task alias, timestamp, or summary. Historical unbound private sources remain
+incomplete. A staging DB containing raw material stays private; public inspection
+omits those bytes and locators, and no public binary export is added.
+
+### Schema and Publication
+
+Schema version 1 is bootstrapped only in a new transaction-owned temporary DB.
+There is no in-place populated-store upgrade: a future migration needs the S5
+verified-backup contract. Project/store/generation identity, schema/minimum
+reader/writer metadata, immutable capsule revisions and evidence, source BLOBs,
+artifact references, import receipt, and unresolved references are retained in
+the DB. Permanent task IDs are distinct from the preserved `T-xxxx` aliases.
+
+The writer checks actual driver APIs and SQLite engine, enables foreign keys,
+WAL, FULL synchronous durability, and bounded busy handling, and performs the
+import transaction. It then checkpoints, switches the completed staging file to
+DELETE journal mode, closes it, and verifies the completed file. The source is
+rechecked before publication. A no-clobber publication makes only complete bytes
+visible at the requested target. Existing matching input returns the retained
+receipt; different source/payload/project input cannot replace that history.
+
+The sealed DELETE mode is specific to immutable S2 staging. SQLite read-only WAL
+connections may create `-wal`/`-shm` files, so the inspector checks header/sidecars
+before opening. It never opens a live WAL store under a zero-write promise.
+Operational S3 writes will need their own WAL/read concurrency contract. Reads
+verify metadata, integrity, counts, and retained source content, and fail visibly
+instead of creating an empty or repaired store. Public inspection has a default
+20-task limit and an explicit maximum of 100; selecting a missing task fails.
+
+Source before/after checks are bounded observations, not a project-wide lock or
+a hermetic source snapshot. A crash can leave an unpublished temporary import;
+it is never treated as the final target and is not silently promoted. SQLite
+transaction tests and publication checks do not complete power-loss, device,
+backup/restore, or cross-platform qualification. This slice is experimental on
+the observed local Linux runtime; the later operational platform gates remain.
+
+### Existing Owner Corrections
+
+The same slice repairs continuation validation at its shared semantic owner:
+actionable disposition and task-creation permission are independent; every row
+is checked, unresolved pre-close actions still block, and delivery prose naming
+an existing close proof is not consumed as another close instruction. Public
+scanner-approved capsule log artifacts are trackable by normal Git add in this
+repository and new Init scaffolds; generic logs and private state stay ignored.
+
+## 15. Program Gates and Validation
 
 | Stage | Outcome | Gate |
 |---|---|---|

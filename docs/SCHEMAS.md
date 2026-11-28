@@ -64,6 +64,21 @@ No Init v1 persistence schema exists for preset history, plan/action history, cu
 
 ## Registry
 
+S2 registers `hadara.store.import_legacy.v1` for source-bound import plans and
+staged execution and `hadara.store.inspect.v1` for read-only sealed-store
+inspection. These experimental reports distinguish successful preservation from
+reference completeness and restore qualification. Inspection uses an explicit
+metadata allowlist and rejects raw/private fields. Existing task read/list schemas
+retain their file-backend path contracts; SQLite does not fabricate those paths.
+
+`hadara.privateEvidence.v2` is a private immutable manifest, not a public report.
+It binds the canonical task/evidence ID to its opaque manifest identity and
+expected artifact bytes. Canonical v2 evidence may retain the internal
+`privateArtifact` binding; public collect/list/lint/task projections omit it.
+The legacy v1 private listing remains readable but cannot prove an import link
+by itself. Replay validates the retained bound manifest and bytes, and reports
+unavailable/corrupt storage instead of silently replacing recorded evidence.
+
 Schema fixtures live under `src/schemas/`.
 
 The registry fixture is `src/schemas/schema-index.json`.

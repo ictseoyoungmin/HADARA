@@ -5,7 +5,7 @@ import type { TaskCloseTransactionOptions } from '../task/close/execute';
 import type { TaskCloseTransactionReport } from '../task/close/model';
 import type { CapsuleSnapshot, CapsuleSummary } from './capsule-domain';
 
-export interface CapsuleStoreCapabilities {
+export interface LegacyCapsuleStoreCapabilities {
   backend: 'legacy-files';
   physicalCapsules: true;
   atomicSnapshots: false;
@@ -17,7 +17,21 @@ export interface CapsuleStoreCapabilities {
   reportVersions: readonly ['hadara.task.list.v1', 'hadara.task.read.v1'];
 }
 
-export const LEGACY_CAPSULE_CAPABILITIES: CapsuleStoreCapabilities = Object.freeze({
+export interface SqliteCapsuleReadCapabilities {
+  backend: 'sqlite-staging';
+  physicalCapsules: false;
+  atomicSnapshots: true;
+  contentRevision: 'immutable-revision';
+  compareAndSwap: false;
+  databaseTransactions: true;
+  guardedLegacyClose: false;
+  deliveryObservations: false;
+  reportVersions: readonly ['hadara.store.inspect.v1'];
+}
+
+export type CapsuleStoreCapabilities = LegacyCapsuleStoreCapabilities | SqliteCapsuleReadCapabilities;
+
+export const LEGACY_CAPSULE_CAPABILITIES: LegacyCapsuleStoreCapabilities = Object.freeze({
   backend: 'legacy-files',
   physicalCapsules: true,
   atomicSnapshots: false,
@@ -36,12 +50,20 @@ export interface LegacyCapsuleLocation {
 
 export interface CapsuleSummaryEntry {
   snapshot: CapsuleSummary;
+  legacy?: LegacyCapsuleLocation;
+}
+
+export interface LegacyCapsuleSummaryEntry extends CapsuleSummaryEntry {
   legacy: LegacyCapsuleLocation;
 }
 
 export interface CapsuleListSnapshot {
   ok: true;
   capsules: CapsuleSummaryEntry[];
+}
+
+export interface LegacyCapsuleListSnapshot extends CapsuleListSnapshot {
+  capsules: LegacyCapsuleSummaryEntry[];
 }
 
 export interface CapsuleReadSnapshot {
@@ -59,10 +81,16 @@ export interface CapsuleReadSnapshot {
 
 export type CapsuleQuery = { kind: 'list' } | { kind: 'task'; taskId: string; includePrivate?: boolean };
 
-/** Synchronous to preserve the existing core. DB I/O is not implemented here. */
+/** Synchronous to match both existing services and the qualified DatabaseSync driver. */
 export interface CapsuleReader {
   readonly capabilities: CapsuleStoreCapabilities;
   readSnapshot(query: { kind: 'list' }): CapsuleListSnapshot;
+  readSnapshot(query: { kind: 'task'; taskId: string; includePrivate?: boolean }): CapsuleReadSnapshot;
+}
+
+export interface LegacyCapsuleReader extends CapsuleReader {
+  readonly capabilities: LegacyCapsuleStoreCapabilities;
+  readSnapshot(query: { kind: 'list' }): LegacyCapsuleListSnapshot;
   readSnapshot(query: { kind: 'task'; taskId: string; includePrivate?: boolean }): CapsuleReadSnapshot;
 }
 
@@ -86,7 +114,7 @@ export interface LegacyCloseCommand {
 export type LegacyCapsuleCommand = LegacyCreateCommand | LegacyEvidenceAppendCommand | LegacyCloseCommand;
 
 /** Existing command results retain their exact guards, errors, and path contracts. */
-export interface CapsuleStore extends CapsuleReader {
+export interface CapsuleStore extends LegacyCapsuleReader {
   mutate(command: LegacyCreateCommand): TaskCapsule;
   mutate(command: LegacyEvidenceAppendCommand): EvidenceAppendResult;
   mutate(command: LegacyCloseCommand): TaskCloseTransactionReport;

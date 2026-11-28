@@ -304,7 +304,8 @@ describe('task close report', () => {
 
 | Step | Disposition | Create Task | Reason | Required Reading |
 |---|---|---|---|---|
-| Start follow-up work. | actionable | no | Deliberate semantic conflict. | TASK.md |
+| Publish and merge this closed-valid capsule. | actionable | no | Delivery is already authorized. | TASK.md |
+| Await release approval. | waiting-for-operator | yes | Deliberate semantic conflict in a later row. | TASK.md |
 `, 'utf8');
     const before = snapshotFiles(root);
 
@@ -326,11 +327,48 @@ describe('task close report', () => {
     expect(snapshotFiles(root)).toEqual(before);
     expect(fs.existsSync(path.join(root, '.hadara', 'local', 'task-close', `${task.id}.json`))).toBe(false);
 
-    rewriteFile(path.join(task.dir, 'HANDOFF.md'), (content) => content.replace('| actionable | no |', '| actionable | yes |'));
+    rewriteFile(path.join(task.dir, 'HANDOFF.md'), (content) => content.replace('| waiting-for-operator | yes |', '| waiting-for-operator | no |'));
     const repaired = createTaskCloseTransactionReport(root, task.id);
 
     expect(repaired).toMatchObject({ ok: true, closeState: 'closed-valid', terminal: true });
     expect(repaired.writeSummary.closeProofAppended).toBe(true);
+  });
+
+  it('blocks unresolved pre-close work with task creation disabled before any lifecycle write', () => {
+    const root = tempProject();
+    const task = createTaskCapsule(root, 'Pending pre-close work');
+    completeTask(root, task.id, task.dir);
+    rewriteFile(path.join(task.dir, 'TASK.md'), (content) => content.replace('| Status | Done |', '| Status | Draft |'));
+    rewriteFile(path.join(root, 'docs', 'TASK_BOARD.md'), (content) => content.replace('| Done |', '| Draft |'));
+    fs.writeFileSync(path.join(task.dir, 'HANDOFF.md'), `# Handoff
+
+## Last Completed
+
+| Item | Evidence |
+|---|---|
+| Fixture implementation completed. | Canonical fixture evidence. |
+
+## Pre-Close Operator Action
+
+| Step | Disposition | Create Task | Reason | Required Reading |
+|---|---|---|---|---|
+| Resolve the outstanding acceptance blocker. | actionable | no | Existing work remains unfinished. | TASK.md |
+
+## Post-Close Continuation
+
+| Step | Disposition | Create Task | Reason | Required Reading |
+|---|---|---|---|---|
+| Publish the reviewed changes. | actionable | no | Delivery is already authorized. | TASK.md |
+`, 'utf8');
+    const before = snapshotFiles(root);
+
+    const blocked = createTaskCloseTransactionReport(root, task.id);
+
+    expect(blocked.ok).toBe(false);
+    expect(blocked.issues.some((issue) => issue.code.endsWith('HANDOFF_PRE_CLOSE_NOT_TERMINAL'))).toBe(true);
+    expect(blocked.writeSummary.executedWrites).toBe(0);
+    expect(blocked.writeSummary.closeProofAppended).toBe(false);
+    expect(snapshotFiles(root)).toEqual(before);
   });
 
   it('fails closed with zero lifecycle-owned writes when a transaction lock is contended', () => {

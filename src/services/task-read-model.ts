@@ -1,7 +1,7 @@
 import type { PersistedEvidenceRecord } from '../evidence/evidence';
 import type { TaskCapsule } from '../task/task-capsule';
 import type { EvidenceListIssue } from './evidence-list';
-import type { CapsuleSummaryEntry } from '../storage/capsule-store';
+import type { LegacyCapsuleSummaryEntry } from '../storage/capsule-store';
 import { createLegacyFileReader, readLegacyTaskSummary } from '../storage/legacy-file-reader';
 
 export interface TaskJsonSummary {
@@ -78,7 +78,7 @@ export function summarizeTask(projectRoot: string, task: TaskCapsule): TaskJsonS
   return projectSummary(readLegacyTaskSummary(projectRoot, task));
 }
 
-function projectSummary(entry: CapsuleSummaryEntry): TaskJsonSummary {
+function projectSummary(entry: LegacyCapsuleSummaryEntry): TaskJsonSummary {
   return {
     id: entry.snapshot.identity.alias,
     title: entry.snapshot.title,

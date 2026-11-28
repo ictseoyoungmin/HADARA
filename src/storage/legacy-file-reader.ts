@@ -9,30 +9,30 @@ import { analyzeAcceptanceRows, parseAcceptanceRows } from '../task/acceptance';
 import { continuationFromTaskHandoffStep } from '../task/handoff-continuation';
 import { readHandoffContinuationSection } from '../task/handoff-sections';
 import { findTaskCapsule, listTaskCapsules, type TaskCapsule } from '../task/task-capsule';
-import type { CapsuleEvidence, CapsuleHandoffItem, CapsuleSummary, CapsuleValidationDefinition } from './capsule-domain';
+import type { CapsuleEvidence, CapsuleHandoffItem, CapsuleSnapshot, CapsuleSummary, CapsuleValidationDefinition } from './capsule-domain';
 import {
   LEGACY_CAPSULE_CAPABILITIES,
-  type CapsuleListSnapshot,
+  type LegacyCapsuleListSnapshot,
   type CapsuleQuery,
-  type CapsuleReader,
+  type LegacyCapsuleReader,
   type CapsuleReadSnapshot,
-  type CapsuleSummaryEntry
+  type LegacyCapsuleSummaryEntry
 } from './capsule-store';
 
 const PUBLIC_READ_FILES = ['TASK.md', 'EVIDENCE.md', 'evidence.jsonl', 'HANDOFF.md'];
 
-export function createLegacyFileReader(projectRoot: string): CapsuleReader {
+export function createLegacyFileReader(projectRoot: string): LegacyCapsuleReader {
   return new LegacyFileReader(projectRoot);
 }
 
-class LegacyFileReader implements CapsuleReader {
+class LegacyFileReader implements LegacyCapsuleReader {
   readonly capabilities = LEGACY_CAPSULE_CAPABILITIES;
 
   constructor(private readonly projectRoot: string) {}
 
-  readSnapshot(query: { kind: 'list' }): CapsuleListSnapshot;
+  readSnapshot(query: { kind: 'list' }): LegacyCapsuleListSnapshot;
   readSnapshot(query: { kind: 'task'; taskId: string; includePrivate?: boolean }): CapsuleReadSnapshot;
-  readSnapshot(query: CapsuleQuery): CapsuleListSnapshot | CapsuleReadSnapshot {
+  readSnapshot(query: CapsuleQuery): LegacyCapsuleListSnapshot | CapsuleReadSnapshot {
     if (query.kind === 'list') {
       return { ok: true, capsules: listTaskCapsules(this.projectRoot).map((task) => readLegacyTaskSummary(this.projectRoot, task)) };
     }
@@ -50,18 +50,36 @@ class LegacyFileReader implements CapsuleReader {
     const evidenceIndex = parsed.records.filter((record) => query.includePrivate === true || record.visibility !== 'private');
     // Preserve the public v1 parser's filtering, redaction, source lines, and ordering.
     files['evidence.jsonl'] = evidenceIndex.length ? `${evidenceIndex.map((record) => JSON.stringify(record)).join('\n')}\n` : '';
-    const taskContent = files['TASK.md'];
+    return {
+      ok: !parsed.issues.some((issue) => issue.severity === 'error'),
+      taskId: task.id,
+      snapshot: projectLegacyCapsule(task, files, authoredDocuments, evidenceIndex, {
+        includePrivate: query.includePrivate,
+        artifactTaskDir: task.dir
+      }),
+      legacy: { ...legacyLocation(this.projectRoot, task), files, authoredDocuments, evidenceIndex },
+      issues: parsed.issues
+    };
+  }
+}
+
+/** Pure semantic projection. Captured original bytes remain a separate authority. */
+export function projectLegacyCapsule(
+  task: TaskCapsule,
+  files: Record<string, string>,
+  authoredDocuments: Record<string, string>,
+  evidenceIndex: EvidenceListRecord[],
+  options: { includePrivate?: boolean; artifactTaskDir?: string } = {}
+): CapsuleSnapshot {
+    const taskContent = files['TASK.md'] ?? '';
     const acceptanceContent = authoredDocuments['ACCEPTANCE.md'] ?? readMarkdownSection(taskContent, '## Acceptance');
     const validationContent = authoredDocuments['TESTS.md'] ?? readMarkdownSection(taskContent, '## Validation');
     const acceptance = analyzeAcceptanceRows(parseAcceptanceRows(acceptanceContent));
     const { rows, ...acceptanceReadiness } = acceptance;
-    const evidence = evidenceIndex.map((record) => toDomainEvidence(record, task.dir));
+    const evidence = evidenceIndex.map((record) => toDomainEvidence(record, options.artifactTaskDir));
     const summary = summarizeLegacyTaskContent(task, taskContent);
 
     return {
-      ok: !parsed.issues.some((issue) => issue.severity === 'error'),
-      taskId: task.id,
-      snapshot: {
         ...summary,
         contentRevision: {
           kind: 'content-digest',
@@ -78,24 +96,20 @@ class LegacyFileReader implements CapsuleReader {
           acceptance: rows,
           validationMarkdown: validationContent,
           validation: readValidationDefinitions(validationContent),
-          handoffMarkdown: files['HANDOFF.md'],
-          handoff: readHandoffItems(files['HANDOFF.md'], task.id)
+          handoffMarkdown: files['HANDOFF.md'] ?? '',
+          handoff: readHandoffItems(files['HANDOFF.md'] ?? '', task.id)
         },
         evidence,
-        evidenceVisibility: query.includePrivate === true ? 'including-private' : 'public',
+        evidenceVisibility: options.includePrivate === true ? 'including-private' : 'public',
         derived: {
           acceptanceReadiness: { ...acceptanceReadiness, scope: 'structured-table' },
           proof: { assessment: 'not-evaluated', scope: 'legacy-close-source', taggedEvidenceRefs: evidence.filter((record) => record.tags.includes('close-proof')).map((record) => record.id) },
           delivery: { support: 'unavailable-in-legacy', observations: [] }
         }
-      },
-      legacy: { ...legacyLocation(this.projectRoot, task), files, authoredDocuments, evidenceIndex },
-      issues: parsed.issues
     };
-  }
 }
 
-export function readLegacyTaskSummary(projectRoot: string, task: TaskCapsule): CapsuleSummaryEntry {
+export function readLegacyTaskSummary(projectRoot: string, task: TaskCapsule): LegacyCapsuleSummaryEntry {
   return { snapshot: summarizeLegacyTaskContent(task, readOptional(path.join(task.dir, 'TASK.md'))), legacy: legacyLocation(projectRoot, task) };
 }
 
@@ -151,7 +165,7 @@ function cell(cells: Record<string, string>, ...names: string[]): string {
   return '';
 }
 
-function toDomainEvidence(record: EvidenceListRecord, taskDir: string): CapsuleEvidence {
+export function toDomainEvidence(record: EvidenceListRecord, taskDir?: string): CapsuleEvidence {
   const normalized = normalizeEvidenceRecord(record, { lineNumber: record.sourceLine, taskDir });
   const { artifacts, legacy: _legacy, sourceLine: _sourceLine, ...facts } = normalized;
   return {
@@ -167,7 +181,7 @@ function toDomainEvidence(record: EvidenceListRecord, taskDir: string): CapsuleE
   };
 }
 
-function legacyLocation(projectRoot: string, task: TaskCapsule): CapsuleSummaryEntry['legacy'] {
+function legacyLocation(projectRoot: string, task: TaskCapsule): LegacyCapsuleSummaryEntry['legacy'] {
   return { capsule: path.relative(projectRoot, task.dir).split(path.sep).join('/'), slug: task.slug };
 }
 

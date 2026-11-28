@@ -8,6 +8,7 @@ import { parseMarkdownRowsUnderHeading, readMarkdownSection, readMarkdownSection
 import { createTaskLifecycleNextAction, defaultTaskLifecycleActor, selectPrimaryNextAction, TaskLifecycleNextAction } from '../lifecycle-next-actions';
 import { findTaskCapsule, TaskCapsule } from '../task-capsule';
 import { readHandoffContinuationSection, type HandoffContinuationPhase } from '../handoff-sections';
+import { validateHandoffContinuationSemantics } from '../handoff-continuation';
 import {
   defaultTaskBoard,
   formatTaskBoardRow,
@@ -592,38 +593,28 @@ function validateHandoffContinuationsForClose(task: TaskCapsule, taskStatus: str
       issues.push(handoffTableIssue);
       continue;
     }
-    const handoffContinuationIssue = validateStructuredHandoffContinuation(readTaskHandoffNextStep(task, phase));
-    if (handoffContinuationIssue) issues.push(handoffContinuationIssue);
+    for (const row of readTaskHandoffContinuations(task, phase)) {
+      const issue = validateHandoffContinuationSemantics(row);
+      if (issue) issues.push({ severity: 'error', ...issue, path: 'HANDOFF.md' });
+    }
   }
 }
 
-function readTaskHandoffNextStep(task: TaskCapsule, phase: HandoffContinuationPhase): { step: string; structured: boolean; disposition?: string; createTask?: string; reason: string; requiredReading: string } | null {
+function readTaskHandoffContinuations(task: TaskCapsule, phase: HandoffContinuationPhase): { disposition: string; createTask: string }[] {
   const handoffPath = path.join(task.dir, 'HANDOFF.md');
-  if (!fs.existsSync(handoffPath)) return null;
+  if (!fs.existsSync(handoffPath)) return [];
   const content = fs.readFileSync(handoffPath, 'utf8');
   const section = readHandoffContinuationSection(content, phase);
   const rows = parseMarkdownRowsUnderHeading(content, section.heading);
   const header = rows[0] ?? [];
   const structured = header.some((cell) => /^disposition$/i.test(cell)) || header.some((cell) => /^create task$/i.test(cell));
-  const dataRows = structured ? rows.slice(1) : rows;
-  const row = dataRows.find((cells) => {
-    const step = (cells[0] ?? '').trim().toLowerCase();
-    return step.length > 0 && step !== 'step' && step !== 'tbd';
-  });
-  if (!row) return null;
-  if (!structured) return { step: row[0] ?? '', structured: false, reason: row[1] ?? '', requiredReading: row[2] ?? '' };
-  const cell = (name: string): string => {
-    const index = header.findIndex((entry) => entry.trim().toLowerCase() === name.toLowerCase());
-    return index >= 0 ? row[index] ?? '' : '';
-  };
-  return {
-    step: cell('Step'),
-    structured: true,
-    disposition: cell('Disposition'),
-    createTask: cell('Create Task'),
-    reason: cell('Reason'),
-    requiredReading: cell('Required Reading')
-  };
+  if (!structured) return [];
+  const dispositionIndex = header.findIndex((entry) => entry.trim().toLowerCase() === 'disposition');
+  const createTaskIndex = header.findIndex((entry) => entry.trim().toLowerCase() === 'create task');
+  return rows.slice(1).filter((row) => row.some((cell) => cell.trim())).map((row) => ({
+    disposition: row[dispositionIndex] ?? '',
+    createTask: row[createTaskIndex] ?? ''
+  }));
 }
 
 function validateHandoffNextStepTable(task: TaskCapsule, phase: HandoffContinuationPhase): CloseGuardedWriteIssue | null {
@@ -655,51 +646,6 @@ function validateHandoffNextStepTable(task: TaskCapsule, phase: HandoffContinuat
     message: 'HANDOFF.md continuation section must use a recognized header, an immediate divider row, and consistently sized data rows.',
     path: 'HANDOFF.md'
   };
-}
-
-function validateStructuredHandoffContinuation(
-  handoffNextStep: { structured: boolean; disposition?: string; createTask?: string } | null
-): CloseGuardedWriteIssue | null {
-  if (!handoffNextStep?.structured) return null;
-  const disposition = (handoffNextStep.disposition ?? '').trim().toLowerCase().replace(/[_\s]+/g, '-');
-  if (disposition && disposition !== 'tbd' && !['actionable', 'waiting-for-operator', 'blocked', 'terminal', 'unresolved'].includes(disposition)) {
-    return {
-      severity: 'error',
-      code: 'HANDOFF_CONTINUATION_DISPOSITION_INVALID',
-      message: `HANDOFF.md Next Recommended Step uses invalid Disposition "${handoffNextStep.disposition}". Allowed: actionable, waiting-for-operator, blocked, terminal, unresolved.`,
-      path: 'HANDOFF.md'
-    };
-  }
-  const createTask = (handoffNextStep.createTask ?? '').trim().toLowerCase();
-  const yesValues = ['yes', 'y', 'true', 'allowed', 'create'];
-  const noValues = ['no', 'n', 'false', 'not allowed', 'review only', 'review-only'];
-  if (createTask && createTask !== 'tbd' && !yesValues.includes(createTask) && !noValues.includes(createTask)) {
-    return {
-      severity: 'error',
-      code: 'HANDOFF_CONTINUATION_CREATE_TASK_INVALID',
-      message: `HANDOFF.md Next Recommended Step uses invalid Create Task "${handoffNextStep.createTask}". Allowed: yes/no or true/false.`,
-      path: 'HANDOFF.md'
-    };
-  }
-  if (!disposition || disposition === 'tbd' || !createTask || createTask === 'tbd') return null;
-  const createTaskAllowed = yesValues.includes(createTask);
-  if (disposition === 'actionable' && !createTaskAllowed) {
-    return {
-      severity: 'error',
-      code: 'HANDOFF_CONTINUATION_SEMANTIC_CONFLICT',
-      message: 'HANDOFF.md Next Recommended Step uses Disposition "actionable" with Create Task disabled. Use Create Task=yes for actionable work, or Disposition=waiting-for-operator for review-only follow-up.',
-      path: 'HANDOFF.md'
-    };
-  }
-  if (disposition !== 'actionable' && createTaskAllowed) {
-    return {
-      severity: 'error',
-      code: 'HANDOFF_CONTINUATION_SEMANTIC_CONFLICT',
-      message: `HANDOFF.md Next Recommended Step uses Disposition "${handoffNextStep.disposition}" with Create Task enabled. Only Disposition=actionable may create a follow-up task.`,
-      path: 'HANDOFF.md'
-    };
-  }
-  return null;
 }
 
 function readLatestStatusHistoryStatus(task: TaskCapsule): string | null {

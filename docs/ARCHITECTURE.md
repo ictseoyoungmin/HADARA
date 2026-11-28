@@ -23,6 +23,12 @@ MCP remains read-only by default, with the separately gated evidence-attach exce
 
 S0 accepted the storage contract in [D-0018](DECISIONS.md#d-0018-project-owned-capsule-store-with-on-demand-document-views). S1 introduces a typed legacy storage boundary and corrects validation-attempt identity, source applicability and task-scoped document routing. File authority remains active. The dated S0 source/release observations are recorded in the [development baseline](development/BASELINE.md); [T-0801](../tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation/TASK.md) records S1 evidence.
 
+S2 adds a versioned SQLite staging schema, full legacy source capture, stable task
+identity, explicit unresolved references, and bounded import/inspection commands.
+[T-0802](../tasks/T-0802-implement-staged-sqlite-capsule-import-and-inspection/TASK.md)
+records its implementation and validation. A staging store never selects the
+backend for ordinary task, TUI, or MCP commands.
+
 Implemented:
 
 - CLI seed
@@ -71,7 +77,7 @@ Not implemented:
 - Tool runtime execution engine
 - Broad write-capable MCP tools
 - Private evidence encryption
-- SQLite capsule persistence, DB migration, and DB-mode exchange/restore commands
+- Operational DB mutations/close, live schema upgrades, backend cutover, and DB-mode exchange/restore commands
 
 ## Portable/Project Store Boundary
 
@@ -99,7 +105,33 @@ Validation distinguishes a check, an individual attempt and the request recordin
 
 Document routing preserves declared authority and uses explicit task links or registry task mappings for task applicability. Globally active specs and title-word overlap cannot override `only-when-linked`; historical and completed references remain conditional.
 
-### Accepted DB Target — Not Active in S1
+### S2 Staged SQLite Boundary
+
+`storage/legacy-import` captures the complete current capsule inventory and the
+relevant Board/configuration provenance into bounded memory. Pure legacy parsers
+produce the typed projection from those captured bytes; raw sources, unknown
+fields, physical evidence line numbers, and compatibility IDs remain separately
+retained. The schema stores immutable initial revisions, evidence, per-reference
+artifact visibility/availability, import receipts, and unresolved references.
+Existing aliases map to permanent task IDs. Imported proofs remain historical.
+
+An explicit reviewed plan publishes a new DB under `.hadara/store/staging/`.
+Import uses a transaction with qualified SQLite settings, checks the source again,
+and publishes only a completed sealed file without replacing an existing target.
+The same source and target reuse the original receipt; changed input requires a
+new target. Reads verify the sealed store and its retained source hashes. They
+never initialize, migrate, repair, or create SQLite sidecars. S2 stores do not
+accept ordinary domain mutations. The target operational WAL store belongs to
+the later write/recovery program.
+
+Private artifacts recorded by the corrected file writer have an opaque immutable
+manifest binding to their canonical evidence ID. The writer completes the blob
+and manifest before appending the canonical evidence row. Import verifies only
+explicitly linked private objects; old unlinked private material remains
+unresolved. Public inspection exposes bounded metadata and counts, with raw
+sources, evidence payloads, and private storage references omitted.
+
+### Accepted Operational DB Target — Not Active
 
 [DB Capsule Store](design/DB_CAPSULE_STORE.md) defines the accepted S1-S7 contract. A migrated project will use typed services over one SQLite store, with immutable capsule revisions and evidence, short atomic domain writes, and explicit Markdown views. Static project configuration, registered human documentation, and source code stay in Git.
 

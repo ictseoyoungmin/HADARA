@@ -203,6 +203,44 @@ describe('task selection recommendation', () => {
     expect(validateSchema('hadara.task.selection.v1', report).ok).toBe(true);
   });
 
+  it.each([
+    'Publish and merge the already closed-valid TASK_ID changes.',
+    'Inspect the close-proof of completed TASK_ID for release.',
+    'Review the completed close proof of TASK_ID before publication.',
+    'Publish the recorded output of `hadara task close --task TASK_ID`.'
+  ])('keeps post-close work actionable without creating a new capsule: %s', (template) => {
+    const root = tempProject({ developmentRows: ['| 1 | Completed | T-0001 | Done. | Done: complete. |'] });
+    const task = createTaskCapsule(root, 'Reviewed delivery');
+    updateTaskBoardStatus(root, task.id, 'Done');
+    const step = template.replace('TASK_ID', task.id);
+    writeHandoffNextStep(task.dir, step, 'actionable', 'no');
+
+    const report = createTaskSelectionReport(root);
+
+    expect(report.recommendations).toEqual([
+      expect.objectContaining({
+        title: step,
+        sourceKind: 'task-handoff-continuation',
+        createCommand: null,
+        createCommandAllowed: false
+      })
+    ]);
+    expect(report.issues).not.toContainEqual(expect.objectContaining({ code: 'TASK_SELECTION_NO_RECOMMENDATION' }));
+    expect(validateSchema('hadara.task.selection.v1', report).ok).toBe(true);
+  });
+
+  it('does not consume another task close request merely because it cites a completed source task', () => {
+    const root = tempProject({ developmentRows: ['| 1 | Completed | T-0001 | Done. | Done: complete. |'] });
+    const source = createTaskCapsule(root, 'Completed reference');
+    updateTaskBoardStatus(root, source.id, 'Done');
+    const step = `Run hadara task close --task T-0999 using ${source.id} as a reference.`;
+    writeHandoffNextStep(source.dir, step, 'actionable', 'no');
+
+    const report = createTaskSelectionReport(root);
+
+    expect(report.recommendations).toEqual([expect.objectContaining({ title: step, createCommand: null, createCommandAllowed: false })]);
+  });
+
   it('ignores generic operator-priority handoff guidance instead of using it as a task title', () => {
     const root = tempProject({
       handoffNextStep: 'Select the next capsule from operator priority or fresh diagnostic evidence.',

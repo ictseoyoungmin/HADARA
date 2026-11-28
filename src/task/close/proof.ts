@@ -19,6 +19,7 @@ import { createTaskLifecycleNextAction, defaultTaskLifecycleActor, selectPrimary
 import type { CloseGuardedWrite } from './guardedWrites';
 import type { TaskCloseIssue } from './model';
 import { readHandoffContinuationSection } from '../handoff-sections';
+import { hasHandoffCloseAction } from '../handoff-continuation';
 
 export type { TaskCloseIssue } from './model';
 
@@ -336,7 +337,7 @@ export function collectCloseSourceQualityIssues(projectRoot: string, taskDir: st
       const nextRow = handoffRows.find((row, index) => index > 0 && row.some(Boolean));
       const nextStep = stepIndex >= 0 ? (nextRow?.[stepIndex] ?? '').trim() : '';
       const disposition = dispositionIndex >= 0 ? (nextRow?.[dispositionIndex] ?? '').trim().toLowerCase() : '';
-      if (nextStep && isCloseReviewGuidance(nextStep) && disposition !== 'terminal') {
+      if (nextStep && hasHandoffCloseAction(nextStep) && disposition !== 'terminal') {
         issues.push({
           severity: 'warning',
           code: 'HANDOFF_PRE_CLOSE_ACTION_STALE_AFTER_DONE',
@@ -349,11 +350,6 @@ export function collectCloseSourceQualityIssues(projectRoot: string, taskDir: st
       // Missing HANDOFF is reported by the broader task protocol checks.
     }
   }
-}
-
-function isCloseReviewGuidance(step: string): boolean {
-  return /\b(?:close|finalize|closed-valid|close-proof|audit-close)\b/i.test(step)
-    || /\breview(?:ed|ing)?\b[^.\n]{0,100}\b(?:close|finalize|audit)\b/i.test(step);
 }
 
 function hasUnstructuredSectionProse(section: string): boolean {

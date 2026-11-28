@@ -100,6 +100,10 @@ Markdown link checking or the documentation app's tests and build.
 ## Reserved DB layout
 
 The accepted future project layout is specified in [the store design](../design/DB_CAPSULE_STORE.md).
+S2 implements only the durable ignored `.hadara/store/staging/` namespace for
+explicit sealed import files. Raw-source DB contents stay private; the bounded
+inspection report is the review surface. Stage files are not disposable cache
+and do not select an operational backend or replace existing capsules.
 No store, binding, schema, or DB activation marker is created by S0. Store, objects,
 backups, and attachment bindings will be durable project data. Only identified
 cache/temporary subtrees are disposable: preserve private data in the current

@@ -2,6 +2,8 @@ node_modules/
 dist/
 coverage/
 *.log
+# Public capsule logs pass artifact policy before copying and must remain trackable.
+!tasks/T-*/artifacts/**/*.log
 dist-release/
 temp/
 
@@ -14,6 +16,9 @@ data/
 .hadara/tmp/
 .hadara/cache/
 .hadara/skills/
+
+# Durable project store and staging imports; these are not cache.
+.hadara/store/
 
 # OS/editor
 .DS_Store

@@ -22,6 +22,8 @@ import docsListSchemaJson from '../schemas/docs-list.schema.json';
 import docsMarkSchemaJson from '../schemas/docs-mark.schema.json';
 import schemaVocabularySchemaJson from '../schemas/schema-vocabulary.schema.json';
 import sliceReportSchemaJson from '../schemas/slice-report.schema.json';
+import storeImportLegacySchemaJson from '../schemas/store-import-legacy.schema.json';
+import storeInspectSchemaJson from '../schemas/store-inspect.schema.json';
 import docsPatchPlanSchemaJson from '../schemas/docs-patch-plan.schema.json';
 import docsReadMapSchemaJson from '../schemas/docs-read-map.schema.json';
 import docsRegistryMutationSchemaJson from '../schemas/docs-registry-mutation.schema.json';
@@ -45,6 +47,7 @@ import packageRecycleSchemaJson from '../schemas/package-recycle.schema.json';
 import packageSmokeSchemaJson from '../schemas/package-smoke.schema.json';
 import planContextSchemaJson from '../schemas/plan-context.schema.json';
 import privateEvidenceSchemaJson from '../schemas/private-evidence.schema.json';
+import privateEvidenceV2SchemaJson from '../schemas/private-evidence-v2.schema.json';
 import publicLifecycleAcceptanceSchemaJson from '../schemas/public-lifecycle-acceptance.schema.json';
 import protocolConsistencySchemaJson from '../schemas/protocol-consistency.schema.json';
 import protocolMigrationSchemaJson from '../schemas/protocol-migration.schema.json';
@@ -141,6 +144,8 @@ const registeredSchemas: Record<string, JsonObject> = {
   'hadara.docs.mark.v1': docsMarkSchemaJson as JsonObject,
   'hadara.schema.vocabulary.v1': schemaVocabularySchemaJson as JsonObject,
   'hadara.slice.report.v1': sliceReportSchemaJson as JsonObject,
+  'hadara.store.import_legacy.v1': storeImportLegacySchemaJson as JsonObject,
+  'hadara.store.inspect.v1': storeInspectSchemaJson as JsonObject,
   'hadara.docs.patchPlan.v1': docsPatchPlanSchemaJson as JsonObject,
   'hadara.docs.readMap.v1': docsReadMapSchemaJson as JsonObject,
   'hadara.docs.registryMutation.v1': docsRegistryMutationSchemaJson as JsonObject,
@@ -164,6 +169,7 @@ const registeredSchemas: Record<string, JsonObject> = {
   'hadara.packageSmoke.v1': packageSmokeSchemaJson as JsonObject,
   'hadara.plan_context.v1': planContextSchemaJson as JsonObject,
   'hadara.privateEvidence.v1': privateEvidenceSchemaJson as JsonObject,
+  'hadara.privateEvidence.v2': privateEvidenceV2SchemaJson as JsonObject,
   'hadara.publicLifecycleAcceptance.v1': publicLifecycleAcceptanceSchemaJson as JsonObject,
   'hadara.protocol.consistency.v1': protocolConsistencySchemaJson as JsonObject,
   'hadara.protocol.migration.v1': protocolMigrationSchemaJson as JsonObject,
