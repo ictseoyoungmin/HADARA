@@ -1,0 +1,108 @@
+{
+  "schemaVersion": "hadara.releasePublish.v1",
+  "command": "release.publish",
+  "mode": "dry-run",
+  "ok": true,
+  "current": {
+    "packageName": "hadara",
+    "packageVersion": "0.6.0-alpha.1",
+    "private": false
+  },
+  "approval": {
+    "required": true,
+    "actorProvided": false,
+    "reasonProvided": false,
+    "confirmationProvided": false
+  },
+  "releaseTargets": [
+    {
+      "id": "npm-publish",
+      "target": "npm-package",
+      "status": "blocked",
+      "tokenName": "NPM_TOKEN",
+      "tokenPresent": false,
+      "willExecute": false,
+      "summary": "npm publish remains blocked until all gates pass and a future mutation-capable release runner is explicitly approved."
+    },
+    {
+      "id": "github-release",
+      "target": "github-release",
+      "status": "blocked",
+      "tokenName": "GITHUB_TOKEN",
+      "tokenPresent": false,
+      "willExecute": false,
+      "summary": "GitHub Release creation remains blocked until all gates pass and a future mutation-capable release runner is explicitly approved."
+    },
+    {
+      "id": "docker-image",
+      "target": "docker-image",
+      "status": "deferred",
+      "willExecute": false,
+      "summary": "Docker image publishing is deferred by the current release target decision."
+    }
+  ],
+  "checks": [
+    {
+      "code": "RELEASE_DRY_RUN",
+      "name": "Release dry-run readiness",
+      "status": "passed",
+      "summary": "Release dry-run prerequisites passed."
+    },
+    {
+      "code": "PACKAGE_PUBLISHABLE_METADATA",
+      "name": "Package publishable metadata",
+      "status": "passed",
+      "summary": "Package metadata is in publishable version mode."
+    },
+    {
+      "code": "APPROVAL_RECORD",
+      "name": "Approval record",
+      "status": "passed",
+      "summary": "Dry-run mode records approval requirements without requiring approval metadata."
+    },
+    {
+      "code": "NPM_TOKEN_PRESENCE",
+      "name": "NPM token presence",
+      "status": "warning",
+      "summary": "NPM_TOKEN is not present."
+    },
+    {
+      "code": "GITHUB_RELEASE_TOKEN_PRESENCE",
+      "name": "GitHub Release token presence",
+      "status": "warning",
+      "summary": "No GitHub Release token is present."
+    },
+    {
+      "code": "DOCKER_TARGET_DEFERRED",
+      "name": "Docker target deferred",
+      "status": "passed",
+      "summary": "Docker image publishing remains deferred."
+    },
+    {
+      "code": "NO_MUTATION_EXECUTED",
+      "name": "No release mutation executed",
+      "status": "passed",
+      "summary": "This command reports gates and never publishes, creates GitHub Releases, or builds Docker images."
+    }
+  ],
+  "privacy": {
+    "tokenValuesIncluded": false,
+    "rawLogsIncluded": false,
+    "privatePathsIncluded": false,
+    "publishExecuted": false,
+    "githubReleaseCreated": false,
+    "dockerImageBuilt": false
+  },
+  "issues": [
+    {
+      "severity": "warning",
+      "code": "NPM_TOKEN_PRESENCE_WARNING",
+      "message": "NPM token presence: NPM_TOKEN is not present."
+    },
+    {
+      "severity": "warning",
+      "code": "GITHUB_RELEASE_TOKEN_PRESENCE_WARNING",
+      "message": "GitHub Release token presence: No GitHub Release token is present."
+    }
+  ]
+}

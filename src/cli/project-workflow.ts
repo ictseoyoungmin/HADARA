@@ -50,7 +50,8 @@ export function handleProjectWorkflowCommand(input: Input): boolean {
       const detail = getStringOption(args, '--detail');
       if (detail && !['fast', 'full'].includes(detail)) throw new CliArgsError('CLI_OPTION_INVALID_VALUE', '--detail must be fast or full.');
       report = readProjectWorkflow(input.projectRoot, `task.${sub}`, { taskId: sub === 'read' ? taskId() : getStringOption(args, '--task'),
-        limit: getIntegerOption(args, '--limit', { min: 1, max: 100, fallback: 100 }) });
+        limit: getIntegerOption(args, '--limit', { min: 1, max: 100, fallback: 100 }),
+        ...(sub === 'status' ? { detail: (detail ?? 'fast') as 'fast' | 'full' } : {}) });
     } else if (['update', 'handoff', 'adopt-legacy'].includes(sub)) {
       validateOptions(args, ['--json'], ['--project', '--task', '--content-file', ...requestFlags]);
       report = updateProjectTask(input.projectRoot, { ...requestOptions(), taskId: taskId(), contentFile: getRequiredStringOption(args, '--content-file'), kind: sub as 'update' | 'handoff' | 'adopt-legacy' });

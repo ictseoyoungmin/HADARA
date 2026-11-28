@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "hadara.developmentObservation.v1",
+  "taskId": "T-0807",
+  "result": "failed",
+  "command": [
+    "npx",
+    "vitest",
+    "run",
+    "--config",
+    "vitest.dev.config.ts",
+    "tests/unit/package-recycle.test.ts",
+    "tests/unit/package-smoke-dry-run.test.ts",
+    "tests/unit/package-smoke-schema.test.ts",
+    "--maxWorkers=1",
+    "--no-file-parallelism"
+  ],
+  "exitCode": 1,
+  "tests": {
+    "total": 37,
+    "passed": 35,
+    "failed": 2
+  },
+  "source": {
+    "baselineCommit": "daf144a69692235e5f422d1b39af2751f9307b16",
+    "workingTreeModified": true,
+    "stage": "Intermediate package acceptance patch before fixture callback variable correction"
+  },
+  "failure": {
+    "classification": "test-fixture-reference-error",
+    "message": "ReferenceError: _command is not defined",
+    "locations": [
+      "tests/unit/package-recycle.test.ts:123",
+      "tests/unit/package-recycle.test.ts:200"
+    ],
+    "fragment": "installedVersionJson(_command, '0.3.3')",
+    "correction": "Use callback parameter command: installedVersionJson(command, '0.3.3')"
+  },
+  "durationMs": 14420,
+  "public": {
+    "rawLogsIncluded": false,
+    "privatePathsIncluded": false
+  }
+}

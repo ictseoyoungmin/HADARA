@@ -1,0 +1,134 @@
+{
+  "schemaVersion": "hadara.s7.installed-qualification.v1",
+  "ok": true,
+  "platform": "linux",
+  "runtime": {
+    "node": "22.23.5",
+    "arch": "x64"
+  },
+  "packageName": "hadara",
+  "packageVersion": "0.6.0-alpha.1",
+  "artifact": {
+    "name": "hadara-0.6.0-alpha.1.tgz",
+    "sha256": "sha256:b2aa3bccb6594146c17383a73e05c50c3b04e0644e30430b78fe7c63a7299309",
+    "byteLength": 654983
+  },
+  "sourceSubject": {
+    "state": "available",
+    "kind": "git-worktree-input-manifest",
+    "policy": "hadara.validation.git-inputs.v2",
+    "manifestHash": "sha256:887e303dccfd85eead05847125c166fbbeff10729e8db2c7e826b9bdfa903ad5",
+    "fileCount": 819,
+    "headCommit": "daf144a69692235e5f422d1b39af2751f9307b16",
+    "scope": {
+      "trackedFiles": true,
+      "nonIgnoredUntrackedFiles": true,
+      "ignoredFiles": "excluded",
+      "gitMetadata": "excluded",
+      "symlinksAndSubmodules": "unsupported",
+      "fileMode": "executable-bit",
+      "excludedPrefixes": [
+        "tasks/",
+        ".hadara/local/",
+        ".hadara/store/",
+        ".hadara/objects/",
+        ".hadara/backups/",
+        ".hadara/exports/"
+      ],
+      "excludedPaths": [
+        "docs/TASK_BOARD.md",
+        "docs/DEVELOPMENT_SLICES.md",
+        "docs/VALIDATION_HISTORY.md",
+        "docs/RELEASE_READINESS.md"
+      ]
+    }
+  },
+  "cliSha256": "sha256:a11559a23ee5f1692a391899be6add204b491a629f1439276acf9d2777a4abff",
+  "installedOriginVerified": true,
+  "cliInvocations": 53,
+  "scenarios": [
+    {
+      "schemaVersion": "hadara.s6.platform.qualification.v1",
+      "mode": "produce",
+      "ok": true,
+      "verifierDigest": "sha256:d6220b18334129fbeb8dc8669f3db064c8878f2f26ea7610821e6ea6b876b673",
+      "cliDigest": "sha256:a11559a23ee5f1692a391899be6add204b491a629f1439276acf9d2777a4abff",
+      "runtime": {
+        "nodeVersion": "22.23.5",
+        "platform": "linux",
+        "arch": "x64"
+      },
+      "qualificationScope": "actual-built-cli-synthetic-native-local-filesystem",
+      "windowsDirectorySync": "not-supported",
+      "wslQualification": "not-executed",
+      "liveCrossEnvironmentSharing": "unsupported",
+      "projectId": "project-2fde10438b889bbf",
+      "sqliteVersion": "3.54.1",
+      "sourceManifestHash": "sha256:68bf4283c7e7ac5d1d564b44dbf40bbbc948a4449542670167dc5b66d9331088",
+      "sourceFilesDigest": "sha256:1a2a166be063e11765ff985c5a158f19ceaad5219538025035c90c3eb4108496",
+      "backupManifestDigest": "sha256:b94d86bd90c52c0420aa05ac4e3e92e09a7c7961c3c78899fe1b14b383be61e4",
+      "initialSchemaVersion": 4,
+      "finalRevision": 5,
+      "closeProofId": "proof:7b1823b9-9d9a-4f69-90fd-2e945640e5c8",
+      "actualExecutions": 1,
+      "validationRetryExecuted": false,
+      "staleEditRejected": true,
+      "renderCleanupPreservedProof": true,
+      "restoredGenerationChanged": true,
+      "restoredProofApplicability": "current",
+      "migration": {
+        "schemaVersion": 4,
+        "rawOriginalFiles": 7,
+        "rawOriginalDigest": "sha256:8bbaef34f4b9fc25b5d0bfb64a67e2c3f48980de6b87176ca0b07348e23597bb",
+        "failedHistoryRetained": true,
+        "historicalProofReverified": false,
+        "latestDatabaseWorkPreserved": true,
+        "restoredAuthority": "legacy-files",
+        "preservedCounts": {
+          "tasks": 2,
+          "revisions": 2,
+          "evidence": 2,
+          "objects": 0,
+          "attempts": 0,
+          "pendingAttempts": 0,
+          "proofs": 0,
+          "operations": 1,
+          "auditEvents": 1
+        }
+      },
+      "cliInvocations": 42
+    },
+    {
+      "schemaVersion": "hadara.s6.platform.qualification.v1",
+      "mode": "consume",
+      "ok": true,
+      "verifierDigest": "sha256:d6220b18334129fbeb8dc8669f3db064c8878f2f26ea7610821e6ea6b876b673",
+      "cliDigest": "sha256:a11559a23ee5f1692a391899be6add204b491a629f1439276acf9d2777a4abff",
+      "runtime": {
+        "nodeVersion": "22.23.5",
+        "platform": "linux",
+        "arch": "x64"
+      },
+      "qualificationScope": "actual-built-cli-synthetic-native-local-filesystem",
+      "windowsDirectorySync": "not-supported",
+      "wslQualification": "not-executed",
+      "liveCrossEnvironmentSharing": "unsupported",
+      "sourcePlatform": "linux",
+      "destinationPlatform": "linux",
+      "projectId": "project-2fde10438b889bbf",
+      "sourceFilesDigest": "sha256:1a2a166be063e11765ff985c5a158f19ceaad5219538025035c90c3eb4108496",
+      "sourceManifestHash": "sha256:68bf4283c7e7ac5d1d564b44dbf40bbbc948a4449542670167dc5b66d9331088",
+      "backupManifestDigest": "sha256:b94d86bd90c52c0420aa05ac4e3e92e09a7c7961c3c78899fe1b14b383be61e4",
+      "schemaVersionRestored": 4,
+      "generationChanged": true,
+      "originalProofId": "proof:7b1823b9-9d9a-4f69-90fd-2e945640e5c8",
+      "originalProofApplicability": "current",
+      "privateObjectPreserved": true,
+      "historicalRequestFenced": true,
+      "actualExecutions": 0,
+      "newNativeTaskCreated": true,
+      "cliInvocations": 10
+    }
+  ],
+  "publicationPerformed": false
+}

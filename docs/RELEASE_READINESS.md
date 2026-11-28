@@ -11,20 +11,57 @@ The block below is command-owned and derives from typed, byte-bound publication 
 <!-- hadara:release-current:start -->
 | Field | Value |
 |---|---|
-| Source version | 0.5.0-rc.6 |
+| Source version | 0.6.0-alpha.1 |
 | Published prerelease | 0.5.0-rc.6 |
 | npm next | 0.5.0-rc.6 |
 | npm latest | 0.4.6 |
 | GitHub prerelease | v0.5.0-rc.6 |
-| Public terminal lifecycle | pending command-generated acceptance |
+| Public terminal lifecycle | passed |
 | Stable promotion | blocked pending compatible release-input regeneration |
 <!-- hadara:release-current:end -->
 
-The source version is read from package metadata. A published artifact keeps its original source commit and byte digests; later source or documentation changes do not retroactively enter that artifact. S0 does not change the package version or perform publication.
+The source version is read from package metadata. A published artifact keeps its original source commit and byte digests; later source or documentation changes do not retroactively enter that artifact. T-0807 prepares `0.6.0-alpha.1` as a separately retained SQLite candidate. Source qualification and local installed acceptance do not publish it or replace public RC6 observations.
+
+## Retained SQLite Candidate Qualification
+
+T-0807 retains `hadara-0.6.0-alpha.1.tgz` from source
+`13d403c903bed2503194a47e36d8806d3a12795b`, with SHA-256
+`e2fad397f82e8bedf06b6407689cd56a443043c6731d06ff3321fcbac4a33055`
+and length 662,676 bytes. The independently downloaded native-CI artifact is
+byte-identical. Linux and Windows installations match all 352 package files.
+
+The [S7 qualification record](../tasks/T-0807-qualify-external-sqlite-workflows-and-release-candidate/QUALIFICATION.md)
+links source checks, actual external development, installed package smoke and
+terminal recycle, separate clean-checkout validation, standard-schema checks,
+preservation, measurements and their limits. Final package evidence is
+`ev:T-0807:25ece68547be42789d1108e7`; the native platform observation is
+`ev:T-0807:e8ca923688ae44e5b95e68a5`.
+A later correction to two contract documents and their existing assertion at
+`21f9d0cd57e0f41e01882ba65d32deabf87f41d0` passed a fresh 1840-test source gate.
+Its clean rebuild produced the identical retained tarball; release inputs and
+all package files remain unchanged. Final verification `ev:T-0807:4f59c8d08ccd4790a78a5e3a`
+retains the original execution subjects and separately binds the corrected source.
+
+
+The strict release gate and release dry-run passed against matching typed
+artifact, package-smoke and clean-checkout evidence. Publication dry-run also
+passed its prerequisite plan, while reporting absent npm/GitHub release tokens
+and no supplied publication approval. No candidate publication or promotion was
+executed. A later authorized release must use the retained bytes and matching
+source lineage, then record registry and newly published consumer verification.
 
 ## Release Follow-ups
 
-The inspected RC6 publication is complete, but its public installed-package terminal lifecycle recycle remains a separate unverified follow-up. Resolve it only with an actual installed consumer run and command-generated acceptance, not source tests or release-page availability. The baseline links the T-0797 handoff and public release observation.
+The inspected RC6 publication and its separately executed public installed-package
+terminal lifecycle are verified. T-0807 records the official npm registry URL,
+SHA-512/SHA-1 integrity, SHA-256 tarball identity, all 265 installed files and the
+actual legacy close/stale-plan/terminal retry/resume results in
+[the command-generated consumer report](../tasks/T-0807-qualify-external-sqlite-workflows-and-release-candidate/artifacts/command-log/2026-11-28T17-03-39.780Z-public-rc6-success.json)
+(`ev:T-0807:eb7845ca6c2a4800a6aaf10b`). This resolves the dated T-0797 consumer
+follow-up without changing its historical evidence or certifying the 0.6 candidate.
+The current-state projection requires this verified registry/install provenance;
+a same-version local tarball or standalone version-only lifecycle report cannot
+establish public package acceptance.
 
 The T-0798 hosted CI and documentation-deployment workflows have successful observations. That resolves the question of whether those hosted runs succeeded; it does not prove the public package lifecycle or a browser UI inspection. Keep subsequent observations in new evidence instead of editing closed capsule history.
 
@@ -38,7 +75,7 @@ Use separate roots so attaching evidence does not dirty the source being validat
 | `evidenceRoot` | Workspace that receives capsule evidence and reduced reports. |
 | `smokeProjectRoot` | Disposable consumer project, never the HADARA development repository. |
 
-1. Prepare the selected committed source and a known toolchain. For the current file-backed release line, the reproducible Docker workflow uses `node:22-bookworm`. Confirm the executed CLI origin and package version instead of assuming a global `hadara` is the checkout build.
+1. Prepare the selected committed source and a known toolchain. The SQLite candidate matrix pins Node 22.23.5 on native Linux and Windows; the historical file release used the Docker `node:22-bookworm` workflow. Confirm the executed CLI origin and package version instead of assuming a global `hadara` is the checkout build.
 2. Build and validate the clean source. Generate the release artifact with an explicit retained output directory and a journal outside the source checkout.
 3. Attach the artifact journal from `evidenceRoot`; run package smoke against those exact retained bytes and run clean-checkout smoke with explicit root roles.
 4. Run strict gate, release dry-run, and publication dry-run against the matching source/evidence pair. Review all failures and artifact provenance before publication.
@@ -84,11 +121,20 @@ node --import tsx tools/dev-surfaces.ts smoke package --task <task-id> --json
 node --import tsx tools/dev-surfaces.ts smoke package --workspace /tmp/hadara-package-smoke/<run-id> --json
 node --import tsx tools/dev-surfaces.ts smoke package --keep-temp --json
 node --import tsx tools/dev-surfaces.ts smoke package --from ./dist-release/hadara-<version>.tgz --json
+node --import tsx tools/dev-surfaces.ts smoke package --execute --from ./dist-release/hadara-<version>.tgz --json
 ```
 
-Supported controls include `--timeout <seconds>`, `--attach-evidence`, and `--private-logs`. Package smoke must not be callable from MCP by default. Do not use `release smoke` as the primary command surface. The release gate must not call `node --import tsx tools/dev-surfaces.ts smoke package`.
+Omitting `--execute` returns a plan. Supported controls include `--timeout <seconds>`, `--attach-evidence`, and `--private-logs`. Package smoke must not be callable from MCP by default. Do not use `release smoke` as the primary command surface. The release gate must not call `node --import tsx tools/dev-surfaces.ts smoke package`.
 
 For public consumer verification, use repo-local `package recycle --execute --package hadara@next --expected-version <version>` with explicit source/evidence/smoke roots and `--terminal-lifecycle` when terminal close acceptance is required. `hadara@latest` selects the stable channel. The recycle path uses an isolated install prefix, verifies installed identity, exercises the consumer project, and records reduced results; it must not publish or regenerate the release artifact. Broad installed graph diagnostics require `--include-graph`.
+
+For an unpublished retained candidate, select `--package <absolute.tgz>` with
+`--expected-version <version>`. The report labels `source:tarball` and verifies
+the copied bytes and complete installed inventory. Registry mode records the
+effective registry, pins the observed version and verifies its integrity before
+installing those exact bytes. Both exercise the ordinary selected storage flow.
+DB terminal retries retain revision/proof; a new request can append one receipt
+and audit transaction. This differs from a file backend terminal zero-write.
 
 ## Package Metadata Release Readiness
 
@@ -98,7 +144,7 @@ For public consumer verification, use repo-local `package recycle --execute --pa
 - Current binary remains `bin.hadara` at `./dist/cli/main.js`.
 - Current `files` whitelist is `dist/`, `README.md`, `LICENSE`, and `package.json`.
 - Scoped fallback decision: do not silently switch names; a different name requires an explicit release-target decision.
-- Version policy: release candidates use npm `next` and stable releases use `latest` unless the release capsule explicitly selects another channel. A planned DB alpha is not accepted automatically by the existing RC-only metadata gate; resolve that gate in the release candidate stage before publishing an alpha.
+- Version policy: `0.x.y-alpha.N` and `0.x.y-rc.N` use npm `next`; stable `0.x.y` releases use `latest` unless the release capsule explicitly selects another channel. Alpha and RC metadata use canonical nonnegative numeric identifiers. The shared release gate accepts these selected lines; the operator helper treats prereleases as GitHub prereleases and never defaults them to `latest`. Qualification does not authorize publication.
 - MIT license decision: adopt MIT; `LICENSE` exists and is included in the package whitelist.
 - Publish target decision: npm package first, GitHub Release second, Docker image deferred.
 - Installed CLI verification must use `hadara doctor --json` and verify the selected installed version and CLI origin.

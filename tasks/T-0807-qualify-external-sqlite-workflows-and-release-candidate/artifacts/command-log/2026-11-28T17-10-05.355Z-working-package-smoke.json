@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "hadara.packageSmoke.v1",
+  "command": "package.smoke",
+  "ok": true,
+  "mode": "local",
+  "readOnly": false,
+  "provider": {
+    "ecosystem": "npm",
+    "smokeProfile": "npm-package-smoke",
+    "command": "package.smoke"
+  },
+  "networkPolicy": {
+    "mode": "environment-inherited",
+    "enforced": false,
+    "notes": [
+      "Package-smoke commands inherit the current environment network behavior.",
+      "HADARA does not enforce OS-level network isolation for local package tooling."
+    ]
+  },
+  "timeoutPolicy": {
+    "scope": "per-step",
+    "defaultTimeoutSeconds": 300,
+    "effectiveTimeoutSeconds": 300,
+    "timeoutStepIds": [],
+    "notes": [
+      "Timeouts are applied per subprocess step, not as one opaque package-smoke timeout.",
+      "When a timeout occurs, timeoutStepIds identifies the slow step such as npm-pack, install-cli, doctor, command-surface-drift, or generated-init-docs."
+    ]
+  },
+  "execution": {
+    "npmPackExecuted": false,
+    "packageInstallExecuted": true,
+    "featureSmokeExecuted": false,
+    "releaseMutationExecuted": false,
+    "publishExecuted": false
+  },
+  "workspace": {
+    "kind": "disposable",
+    "displayPath": "<redacted-disposable-workspace>",
+    "pathRedacted": true,
+    "retention": "deleted"
+  },
+  "rootRoles": {
+    "sourceRoot": {
+      "role": "sourceRoot",
+      "displayPath": ".",
+      "pathRedacted": true,
+      "fromOption": "--source-root"
+    },
+    "evidenceRoot": {
+      "role": "evidenceRoot",
+      "displayPath": ".",
+      "pathRedacted": true,
+      "fromOption": "--project"
+    },
+    "smokeProjectRoot": {
+      "role": "smokeProjectRoot",
+      "displayPath": "<redacted-disposable-workspace>/smoke-project",
+      "pathRedacted": true,
+      "fromOption": "default-disposable"
+    }
+  },
+  "source": {
+    "kind": "tarball",
+    "displayPath": "<redacted-package-source>",
+    "pathRedacted": true,
+    "tarballSha256": "sha256:b2aa3bccb6594146c17383a73e05c50c3b04e0644e30430b78fe7c63a7299309"
+  },
+  "steps": [
+    {
+      "id": "validate-source",
+      "label": "Validate package source",
+      "status": "passed",
+      "summary": "Package source metadata was checked without exposing package contents."
+    },
+    {
+      "id": "plan-workspace",
+      "label": "Prepare disposable workspace",
+      "status": "passed",
+      "summary": "Disposable package-smoke workspace was prepared outside the project source."
+    },
+    {
+      "id": "npm-pack",
+      "label": "npm pack",
+      "status": "skipped",
+      "summary": "Skipped because a package artifact source was provided."
+    },
+    {
+      "id": "install-cli",
+      "label": "Install package into isolated prefix",
+      "command": "npm install -g --prefix <redacted-prefix> <redacted-package-source>",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 1188,
+      "summary": "Package installed into an isolated temporary prefix."
+    },
+    {
+      "id": "generated-init-docs",
+      "label": "Generated init docs current UX check",
+      "command": "hadara init --preset standard --json + hadara init --preset standard --execute --plan-hash <plan-hash> --json + generated docs sanity checks",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 371,
+      "summary": "Generated init workflow docs expose current task close and slice guidance without stale removed command instructions."
+    },
+    {
+      "id": "doctor",
+      "label": "Installed HADARA doctor",
+      "command": "hadara doctor --json",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 147,
+      "summary": "Installed hadara doctor returned an ok reduced JSON report."
+    },
+    {
+      "id": "command-surface-drift",
+      "label": "Command surface drift vs source registry",
+      "command": "hadara commands --json (installed) + installed dist routing parse",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 104,
+      "summary": "Installed command surface matches the source registry and installed routing parity holds."
+    },
+    {
+      "id": "cleanup",
+      "label": "Cleanup disposable workspace",
+      "status": "passed",
+      "summary": "Disposable workspace was removed."
+    }
+  ],
+  "artifacts": [
+    {
+      "kind": "summary",
+      "visibility": "temporary",
+      "pathRedacted": true,
+      "rawContentIncluded": false
+    },
+    {
+      "kind": "install-tree",
+      "visibility": "temporary",
+      "relativePath": "prefix",
+      "pathRedacted": true,
+      "rawContentIncluded": false
+    }
+  ],
+  "privacy": {
+    "rawLogsIncluded": false,
+    "rawPackageContentsIncluded": false,
+    "privatePathsIncluded": false,
+    "environmentSecretsIncluded": false,
+    "privateStorePathsIncluded": false
+  },
+  "issues": []
+}

@@ -1,5 +1,7 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import { listCommandRegistryEntries } from '../../src/services/capability-registry';
 import { createLifecycleGuideReport } from '../../src/services/lifecycle-guide';
@@ -26,23 +28,28 @@ describe('primary workflow budget', () => {
     for (const commandId of expectedPrimary) expect(content).toContain(`\`${commandId}\``);
   });
 
-  it('keeps the measurement harness on the six-step built-CLI contract', () => {
-    const source = fs.readFileSync(path.join(process.cwd(), 'scripts', 'primary-workflow-measurement.mjs'), 'utf8');
-
-    expect(source).toContain('hadara.primaryWorkflow.measurement.v2');
-    expect(source).toContain("maxInvocations: 6");
-    expect(source).toContain("finalState === 'closed-valid'");
-    for (const step of ['inspect-empty', 'create', 'inspect-task', 'validate', 'close-review', 'close-execute']) {
-      expect(source).toContain(`'${step}'`);
-    }
-    for (const metric of ['installationToFirstCapsule', 'firstCorrectFile', 'cliCallsToCleanClose', 'manualDocumentEdits', 'staleReferences', 'profileDropout', 'recommendationBehavior']) {
-      expect(source).toContain(metric);
-    }
-    expect(source).toContain('generated-instruction-following-simulation');
-    expect(source).toContain('PRIMARY_WORKFLOW_DROPOUT');
-    expect(source).toContain("'task', 'close'");
-    expect(source).toContain("uniquePrimaryCommandIds: ['task.status', 'task.create', 'validation.run', 'task.close']");
-  });
+  for (const backend of ['sqlite', 'legacy']) it.skipIf(process.versions.node.split('.')[0] !== '22')(`measures the executed ${backend} lifecycle without hiding authoring or inventing human decisions`, () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hadara-measurement-owner-test-'));
+    try {
+      const result = spawnSync(process.execPath, ['scripts/primary-workflow-measurement.mjs', '--project', root, '--backend', backend,
+        '--cli', path.join(process.cwd(), 'dist/cli/main.js')], { cwd: process.cwd(), encoding: 'utf8', timeout: 45_000, maxBuffer: 16 * 1024 * 1024 });
+      const report = JSON.parse(result.stdout);
+      expect(report, JSON.stringify(report.issues)).toMatchObject({ ok: true, finalState: 'closed-valid',
+        metrics: { executionCount: 1, manualBookkeepingWrites: backend === 'sqlite' ? 0 : 1, authoredContentWrites: 3,
+          recommendationBehavior: { observedHumanDecisions: 0, acceptanceRate: null } } });
+      expect(result.status).toBe(0);
+      expect(report.metrics.cliCallsToCleanClose).toBe(report.calls.length);
+      if (backend === 'sqlite') {
+        expect(report.metrics.cliCallsToCleanClose).toBeGreaterThan(report.metrics.primaryInvocations);
+        expect(report.calls.find((call: { step: string }) => call.step === 'retry-validation').outcome.ok).toBe(true);
+        expect(report.metrics.markdownChurn).toMatchObject({ trackedChangedCount: 0, untrackedMarkdownCreated: [] });
+      } else {
+        expect(report.metrics.markdownChurn.operationalMarkdownChangedOrCreated).toHaveLength(4);
+      }
+      expect(report.validationEvidence).toMatch(/^ev:/);
+      expect(fs.existsSync(path.join(root, 'tasks'))).toBe(backend === 'legacy');
+    } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  }, 50_000);
 
   it('documents all seven metrics and installed-package completion boundary', () => {
     const content = fs.readFileSync(path.join(process.cwd(), 'docs', 'archive', 'retired-2026-07-26', 'PRIMARY_WORKFLOW_BUDGET.md'), 'utf8');

@@ -1,0 +1,70 @@
+name: S7 installed candidate qualification
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tarball: ${{ steps.identity.outputs.tarball }}
+      version: ${{ steps.identity.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: npm
+      - name: Pin the candidate packer
+        run: npm install --global npm@11.19.1 --ignore-scripts --no-audit --no-fund
+      - run: npm ci
+      - name: Retain the candidate through the release artifact owner
+        run: node --import tsx tools/dev-surfaces.ts release artifact --execute --source-root "${{ github.workspace }}" --output "${{ runner.temp }}/hadara-s7-artifact" --journal "${{ runner.temp }}/hadara-s7-artifact/artifact-report.json" --json
+      - id: identity
+        run: node scripts/verify-s7-installed.mjs manifest "${{ runner.temp }}/hadara-s7-artifact"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s7-candidate
+          path: ${{ runner.temp }}/hadara-s7-artifact
+          if-no-files-found: error
+          retention-days: 7
+
+  installed:
+    name: Installed candidate (${{ matrix.os }})
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+      - uses: actions/download-artifact@v4
+        with:
+          name: s7-candidate
+          path: ${{ runner.temp }}/hadara-s7-artifact
+      - name: Install the retained candidate without lifecycle scripts
+        run: npm install --ignore-scripts --no-audit --no-fund --prefix "${{ runner.temp }}/hadara-s7-installed" "${{ runner.temp }}/hadara-s7-artifact/${{ needs.package.outputs.tarball }}"
+      - name: Qualify installed identity, actual lifecycle and independent recovery
+        run: node scripts/verify-s7-installed.mjs verify "${{ runner.temp }}/hadara-s7-artifact" "${{ runner.temp }}/hadara-s7-installed" "${{ runner.temp }}/hadara-s7-results"
+      - run: npm ci
+      - name: Exercise the maintainer installed consumer helper on the native OS
+        run: node --import tsx tools/dev-surfaces.ts package recycle --execute --package "${{ runner.temp }}/hadara-s7-artifact/${{ needs.package.outputs.tarball }}" --expected-version "${{ needs.package.outputs.version }}" --terminal-lifecycle --json > "${{ runner.temp }}/hadara-s7-results/recycle.json"
+      - name: Exercise the maintainer package smoke helper on the native OS
+        run: node --import tsx tools/dev-surfaces.ts smoke package --execute --from "${{ runner.temp }}/hadara-s7-artifact/${{ needs.package.outputs.tarball }}" --json > "${{ runner.temp }}/hadara-s7-results/package-smoke.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s7-installed-${{ matrix.os }}
+          path: ${{ runner.temp }}/hadara-s7-results
+          if-no-files-found: error
+          retention-days: 7

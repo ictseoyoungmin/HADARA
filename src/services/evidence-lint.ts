@@ -11,6 +11,7 @@ import { parseAcceptanceRows } from '../task/acceptance';
 import { findTaskCapsule } from '../task/task-capsule';
 import { parseMarkdownRows, readMarkdownSection } from './markdown-table';
 import { isPrivateEvidenceArtifactRef } from '../evidence/private-manifest';
+import { assertNoPendingUnpublishedPrivacy, UnpublishedPrivacyPendingError } from '../evidence/unpublished-privacy-state';
 
 export interface EvidenceLintReport {
   schemaVersion: 'hadara.evidence.lint.v1';
@@ -51,6 +52,11 @@ const EVIDENCE_VISIBILITIES = new Set(['public', 'private']);
 
 export function createEvidenceLintReport(projectRoot: string, taskId: string): EvidenceLintReport {
   const issues: EvidenceLintIssue[] = [];
+  try { if (/^T-\d{4}$/.test(taskId)) assertNoPendingUnpublishedPrivacy(projectRoot, taskId); }
+  catch (error) {
+    if (!(error instanceof UnpublishedPrivacyPendingError)) throw error;
+    issues.push({ severity: 'error', code: error.code, message: error.message });
+  }
   const task = findTaskCapsule(projectRoot, taskId);
   if (!task) {
     issues.push({ severity: 'error', code: 'TASK_NOT_FOUND', message: `Task Capsule not found: ${taskId}` });
@@ -288,7 +294,7 @@ function isValidRecord(record: Partial<PersistedEvidenceRecord>, taskId: string)
   );
 }
 
-function isValidV2Record(record: Partial<EvidenceV2IndexRecord>, taskId: string): record is EvidenceV2IndexRecord {
+export function isValidV2Record(record: Partial<EvidenceV2IndexRecord>, taskId: string): record is EvidenceV2IndexRecord {
   return (
     record.schemaVersion === 'hadara.evidence.v2' &&
     typeof record.id === 'string' &&

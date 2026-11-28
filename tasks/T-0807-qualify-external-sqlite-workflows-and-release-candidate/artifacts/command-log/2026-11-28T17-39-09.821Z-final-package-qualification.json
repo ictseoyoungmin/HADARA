@@ -1,0 +1,311 @@
+{
+  "schemaVersion": "hadara.s7.final-package-qualification.v1",
+  "ok": true,
+  "sourceCommit": "13d403c903bed2503194a47e36d8806d3a12795b",
+  "sourceSubject": {
+    "state": "available",
+    "kind": "git-worktree-input-manifest",
+    "policy": "hadara.validation.git-inputs.v2",
+    "manifestHash": "sha256:dec86714b9f8a37bc2de318ed7ca9654b6d883fd66e6a68e1f4ef599e98d31bf",
+    "fileCount": 828,
+    "headCommit": "13d403c903bed2503194a47e36d8806d3a12795b",
+    "scope": {
+      "trackedFiles": true,
+      "nonIgnoredUntrackedFiles": true,
+      "ignoredFiles": "excluded",
+      "gitMetadata": "excluded",
+      "symlinksAndSubmodules": "unsupported",
+      "fileMode": "executable-bit",
+      "excludedPrefixes": [
+        "tasks/",
+        ".hadara/local/",
+        ".hadara/store/",
+        ".hadara/objects/",
+        ".hadara/backups/",
+        ".hadara/exports/"
+      ],
+      "excludedPaths": [
+        "docs/TASK_BOARD.md",
+        "docs/DEVELOPMENT_SLICES.md",
+        "docs/VALIDATION_HISTORY.md",
+        "docs/RELEASE_READINESS.md"
+      ]
+    }
+  },
+  "runtime": {
+    "node": "22.23.5",
+    "npm": "11.19.1"
+  },
+  "artifact": {
+    "name": "hadara-0.6.0-alpha.1.tgz",
+    "sha256": "sha256:e2fad397f82e8bedf06b6407689cd56a443043c6731d06ff3321fcbac4a33055",
+    "byteLength": 662676
+  },
+  "sourceWorktreeClean": true,
+  "tarballUnchanged": true,
+  "installedOriginVerified": true,
+  "installedContentVerified": true,
+  "installedContentDigest": "sha256:5c068b6b64186bfdcc7c1a756e7dc5fba1a653861e4a0b1c966845510629a7ac",
+  "installedFileCount": 352,
+  "reportHashes": {
+    "release-artifact.json": "sha256:a98daa0fd4bd436a47baef9e14e636f9ce744b89601c550874da5ccc24dba3ce",
+    "artifact-install-identity.json": "sha256:10fee97e767cda1beb452ffa4bfcb16cb1ac43745178ea85fdd9937c64d5dbba",
+    "clean-checkout.json": "sha256:0cdfb4d2c6fe48919cb8cd1d9b0794a08277b23274641de31896e035cd37ceb9",
+    "package-smoke.json": "sha256:54750dddb23043b75e80fec94a8448209902ba4c5c0edfedaac7619926578024",
+    "package-recycle.json": "sha256:65a9eef7ed1ab4280fc9fd00c60492b131f0fdcdc2b490fc979747d9b42b98d4"
+  },
+  "cleanCheckout": {
+    "ok": true,
+    "steps": [
+      {
+        "id": "copy-source",
+        "status": "passed"
+      },
+      {
+        "id": "npm-ci",
+        "status": "passed",
+        "exitCode": 0,
+        "elapsedMs": 1948
+      },
+      {
+        "id": "build",
+        "status": "passed",
+        "exitCode": 0,
+        "elapsedMs": 9004
+      },
+      {
+        "id": "check",
+        "status": "passed",
+        "exitCode": 0,
+        "elapsedMs": 75569
+      },
+      {
+        "id": "doctor",
+        "status": "passed",
+        "exitCode": 0,
+        "elapsedMs": 150
+      },
+      {
+        "id": "task-status",
+        "status": "passed",
+        "exitCode": 0,
+        "elapsedMs": 243
+      },
+      {
+        "id": "cleanup",
+        "status": "passed"
+      }
+    ]
+  },
+  "packageSmoke": {
+    "ok": true,
+    "steps": [
+      {
+        "id": "validate-source",
+        "status": "passed"
+      },
+      {
+        "id": "plan-workspace",
+        "status": "passed"
+      },
+      {
+        "id": "npm-pack",
+        "status": "skipped"
+      },
+      {
+        "id": "install-cli",
+        "status": "passed",
+        "exitCode": 0,
+        "elapsedMs": 1318
+      },
+      {
+        "id": "generated-init-docs",
+        "status": "passed",
+        "exitCode": 0,
+        "elapsedMs": 442
+      },
+      {
+        "id": "doctor",
+        "status": "passed",
+        "exitCode": 0,
+        "elapsedMs": 193
+      },
+      {
+        "id": "command-surface-drift",
+        "status": "passed",
+        "exitCode": 0,
+        "elapsedMs": 256
+      },
+      {
+        "id": "cleanup",
+        "status": "passed"
+      }
+    ]
+  },
+  "packageRecycle": {
+    "ok": true,
+    "package": {
+      "specifier": "<retained-tarball>",
+      "name": "hadara",
+      "source": "tarball",
+      "expectedVersion": "0.6.0-alpha.1",
+      "observedVersion": "0.6.0-alpha.1",
+      "latestVersion": null,
+      "distTags": {},
+      "tarballSha256": "sha256:e2fad397f82e8bedf06b6407689cd56a443043c6731d06ff3321fcbac4a33055",
+      "tarballByteLength": 662676,
+      "installedContentVerified": true,
+      "installedContentDigest": "sha256:5c068b6b64186bfdcc7c1a756e7dc5fba1a653861e4a0b1c966845510629a7ac",
+      "installedFileCount": 352,
+      "installedOriginVerified": true,
+      "installedVersion": "0.6.0-alpha.1"
+    },
+    "execution": {
+      "npmViewExecuted": false,
+      "npmDistTagExecuted": false,
+      "registryIdentityExecuted": false,
+      "npmPackExecuted": false,
+      "packageInstallExecuted": true,
+      "installedVersionExecuted": true,
+      "commandSurfaceExecuted": true,
+      "lifecycleHelpExecuted": true,
+      "initExecuted": true,
+      "taskStatusExecuted": true,
+      "terminalLifecycleExecuted": true,
+      "contextSmokeExecuted": true,
+      "releaseMutationExecuted": false,
+      "publishExecuted": false
+    },
+    "terminalLifecycle": {
+      "schemaVersion": "hadara.publicLifecycleAcceptance.v1",
+      "ok": true,
+      "taskId": "T-0001",
+      "packageVersion": "0.6.0-alpha.1",
+      "storageBackend": "sqlite",
+      "idempotencyScope": "revision-and-proof",
+      "validation": {
+        "executed": true,
+        "executions": 1,
+        "evidenceId": "ev:task:63df6ed5-246e-4b89-82de-489a8d47eeb5:a740d0ba-6d5f-42e7-947b-198b819c2492",
+        "retryCommandExecuted": false,
+        "retryReceiptMatches": true
+      },
+      "native": {
+        "initialRevision": 5,
+        "finalRevision": 5,
+        "initialProofId": "proof:f2527caa-2f08-4cee-8930-c18e1d2ec366",
+        "finalProofId": "proof:f2527caa-2f08-4cee-8930-c18e1d2ec366",
+        "initialProofCount": 1,
+        "finalProofCount": 1,
+        "namedCloseRetryMatches": true,
+        "namedCloseRetryWrites": false,
+        "noCapsuleFiles": true
+      },
+      "initialDryRun": {
+        "command": "hadara task close --dry-run",
+        "exitCode": 0,
+        "elapsedMs": 215,
+        "reportSchemaVersion": "hadara.project.workflow.v1",
+        "planHash": "sha256:3ff601788a877c5659d8a9b2ba1dbe8d7ba9e126f41e09cd92eb608b5e988cde",
+        "ok": true,
+        "closeState": "ready",
+        "terminal": false,
+        "writesExecuted": 0,
+        "writeUnit": "domain-transaction",
+        "closeProofAppended": false,
+        "idempotentNoop": false,
+        "reason": null
+      },
+      "initialExecute": {
+        "command": "hadara task close --execute <initial-plan>",
+        "exitCode": 0,
+        "elapsedMs": 357,
+        "reportSchemaVersion": "hadara.project.workflow.v1",
+        "planHash": "sha256:3ff601788a877c5659d8a9b2ba1dbe8d7ba9e126f41e09cd92eb608b5e988cde",
+        "ok": true,
+        "closeState": "closed-valid",
+        "terminal": true,
+        "writesExecuted": 1,
+        "writeUnit": "domain-transaction",
+        "closeProofAppended": true,
+        "idempotentNoop": false,
+        "reason": null
+      },
+      "stalePlanProbe": {
+        "command": "hadara task close --execute <stale-initial-plan>",
+        "exitCode": 6,
+        "elapsedMs": 227,
+        "reportSchemaVersion": "hadara.project.workflow.v1",
+        "planHash": "sha256:3e6ac7af48adc9bc7aded2901109f4aa98f56b5153893340d1e6ac658bf5c93d",
+        "ok": false,
+        "closeState": "closed-valid",
+        "terminal": true,
+        "writesExecuted": 0,
+        "writeUnit": "domain-transaction",
+        "closeProofAppended": false,
+        "idempotentNoop": false,
+        "reason": "CLOSE_PLAN_STALE",
+        "expectedRefusal": true
+      },
+      "freshTerminalDryRun": {
+        "command": "hadara task close --dry-run <post-close>",
+        "exitCode": 0,
+        "elapsedMs": 326,
+        "reportSchemaVersion": "hadara.project.workflow.v1",
+        "planHash": "sha256:3e6ac7af48adc9bc7aded2901109f4aa98f56b5153893340d1e6ac658bf5c93d",
+        "ok": true,
+        "closeState": "closed-valid",
+        "terminal": true,
+        "writesExecuted": 0,
+        "writeUnit": "domain-transaction",
+        "closeProofAppended": false,
+        "idempotentNoop": false,
+        "reason": null
+      },
+      "freshTerminalExecute": {
+        "command": "hadara task close --execute <fresh-terminal-plan>",
+        "exitCode": 0,
+        "elapsedMs": 315,
+        "reportSchemaVersion": "hadara.project.workflow.v1",
+        "planHash": "sha256:3e6ac7af48adc9bc7aded2901109f4aa98f56b5153893340d1e6ac658bf5c93d",
+        "ok": true,
+        "closeState": "closed-valid",
+        "terminal": true,
+        "writesExecuted": 1,
+        "writeUnit": "domain-transaction",
+        "closeProofAppended": false,
+        "idempotentNoop": false,
+        "reason": null
+      },
+      "audit": {
+        "command": "hadara task status --task <task-id> --detail full",
+        "exitCode": 0,
+        "elapsedMs": 243,
+        "ok": true,
+        "verdict": "closed-valid"
+      },
+      "freshStatus": {
+        "command": "hadara task status --detail full",
+        "exitCode": 0,
+        "elapsedMs": 214,
+        "ok": true,
+        "phase": "select-task",
+        "recommendations": null,
+        "noStaleContinuation": true
+      },
+      "assertions": {
+        "initialClose": true,
+        "stalePlanFencing": true,
+        "freshPlanIdempotency": true,
+        "finalAudit": true,
+        "freshRouting": true,
+        "executedValidation": true,
+        "validationRetry": true,
+        "namedCloseRetry": true,
+        "noCapsuleFiles": true
+      },
+      "issues": []
+    }
+  },
+  "publicationPerformed": false
+}

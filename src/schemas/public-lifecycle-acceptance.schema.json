@@ -11,6 +11,34 @@
     "ok": { "type": "boolean" },
     "taskId": { "type": "string", "pattern": "^T-[0-9]{4}$" },
     "packageVersion": { "type": ["string", "null"] },
+    "storageBackend": { "enum": ["files", "sqlite"] },
+    "idempotencyScope": { "enum": ["zero-write", "revision-and-proof"] },
+    "validation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["executed", "executions", "evidenceId"],
+      "properties": {
+        "executed": { "type": "boolean" },
+        "executions": { "type": "integer", "minimum": 0 },
+        "evidenceId": { "type": "string", "minLength": 1 },
+        "retryCommandExecuted": { "type": "boolean" },
+        "retryReceiptMatches": { "type": "boolean" }
+      }
+    },
+    "native": {
+      "type": "object", "additionalProperties": false,
+      "required": ["initialRevision", "finalRevision", "initialProofId", "finalProofId", "initialProofCount", "finalProofCount", "namedCloseRetryMatches", "namedCloseRetryWrites", "noCapsuleFiles"],
+      "properties": {
+        "initialRevision": { "type": ["integer", "null"], "minimum": 1 },
+        "finalRevision": { "type": ["integer", "null"], "minimum": 1 },
+        "initialProofId": { "type": ["string", "null"] },
+        "finalProofId": { "type": ["string", "null"] },
+        "initialProofCount": { "type": ["integer", "null"], "minimum": 0 },
+        "finalProofCount": { "type": ["integer", "null"], "minimum": 0 },
+        "namedCloseRetryMatches": { "type": "boolean" },
+        "namedCloseRetryWrites": { "type": "boolean" },
+        "noCapsuleFiles": { "type": "boolean" }
+      }
+    },
     "initialDryRun": { "$ref": "#/$defs/observation" },
     "initialExecute": { "$ref": "#/$defs/observation" },
     "stalePlanProbe": {
@@ -56,7 +84,11 @@
         "stalePlanFencing": { "type": "boolean" },
         "freshPlanIdempotency": { "type": "boolean" },
         "finalAudit": { "type": "boolean" },
-        "freshRouting": { "type": "boolean" }
+        "freshRouting": { "type": "boolean" },
+        "executedValidation": { "type": "boolean" },
+        "validationRetry": { "type": "boolean" },
+        "namedCloseRetry": { "type": "boolean" },
+        "noCapsuleFiles": { "type": "boolean" }
       }
     },
     "issues": {
@@ -88,9 +120,11 @@
         "closeState": { "type": ["string", "null"] },
         "terminal": { "type": "boolean" },
         "writesExecuted": { "type": "integer", "minimum": 0 },
+        "writeUnit": { "const": "domain-transaction" },
         "closeProofAppended": { "type": "boolean" },
         "idempotentNoop": { "type": "boolean" },
-        "reason": { "type": ["string", "null"] }
+        "reason": { "type": ["string", "null"] },
+        "expectedRefusal": { "type": "boolean" }
       }
     }
   }

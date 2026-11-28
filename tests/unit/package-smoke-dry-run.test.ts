@@ -8,6 +8,7 @@ import { resolveHadaraPaths } from '../../src/core/paths';
 import { validateSchema } from '../../src/core/schema';
 import { createPackageSmokeDryRunReport, createPackageSmokeLocalReport, PackageSmokeCommandRunner } from '../../tools/dev-surface/package-smoke';
 import { listCommandRegistryEntries } from '../../src/services/capability-registry';
+import { createInitV1ScaffoldFiles } from '../../src/init/model';
 
 const roots: string[] = [];
 
@@ -88,7 +89,7 @@ function installedFixtureFromArgs(args: string[], overrides?: { dropVerb?: strin
   );
 }
 
-function writeGeneratedWorkflowFixture(cwd: string, options?: { stale?: boolean }): void {
+function writeGeneratedWorkflowFixture(cwd: string, options?: { stale?: boolean; sqlite?: boolean }): void {
   fs.mkdirSync(path.join(cwd, 'docs'), { recursive: true });
   const current = [
     '# HADARA_WORKFLOW',
@@ -109,7 +110,8 @@ function writeGeneratedWorkflowFixture(cwd: string, options?: { stale?: boolean 
     'hadara task audit-close --task T-XXXX --json',
     ''
   ].join('\n');
-  fs.writeFileSync(path.join(cwd, 'docs', 'HADARA_WORKFLOW.md'), options?.stale ? stale : current, 'utf8');
+  const sqlite = options?.sqlite ? createInitV1ScaffoldFiles('installed-sqlite-consumer', 'standard', 'sqlite').find(file => file.path === 'docs/HADARA_WORKFLOW.md')!.content : undefined;
+  fs.writeFileSync(path.join(cwd, 'docs', 'HADARA_WORKFLOW.md'), options?.stale ? stale : sqlite ?? current, 'utf8');
 }
 
 describe('package smoke dry-run', () => {
@@ -436,7 +438,7 @@ describe('package smoke local execution', () => {
         return { status: 0, stdout: commandsRegistryStdout(), stderr: '', elapsedMs: 5 };
       }
       if (args[0] === 'init') {
-        if (args.includes('--execute')) writeGeneratedWorkflowFixture(options.cwd);
+        if (args.includes('--execute')) writeGeneratedWorkflowFixture(options.cwd, { sqlite: true });
         return {
           status: 0,
           stdout: JSON.stringify(args.includes('--execute') ? { ok: true } : { ok: true, planHash: 'sha256:test-init-plan' }),
@@ -516,8 +518,8 @@ describe('package smoke local execution', () => {
     expect(calls.map((call) => call.args[0])).toEqual(['pack', 'install', 'init', 'init', 'doctor', 'commands']);
     expect(calls.find((call) => call.args[0] === 'doctor')?.args).toEqual(['doctor', '--json']);
     expect(calls.filter((call) => call.args[0] === 'init').map((call) => call.args)).toEqual([
-      ['init', '--profile', 'standard', '--json'],
-      ['init', '--profile', 'standard', '--execute', '--plan-hash', 'sha256:test-init-plan', '--json']
+      ['init', '--preset', 'standard', '--json'],
+      ['init', '--preset', 'standard', '--execute', '--plan-hash', 'sha256:test-init-plan', '--json']
     ]);
     const initCall = calls.find((call) => call.args[0] === 'init');
     expect(initCall?.cwd).not.toBe(workspace);

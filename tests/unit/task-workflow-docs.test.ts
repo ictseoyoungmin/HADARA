@@ -92,7 +92,7 @@ describe('task workflow command semantics docs', () => {
     expect(agents).not.toContain('unless `session start` already exposed it');
     expect(agents).not.toContain('equivalent `session start` projection');
     expect(contract).toContain('| `task status --json` | `hadara.task.status.summary.v1` | Compact adaptive lifecycle ingress with focused reads/edits and one next action.');
-    expect(contract).toContain('| `task status --task T-XXXX --json` | `hadara.task.status.summary.v1` | Read-only compact selected-task cockpit with focused reads/edits.');
+    expect(contract).toContain('| `task status --task T-XXXX --json` | `hadara.task.status.v2` | Read-only selected-task cockpit with fast evaluation by default.');
     expect(contract).toContain('| `task close --task T-XXXX --json` | `hadara.task.close.summary.v1` | Compact result of the default proof-last close transaction.');
     expect(contract).toContain('| `task close --task T-XXXX --json` | `hadara.task.close.summary.v1` | Compact result of the default proof-last close transaction.');
   });

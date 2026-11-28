@@ -66,7 +66,7 @@ Options:
                    Release-artifact journal/report for retained-input lineage. Defaults to
                    <retained-artifact-dir>/release-artifact-report.json.
 --package <name>  npm package name. Default: hadara
---npm-tag <tag>   npm dist-tag for publish. Default: next for rc versions, latest otherwise.
+--npm-tag <tag>   npm dist-tag for publish. Default: next for prereleases, latest otherwise.
 -h, --help         Show this help.
 
 Environment:
@@ -294,7 +294,7 @@ default_npm_tag_for_version() {
 local version="$1"
 
 case "${version}" in
-*-rc.*)
+*-*)
 printf 'next\n'
 ;;
 *)
@@ -602,7 +602,7 @@ const parseTags = (value) => {
 };
 const distTagsBefore = parseTags(process.env.OP_DIST_TAGS_BEFORE);
 const distTagsAfter = parseTags(process.env.OP_DIST_TAGS_AFTER);
-const prerelease = /-rc\.[0-9]+$/.test(process.env.OP_VERSION);
+const prerelease = process.env.OP_VERSION.includes('-');
 const report = {
   schemaVersion: 'hadara.releaseOperatorPublication.v1',
   generatedAt: new Date().toISOString(),
@@ -716,7 +716,7 @@ if [[ -n "${GITHUB_RELEASE_NOTE}" ]]; then
 GH_RELEASE_NOTE_ARGS=(--notes-file "${GITHUB_RELEASE_NOTE}")
 fi
 GH_PRERELEASE_ARGS=()
-if [[ "${VERSION}" =~ -rc\.[0-9]+$ ]]; then
+if [[ "${VERSION}" == *-* ]]; then
 GH_PRERELEASE_ARGS=(--prerelease)
 fi
 
@@ -737,7 +737,7 @@ write_operator_publication_report "${TASK_CAPSULE_DIR}/artifacts/operator-public
 echo
 echo "GitHub Release draft created."
 echo "Review it in GitHub UI, then publish it publicly if everything is correct:"
-if [[ "${VERSION}" =~ -rc\.[0-9]+$ ]]; then
+if [[ "${VERSION}" == *-* ]]; then
 echo "  gh release edit ${TAG} --repo ${GITHUB_REPO} --draft=false --prerelease"
 else
 echo "  gh release edit ${TAG} --repo ${GITHUB_REPO} --draft=false"

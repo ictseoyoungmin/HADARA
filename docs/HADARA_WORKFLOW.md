@@ -28,7 +28,7 @@ Use this section for the first pass through a new scaffold. Read the detailed se
 |---|---|
 | New project created | Read `AGENTS.md`, then `.hadara/context/READ_MAP.md`, then this Quickstart. |
 | Need work to do | Run `hadara task status --json`. |
-| Need a task | Run `hadara task create "task title" --json`, then fill `TASK.md` Goal, Source Documents, Plan, and Acceptance. |
+| Need a task | Run `hadara task create "task title" --json`; SQLite returns a revision-bound `task edit` action. File projects author the returned TASK.md and HANDOFF.md. |
 | Need files to inspect | Use `hadara task status --task T-XXXX --json`, docs read-map, and explicit file reads. |
 | Need project-specific docs | Use `hadara docs add <type> --json`, or create a Markdown file directly and register it with `hadara docs register`. |
 | Ready to close | Run `hadara task close --task T-XXXX --json` for the ordinary guarded close path; it records readiness evidence and close proof when needed. Dry-run first only when a separate reviewer needs the plan hash. |
@@ -39,11 +39,11 @@ Use this section for the first pass through a new scaffold. Read the detailed se
 1. `hadara task status --json`
 2. `hadara task status --task T-XXXX --json` when resuming or changing tasks
 3. `hadara task create "task title" --json` only when no suitable capsule exists
-4. update `TASK.md`
+4. author the selected capsule through `task edit` / `task apply-edit` (or TASK.md in file projects)
 5. implement the scoped change
 6. run real validation
 7. record evidence
-8. update task docs and any generated `docs/` files whose subject changed
+8. finish acceptance and handoff, and update affected human-owned project docs
 9. run `hadara task close --task T-XXXX --json` for ordinary clean work
 10. use `task close --dry-run` and reviewed `--plan-hash` only when an external review flow requires it
 ```
@@ -93,7 +93,7 @@ After init, review:
 |---|---|---|
 | 1 | `AGENTS.md` | Entry rules and required reading. |
 | 2 | `.hadara/context/READ_MAP.md` | Generated compact read routing. |
-| 3 | `docs/TASK_BOARD.md` | Inspectable task index and active-work source. |
+| 3 | `hadara task status --json` | Read selected authority; SQLite Board is a requested view, while file projects retain `docs/TASK_BOARD.md`. |
 | 4 | `docs/HADARA_WORKFLOW.md` | How to work with HADARA from this point forward. |
 
 Use project-specific docs only after they are created and routed through the docs registry, a read-map, or the active task.
@@ -118,8 +118,8 @@ A project-local install does not remove or shadow any `hadara` already earlier o
 
 | Document | Update When |
 |---|---|
-| `docs/TASK_BOARD.md` | Task status changes. Prefer HADARA lifecycle commands when possible. |
-| Task-local `tasks/T-*/HANDOFF.md` | Continuation guidance, carry-forward risks, or next-step guidance changes for the selected capsule. |
+| `docs/TASK_BOARD.md` in file projects | Task status changes; lifecycle-owned cells are projected by HADARA. SQLite uses the DB and only exports a Board when requested. |
+| Capsule handoff | SQLite authors typed handoff through edit/update; file projects author task-local HANDOFF.md. Update when continuation guidance or carry-forward risks change. |
 | Optional project docs | Architecture, decisions, roadmap, security, or agent guidance changes after those docs have been added. |
 
 Do not leave generated docs in scaffold form after the first real capability exists. If a generated or registered doc is no longer useful, update its registry state with `hadara docs update`, `hadara docs archive`, `hadara docs supersede`, or `hadara docs unregister` instead of silently ignoring it.
@@ -225,7 +225,10 @@ hadara slice set --id M1 --status done --done-evidence ev:T-XXXX:... --json
 hadara slice render --json
 ```
 
-`.hadara/state/slices.json` is the canonical slice state. `docs/DEVELOPMENT_SLICES.md` is the generated projection. Edit slice state through `hadara slice`; if the Markdown projection drifts, run `hadara slice render --execute --json` after reviewing the dry-run.
+Projects that explicitly adopt slice-state tooling use `.hadara/state/slices.json`
+as authority and render their selected projection through `hadara slice`.
+This repository's active S0-S7 `docs/DEVELOPMENT_SLICES.md` is a human-owned program
+plan; do not overwrite it with the retained pre-redesign slice-state projection.
 
 ## Task Capsule Lifecycle
 

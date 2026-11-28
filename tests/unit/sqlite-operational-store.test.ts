@@ -89,6 +89,22 @@ function ready(f = fixture()) {
 }
 
 describe('operational SQLite identities and immutable revisions', () => {
+  it('keeps alias and permanent-ID reads equivalent and detects corrupt revisions outside a bounded Board', () => {
+    const f = fixture();
+    const first = f.store.mutate({ kind: 'capsule.create', alias: 'T-0000', content: content() }, f.ctx()).receipt;
+    const second = f.store.mutate({ kind: 'capsule.create', content: { ...content(), title: 'Beyond the first Board row' } }, f.ctx()).receipt;
+    expect(snapshot(f.store, first.alias)).toEqual(snapshot(f.store, first.taskId));
+    expect(snapshot(f.store, second.alias)).toEqual(snapshot(f.store, second.taskId));
+    expect(f.store.inspect({ limit: 1 })).toMatchObject({ taskCount: 2, truncated: true, tasks: [{ identity: { alias: 'T-0000' } }] });
+    const raw = new DatabaseSync(f.dbPath);
+    try {
+      raw.exec('DROP TRIGGER capsule_revisions_no_update');
+      raw.prepare('UPDATE capsule_revisions SET title = ? WHERE task_id = ?').run('Tampered off-page title', second.taskId);
+    } finally { raw.close(); }
+    expect(() => f.store.inspect({ limit: 1 })).toThrow(expect.objectContaining({ code: 'STORE_CORRUPT' }));
+    expect(() => f.store.readView({ taskId: first.alias, limit: 1, currentSubject: subject() })).toThrow(expect.objectContaining({ code: 'STORE_CORRUPT' }));
+  });
+
   it('creates a fresh WAL store exclusively without a capsule directory or active binding', () => {
     const f = fixture();
     expect(f.identity).toMatchObject({ projectId: 'project:fixture', schemaVersion: 3, minReaderVersion: 3, minWriterVersion: 3 });

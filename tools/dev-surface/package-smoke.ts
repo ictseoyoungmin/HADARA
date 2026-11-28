@@ -8,6 +8,7 @@ import { assertSchema } from '../../src/core/schema';
 import { startMonotonicTimer } from '../../src/core/timing';
 import { attachReducedSmokeEvidence } from './smoke-evidence';
 import { computeReleaseInputHash } from './release-input';
+import { preparePackageCommand } from './package-command';
 import { readPythonProjectPreview } from './release-targets';
 import { listCommandRegistryEntries } from '../../src/services/capability-registry';
 import {
@@ -356,13 +357,13 @@ export function createPackageSmokeLocalReport(options: PackageSmokeLocalOptions)
           fs.mkdirSync(smokeProjectPath, { recursive: true });
           const commandEnv = installPathEnv(installPrefix);
           const initDocsWorkspace = smokeProjectPath;
-          const initArgs = ['init', '--profile', 'standard', '--json'];
+          const initArgs = ['init', '--preset', 'standard', '--json'];
           let initDocs = runner(installedBin, initArgs, {
             cwd: initDocsWorkspace,
             timeoutMs,
             env: commandEnv
           });
-          let initCommand = 'hadara init --profile standard --json';
+          let initCommand = 'hadara init --preset standard --json';
           const installedMain = installedMainJsPath(installPrefix);
           if (initDocs.status === 0 && !initDocs.timedOut && initDocs.stdout.trim() === '' && installedMain) {
             initDocs = runner(process.execPath, [installedMain, ...initArgs], {
@@ -370,11 +371,11 @@ export function createPackageSmokeLocalReport(options: PackageSmokeLocalOptions)
               timeoutMs,
               env: commandEnv
             });
-            initCommand = 'node <installed-package>/dist/cli/main.js init --profile standard --json';
+            initCommand = 'node <installed-package>/dist/cli/main.js init --preset standard --json';
           }
           const initPlanHash = readInitPlanHash(initDocs.stdout);
           if (initDocs.status === 0 && initPlanHash) {
-            const executeArgs = ['init', '--profile', 'standard', '--execute', '--plan-hash', initPlanHash, '--json'];
+            const executeArgs = ['init', '--preset', 'standard', '--execute', '--plan-hash', initPlanHash, '--json'];
             let executedInit = runner(installedBin, executeArgs, {
               cwd: initDocsWorkspace,
               timeoutMs,
@@ -388,7 +389,7 @@ export function createPackageSmokeLocalReport(options: PackageSmokeLocalOptions)
               });
             }
             initDocs = executedInit;
-            initCommand = `${initCommand} + hadara init --profile standard --execute --plan-hash <plan-hash> --json`;
+            initCommand = `${initCommand} + hadara init --preset standard --execute --plan-hash <plan-hash> --json`;
           }
           const initDocsStep = commandStep(
             'generated-init-docs',
@@ -489,7 +490,7 @@ export function createPackageSmokeLocalReport(options: PackageSmokeLocalOptions)
             {
               id: 'generated-init-docs',
               label: 'Generated init docs current UX check',
-              command: 'hadara init --profile standard --json + generated docs sanity checks',
+              command: 'hadara init --preset standard --json + generated docs sanity checks',
               status: 'skipped',
               summary: 'Skipped because isolated package install failed.'
             }
@@ -521,7 +522,7 @@ export function createPackageSmokeLocalReport(options: PackageSmokeLocalOptions)
           {
             id: 'generated-init-docs',
             label: 'Generated init docs current UX check',
-            command: 'hadara init --profile standard --json + generated docs sanity checks',
+            command: 'hadara init --preset standard --json + generated docs sanity checks',
             status: 'skipped',
             summary: 'Skipped because no package tarball was available.'
           }
@@ -1067,7 +1068,7 @@ function createDryRunSteps(sourceKind: PackageSmokeReport['source']['kind'], opt
     {
       id: 'generated-init-docs',
       label: 'Generated init docs current UX check',
-      command: 'hadara init --profile standard --json + generated docs sanity checks',
+      command: 'hadara init --preset standard --json + generated docs sanity checks',
       status: 'planned',
       summary: 'Would initialize a disposable project and verify generated workflow docs expose current lifecycle and slice commands.'
     },
@@ -1324,7 +1325,7 @@ function pushSkippedExecutionSteps(steps: PackageSmokeReport['steps']): void {
     {
       id: 'generated-init-docs',
       label: 'Generated init docs current UX check',
-      command: 'hadara init --profile standard --json + generated docs sanity checks',
+      command: 'hadara init --preset standard --json + generated docs sanity checks',
       status: 'skipped',
       summary: 'Skipped because package-smoke setup failed.'
     }
@@ -1466,7 +1467,7 @@ function evaluateGeneratedInitDocs(initResult: PackageSmokeCommandResult, worksp
     issues.push({
       severity: 'error',
       code: initResult.timedOut ? 'PACKAGE_SMOKE_INIT_DOCS_TIMEOUT' : 'PACKAGE_SMOKE_INIT_DOCS_FAILED',
-      message: initResult.timedOut ? 'Installed `hadara init` timed out.' : 'Installed `hadara init --profile standard --json` failed or did not return an ok JSON report.',
+      message: initResult.timedOut ? 'Installed `hadara init` timed out.' : 'Installed `hadara init --preset standard --json` failed or did not return an ok JSON report.',
       stepId
     });
     return { ok: false, summary: 'Generated init docs could not be created for inspection.', issues };
@@ -1506,6 +1507,7 @@ function evaluateGeneratedInitDocs(initResult: PackageSmokeCommandResult, worksp
   }
   const currentGuidanceSets = [
     ['## Document Routing', '## Ownership'],
+    ['## Authority', '## Authoring and Evidence', '## Documents', 'hadara task edit --task T-XXXX', 'hadara task apply-edit --edit-file', 'Expected revisions reject stale edits'],
     ['## Slice State', 'hadara slice add --id M1', 'hadara slice render --json']
   ];
   if (!currentGuidanceSets.some((snippets) => snippets.every((snippet) => workflow.includes(snippet)))) {
@@ -1644,7 +1646,10 @@ function cleanupWorkspace(
 
 function runCommand(command: string, args: string[], options: { cwd: string; timeoutMs: number; env?: NodeJS.ProcessEnv }): PackageSmokeCommandResult {
   const timer = startMonotonicTimer();
-  const result = spawnSync(command, args, {
+  let launch;
+  try { launch = preparePackageCommand(command, args, { env: options.env }); }
+  catch { return { status: null, stdout: '', stderr: 'The selected Windows package wrapper has no safe JavaScript entrypoint.', elapsedMs: timer.elapsedMs(), timedOut: false }; }
+  const result = spawnSync(launch.command, launch.args, {
     cwd: options.cwd,
     env: options.env ?? process.env,
     encoding: 'utf8',

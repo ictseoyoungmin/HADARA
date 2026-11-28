@@ -31,7 +31,7 @@ hadara help
 ```
 
 The file-backed walkthrough below targets the published **0.5 RC6 CLI**. The current
-source checkout also implements the S6 SQLite workflow described next. To use the
+source candidate is `0.6.0-alpha.1` with the SQLite workflow described next. To use the
 published version explicitly:
 
 ```bash
@@ -45,15 +45,18 @@ See the dated [baseline](docs/development/BASELINE.md) and evidence-derived
 A source checkout and a published package with the same version can contain
 changes from different commits.
 
-## SQLite workflow in the current source build
+## SQLite workflow in the 0.6 candidate
 
-The S3–S6 source implementation provides ordinary capsule work without physical
+The S3–S7 source implementation provides ordinary capsule work without physical
 capsule Markdown. New Init v1 projects select SQLite; existing projects retain
 file mode until a reviewed migration. This is a source capability, not a new npm
-publication. Use the built entrypoint from this checkout and inspect `version
---json` for `storageProtocol:1` and its actual `cliEntry`.
+publication. Install the retained candidate tarball or use the built entrypoint
+from this checkout and inspect `hadara version --json` for `storageProtocol:1`
+and its actual `cliEntry`.
 
-`task status` and `task create` remain the normal ingress. Author with `task edit`
+`task status` and `task create` remain the normal ingress. Status returns a compact
+summary from the same verified snapshot; `task read` and `--detail full` expose the
+complete content and evidence. An empty project offers a creation action. Author with `task edit`
 and revision-checked `task apply-edit`, or typed `task update`. Declare validation
 checks explicitly, run them through `validation run`, link evidence to acceptance,
 then use `task close`. TASK/HANDOFF/EVIDENCE/BOARD are requested views; deleting
@@ -68,7 +71,12 @@ pre-cutover file point. A Git clone without the ignored DB must explicitly attac
 or restore it. See the [workflow](docs/TASK_WORKFLOW_COMMANDS.md#selected-sqlite-project-workflow),
 [command contract](docs/CLI_JSON_CONTRACT.md#s6-project-authority-and-ordinary-workflow)
 and [storage design](docs/design/DB_CAPSULE_STORE.md#implemented-s6-authority-transition)
-for the source-built commands and operating limits.
+for the candidate commands and operating limits. The
+[candidate walkthrough](docs/GETTING_STARTED.md#06-sqlite-candidate) covers first
+authoring, actual validation, optional views and recovery. Native Linux/Windows
+qualification uses Node 22.23.5; other environments keep their explicit support
+limits. Human aliases remain four digits: automatic allocation provides
+T-0001–T-9999; the scale fixture also uses the explicitly selected T-0000 slot.
 
 ## Start a 0.5 project
 

@@ -93,6 +93,12 @@ counts nor historical test counts are a product-completion percentage.
 | DB store and export | Accepted design only | Implement S1-S7; no SQLite authority exists after S0. |
 | Old published writers | No retroactive fence | Qualify a compatible maintenance writer and a verified entrypoint before any DB cutover; detect shadow file writes without auto-merging. |
 
+Later observation (2026-11-29 KST): T-0807 completed that RC6 consumer follow-up
+against the official registry's exact bytes and all installed files. See
+[current release readiness](../RELEASE_READINESS.md#release-follow-ups) and
+`ev:T-0807:eb7845ca6c2a4800a6aaf10b`. The dated baseline row above records what was
+known at S0; this later success is not a publication or promotion of the 0.6 source.
+
 ## Runtime and platform support
 
 | Surface | S0 evidence / commitment |

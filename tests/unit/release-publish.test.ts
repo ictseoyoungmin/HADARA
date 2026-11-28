@@ -145,6 +145,18 @@ describe('release publish', () => {
     });
   });
 
+  it.each([
+    ['0.6.0-alpha.1', 'passed'], ['0.6.0-alpha.0', 'passed'],
+    ['0.6.0-alpha', 'error'], ['0.6.0-alpha.01', 'error'],
+    ['0.6.0-beta.1', 'error'], ['0.6.0-rc.01', 'error'], ['0.06.0', 'error']
+  ])('applies the selected alpha and canonical version policy to %s', (version, status) => {
+    const root = tempProject();
+    fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ name: 'hadara', version, private: false }));
+    const report = createReleasePublishReport({ projectRoot: root, env: {} });
+    expect(report.checks.find(check => check.code === 'PACKAGE_PUBLISHABLE_METADATA')?.status).toBe(status);
+    expect(report.privacy.publishExecuted).toBe(false);
+  });
+
   it('prints JSON through the release publish CLI handler', () => {
     const root = tempProject();
     const output: string[] = [];

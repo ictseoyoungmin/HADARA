@@ -1,0 +1,12 @@
+diff --git a/skills/refas/scripts/production/project.py b/skills/refas/scripts/production/project.py
+--- a/skills/refas/scripts/production/project.py
++++ b/skills/refas/scripts/production/project.py
+@@ -137,7 +137,7 @@
+     state = read_json(meta / "project.json")
+     if not isinstance(state, dict) or state.get("schema") != SCHEMA:
+         raise ProductionError("not a RefAs production v2 project")
+-    if not isinstance(state.get("sequence"), int) or state["sequence"] < 0:
++    if type(state.get("sequence")) is not int or state["sequence"] < 0:
+         raise ProductionError("invalid project revision sequence")
+     known = state.get("revisionDigests")
+     if not isinstance(known, dict) or (state.get("head") is not None and state["head"] not in known):

@@ -1,0 +1,1073 @@
+{
+  "schemaVersion": "hadara.s7.remote-ci-public.v1",
+  "ok": true,
+  "observedAt": "2026-11-28T17:35:35.364Z",
+  "observationKind": "reviewed GitHub Actions API and retained artifact observations",
+  "rawSummary": {
+    "schemaVersion": "hadara.s7.remote-ci-observation.v1",
+    "sha256": "sha256:829d2e7480c9e491b8dee05a070185906c591ae382d289b77a60a0dba79339e0",
+    "byteLength": 66378
+  },
+  "repository": "ictseoyoungmin/HADARA",
+  "pullRequest": 11,
+  "sourceHead": "13d403c903bed2503194a47e36d8806d3a12795b",
+  "ciMergeCommit": {
+    "sha": "e3f3a748f527d78fa34f01dc93fb66308c867bb6",
+    "parents": [
+      "daf144a69692235e5f422d1b39af2751f9307b16",
+      "13d403c903bed2503194a47e36d8806d3a12795b"
+    ]
+  },
+  "stepScope": "Execution and qualification steps; setup, checkout, artifact transport and post-job cleanup are summarized by allReportedStepsSuccessful.",
+  "runs": [
+    {
+      "id": 46170928862,
+      "name": "S7 installed candidate qualification",
+      "event": "pull_request",
+      "headSha": "13d403c903bed2503194a47e36d8806d3a12795b",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46170928862",
+      "updatedAt": "2026-11-28T17:33:55Z",
+      "jobs": [
+        {
+          "id": 141058945034,
+          "name": "package",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Pin the candidate packer",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "Retain the candidate through the release artifact owner",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Run node scripts/verify-s7-installed.mjs manifest <candidate-artifact-directory>",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141059096735,
+          "name": "Installed candidate (ubuntu-latest)",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 5,
+              "name": "Install the retained candidate without lifecycle scripts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "Qualify installed identity, actual lifecycle and independent recovery",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 8,
+              "name": "Exercise the maintainer installed consumer helper on the native OS",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 9,
+              "name": "Exercise the maintainer package smoke helper on the native OS",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141059096773,
+          "name": "Installed candidate (windows-latest)",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 5,
+              "name": "Install the retained candidate without lifecycle scripts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "Qualify installed identity, actual lifecycle and independent recovery",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 8,
+              "name": "Exercise the maintainer installed consumer helper on the native OS",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 9,
+              "name": "Exercise the maintainer package smoke helper on the native OS",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46170928870,
+      "name": "S6 default authority qualification",
+      "event": "pull_request",
+      "headSha": "13d403c903bed2503194a47e36d8806d3a12795b",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46170928870",
+      "updatedAt": "2026-11-28T17:34:28Z",
+      "jobs": [
+        {
+          "id": 141058945323,
+          "name": "Native S6 default CLI (windows)",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "Exercise native Init, authority, history and interrupted transitions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Exercise actual default CLI, recovery and retained file rollback",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141058945420,
+          "name": "Native S6 default CLI (linux)",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "Exercise native Init, authority, history and interrupted transitions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Exercise actual default CLI, recovery and retained file rollback",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141059593427,
+          "name": "Schema 4 closed backup linux to windows",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Restore exact declared source and sealed backup on the other OS",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141059593443,
+          "name": "Schema 4 closed backup windows to linux",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Restore exact declared source and sealed backup on the other OS",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46170928966,
+      "name": "S5 native storage qualification",
+      "event": "pull_request",
+      "headSha": "13d403c903bed2503194a47e36d8806d3a12795b",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46170928966",
+      "updatedAt": "2026-11-28T17:33:55Z",
+      "jobs": [
+        {
+          "id": 141058945699,
+          "name": "Native S5 (linux)",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "Observe native Git path identities",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Run native attachment, recovery, policy and exchange checks",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 8,
+              "name": "Produce a sealed fixture from real execution and close",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141058945848,
+          "name": "Native S5 (windows)",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "Observe native Git path identities",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Run native attachment, recovery, policy and exchange checks",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 8,
+              "name": "Produce a sealed fixture from real execution and close",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141059446381,
+          "name": "Closed backup linux to windows",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Cold inspect, restore, fence and resume on the other OS",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141059446388,
+          "name": "Closed backup windows to linux",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Cold inspect, restore, fence and resume on the other OS",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46170928895,
+      "name": "CI",
+      "event": "pull_request",
+      "headSha": "13d403c903bed2503194a47e36d8806d3a12795b",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46170928895",
+      "updatedAt": "2026-11-28T17:32:43Z",
+      "jobs": [
+        {
+          "id": 141058945427,
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm run check",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46170889463,
+      "name": "S7 installed candidate qualification",
+      "event": "push",
+      "headSha": "13d403c903bed2503194a47e36d8806d3a12795b",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46170889463",
+      "updatedAt": "2026-11-28T17:33:27Z",
+      "jobs": [
+        {
+          "id": 141058824685,
+          "name": "package",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Pin the candidate packer",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "Retain the candidate through the release artifact owner",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Run node scripts/verify-s7-installed.mjs manifest <candidate-artifact-directory>",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141058962694,
+          "name": "Installed candidate (windows-latest)",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 5,
+              "name": "Install the retained candidate without lifecycle scripts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "Qualify installed identity, actual lifecycle and independent recovery",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 8,
+              "name": "Exercise the maintainer installed consumer helper on the native OS",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 9,
+              "name": "Exercise the maintainer package smoke helper on the native OS",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141058962771,
+          "name": "Installed candidate (ubuntu-latest)",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 5,
+              "name": "Install the retained candidate without lifecycle scripts",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "Qualify installed identity, actual lifecycle and independent recovery",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 8,
+              "name": "Exercise the maintainer installed consumer helper on the native OS",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 9,
+              "name": "Exercise the maintainer package smoke helper on the native OS",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46170889373,
+      "name": "S6 default authority qualification",
+      "event": "push",
+      "headSha": "13d403c903bed2503194a47e36d8806d3a12795b",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46170889373",
+      "updatedAt": "2026-11-28T17:33:24Z",
+      "jobs": [
+        {
+          "id": 141058824746,
+          "name": "Native S6 default CLI (windows)",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "Exercise native Init, authority, history and interrupted transitions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Exercise actual default CLI, recovery and retained file rollback",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141058824953,
+          "name": "Native S6 default CLI (linux)",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "Exercise native Init, authority, history and interrupted transitions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Exercise actual default CLI, recovery and retained file rollback",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141059294977,
+          "name": "Schema 4 closed backup windows to linux",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Restore exact declared source and sealed backup on the other OS",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141059295048,
+          "name": "Schema 4 closed backup linux to windows",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Restore exact declared source and sealed backup on the other OS",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46170889323,
+      "name": "S5 native storage qualification",
+      "event": "push",
+      "headSha": "13d403c903bed2503194a47e36d8806d3a12795b",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46170889323",
+      "updatedAt": "2026-11-28T17:33:56Z",
+      "jobs": [
+        {
+          "id": 141058824844,
+          "name": "Native S5 (linux)",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "Observe native Git path identities",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Run native attachment, recovery, policy and exchange checks",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 8,
+              "name": "Produce a sealed fixture from real execution and close",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141058825124,
+          "name": "Native S5 (windows)",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "Observe native Git path identities",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Run native attachment, recovery, policy and exchange checks",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 8,
+              "name": "Produce a sealed fixture from real execution and close",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141059447674,
+          "name": "Closed backup linux to windows",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Cold inspect, restore, fence and resume on the other OS",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141059447677,
+          "name": "Closed backup windows to linux",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Cold inspect, restore, fence and resume on the other OS",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46170889417,
+      "name": "CI",
+      "event": "push",
+      "headSha": "13d403c903bed2503194a47e36d8806d3a12795b",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46170889417",
+      "updatedAt": "2026-11-28T17:32:15Z",
+      "jobs": [
+        {
+          "id": 141058824682,
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success",
+          "allReportedStepsSuccessful": true,
+          "requiredSteps": [
+            {
+              "number": 4,
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Run npm run check",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15273757027,
+      "name": "s7-installed-ubuntu-latest",
+      "zipSha256": "sha256:e8cf2c7a145d26ab9d7af679f1693abb270d5483f1c7872a5e083153986674ce",
+      "byteLength": 71340,
+      "runId": 46170928862,
+      "headSha": "13d403c903bed2503194a47e36d8806d3a12795b"
+    },
+    {
+      "id": 15273638244,
+      "name": "s7-installed-windows-latest",
+      "zipSha256": "sha256:9929547ec890ce38feb4dd5d19589bd8788f6ae5ba76f995e358ab19e9af5bbb",
+      "byteLength": 71407,
+      "runId": 46170928862,
+      "headSha": "13d403c903bed2503194a47e36d8806d3a12795b"
+    },
+    {
+      "id": 15272933790,
+      "name": "s7-candidate",
+      "zipSha256": "sha256:25b23951eb424104bde62107456ae77f710e51d3352103d98c2986510d6b140e",
+      "byteLength": 669834,
+      "runId": 46170928862,
+      "headSha": "13d403c903bed2503194a47e36d8806d3a12795b"
+    }
+  ],
+  "candidate": {
+    "artifact": {
+      "name": "hadara-0.6.0-alpha.1.tgz",
+      "sha256": "sha256:e2fad397f82e8bedf06b6407689cd56a443043c6731d06ff3321fcbac4a33055",
+      "byteLength": 662676
+    },
+    "sourceSubject": {
+      "state": "available",
+      "kind": "git-worktree-input-manifest",
+      "policy": "hadara.validation.git-inputs.v2",
+      "manifestHash": "sha256:dec86714b9f8a37bc2de318ed7ca9654b6d883fd66e6a68e1f4ef599e98d31bf",
+      "fileCount": 828,
+      "headCommit": "e3f3a748f527d78fa34f01dc93fb66308c867bb6",
+      "scope": {
+        "trackedFiles": true,
+        "nonIgnoredUntrackedFiles": true,
+        "ignoredFiles": "excluded",
+        "gitMetadata": "excluded",
+        "symlinksAndSubmodules": "unsupported",
+        "fileMode": "executable-bit",
+        "excludedPrefixes": [
+          "tasks/",
+          ".hadara/local/",
+          ".hadara/store/",
+          ".hadara/objects/",
+          ".hadara/backups/",
+          ".hadara/exports/"
+        ],
+        "excludedPaths": [
+          "docs/TASK_BOARD.md",
+          "docs/DEVELOPMENT_SLICES.md",
+          "docs/VALIDATION_HISTORY.md",
+          "docs/RELEASE_READINESS.md"
+        ]
+      }
+    },
+    "cliSha256": "sha256:a11559a23ee5f1692a391899be6add204b491a629f1439276acf9d2777a4abff",
+    "localTarballExactMatch": true
+  },
+  "platforms": [
+    {
+      "platform": "linux",
+      "runtime": {
+        "node": "22.23.5",
+        "arch": "x64"
+      },
+      "qualificationOk": true,
+      "recycleOk": true,
+      "smokeOk": true,
+      "packageVersion": "0.6.0-alpha.1",
+      "expectedVersion": "0.6.0-alpha.1",
+      "observedVersion": "0.6.0-alpha.1",
+      "installedVersion": "0.6.0-alpha.1",
+      "installedContentDigest": "sha256:5c068b6b64186bfdcc7c1a756e7dc5fba1a653861e4a0b1c966845510629a7ac",
+      "installedFileCount": 352,
+      "qualificationCliInvocations": 53,
+      "terminalAssertions": {
+        "initialClose": true,
+        "stalePlanFencing": true,
+        "freshPlanIdempotency": true,
+        "finalAudit": true,
+        "freshRouting": true,
+        "executedValidation": true,
+        "validationRetry": true,
+        "namedCloseRetry": true,
+        "noCapsuleFiles": true
+      },
+      "actualValidationExecutions": 1,
+      "validationRetryCommandExecuted": false,
+      "proofCounts": [
+        1,
+        1
+      ],
+      "warningCodes": [
+        "PACKAGE_RECYCLE_PROJECT_ALIAS_ROOTS",
+        "PACKAGE_SMOKE_PROJECT_ALIAS_ROOTS"
+      ],
+      "reports": [
+        {
+          "name": "qualification.json",
+          "sha256": "sha256:ed5749c84d9cc5d4513da23a80875a635ddc1fcac5a081f815586b34907a647f",
+          "bytes": 5484
+        },
+        {
+          "name": "recycle.json",
+          "sha256": "sha256:e124d9af2822a186c08d6fd10f5b76f6db2eb056b275c9ce1e10c88a664f8b50",
+          "bytes": 12257
+        },
+        {
+          "name": "package-smoke.json",
+          "sha256": "sha256:2b0d269c4ea4beab78bc45571e447971061938444f961dcc2c92821503ed3c24",
+          "bytes": 5119
+        }
+      ]
+    },
+    {
+      "platform": "win32",
+      "runtime": {
+        "node": "22.23.5",
+        "arch": "x64"
+      },
+      "qualificationOk": true,
+      "recycleOk": true,
+      "smokeOk": true,
+      "packageVersion": "0.6.0-alpha.1",
+      "expectedVersion": "0.6.0-alpha.1",
+      "observedVersion": "0.6.0-alpha.1",
+      "installedVersion": "0.6.0-alpha.1",
+      "installedContentDigest": "sha256:5c068b6b64186bfdcc7c1a756e7dc5fba1a653861e4a0b1c966845510629a7ac",
+      "installedFileCount": 352,
+      "qualificationCliInvocations": 53,
+      "terminalAssertions": {
+        "initialClose": true,
+        "stalePlanFencing": true,
+        "freshPlanIdempotency": true,
+        "finalAudit": true,
+        "freshRouting": true,
+        "executedValidation": true,
+        "validationRetry": true,
+        "namedCloseRetry": true,
+        "noCapsuleFiles": true
+      },
+      "actualValidationExecutions": 1,
+      "validationRetryCommandExecuted": false,
+      "proofCounts": [
+        1,
+        1
+      ],
+      "warningCodes": [
+        "PACKAGE_RECYCLE_PROJECT_ALIAS_ROOTS",
+        "PACKAGE_SMOKE_PROJECT_ALIAS_ROOTS"
+      ],
+      "reports": [
+        {
+          "name": "qualification.json",
+          "sha256": "sha256:4aa289b8b34044210e0e8301477e5b33d58c9398c16d52b3693ec867927411c4",
+          "bytes": 5484
+        },
+        {
+          "name": "recycle.json",
+          "sha256": "sha256:d9b7244f4d7fefc92514ab86bf07020191e64aee94048fb5efc9d19696c1b2f1",
+          "bytes": 12272
+        },
+        {
+          "name": "package-smoke.json",
+          "sha256": "sha256:d95b4a69060bda1d2760f84fc24aa1d1f1f3c15481fe3a72d16c528d5e978922",
+          "bytes": 5123
+        }
+      ]
+    }
+  ]
+}

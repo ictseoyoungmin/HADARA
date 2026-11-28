@@ -1,0 +1,673 @@
+{
+  "schemaVersion": "hadara.readWorkflow.measurement.v1",
+  "ok": true,
+  "label": "pre-s7-source-daf144a-migrated-history-exploratory",
+  "startedAt": "2026-11-28T18:40:50.239Z",
+  "completedAt": "2026-11-28T18:44:51.083Z",
+  "host": {
+    "node": "v22.23.5",
+    "executableSha256": "sha256:2f822d544601dfff107f57d945b649d15c5bf6302595735a6bd9cdc7ee9669bd",
+    "platform": "linux",
+    "architecture": "x64",
+    "osRelease": "6.18.57",
+    "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "logicalCpus": 9,
+    "availableParallelism": 9,
+    "totalMemoryBytes": 10475802624,
+    "hostFingerprint": "sha256:a9f4e75a8c943b939fd811fe3eead4ac5a8b874930f3d846e00de50c6f204821",
+    "loadAverage": [
+      0.52,
+      0.94,
+      1.08
+    ],
+    "note": "One shared host; scheduler load and OS page cache are uncontrolled. No OS-cache-cold or hardware-general speed claim."
+  },
+  "package": {
+    "name": "hadara",
+    "version": "0.5.0-rc.6",
+    "cliEntry": "dist/cli/main.js",
+    "cliSha256": "sha256:a11559a23ee5f1692a391899be6add204b491a629f1439276acf9d2777a4abff",
+    "distDigest": "sha256:3f51494aa683375d2124fcc9c2ed29cac122c0a269e6181dea7d6956794d462b",
+    "distFiles": 347,
+    "packageJsonSha256": "sha256:ee8fb71e38bda418499e025d57ab9fd52a060c69d69af7c39d19ece3ca74f40a",
+    "artifact": {
+      "filename": "hadara-0.5.0-rc.6.tgz",
+      "sha256": "sha256:71e647f7a32bd02312dbdac3d193d21f84d95e8928380f905df748338fdae922",
+      "byteLength": 652727
+    },
+    "publication": "No registry publication is inferred from a package version or local tarball."
+  },
+  "fixtureManifestSha256": "sha256:6787c89baa75e7e324e6642178fd9512e310cb6583cca8da8584db4d18866b74",
+  "samplesPerWorkloadAndMode": 3,
+  "excludedWarmupsPerWorkload": 1,
+  "statusDetail": "full",
+  "diagnostics": "skip",
+  "definitions": {
+    "processCold": "A fresh Node CLI process for every sample; wall time includes process startup, imports, JSON serialization and pipe output. OS cache is uncontrolled.",
+    "processWarm": "The identical exported CLI main(args) in one retained Node process after per-workload warmups. Each invocation opens and closes its normal connections and rechecks authority.",
+    "functionalDifferences": "Legacy list returns all tasks. Project DB list returns the public bounded Board (default 100) with total count and truncation. Selected native DB status evaluates current source/proof. Legacy fast status defers readiness, while legacy full status includes close-grade checks. An extra untimed default-status pass records the ordinary context payload independently of the selected benchmark detail.",
+    "diagnostics": "One separate untimed instrumented warm invocation counts JavaScript filesystem API calls under the fixture root. Native SQLite I/O and kernel reads are not observable here; readFileSync and readSync byte counters must not be added together.",
+    "interpretation": "Compare the same fixture, workload, mode and supported output semantics. Synthetic empty-native scale fixtures are not substitutes for executed external workflows. Failed samples are retained; no percentile substitutes for a functional gate."
+  },
+  "results": [
+    {
+      "fixture": "historical-migrated",
+      "workload": "status",
+      "argv": [
+        "task",
+        "status",
+        "--task",
+        "T-0806",
+        "--detail",
+        "full",
+        "--project",
+        "<fixture>",
+        "--json"
+      ],
+      "fixtureIdentity": {
+        "kind": "historical-migrated",
+        "sourceCommit": "daf144a69692235e5f422d1b39af2751f9307b16",
+        "capsuleFiles": 6828,
+        "capsuleBytes": 15743033,
+        "capsuleInventoryDigest": "sha256:cbb1faaef2bf257f257834562596feaf32025193b73c9377529160f5ba1d67a4",
+        "historicalCapsules": 804,
+        "nativeCapsules": 0,
+        "migration": {
+          "schemaVersion": 4,
+          "summary": null
+        }
+      },
+      "processCold": {
+        "count": 3,
+        "successful": 3,
+        "failed": 0,
+        "p50Ms": 19841.553,
+        "p95Ms": null,
+        "minMs": 16739.141,
+        "maxMs": 21592.287,
+        "meanMs": 19390.994,
+        "percentileMethod": "nearest-rank over successful samples; failures remain in rawSamples and fail the report",
+        "sufficientForP95": false,
+        "rawSamples": [
+          {
+            "sample": 1,
+            "durationMs": 19841.553,
+            "exitCode": 0,
+            "signal": null,
+            "processError": null,
+            "parseError": null,
+            "stdoutBytes": 408222,
+            "stdoutSha256": "sha256:e710010725765da17fc39ae48ca66e21bca6b5ea7ac0a2908c5a0fd99e47b240",
+            "stderrBytes": 166,
+            "outcome": {
+              "ok": true,
+              "schemaVersion": "hadara.project.workflow.v1",
+              "command": "task.status",
+              "phase": "historical",
+              "totalTasks": 804,
+              "returnedTasks": 100,
+              "truncated": true,
+              "commitSequence": 0,
+              "selectedAlias": "T-0806",
+              "selectedRevision": 1,
+              "proofApplicability": null,
+              "counts": {
+                "tasks": 804,
+                "revisions": 804,
+                "evidence": 4443,
+                "objects": 0,
+                "attempts": 0,
+                "pendingAttempts": 0,
+                "proofs": 0,
+                "operations": 0,
+                "auditEvents": 0
+              },
+              "issueCodes": [
+                "IMPORT_NEEDS_RESOLUTION"
+              ]
+            }
+          },
+          {
+            "sample": 2,
+            "durationMs": 16739.141,
+            "exitCode": 0,
+            "signal": null,
+            "processError": null,
+            "parseError": null,
+            "stdoutBytes": 408222,
+            "stdoutSha256": "sha256:e710010725765da17fc39ae48ca66e21bca6b5ea7ac0a2908c5a0fd99e47b240",
+            "stderrBytes": 166,
+            "outcome": {
+              "ok": true,
+              "schemaVersion": "hadara.project.workflow.v1",
+              "command": "task.status",
+              "phase": "historical",
+              "totalTasks": 804,
+              "returnedTasks": 100,
+              "truncated": true,
+              "commitSequence": 0,
+              "selectedAlias": "T-0806",
+              "selectedRevision": 1,
+              "proofApplicability": null,
+              "counts": {
+                "tasks": 804,
+                "revisions": 804,
+                "evidence": 4443,
+                "objects": 0,
+                "attempts": 0,
+                "pendingAttempts": 0,
+                "proofs": 0,
+                "operations": 0,
+                "auditEvents": 0
+              },
+              "issueCodes": [
+                "IMPORT_NEEDS_RESOLUTION"
+              ]
+            }
+          },
+          {
+            "sample": 3,
+            "durationMs": 21592.287,
+            "exitCode": 0,
+            "signal": null,
+            "processError": null,
+            "parseError": null,
+            "stdoutBytes": 408222,
+            "stdoutSha256": "sha256:e710010725765da17fc39ae48ca66e21bca6b5ea7ac0a2908c5a0fd99e47b240",
+            "stderrBytes": 166,
+            "outcome": {
+              "ok": true,
+              "schemaVersion": "hadara.project.workflow.v1",
+              "command": "task.status",
+              "phase": "historical",
+              "totalTasks": 804,
+              "returnedTasks": 100,
+              "truncated": true,
+              "commitSequence": 0,
+              "selectedAlias": "T-0806",
+              "selectedRevision": 1,
+              "proofApplicability": null,
+              "counts": {
+                "tasks": 804,
+                "revisions": 804,
+                "evidence": 4443,
+                "objects": 0,
+                "attempts": 0,
+                "pendingAttempts": 0,
+                "proofs": 0,
+                "operations": 0,
+                "auditEvents": 0
+              },
+              "issueCodes": [
+                "IMPORT_NEEDS_RESOLUTION"
+              ]
+            }
+          }
+        ]
+      },
+      "processWarm": {
+        "count": 3,
+        "successful": 3,
+        "failed": 0,
+        "p50Ms": 15137.624,
+        "p95Ms": null,
+        "minMs": 15133.817,
+        "maxMs": 17620.769,
+        "meanMs": 15964.07,
+        "percentileMethod": "nearest-rank over successful samples; failures remain in rawSamples and fail the report",
+        "sufficientForP95": false,
+        "rawSamples": [
+          {
+            "sample": 1,
+            "durationMs": 17620.769,
+            "exitCode": 0,
+            "processError": null,
+            "parseError": null,
+            "stdoutBytes": 408222,
+            "stdoutSha256": "sha256:e710010725765da17fc39ae48ca66e21bca6b5ea7ac0a2908c5a0fd99e47b240",
+            "outcome": {
+              "ok": true,
+              "schemaVersion": "hadara.project.workflow.v1",
+              "command": "task.status",
+              "phase": "historical",
+              "totalTasks": 804,
+              "returnedTasks": 100,
+              "truncated": true,
+              "commitSequence": 0,
+              "selectedAlias": "T-0806",
+              "selectedRevision": 1,
+              "proofApplicability": null,
+              "counts": {
+                "tasks": 804,
+                "revisions": 804,
+                "evidence": 4443,
+                "objects": 0,
+                "attempts": 0,
+                "pendingAttempts": 0,
+                "proofs": 0,
+                "operations": 0,
+                "auditEvents": 0
+              },
+              "issueCodes": [
+                "IMPORT_NEEDS_RESOLUTION"
+              ]
+            }
+          },
+          {
+            "sample": 2,
+            "durationMs": 15133.817,
+            "exitCode": 0,
+            "processError": null,
+            "parseError": null,
+            "stdoutBytes": 408222,
+            "stdoutSha256": "sha256:e710010725765da17fc39ae48ca66e21bca6b5ea7ac0a2908c5a0fd99e47b240",
+            "outcome": {
+              "ok": true,
+              "schemaVersion": "hadara.project.workflow.v1",
+              "command": "task.status",
+              "phase": "historical",
+              "totalTasks": 804,
+              "returnedTasks": 100,
+              "truncated": true,
+              "commitSequence": 0,
+              "selectedAlias": "T-0806",
+              "selectedRevision": 1,
+              "proofApplicability": null,
+              "counts": {
+                "tasks": 804,
+                "revisions": 804,
+                "evidence": 4443,
+                "objects": 0,
+                "attempts": 0,
+                "pendingAttempts": 0,
+                "proofs": 0,
+                "operations": 0,
+                "auditEvents": 0
+              },
+              "issueCodes": [
+                "IMPORT_NEEDS_RESOLUTION"
+              ]
+            }
+          },
+          {
+            "sample": 3,
+            "durationMs": 15137.624,
+            "exitCode": 0,
+            "processError": null,
+            "parseError": null,
+            "stdoutBytes": 408222,
+            "stdoutSha256": "sha256:e710010725765da17fc39ae48ca66e21bca6b5ea7ac0a2908c5a0fd99e47b240",
+            "outcome": {
+              "ok": true,
+              "schemaVersion": "hadara.project.workflow.v1",
+              "command": "task.status",
+              "phase": "historical",
+              "totalTasks": 804,
+              "returnedTasks": 100,
+              "truncated": true,
+              "commitSequence": 0,
+              "selectedAlias": "T-0806",
+              "selectedRevision": 1,
+              "proofApplicability": null,
+              "counts": {
+                "tasks": 804,
+                "revisions": 804,
+                "evidence": 4443,
+                "objects": 0,
+                "attempts": 0,
+                "pendingAttempts": 0,
+                "proofs": 0,
+                "operations": 0,
+                "auditEvents": 0
+              },
+              "issueCodes": [
+                "IMPORT_NEEDS_RESOLUTION"
+              ]
+            }
+          }
+        ]
+      },
+      "excludedWarmups": [
+        {
+          "sample": 1,
+          "durationMs": 17677.741,
+          "exitCode": 0,
+          "processError": null,
+          "parseError": null,
+          "stdoutBytes": 408222,
+          "stdoutSha256": "sha256:e710010725765da17fc39ae48ca66e21bca6b5ea7ac0a2908c5a0fd99e47b240",
+          "outcome": {
+            "ok": true,
+            "schemaVersion": "hadara.project.workflow.v1",
+            "command": "task.status",
+            "phase": "historical",
+            "totalTasks": 804,
+            "returnedTasks": 100,
+            "truncated": true,
+            "commitSequence": 0,
+            "selectedAlias": "T-0806",
+            "selectedRevision": 1,
+            "proofApplicability": null,
+            "counts": {
+              "tasks": 804,
+              "revisions": 804,
+              "evidence": 4443,
+              "objects": 0,
+              "attempts": 0,
+              "pendingAttempts": 0,
+              "proofs": 0,
+              "operations": 0,
+              "auditEvents": 0
+            },
+            "issueCodes": [
+              "IMPORT_NEEDS_RESOLUTION"
+            ]
+          }
+        }
+      ],
+      "diagnosticReadPass": null,
+      "defaultStatusContext": null
+    },
+    {
+      "fixture": "historical-migrated",
+      "workload": "list",
+      "argv": [
+        "task",
+        "list",
+        "--project",
+        "<fixture>",
+        "--json"
+      ],
+      "fixtureIdentity": {
+        "kind": "historical-migrated",
+        "sourceCommit": "daf144a69692235e5f422d1b39af2751f9307b16",
+        "capsuleFiles": 6828,
+        "capsuleBytes": 15743033,
+        "capsuleInventoryDigest": "sha256:cbb1faaef2bf257f257834562596feaf32025193b73c9377529160f5ba1d67a4",
+        "historicalCapsules": 804,
+        "nativeCapsules": 0,
+        "migration": {
+          "schemaVersion": 4,
+          "summary": null
+        }
+      },
+      "processCold": {
+        "count": 3,
+        "successful": 3,
+        "failed": 0,
+        "p50Ms": 17899.287,
+        "p95Ms": null,
+        "minMs": 16521.082,
+        "maxMs": 18264.893,
+        "meanMs": 17561.754,
+        "percentileMethod": "nearest-rank over successful samples; failures remain in rawSamples and fail the report",
+        "sufficientForP95": false,
+        "rawSamples": [
+          {
+            "sample": 1,
+            "durationMs": 18264.893,
+            "exitCode": 0,
+            "signal": null,
+            "processError": null,
+            "parseError": null,
+            "stdoutBytes": 103927,
+            "stdoutSha256": "sha256:5730b5186a9da8c2b773063b6913ccd160bc7ef51c14ddebb7b116d1d5cf4e2b",
+            "stderrBytes": 166,
+            "outcome": {
+              "ok": true,
+              "schemaVersion": "hadara.project.workflow.v1",
+              "command": "task.list",
+              "phase": "select-task",
+              "totalTasks": 804,
+              "returnedTasks": 100,
+              "truncated": true,
+              "commitSequence": 0,
+              "selectedAlias": null,
+              "selectedRevision": null,
+              "proofApplicability": null,
+              "counts": {
+                "tasks": 804,
+                "revisions": 804,
+                "evidence": 4443,
+                "objects": 0,
+                "attempts": 0,
+                "pendingAttempts": 0,
+                "proofs": 0,
+                "operations": 0,
+                "auditEvents": 0
+              },
+              "issueCodes": []
+            }
+          },
+          {
+            "sample": 2,
+            "durationMs": 16521.082,
+            "exitCode": 0,
+            "signal": null,
+            "processError": null,
+            "parseError": null,
+            "stdoutBytes": 103927,
+            "stdoutSha256": "sha256:5730b5186a9da8c2b773063b6913ccd160bc7ef51c14ddebb7b116d1d5cf4e2b",
+            "stderrBytes": 166,
+            "outcome": {
+              "ok": true,
+              "schemaVersion": "hadara.project.workflow.v1",
+              "command": "task.list",
+              "phase": "select-task",
+              "totalTasks": 804,
+              "returnedTasks": 100,
+              "truncated": true,
+              "commitSequence": 0,
+              "selectedAlias": null,
+              "selectedRevision": null,
+              "proofApplicability": null,
+              "counts": {
+                "tasks": 804,
+                "revisions": 804,
+                "evidence": 4443,
+                "objects": 0,
+                "attempts": 0,
+                "pendingAttempts": 0,
+                "proofs": 0,
+                "operations": 0,
+                "auditEvents": 0
+              },
+              "issueCodes": []
+            }
+          },
+          {
+            "sample": 3,
+            "durationMs": 17899.287,
+            "exitCode": 0,
+            "signal": null,
+            "processError": null,
+            "parseError": null,
+            "stdoutBytes": 103927,
+            "stdoutSha256": "sha256:5730b5186a9da8c2b773063b6913ccd160bc7ef51c14ddebb7b116d1d5cf4e2b",
+            "stderrBytes": 166,
+            "outcome": {
+              "ok": true,
+              "schemaVersion": "hadara.project.workflow.v1",
+              "command": "task.list",
+              "phase": "select-task",
+              "totalTasks": 804,
+              "returnedTasks": 100,
+              "truncated": true,
+              "commitSequence": 0,
+              "selectedAlias": null,
+              "selectedRevision": null,
+              "proofApplicability": null,
+              "counts": {
+                "tasks": 804,
+                "revisions": 804,
+                "evidence": 4443,
+                "objects": 0,
+                "attempts": 0,
+                "pendingAttempts": 0,
+                "proofs": 0,
+                "operations": 0,
+                "auditEvents": 0
+              },
+              "issueCodes": []
+            }
+          }
+        ]
+      },
+      "processWarm": {
+        "count": 3,
+        "successful": 3,
+        "failed": 0,
+        "p50Ms": 16383.912,
+        "p95Ms": null,
+        "minMs": 15352.695,
+        "maxMs": 16999.093,
+        "meanMs": 16245.233,
+        "percentileMethod": "nearest-rank over successful samples; failures remain in rawSamples and fail the report",
+        "sufficientForP95": false,
+        "rawSamples": [
+          {
+            "sample": 1,
+            "durationMs": 15352.695,
+            "exitCode": 0,
+            "processError": null,
+            "parseError": null,
+            "stdoutBytes": 103927,
+            "stdoutSha256": "sha256:5730b5186a9da8c2b773063b6913ccd160bc7ef51c14ddebb7b116d1d5cf4e2b",
+            "outcome": {
+              "ok": true,
+              "schemaVersion": "hadara.project.workflow.v1",
+              "command": "task.list",
+              "phase": "select-task",
+              "totalTasks": 804,
+              "returnedTasks": 100,
+              "truncated": true,
+              "commitSequence": 0,
+              "selectedAlias": null,
+              "selectedRevision": null,
+              "proofApplicability": null,
+              "counts": {
+                "tasks": 804,
+                "revisions": 804,
+                "evidence": 4443,
+                "objects": 0,
+                "attempts": 0,
+                "pendingAttempts": 0,
+                "proofs": 0,
+                "operations": 0,
+                "auditEvents": 0
+              },
+              "issueCodes": []
+            }
+          },
+          {
+            "sample": 2,
+            "durationMs": 16999.093,
+            "exitCode": 0,
+            "processError": null,
+            "parseError": null,
+            "stdoutBytes": 103927,
+            "stdoutSha256": "sha256:5730b5186a9da8c2b773063b6913ccd160bc7ef51c14ddebb7b116d1d5cf4e2b",
+            "outcome": {
+              "ok": true,
+              "schemaVersion": "hadara.project.workflow.v1",
+              "command": "task.list",
+              "phase": "select-task",
+              "totalTasks": 804,
+              "returnedTasks": 100,
+              "truncated": true,
+              "commitSequence": 0,
+              "selectedAlias": null,
+              "selectedRevision": null,
+              "proofApplicability": null,
+              "counts": {
+                "tasks": 804,
+                "revisions": 804,
+                "evidence": 4443,
+                "objects": 0,
+                "attempts": 0,
+                "pendingAttempts": 0,
+                "proofs": 0,
+                "operations": 0,
+                "auditEvents": 0
+              },
+              "issueCodes": []
+            }
+          },
+          {
+            "sample": 3,
+            "durationMs": 16383.912,
+            "exitCode": 0,
+            "processError": null,
+            "parseError": null,
+            "stdoutBytes": 103927,
+            "stdoutSha256": "sha256:5730b5186a9da8c2b773063b6913ccd160bc7ef51c14ddebb7b116d1d5cf4e2b",
+            "outcome": {
+              "ok": true,
+              "schemaVersion": "hadara.project.workflow.v1",
+              "command": "task.list",
+              "phase": "select-task",
+              "totalTasks": 804,
+              "returnedTasks": 100,
+              "truncated": true,
+              "commitSequence": 0,
+              "selectedAlias": null,
+              "selectedRevision": null,
+              "proofApplicability": null,
+              "counts": {
+                "tasks": 804,
+                "revisions": 804,
+                "evidence": 4443,
+                "objects": 0,
+                "attempts": 0,
+                "pendingAttempts": 0,
+                "proofs": 0,
+                "operations": 0,
+                "auditEvents": 0
+              },
+              "issueCodes": []
+            }
+          }
+        ]
+      },
+      "excludedWarmups": [
+        {
+          "sample": 1,
+          "durationMs": 14846.605,
+          "exitCode": 0,
+          "processError": null,
+          "parseError": null,
+          "stdoutBytes": 103927,
+          "stdoutSha256": "sha256:5730b5186a9da8c2b773063b6913ccd160bc7ef51c14ddebb7b116d1d5cf4e2b",
+          "outcome": {
+            "ok": true,
+            "schemaVersion": "hadara.project.workflow.v1",
+            "command": "task.list",
+            "phase": "select-task",
+            "totalTasks": 804,
+            "returnedTasks": 100,
+            "truncated": true,
+            "commitSequence": 0,
+            "selectedAlias": null,
+            "selectedRevision": null,
+            "proofApplicability": null,
+            "counts": {
+              "tasks": 804,
+              "revisions": 804,
+              "evidence": 4443,
+              "objects": 0,
+              "attempts": 0,
+              "pendingAttempts": 0,
+              "proofs": 0,
+              "operations": 0,
+              "auditEvents": 0
+            },
+            "issueCodes": []
+          }
+        }
+      ],
+      "diagnosticReadPass": null,
+      "defaultStatusContext": null
+    }
+  ],
+  "workerError": null
+}

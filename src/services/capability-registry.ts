@@ -265,7 +265,7 @@ export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
     requiredness: 'conditional', writeBoundary: 'project-store-mutation', readOnly: false, risk: 'medium', actor: 'agent-worker', status: 'experimental',
     schemaVersion: 'hadara.project.workflow.v1', implementationFiles: ['src/cli/project-workflow.ts', 'src/services/project-workflow.ts'],
     testFiles: ['tests/unit/project-workflow.test.ts'], docs: TASK_DOCS,
-    examples: [example('Inspect command options', 'hadara task update --help', 'Use the selected project SQLite authority and logical task identity.')],
+    examples: [example('Apply authored content', 'hadara task update --task T-0001 --expected-revision 1 --content-file .hadara/local/content.json --json', 'Use the content definition in dist/schemas/store-request.schema.json; prefer task edit for a revision-bound draft.')],
     related: ['task.status', 'task.close'], conflictsWith: [], notes: 'SQLite project workflow; file-authority projects keep their existing command contracts.'
   }),
   commandEntry({
@@ -274,7 +274,7 @@ export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
     requiredness: 'conditional', writeBoundary: 'project-store-mutation', readOnly: false, risk: 'medium', actor: 'agent-worker', status: 'experimental',
     schemaVersion: 'hadara.project.workflow.v1', implementationFiles: ['src/cli/project-workflow.ts', 'src/services/project-workflow.ts'],
     testFiles: ['tests/unit/project-workflow.test.ts'], docs: TASK_DOCS,
-    examples: [example('Inspect command options', 'hadara task handoff --help', 'Use the selected project SQLite authority and logical task identity.')],
+    examples: [example('Apply authored handoff', 'hadara task handoff --task T-0001 --expected-revision 2 --content-file .hadara/local/handoff.json --json', 'The file is an array of handoff items; every row declares phase, disposition and createTaskAllowed.')],
     related: ['task.status', 'task.close'], conflictsWith: [], notes: 'SQLite project workflow; file-authority projects keep their existing command contracts.'
   }),
   commandEntry({
@@ -301,7 +301,7 @@ export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
     requiredness: 'conditional', writeBoundary: 'private-edit-document', readOnly: false, risk: 'medium', actor: 'agent-worker', status: 'experimental',
     schemaVersion: 'hadara.project.workflow.v1', implementationFiles: ['src/cli/project-workflow.ts', 'src/services/project-workflow.ts'],
     testFiles: ['tests/unit/project-workflow.test.ts'], docs: TASK_DOCS,
-    examples: [example('Inspect command options', 'hadara task edit --help', 'Use the selected project SQLite authority and logical task identity.')],
+    examples: [example('Prepare an authoring draft', 'hadara task edit --task T-0001 --output .hadara/local/edits/T-0001.md --json', 'Edit authored sections and structured arrays, then use task apply-edit with this same file; immutable base metadata stays unchanged.')],
     related: ['task.status', 'task.close'], conflictsWith: [], notes: 'SQLite project workflow; file-authority projects keep their existing command contracts.'
   }),
   commandEntry({
@@ -310,7 +310,7 @@ export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
     requiredness: 'conditional', writeBoundary: 'project-store-mutation', readOnly: false, risk: 'medium', actor: 'agent-worker', status: 'experimental',
     schemaVersion: 'hadara.project.workflow.v1', implementationFiles: ['src/cli/project-workflow.ts', 'src/services/project-workflow.ts'],
     testFiles: ['tests/unit/project-workflow.test.ts'], docs: TASK_DOCS,
-    examples: [example('Inspect command options', 'hadara task apply-edit --help', 'Use the selected project SQLite authority and logical task identity.')],
+    examples: [example('Apply a reviewed draft', 'hadara task apply-edit --edit-file .hadara/local/edits/T-0001.md --json', 'A conflicting current revision is refused; export a new draft and reconcile the authored changes.')],
     related: ['task.status', 'task.close'], conflictsWith: [], notes: 'SQLite project workflow; file-authority projects keep their existing command contracts.'
   }),
   commandEntry({
@@ -1070,8 +1070,8 @@ export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
   },
   {
     id: 'validation.run',
-    command: 'hadara validation run --task <task-id> --check <name> [--timeout-ms <ms>] [--update-task] [--show-raw-output] [--show-raw-argv] [--compat v1] [--direct-result passed|failed|blocked] [--direct-summary <text>] [--resolves <id>] [--supersedes <id>] -- <command...>',
-    summary: 'Run a validation command, append execution evidence, refresh evidence projection, auto-resolve earlier failed attempts for the same check identity, and optionally sync the matching TASK.md Validation row with --update-task.',
+    command: 'hadara validation run --task <task-id> --check <name> [--timeout-ms <ms>] [--json] -- <command...>',
+    summary: 'Run a validation command and preserve its execution evidence under the selected project authority. File retries resolve compatible failures with the same check identity; SQLite requires an authored check and preserves execution-request identity.',
     canonical: true,
     appearsInDefaultHelp: true,
     family: 'capsule-lifecycle',
@@ -1088,12 +1088,13 @@ export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
     implementationFiles: ['src/cli/validation.ts', 'src/services/validation-run.ts'],
     testFiles: ['tests/unit/validation-run.test.ts'],
     examples: [
-      example('Run focused validation', 'hadara validation run --task T-0001 --check "Focused tests" -- npm test', 'When a real validation command should become durable evidence without editing TASK.md.'),
-      example('Run and sync TASK.md', 'hadara validation run --task T-0001 --check "Focused tests" --update-task -- npm test', 'When the command should also update the TASK.md Validation row.'),
+      example('Run focused validation', 'hadara validation run --task T-0001 --check "Focused tests" --json -- npm test', 'Execute the declared command. SQLite persists intent first and requires its authored check ID or unique label.'),
+      example('Retry a SQLite execution request', 'hadara validation run --task T-0001 --check VC-1 --expected-revision 2 --request-key test-run-1 --json -- npm test', 'Keep the original revision, request key and exact argv; a retry returns its recorded outcome without launching another child.'),
+      example('Run and sync a file capsule', 'hadara validation run --task T-0001 --check "Focused tests" --update-task -- npm test', 'File authority only: also update the TASK.md Validation row.'),
       example('Record direct validation result', 'hadara validation run --task T-0001 --check "Focused tests" --direct-result passed --direct-summary "npm test passed directly" --update-task --json -- npm test', 'When the wrapper cannot launch child processes in the current tool environment but the same command was run directly; keep the original command argv after `--` so retry identity is preserved.')
     ],
     related: ['evidence.add-command', 'evidence.project', 'task.close'],
-    notes: 'Runs argv directly without shell interpretation; use an explicit shell command such as bash -lc when shell features are required. Default JSON reports use hadara.validation.run.v2 with argvHash and redacted bounded argvPreview; use --compat v1 only for legacy consumers that still require raw argv. v1 compatibility is additive and carries v2 argv metadata plus raw argv, not a byte-for-byte historical projection. Reports expose the controlled status token separately from concise detail; result remains a deprecated compatibility alias. execution.failureClass automatically maps a started non-zero validation to assertion, a timeout to timeout, and launch/permission/command preparation failures to environment-setup while failureKind retains low-level detail. Child stdout/stderr previews and argv previews are redacted by default; use --show-raw-output or --show-raw-argv only when the content is safe to expose. TASK.md Validation row updates are opt-in so evidence capture does not create close-source churn by default. Passed attempts automatically add resolution tags only for earlier failed or blocked attempts with the same check identity: the check label and exact command argv must match. Use --direct-result only after the command was run directly outside the wrapper; it records the supplied result without spawning a child process. The evidence response includes appendLock diagnostics for task-scoped append-lock waits.',
+    notes: 'Runs argv directly without shell interpretation; use an explicit shell command when shell features are required. SQLite returns hadara.project.workflow.v1 with operation.validation, saves intent before execution and accepts --expected-revision, --request-key and --actor-id. Define validationChecks through task edit/update; a missing definition returns the exact argvHash for author review. Acceptance remains explicitly authored and source/command/provenance must match. File authority returns hadara.validation.run.v2 by default and additionally supports --update-task, --show-raw-output, --show-raw-argv, --compat v1, --direct-result, --direct-summary, --resolves and --supersedes. These file-only controls are rejected by SQLite. File passed attempts auto-resolve compatible failed/blocked attempts with the same check identity (check label and exact command argv). Direct-result records an already-run result without executing it and does not replace executed-only SQLite evidence. Output and argv previews are bounded and redacted by default.',
     conflictsWith: []
   },
   {

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "hadara.s7.external-cases.v1",
+  "cases": [
+    {
+      "id": "refas",
+      "visibility": "public",
+      "original": "/path/to/committed/refas-checkout",
+      "commit": "285413169bf8fd5aeb666061ff6a113ef364f6f3",
+      "origin": "https://github.com/ictseoyoungmin/refas",
+      "selection": [
+        "AGENTS.md",
+        "LICENSE",
+        "package.json",
+        "skills/refas/scripts/produce.py",
+        "skills/refas/scripts/production",
+        "tests/test_production_project.py",
+        "docs/github-governance.md",
+        "docs/development/refas-2-skill-map.md"
+      ],
+      "source": "skills/refas/scripts/production/project.py",
+      "fixture": "refas-sequence.test.py",
+      "patch": "refas-sequence.patch",
+      "testPath": "tests/test_s7_sequence.py",
+      "regression": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_s7_sequence.py"
+      ],
+      "existing": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_production_project.py"
+      ],
+      "title": "Reject boolean production revision counters",
+      "criterion": "Boolean and other invalid persisted counters fail without modifying state, while nonnegative integer counters and existing transactions remain valid.",
+      "failurePattern": "ProductionError not raised",
+      "existingTests": 34,
+      "regressionTests": 3
+    }
+  ]
+}

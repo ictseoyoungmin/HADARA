@@ -28,6 +28,15 @@ describe('manual publish release script', () => {
     expect(() => execFileSync('bash', ['-n', scriptPath], { stdio: 'pipe' })).not.toThrow();
   });
 
+  spawnIt('keeps alpha and RC defaults off the stable npm channel', () => {
+    const script = fs.readFileSync(scriptPath, 'utf8');
+    const definition = script.match(/default_npm_tag_for_version\(\) \{[\s\S]*?\n\}/)?.[0];
+    expect(definition).toBeDefined();
+    const output = execFileSync('bash', ['-c', `${definition}\nfor version in "$@"; do default_npm_tag_for_version "$version"; done`,
+      'release-policy-test', '0.6.0-alpha.1', '0.5.0-rc.6', '0.6.0'], { encoding: 'utf8' });
+    expect(output).toBe('next\nnext\nlatest\n');
+  });
+
   it('prefers the current repository built CLI over a global hadara command', () => {
     const script = fs.readFileSync(scriptPath, 'utf8');
     const localDevSurfaceIndex = script.indexOf('if [[ -f "tools/dev-surfaces.ts" ]]; then');
