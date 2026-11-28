@@ -116,10 +116,15 @@ export function sha256(bytes: string | Uint8Array): string {
   return `sha256:${crypto.createHash('sha256').update(bytes).digest('hex')}`;
 }
 
-export function canonicalJson(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+/** Encodings, when supplied, belong to immutable JSON checked in this operation. */
+export function canonicalJson(value: unknown, encodings?: WeakMap<object, string>): string {
   if (value !== null && typeof value === 'object') {
-    return `{${Object.entries(value as Record<string, unknown>).filter(([, item]) => item !== undefined).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([key, item]) => `${JSON.stringify(key)}:${canonicalJson(item)}`).join(',')}}`;
+    const encoded = encodings?.get(value);
+    if (encoded !== undefined) return encoded;
+  }
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalJson(item, encodings)).join(',')}]`;
+  if (value !== null && typeof value === 'object') {
+    return `{${Object.entries(value as Record<string, unknown>).filter(([, item]) => item !== undefined).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([key, item]) => `${JSON.stringify(key)}:${canonicalJson(item, encodings)}`).join(',')}}`;
   }
   return JSON.stringify(value);
 }

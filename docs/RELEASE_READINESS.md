@@ -11,7 +11,7 @@ The block below is command-owned and derives from typed, byte-bound publication 
 <!-- hadara:release-current:start -->
 | Field | Value |
 |---|---|
-| Source version | 0.6.0-alpha.1 |
+| Source version | 0.6.0-alpha.2 |
 | Published prerelease | 0.5.0-rc.6 |
 | npm next | 0.5.0-rc.6 |
 | npm latest | 0.4.6 |
@@ -20,9 +20,43 @@ The block below is command-owned and derives from typed, byte-bound publication 
 | Stable promotion | blocked pending compatible release-input regeneration |
 <!-- hadara:release-current:end -->
 
-The source version is read from package metadata. A published artifact keeps its original source commit and byte digests; later source or documentation changes do not retroactively enter that artifact. T-0807 prepares `0.6.0-alpha.1` as a separately retained SQLite candidate. Source qualification and local installed acceptance do not publish it or replace public RC6 observations.
+The source version is read from package metadata. A published artifact keeps its original source commit and byte digests; later source or documentation changes do not retroactively enter that artifact. T-0807 retained `0.6.0-alpha.1`; T-0808 prepares the distinct `0.6.0-alpha.2` candidate with imported-history read improvements. The user has explicitly authorized prerelease publication after qualification and main delivery. The managed public fields still require actual byte-bound publication and public consumer evidence.
 
-## Retained SQLite Candidate Qualification
+## Alpha.2 Qualification and Publication
+
+T-0808 qualifies the owner-level read changes against unchanged full status/list
+output on the retained 804-capsule/4,443-evidence migrated history. All 120
+installed-candidate samples pass. Full-status process-cold/warm p95 is
+5,943.414/4,947.463 ms and list p95 is 5,349.291/4,520.319 ms, each with 30
+samples and below the declared 8,000 ms budget. The comparison reuses S7's
+alpha.1 distribution; it does not claim a fresh baseline run, OS cache eviction
+or universal performance on other hardware/filesystems.
+
+The [alpha.2 qualification record](../tasks/T-0808-accelerate-imported-history-reads-and-qualify-the-sqlite-prerele/QUALIFICATION.md)
+binds 1,892 passing source checks, 21 final integrity/diagnostic regressions,
+all twelve selected native Linux/Windows CI jobs, exact package smoke and terminal
+recycle, independent clean-checkout checks, strict readiness and both dry-run
+plans. Actual measurement and retained-report verification are
+`ev:T-0808:b877c10ac7274a5681bf028d` and
+`ev:T-0808:b4af2186f8c642e8a2cdea72`. Post-measurement preservation
+`ev:T-0808:2f851592afa94f0c831690ba` keeps all 6,877 prior capsule files,
+sealed S2 and both complete 14,415-file fixture trees unchanged.
+
+The qualified tarball is 663,838 bytes with SHA-256
+`131e5ef7c20bae6a9d2bc6ffb6cdfefb59a759dd013e538ecb45cb3d39c9c43f`;
+all 352 installed files match locally and on both native platforms. Its source
+is `0d497a3ff4e1bb3cfc3a66aaa678b13e7ed50523`; release-input hash is
+`sha256:00bc6c9e6bb23e71aec3a260d571fa2483483d5c2354ee8bdd4788a94a995379`.
+
+Source qualification does not replace registry or GitHub publication verification.
+The separate release capsule must bind the subsequent successful main run and
+its own retained candidate manifest to the same package bytes, source identities,
+authorized npm `next` and GitHub prerelease targets. Stable `latest` remains
+unchanged. Local credentials are absent; actual Actions outcomes, including any
+authentication refusal or partial publication, must be recorded before managed
+public release fields change.
+
+## Retained Alpha.1 Qualification (T-0807)
 
 T-0807 retains `hadara-0.6.0-alpha.1.tgz` from source
 `13d403c903bed2503194a47e36d8806d3a12795b`, with SHA-256
@@ -79,7 +113,7 @@ Use separate roots so attaching evidence does not dirty the source being validat
 2. Build and validate the clean source. Generate the release artifact with an explicit retained output directory and a journal outside the source checkout.
 3. Attach the artifact journal from `evidenceRoot`; run package smoke against those exact retained bytes and run clean-checkout smoke with explicit root roles.
 4. Run strict gate, release dry-run, and publication dry-run against the matching source/evidence pair. Review all failures and artifact provenance before publication.
-5. When external mutation is explicitly authorized, use the operator publication helper for the selected npm and GitHub targets. Keep the exact bytes until all selected uploads and verification are complete.
+5. When external mutation is explicitly authorized, use the operator publication helper or the committed-request Actions route below for the selected npm and GitHub targets. Keep the exact bytes until all selected uploads and verification are complete.
 6. Record post-publication verification and run the installed-package recycle in a separate consumer workspace. Stable promotion requires the appropriate evidence and a separate decision.
 
 Release artifact evidence flow is explicit and must avoid self-invalidating clean-tree loops. For example:
@@ -92,6 +126,41 @@ node --import tsx tools/dev-surfaces.ts release dry-run --json
 ```
 
 Same-root clean artifact generation with `--attach-evidence` is rejected as `RELEASE_ARTIFACT_SELF_INVALIDATION_RISK` unless an explicit reviewed override applies. `scripts/release/prepare-publish-env.sh <TASK_ID>` prepares the operator environment and exposes the release-note path; it is not permission to publish.
+
+### Authorized Retained Prerelease Through Actions
+
+`.github/workflows/release-prerelease.yml` executes an explicit committed
+`tasks/T-*/release-request.json`. A push to `main` that adds or changes exactly
+one request starts publication; workflow dispatch may select an already committed
+request on `main`. Treat committing that approved request as the external mutation
+step. Ordinary source changes and PR runs do not trigger this publisher.
+
+The request binds the repository, successful S7 `main` push run and attempt,
+immutable Actions artifact ID, source commit, v2 source manifest, release-input
+hash, package version, exact retained file hashes and lengths, npm `next`, expected
+dist-tags, GitHub prerelease tag, and committed release-note bytes. The runner
+rejects a different current source, missing native qualification, a mismatching
+existing version/tag/asset, and archive entries outside its five-file allowlist.
+It installs the retained tarball with scripts disabled and checks the complete
+installed contents. It does not build or repack the artifact.
+
+GitHub publication uses the workflow's ordinary `contents: write` permission.
+npm uses `NPM_TOKEN` if configured or the supported trusted-publisher identity;
+the workflow does not configure trust or invent credentials. A known npm
+authentication refusal remains a failed/blocked npm outcome and may retain an
+exact-asset GitHub draft for review. That draft is not a public release and does
+not produce a successful npm publication receipt. Other npm failures stop before
+the secondary mutation. Successful npm publication is checkpointed before GitHub
+handling; a retry reconciles the existing exact bytes instead of publishing them
+again or overwriting conflicting assets.
+
+The workflow retains reduced execution/identity reports on success or failure.
+After public npm and GitHub identities agree, it independently downloads and
+installs `hadara@next`, checks the selected version and full package contents, and
+runs terminal lifecycle acceptance. Record those actual typed reports through the
+release capsule's evidence owner and refresh the managed projection. Keep earlier
+attempt receipts when recovering a partial publication; reconciliation alone
+does not claim that the retry performed the original npm mutation.
 
 ### Partial Publication Recovery
 
@@ -173,7 +242,7 @@ The existing read-only gate still checks these legacy policy strings. They descr
 - Evidence freshness must compare evidence to the release candidate window.
 - Evidence cross-check should follow this order: record exists, artifact exists, artifact schema valid, `sourceReport.ok` true when present, category/mode/result match the expected check.
 
-The existing `release publish --mode dry-run|execute --json` report surface is distinct from the operator shell helper. Its guarded execute request does not itself run npm/GitHub publication. The operator helper owns the explicitly authorized mutation and retained-artifact recovery path. Other ecosystems remain descriptors or previews until their executable provider contracts are implemented.
+The existing `release publish --mode dry-run|execute --json` report surface is distinct from the operator shell helper and committed-request Actions runner. Its guarded execute request does not itself run npm/GitHub publication. The operator helper and request runner own their explicitly authorized mutation and retained-artifact recovery paths. Other ecosystems remain descriptors or previews until their executable provider contracts are implemented.
 
 For legacy gate compatibility, the original non-mutating design boundary remains explicit: T-0139 performs no publish, no GitHub Release creation, no Docker image build, no registry mutation, no GitHub API call, and no token loading.
 

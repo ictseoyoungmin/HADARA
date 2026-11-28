@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "hadara.t0808.native-qualification.v1",
+  "ok": false,
+  "taskId": "T-0808",
+  "issues": [
+    {
+      "stage": "windows",
+      "code": "NATIVE_SMOKE_SUBJECT"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "workflowSha256": "sha256:a9be0334269fef4c7c346c371931667d95038abe3a775cd146626d918e1ed96b",
+  "yamlParsed": true,
+  "jobEnvironmentContexts": [
+    "inputs"
+  ],
+  "stepRuntimeDirectoryInitialization": true,
+  "requestPushFilterPreserved": true,
+  "runnerContextInJobEnv": false,
+  "publicationPerformed": false,
+  "officialContextReference": "https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#context-availability"
+}

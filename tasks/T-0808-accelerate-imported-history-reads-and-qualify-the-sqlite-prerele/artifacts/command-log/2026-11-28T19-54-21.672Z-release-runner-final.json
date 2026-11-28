@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "hadara.focusedExecutionObservation.v1",
+  "startedAt": "2026-11-28T19:53:23.219271+00:00",
+  "command": [
+    "node",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "--config",
+    "vitest.dev.config.ts",
+    "tests/unit/release-retained-prerelease.test.ts"
+  ],
+  "exitCode": 0,
+  "stdoutSha256": "sha256:ee7b7222aded50c0c057fa6dcbca9c4325cdb3634df6594c4d3ae24ea4cfbd9a",
+  "stdoutByteLength": 224,
+  "stderrSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrByteLength": 0,
+  "sourceFiles": [
+    {
+      "path": ".github/workflows/release-prerelease.yml",
+      "sha256": "sha256:4be5a54204fe871c9099b7f3a9c99c5175c84d4880a83eb4134636e581436701"
+    },
+    {
+      "path": "scripts/release/publish-retained-prerelease.mjs",
+      "sha256": "sha256:be3f499a325863d369a9c78df646f916f6265d3e2c52431fdba86aa8c0cdd801"
+    },
+    {
+      "path": "tests/unit/release-retained-prerelease.test.ts",
+      "sha256": "sha256:77754e6ba9ef7d61e259b617252d7381c96280f5aa9b039c06dd1ff2b83e7a52"
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 # DB Capsule Store
 
-Status: **Accepted for staged implementation. S1 supplies the typed legacy boundary; S2 supplies sealed SQLite import/inspection; S3 supplies explicit transactional development stores; S4 supplies shared reads and revision-guarded documents; S5 supplies explicit recovery, exchange and worktree/CI inputs. Default SQLite authority remains inactive.**
+Status: **Implemented through S7 qualification. S1–S5 supply typed storage, staged import, transactional writes, document views and recovery. S6 selects SQLite for new Init v1 projects and explicitly migrated projects; existing file projects retain their authority. S7 qualifies the selected Linux/Windows candidate. Publication and additional platform qualification remain separate operations.**
 
 Decision: [D-0018](../DECISIONS.md#d-0018-project-owned-capsule-store-with-on-demand-document-views). Acceptance capsule: [T-0799](../../tasks/T-0799-establish-s0-baseline-and-reorganize-repository-documentation/TASK.md).
 
-This contract governs S1-S7. The [baseline](../development/BASELINE.md) describes the S0 source and release observations; [Architecture](../ARCHITECTURE.md) describes current runtime boundaries. [T-0801](../../tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation/TASK.md) owns S1, [T-0802](../../tasks/T-0802-implement-staged-sqlite-capsule-import-and-inspection/TASK.md) owns S2 staging, [T-0803](../../tasks/T-0803-implement-transactional-sqlite-capsule-writes-and-close/TASK.md) owns S3 development stores, and [T-0804](../../tasks/T-0804-implement-shared-sqlite-reads-and-revision-guarded-documents/TASK.md) owns S4 documents and transports. Existing file-mode projects still use Task Board, capsule Markdown, task-local handoff, and append-only evidence JSONL. [T-0805](../../tasks/T-0805-implement-sqlite-recovery-exchange-and-workspace-attachment/TASK.md) owns S5. The implemented DB surfaces are bounded by sections 14–17; default activation remains gated.
+This contract governs S1-S7. The [baseline](../development/BASELINE.md) describes the S0 source and release observations; [Architecture](../ARCHITECTURE.md) describes current runtime boundaries. [T-0801](../../tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation/TASK.md) owns S1, [T-0802](../../tasks/T-0802-implement-staged-sqlite-capsule-import-and-inspection/TASK.md) owns S2 staging, [T-0803](../../tasks/T-0803-implement-transactional-sqlite-capsule-writes-and-close/TASK.md) owns S3 development stores, and [T-0804](../../tasks/T-0804-implement-shared-sqlite-reads-and-revision-guarded-documents/TASK.md) owns S4 documents and transports. Existing file-mode projects still use Task Board, capsule Markdown, task-local handoff, and append-only evidence JSONL. [T-0805](../../tasks/T-0805-implement-sqlite-recovery-exchange-and-workspace-attachment/TASK.md) owns S5. The implemented DB surfaces are bounded by sections 14–18 and the implemented S6 authority transition below. S6 owns explicit activation and S7 owns candidate qualification; Release Readiness records publication separately.
 
 ## 1. Authority and Scope
 
@@ -210,7 +210,7 @@ Current file-mode close proofs retain their existing capsule/readiness/policy ba
 
 ## 7. Read, Export, and Edit
 
-Preserve `task status` as the normal ingress and `task close` as the ordinary guarded close path. Proposed `task read/edit/update/export` and operational `store` surfaces remain gated. S2's explicit `store import-legacy` and `store inspect` operate only on sealed staging files under their separate versioned reports; they do not activate the operations in the following table.
+Preserve `task status` as the normal ingress and `task close` as the ordinary guarded close path. Selected SQLite projects expose `task read/edit/update/export` and operational `store` surfaces through the S6 authority boundary. S2's explicit `store import-legacy` and staging `store inspect` remain separate sealed-store operations; they do not select project authority.
 
 | Target operation | Effect |
 |---|---|

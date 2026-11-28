@@ -1,0 +1,76 @@
+name: Publish a qualified retained prerelease
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_path:
+        description: Committed tasks/T-*/release-request.json approval
+        required: true
+        type: string
+  push:
+    branches: [main]
+    paths: ['tasks/T-*/release-request.json']
+
+permissions:
+  actions: read
+  contents: write
+  id-token: write
+
+concurrency:
+  group: hadara-prerelease-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'ictseoyoungmin/HADARA' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RELEASE_REQUEST_PATH: ${{ inputs.request_path }}
+    steps:
+      - name: Set retained release directories
+        run: |
+          printf 'RELEASE_OUTPUT=%s/hadara-publication\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          printf 'RELEASE_ARTIFACT=%s/hadara-retained-candidate\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          registry-url: https://registry.npmjs.org/
+          cache: npm
+      - name: Pin the publisher
+        run: npm install --global npm@11.19.1 --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts
+      - name: Check the committed approval and successful main qualification
+        id: request
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node --import tsx scripts/release/publish-retained-prerelease.mjs prepare --artifact-dir "$RELEASE_ARTIFACT" --output-dir "$RELEASE_OUTPUT"
+      - name: Publish the exact approved bytes and verify public assets
+        id: publish
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: node --import tsx scripts/release/publish-retained-prerelease.mjs publish --artifact-dir "$RELEASE_ARTIFACT" --output-dir "$RELEASE_OUTPUT"
+      - name: Exercise the independently downloaded public npm consumer
+        id: consumer
+        env:
+          NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+          EXPECTED_VERSION: ${{ steps.request.outputs.version }}
+        run: node --import tsx tools/dev-surfaces.ts package recycle --execute --package hadara@next --expected-version "$EXPECTED_VERSION" --terminal-lifecycle --json > "$RELEASE_OUTPUT/public-recycle.json"
+      - name: Bind public lifecycle success to the retained bytes
+        if: always() && steps.publish.outcome == 'success'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node --import tsx scripts/release/publish-retained-prerelease.mjs verify-consumer --artifact-dir "$RELEASE_ARTIFACT" --output-dir "$RELEASE_OUTPUT"
+      - name: Preserve publication and failure reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prerelease-publication-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.RELEASE_OUTPUT }}
+          if-no-files-found: warn
+          retention-days: 30

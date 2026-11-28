@@ -8,10 +8,10 @@ The accepted target is [D-0018](DECISIONS.md) and the [DB capsule-store design](
 
 ## Current Product and Target Product
 
-The published 0.5 baseline uses file-backed capsules. The current source build
-adds S3–S7 database lifecycle, document views, recovery/exchange and explicit
-project cutover; new Init v1 projects select SQLite. These source changes are not
-a claim about an existing published npm package. Existing projects retain file
+The 0.5 baseline uses file-backed capsules. The 0.6 storage program adds S3–S7
+database lifecycle, document views, recovery/exchange and explicit project
+cutover; new Init v1 projects select SQLite. Exact source, candidate and public
+package identities are recorded in Release Readiness. Existing projects retain file
 authority until an explicit verified migration. S7 owns external dogfood,
 measured workflow costs and candidate qualification; publication and promotion
 require their own explicitly authorized release step.
@@ -47,7 +47,7 @@ S6 makes migration explicit, selects one writer authority, checks old-writer com
 ## Release Boundaries
 
 - S0 does not change the package version or publish a new artifact. A source checkout containing new documentation must not be presented as byte-identical to an earlier published package.
-- Preserve existing 0.5 file projects while explicitly selected/new Init v1 projects use the implemented DB authority. `0.6.0-alpha.1` is the selected source candidate for the new storage contract, not an already released version. Alpha and RC publication use `next`; stable versions use `latest`.
+- Preserve existing 0.5 file projects while explicitly selected/new Init v1 projects use the implemented DB authority. T-0808 selects `0.6.0-alpha.2` for imported-history read improvements and transaction integrity; its exact qualification and subsequent publication remain separately recorded. Alpha and RC publication use `next`; stable versions use `latest`.
 - Do not switch the default backend after S3 alone. Read/edit/export, backup/restore, exchange, old-writer fencing, and legacy/fresh-project migration must be ready together.
 - Code and static docs travel with Git. A clean clone without an operational store must report that state explicitly and explain how to attach or restore the project's work history.
 - Published artifacts remain immutable. Package publication, public consumer verification, source CI, and documentation-site deployment are separate observations with separate completion evidence.

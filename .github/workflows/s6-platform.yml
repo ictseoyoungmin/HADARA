@@ -29,7 +29,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Exercise native Init, authority, history and interrupted transitions
-        run: npm test -- tests/unit/init-sqlite-default.test.ts tests/unit/project-store-authority-boundaries.test.ts tests/unit/project-store-cutover.test.ts tests/unit/project-store-gate.test.ts tests/unit/project-store-recovery-boundaries.test.ts tests/unit/project-workflow.test.ts tests/unit/operational-legacy-history.test.ts --testTimeout=30000 --hookTimeout=30000
+        run: npm test -- tests/unit/init-sqlite-default.test.ts tests/unit/project-store-authority-boundaries.test.ts tests/unit/project-store-cutover.test.ts tests/unit/project-store-gate.test.ts tests/unit/project-store-recovery-boundaries.test.ts tests/unit/project-workflow.test.ts tests/unit/operational-legacy-history.test.ts tests/unit/sqlite-history-read-integrity.test.ts tests/unit/project-history-diagnostics.test.ts --testTimeout=30000 --hookTimeout=30000
       - name: Exercise actual default CLI, recovery and retained file rollback
         run: node scripts/verify-s6-platform.mjs produce
         env:

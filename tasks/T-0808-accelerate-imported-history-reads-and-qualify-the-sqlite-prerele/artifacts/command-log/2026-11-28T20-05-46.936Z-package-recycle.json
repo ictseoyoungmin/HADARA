@@ -1,0 +1,363 @@
+{
+  "schemaVersion": "hadara.packageRecycle.v1",
+  "command": "package.recycle",
+  "ok": true,
+  "mode": "execute",
+  "readOnly": false,
+  "package": {
+    "specifier": "<retained-tarball>",
+    "name": "hadara",
+    "source": "tarball",
+    "expectedVersion": "0.6.0-alpha.2",
+    "observedVersion": "0.6.0-alpha.2",
+    "latestVersion": null,
+    "distTags": {},
+    "tarballSha256": "sha256:131e5ef7c20bae6a9d2bc6ffb6cdfefb59a759dd013e538ecb45cb3d39c9c43f",
+    "tarballByteLength": 663838,
+    "installedContentVerified": true,
+    "installedContentDigest": "sha256:a3d4cda45600b65686cf7b1049d9f84388b8b3b74c053ff04d90e0bc268ee614",
+    "installedFileCount": 352,
+    "installedOriginVerified": true,
+    "installedVersion": "0.6.0-alpha.2"
+  },
+  "networkPolicy": {
+    "mode": "environment-inherited",
+    "enforced": false,
+    "notes": [
+      "Installed-package recycle uses npm registry/network access only in explicit --execute mode."
+    ]
+  },
+  "timeoutPolicy": {
+    "scope": "per-step",
+    "defaultTimeoutSeconds": 300,
+    "effectiveTimeoutSeconds": 300,
+    "timeoutStepIds": [],
+    "notes": [
+      "Timeouts are applied per subprocess step, not as one opaque installed-package recycle timeout.",
+      "When a timeout occurs, timeoutStepIds identifies the slow step such as npm-view-version, npm-dist-tags, install-package, installed-version, command-surface, init-project, status-ingress, task-close, context-graph, or context-slice."
+    ]
+  },
+  "execution": {
+    "npmViewExecuted": false,
+    "npmDistTagExecuted": false,
+    "registryIdentityExecuted": false,
+    "npmPackExecuted": false,
+    "packageInstallExecuted": true,
+    "installedVersionExecuted": true,
+    "commandSurfaceExecuted": true,
+    "lifecycleHelpExecuted": true,
+    "initExecuted": true,
+    "taskStatusExecuted": true,
+    "terminalLifecycleExecuted": true,
+    "contextSmokeExecuted": true,
+    "releaseMutationExecuted": false,
+    "publishExecuted": false
+  },
+  "workspace": {
+    "kind": "disposable",
+    "displayPath": "<system-temp>/hadara-package-recycle-*",
+    "pathRedacted": true,
+    "retention": "deleted"
+  },
+  "rootRoles": {
+    "sourceRoot": {
+      "role": "sourceRoot",
+      "displayPath": ".",
+      "pathRedacted": true,
+      "fromOption": "--source-root"
+    },
+    "evidenceRoot": {
+      "role": "evidenceRoot",
+      "displayPath": "<redacted-root>",
+      "pathRedacted": true,
+      "fromOption": "--evidence-root"
+    },
+    "smokeProjectRoot": {
+      "role": "smokeProjectRoot",
+      "displayPath": "<redacted-root>",
+      "pathRedacted": true,
+      "fromOption": "--smoke-project-root"
+    }
+  },
+  "steps": [
+    {
+      "id": "plan-workspace",
+      "label": "Prepare disposable consumer workspace",
+      "status": "passed",
+      "summary": "Disposable consumer workspace was prepared outside the project source."
+    },
+    {
+      "id": "retained-tarball",
+      "label": "Bind retained package bytes",
+      "status": "passed",
+      "summary": "The exact retained tarball was hashed and copied into the isolated workspace before installation."
+    },
+    {
+      "id": "npm-view-version",
+      "label": "Verify registry package version",
+      "command": "npm view",
+      "status": "skipped",
+      "summary": "Retained local bytes are a separate candidate subject; no registry version lookup was requested."
+    },
+    {
+      "id": "npm-dist-tags",
+      "label": "Verify registry dist-tags",
+      "command": "npm dist-tag ls",
+      "status": "skipped",
+      "summary": "Local candidate qualification does not observe public dist-tags."
+    },
+    {
+      "id": "install-package",
+      "label": "Install selected package into isolated prefix",
+      "command": "npm install -g --prefix <redacted-prefix> <retained-tarball>",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 931,
+      "summary": "The byte-bound retained tarball was installed into an isolated temporary prefix."
+    },
+    {
+      "id": "installed-content",
+      "label": "Compare installed files with retained artifact",
+      "status": "passed",
+      "summary": "352 installed package files match the retained tarball byte for byte."
+    },
+    {
+      "id": "installed-version",
+      "label": "Verify installed CLI version",
+      "command": "hadara version --json",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 122,
+      "summary": "Installed CLI reports packageVersion 0.6.0-alpha.2."
+    },
+    {
+      "id": "command-surface",
+      "label": "Read installed CLI command surface",
+      "command": "hadara commands --json",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 142,
+      "summary": "Installed command surface exposed 94 command ids."
+    },
+    {
+      "id": "help-lifecycle",
+      "label": "Verify lifecycle help from installed CLI",
+      "command": "hadara help lifecycle --json",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 130,
+      "summary": "Verify lifecycle help from installed CLI returned an ok JSON report."
+    },
+    {
+      "id": "init-project",
+      "label": "Initialize disposable project with installed CLI",
+      "command": "hadara init --json",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 193,
+      "summary": "Initialize disposable project with installed CLI dry-run plan was applied with its reviewed plan hash."
+    },
+    {
+      "id": "task-create",
+      "label": "Create disposable task with installed CLI",
+      "command": "hadara task create <title> --json",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 289,
+      "summary": "Disposable task T-0001 was created."
+    },
+    {
+      "id": "task-status",
+      "label": "Verify task status read model",
+      "command": "hadara task status --task <task-id> --json",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 227,
+      "summary": "Verify task status read model returned an ok JSON report."
+    },
+    {
+      "id": "status-ingress",
+      "label": "Verify task status selection ingress",
+      "command": "hadara task status --json",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 186,
+      "summary": "Verify task status selection ingress returned an ok JSON report."
+    },
+    {
+      "id": "terminal-lifecycle",
+      "label": "Verify terminal close lifecycle with stale and fresh plan semantics",
+      "command": "hadara package recycle --terminal-lifecycle",
+      "status": "passed",
+      "summary": "Executed validation, initial close, stale-plan fencing, backend-specific terminal idempotency, public audit, and fresh routing passed."
+    },
+    {
+      "id": "context-slice",
+      "label": "Verify context slice raw adapter",
+      "command": "hadara context slice --path docs/HADARA_WORKFLOW.md --from 1 --to 20 --json",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 171,
+      "summary": "Verify context slice raw adapter returned an ok JSON report."
+    },
+    {
+      "id": "cleanup",
+      "label": "Cleanup disposable workspace",
+      "status": "passed",
+      "summary": "Disposable workspace was removed."
+    }
+  ],
+  "artifacts": [
+    {
+      "kind": "summary",
+      "visibility": "temporary",
+      "pathRedacted": true,
+      "rawContentIncluded": false
+    },
+    {
+      "kind": "install-tree",
+      "visibility": "temporary",
+      "relativePath": "prefix",
+      "pathRedacted": true,
+      "rawContentIncluded": false
+    }
+  ],
+  "privacy": {
+    "rawLogsIncluded": false,
+    "rawPackageContentsIncluded": false,
+    "privatePathsIncluded": false,
+    "environmentSecretsIncluded": false,
+    "privateStorePathsIncluded": false
+  },
+  "terminalLifecycle": {
+    "schemaVersion": "hadara.publicLifecycleAcceptance.v1",
+    "ok": true,
+    "taskId": "T-0001",
+    "packageVersion": "0.6.0-alpha.2",
+    "storageBackend": "sqlite",
+    "idempotencyScope": "revision-and-proof",
+    "validation": {
+      "executed": true,
+      "executions": 1,
+      "evidenceId": "ev:task:ec7280b0-403d-46a2-a5ca-9adcaafe71c6:36ff99ed-130f-4eed-8530-c4c15335350f",
+      "retryCommandExecuted": false,
+      "retryReceiptMatches": true
+    },
+    "native": {
+      "initialRevision": 5,
+      "finalRevision": 5,
+      "initialProofId": "proof:8ae51148-92b5-47fe-a387-0574709ab49c",
+      "finalProofId": "proof:8ae51148-92b5-47fe-a387-0574709ab49c",
+      "initialProofCount": 1,
+      "finalProofCount": 1,
+      "namedCloseRetryMatches": true,
+      "namedCloseRetryWrites": false,
+      "noCapsuleFiles": true
+    },
+    "initialDryRun": {
+      "command": "hadara task close --dry-run",
+      "exitCode": 0,
+      "elapsedMs": 313,
+      "reportSchemaVersion": "hadara.project.workflow.v1",
+      "planHash": "sha256:7df85e4195d4273658be36c83aad57b6b21378d98f786e4e4177ba9952182666",
+      "ok": true,
+      "closeState": "ready",
+      "terminal": false,
+      "writesExecuted": 0,
+      "writeUnit": "domain-transaction",
+      "closeProofAppended": false,
+      "idempotentNoop": false,
+      "reason": null
+    },
+    "initialExecute": {
+      "command": "hadara task close --execute <initial-plan>",
+      "exitCode": 0,
+      "elapsedMs": 954,
+      "reportSchemaVersion": "hadara.project.workflow.v1",
+      "planHash": "sha256:7df85e4195d4273658be36c83aad57b6b21378d98f786e4e4177ba9952182666",
+      "ok": true,
+      "closeState": "closed-valid",
+      "terminal": true,
+      "writesExecuted": 1,
+      "writeUnit": "domain-transaction",
+      "closeProofAppended": true,
+      "idempotentNoop": false,
+      "reason": null
+    },
+    "stalePlanProbe": {
+      "command": "hadara task close --execute <stale-initial-plan>",
+      "exitCode": 6,
+      "elapsedMs": 354,
+      "reportSchemaVersion": "hadara.project.workflow.v1",
+      "planHash": "sha256:fe876816a9328ed48d300002f7c62474ec2f82c312542d4aeaf7db87398d6e33",
+      "ok": false,
+      "closeState": "closed-valid",
+      "terminal": true,
+      "writesExecuted": 0,
+      "writeUnit": "domain-transaction",
+      "closeProofAppended": false,
+      "idempotentNoop": false,
+      "reason": "CLOSE_PLAN_STALE",
+      "expectedRefusal": true
+    },
+    "freshTerminalDryRun": {
+      "command": "hadara task close --dry-run <post-close>",
+      "exitCode": 0,
+      "elapsedMs": 653,
+      "reportSchemaVersion": "hadara.project.workflow.v1",
+      "planHash": "sha256:fe876816a9328ed48d300002f7c62474ec2f82c312542d4aeaf7db87398d6e33",
+      "ok": true,
+      "closeState": "closed-valid",
+      "terminal": true,
+      "writesExecuted": 0,
+      "writeUnit": "domain-transaction",
+      "closeProofAppended": false,
+      "idempotentNoop": false,
+      "reason": null
+    },
+    "freshTerminalExecute": {
+      "command": "hadara task close --execute <fresh-terminal-plan>",
+      "exitCode": 0,
+      "elapsedMs": 898,
+      "reportSchemaVersion": "hadara.project.workflow.v1",
+      "planHash": "sha256:fe876816a9328ed48d300002f7c62474ec2f82c312542d4aeaf7db87398d6e33",
+      "ok": true,
+      "closeState": "closed-valid",
+      "terminal": true,
+      "writesExecuted": 1,
+      "writeUnit": "domain-transaction",
+      "closeProofAppended": false,
+      "idempotentNoop": false,
+      "reason": null
+    },
+    "audit": {
+      "command": "hadara task status --task <task-id> --detail full",
+      "exitCode": 0,
+      "elapsedMs": 242,
+      "ok": true,
+      "verdict": "closed-valid"
+    },
+    "freshStatus": {
+      "command": "hadara task status --detail full",
+      "exitCode": 0,
+      "elapsedMs": 183,
+      "ok": true,
+      "phase": "select-task",
+      "recommendations": null,
+      "noStaleContinuation": true
+    },
+    "assertions": {
+      "initialClose": true,
+      "stalePlanFencing": true,
+      "freshPlanIdempotency": true,
+      "finalAudit": true,
+      "freshRouting": true,
+      "executedValidation": true,
+      "validationRetry": true,
+      "namedCloseRetry": true,
+      "noCapsuleFiles": true
+    },
+    "issues": []
+  },
+  "issues": []
+}

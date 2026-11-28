@@ -1,7 +1,7 @@
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
 import { analyzeAcceptanceRows } from '../task/acceptance';
 import type { CapsuleEvidence } from './capsule-domain';
-import { canonicalOperationalJson, operationalDigest } from './operational-domain';
+import { canonicalOperationalJson } from './operational-domain';
 import type { OperationalCloseInput } from './operational-domain';
 import { qualifiesCheck } from './operational-policy';
 import type { SqliteLegacyImportInput, SqliteUnresolvedImportRef } from './sqlite-import-types';
@@ -67,17 +67,23 @@ CREATE TABLE legacy_resolutions (
 
 export function legacyHistoryRows(input: SqliteLegacyImportInput): OperationalHistoryRows {
   validateImport(input);
+  return projectLegacyHistoryRows(input);
+}
+
+/** The caller has validated this input in the current operation. */
+function projectLegacyHistoryRows(input: SqliteLegacyImportInput, encodings?: WeakMap<object, string>): OperationalHistoryRows {
+  const encode = (value: unknown) => canonicalJson(value, encodings);
   const { sources, capsules, evidence, artifactRefs, relations = [], unresolved, ...metadata } = input;
-  const unresolvedRows = unresolved.map((record, index) => ({ reference_id: `legacy-ref:${operationalDigest({ importId: input.importId, index, record }).slice(7)}`, task_id: record.taskId ?? null, record_json: canonicalOperationalJson(record) }));
+  const unresolvedRows = unresolved.map((record, index) => ({ reference_id: `legacy-ref:${sha256(encode({ importId: input.importId, index, record })).slice(7)}`, task_id: record.taskId ?? null, record_json: encode(record) }));
   const order = { sources: sources.map((item) => item.sourceKey), capsules: capsules.map((item) => item.taskId), evidence: evidence.map((item) => item.recordId),
     artifactRefs: artifactRefs.map((item) => canonicalOperationalJson([item.recordId, item.ordinal])), relations: relations.map((item) => canonicalOperationalJson([item.sourceRecordId, item.targetRecordId, item.kind])), unresolved: unresolvedRows.map((item) => item.reference_id) };
   return {
-    legacy_runs: [{ singleton: 1, import_id: input.importId, payload_digest: importPayloadDigest(input), metadata_json: canonicalOperationalJson({ input: metadata, order }) }],
-    legacy_sources: sources.map(({ bytes, ...record }) => ({ source_key: record.sourceKey, import_id: input.importId, record_json: canonicalOperationalJson(record), bytes_base64: Buffer.from(bytes).toString('base64') })),
-    legacy_capsules: capsules.map((record) => ({ task_id: record.taskId, alias: record.alias, import_id: input.importId, record_json: canonicalOperationalJson(record), digest: historicalRevisionDigest(record) })),
-    legacy_evidence: evidence.map((record) => ({ record_id: record.recordId, task_id: record.taskId, record_json: canonicalOperationalJson(record) })),
-    legacy_artifact_refs: artifactRefs.map((record) => ({ record_id: record.recordId, ordinal: record.ordinal, record_json: canonicalOperationalJson(record) })),
-    legacy_relations: relations.map((record) => ({ source_record_id: record.sourceRecordId, target_record_id: record.targetRecordId, kind: record.kind, record_json: canonicalOperationalJson(record) })),
+    legacy_runs: [{ singleton: 1, import_id: input.importId, payload_digest: importPayloadDigest(input, encodings), metadata_json: encode({ input: metadata, order }) }],
+    legacy_sources: sources.map(({ bytes, ...record }) => ({ source_key: record.sourceKey, import_id: input.importId, record_json: encode(record), bytes_base64: Buffer.from(bytes).toString('base64') })),
+    legacy_capsules: capsules.map((record) => ({ task_id: record.taskId, alias: record.alias, import_id: input.importId, record_json: encode(record), digest: historicalRevisionDigest(record) })),
+    legacy_evidence: evidence.map((record) => ({ record_id: record.recordId, task_id: record.taskId, record_json: encode(record) })),
+    legacy_artifact_refs: artifactRefs.map((record) => ({ record_id: record.recordId, ordinal: record.ordinal, record_json: encode(record) })),
+    legacy_relations: relations.map((record) => ({ source_record_id: record.sourceRecordId, target_record_id: record.targetRecordId, kind: record.kind, record_json: encode(record) })),
     legacy_unresolved: unresolvedRows,
     legacy_resolutions: []
   };
@@ -109,11 +115,16 @@ export function validateStoredLegacyHistory(db: DatabaseSync, projectId: string)
     return undefined;
   }
   if (rows.legacy_runs.length !== 1) corrupt();
+  // Only canonical-checked objects from this one immutable read snapshot enter
+  // the map. Reuse their exact encoding for projection and payload hashing; the
+  // map is discarded before any later transaction or caller can mutate them.
+  const encodings = new WeakMap<object, string>();
   const parse = (value: unknown): any => {
     if (typeof value !== 'string') return corrupt();
     let result: unknown;
     try { result = JSON.parse(value); } catch { return corrupt(); }
-    if (canonicalOperationalJson(result) !== value) corrupt();
+    if (canonicalJson(result) !== value) corrupt();
+    if (result !== null && typeof result === 'object') encodings.set(result, value);
     return result;
   };
   const run = rows.legacy_runs[0];
@@ -140,12 +151,20 @@ export function validateStoredLegacyHistory(db: DatabaseSync, projectId: string)
   // inside metadata rather than relying on a database query's unspecified order.
   if (input.projectId !== projectId || input.importId !== run.import_id) corrupt();
   try { validateImport(input); } catch { corrupt(); }
-  const expected = legacyHistoryRows(input);
-  const sorted = (items: Row[]) => items.map(canonicalOperationalJson).sort();
+  const expected = projectLegacyHistoryRows(input, encodings);
   for (const table of OPERATIONAL_HISTORY_TABLES.filter((name) => name !== 'legacy_resolutions')) {
-    if (canonicalOperationalJson(sorted(rows[table])) !== canonicalOperationalJson(sorted(expected[table]))) corrupt();
+    const columns = OPERATIONAL_HISTORY_COLUMNS[table];
+    const keyWidth = table === 'legacy_artifact_refs' ? 2 : table === 'legacy_relations' ? 3 : 1;
+    const key = (row: Row) => canonicalOperationalJson(columns.slice(0, keyWidth).map((column) => row[column]));
+    const actual = new Map(rows[table].map((row) => [key(row), row]));
+    if (actual.size !== rows[table].length || actual.size !== expected[table].length) corrupt();
+    // Every stored column must equal the reconstructed canonical value. Comparing
+    // cells avoids serializing and escaping entire JSON-bearing tables again.
+    for (const row of expected[table]) {
+      const stored = actual.get(key(row));
+      if (!stored || columns.some((column) => stored[column] !== row[column])) corrupt();
+    }
   }
-  if (metadata.input.projectId !== projectId || importPayloadDigest(input) !== run.payload_digest) corrupt();
   return input;
 }
 
@@ -181,6 +200,16 @@ export function readHistoricalCapsule(db: DatabaseSync, selector: string, includ
   const records = db.prepare('SELECT record_json FROM legacy_evidence WHERE task_id=? ORDER BY rowid').all(row.task_id!).map((record) => JSON.parse(String(record.record_json)) as SqliteLegacyImportInput['evidence'][number]);
   const refs = db.prepare('SELECT r.record_json FROM legacy_artifact_refs r JOIN legacy_evidence e ON e.record_id=r.record_id WHERE e.task_id=? ORDER BY r.record_id,r.ordinal').all(row.task_id!).map((record) => JSON.parse(String(record.record_json)) as SqliteLegacyImportInput['artifactRefs'][number]);
   return projectHistoricalCapsule(capsule, String(row.digest), records, refs, legacyMetadata(db, String(row.task_id))!, includePrivate);
+}
+
+/** Board projection after full history validation in the caller's transaction. */
+export function readHistoricalSummary(db: DatabaseSync, selector: string): Pick<HistoricalCapsuleSnapshot, 'identity' | 'title' | 'lifecycle' | 'contentRevision'> | undefined {
+  const row = db.prepare('SELECT task_id, alias, record_json, digest FROM legacy_capsules WHERE task_id=? OR alias=?').get(selector, selector);
+  if (!row) return undefined;
+  const capsule = JSON.parse(String(row.record_json)) as SqliteLegacyImportInput['capsules'][number];
+  return { identity: { id: String(row.task_id), alias: String(row.alias), kind: 'permanent' },
+    title: capsule.snapshot.title, lifecycle: capsule.snapshot.lifecycle,
+    contentRevision: { kind: 'stored-revision', revision: 1, digest: String(row.digest), scope: 'capsule-revision', persisted: true } };
 }
 
 export function projectHistoricalCapsule(capsule: SqliteLegacyImportInput['capsules'][number], digest: string, records: SqliteLegacyImportInput['evidence'], refs: SqliteLegacyImportInput['artifactRefs'], importedHistory: ImportedHistoryMetadata, includePrivate = false): HistoricalCapsuleSnapshot {

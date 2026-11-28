@@ -2,11 +2,12 @@
 
 ## 0.6 SQLite candidate
 
-The source version `0.6.0-alpha.1` is a candidate for the new storage workflow.
-Its retained tarball is qualified separately from the public npm 0.5 RC6 package.
-Install the selected local tarball into an isolated prefix and inspect the
-installed `hadara version --json`; verify `packageVersion`, `cliEntry` and
-`storageProtocol:1`. Do not assume `hadara@next` already contains this candidate.
+The selected source version is `0.6.0-alpha.2`. Use a published 0.6 prerelease or
+install the selected retained tarball into an isolated prefix, then inspect
+`hadara version --json`; verify `packageVersion`, `cliEntry` and
+`storageProtocol:1`. The [release readiness record](RELEASE_READINESS.md) separates
+local candidate qualification from public registry verification. A channel name
+alone does not identify the installed artifact.
 The qualified runtime is Node 22.23.5 on native Linux and Windows; follow the
 [storage support boundaries](design/DB_CAPSULE_STORE.md#12-runtime-and-platform-qualification)
 for other environments.

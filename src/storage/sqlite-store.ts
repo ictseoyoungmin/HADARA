@@ -120,9 +120,9 @@ export function writeStagedLegacyImport(dbPath: string, input: SqliteLegacyImpor
   }
 }
 
-export function importPayloadDigest(input: SqliteLegacyImportInput): string {
+export function importPayloadDigest(input: SqliteLegacyImportInput, encodings?: WeakMap<object, string>): string {
   const { importedAt: _importedAt, sources, relations = [], ...facts } = input;
-  return sha256(canonicalJson({ ...facts, relations, sources: sources.map(({ bytes, ...source }) => ({ ...source, byteLength: bytes.byteLength })) }));
+  return sha256(canonicalJson({ ...facts, relations, sources: sources.map(({ bytes, ...source }) => ({ ...source, byteLength: bytes.byteLength })) }, encodings));
 }
 
 function existingReceipt(target: string, input: SqliteLegacyImportInput, payloadDigest: string): SqliteImportReceipt {
@@ -159,11 +159,20 @@ export function validateImport(input: SqliteLegacyImportInput): void {
     if (!capsule.snapshot || typeof capsule.snapshot.title !== 'string' || !isCapsuleLifecycle(capsule.snapshot.lifecycle) || !isCapsuleAuthored(capsule.snapshot.authored) || typeof capsule.snapshot.contentRevision?.digest !== 'string') throw new SqliteStoreError('STORE_IMPORT_INVALID', 'A capsule has malformed typed content or lifecycle.');
     if (!capsule.taskId || capsule.taskId === capsule.alias || capsule.snapshot.identity?.alias !== capsule.alias) throw new SqliteStoreError('STORE_IMPORT_INVALID', 'Every capsule needs a permanent identity distinct from its preserved alias.');
   }
+  // A retained ledger can contain many records. Decode its original physical
+  // lines once for this validation, while still checking every evidence row.
+  const evidenceLines = new Map<string, string[]>();
   for (const evidence of input.evidence) {
     const source = sources.get(evidence.sourceKey);
-    if (!source || source.kind !== 'evidence-index' || !Number.isInteger(evidence.physicalLine) || evidence.physicalLine < 1 || Buffer.from(source.bytes).toString('utf8').split(/\r?\n/)[evidence.physicalLine - 1] !== evidence.rawJson) {
+    if (!source || source.kind !== 'evidence-index' || !Number.isInteger(evidence.physicalLine) || evidence.physicalLine < 1) {
       throw new SqliteStoreError('STORE_IMPORT_INVALID', 'Every evidence row must match its retained raw source and physical line.');
     }
+    let lines = evidenceLines.get(evidence.sourceKey);
+    if (!lines) {
+      lines = Buffer.from(source.bytes).toString('utf8').split(/\r?\n/);
+      evidenceLines.set(evidence.sourceKey, lines);
+    }
+    if (lines[evidence.physicalLine - 1] !== evidence.rawJson) throw new SqliteStoreError('STORE_IMPORT_INVALID', 'Every evidence row must match its retained raw source and physical line.');
     if (evidence.projection !== null && (!isCapsuleEvidenceProjection(evidence.projection) || evidence.projection.id !== evidence.legacyId)) throw new SqliteStoreError('STORE_IMPORT_INVALID', 'An evidence projection is malformed or does not preserve its original identity.');
   }
   for (const artifact of input.artifactRefs) {

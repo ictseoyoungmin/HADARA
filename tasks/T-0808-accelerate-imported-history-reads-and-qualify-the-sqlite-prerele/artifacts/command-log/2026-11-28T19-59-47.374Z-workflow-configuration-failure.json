@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "hadara.t0808.workflow-configuration-observation.v1",
+  "ok": false,
+  "repository": "ictseoyoungmin/HADARA",
+  "sourceCommit": "38890b2e55113e0ec45797a07992a34fa99c4019",
+  "runId": 46183718134,
+  "runUrl": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46183718134",
+  "workflowPath": ".github/workflows/release-prerelease.yml",
+  "event": "push",
+  "status": "completed",
+  "conclusion": "failure",
+  "jobCount": 0,
+  "annotation": "(Line: 30, Col: 23): Unrecognized named-value: 'runner'. Located at position 1 within expression: runner.temp, (Line: 31, Col: 25): Unrecognized named-value: 'runner'. Located at position 1 within expression: runner.temp",
+  "observedHtmlSha256": "sha256:6ed02eef5fd627775f3a5c0dd6dabb60de041cc7e80a9e9e8dee44172626320e",
+  "publicationAttempted": false
+}

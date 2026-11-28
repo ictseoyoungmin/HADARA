@@ -298,6 +298,7 @@ class OperationalSqliteStore extends OperationalSqliteReader implements Operatio
       release = acquireOperationalWriteAuthority(this.acquireWriteAuthority);
       this.db.exec('BEGIN IMMEDIATE'); begun = true;
       this.assertWritable(context);
+      this.assertTransactionIntegrity();
       const replay = this.replay(context, digest);
       if (replay) { this.assertWritable(context); this.db.exec('COMMIT'); begun = false; committedReceipt = replay.receipt; return replay; }
       const recordedAt = new Date().toISOString();
