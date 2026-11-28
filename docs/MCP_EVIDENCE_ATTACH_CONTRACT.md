@@ -1,8 +1,6 @@
 # MCP_EVIDENCE_ATTACH_CONTRACT
 
-This document defines the HADARA MCP evidence attach contract.
-
-T-0046 was contract-only. T-0048 implemented `hadara.evidence.attach` only for explicit opt-in mode, and T-0050 through T-0052 added private audit logging, accurate initialize metadata, and per-call approval records.
+This document describes the implemented HADARA MCP evidence attach contract. The authoritative input schema is `HADARA_MCP_EVIDENCE_ATTACH_CAPABILITY` in `src/services/capability-registry.ts`; `src/mcp/tool-registry.ts` connects it to the shared evidence writer and private audit logging.
 
 ## Phase
 
@@ -17,7 +15,6 @@ The default MCP runtime remains read-only. `hadara.evidence.attach` may only be 
 - Provider calls.
 - Task creation or mutation outside evidence append behavior.
 - Handoff updates.
-- Dashboard integration.
 
 ## Policy Relationship
 
@@ -37,7 +34,9 @@ Runtime availability:
 hadara mcp serve --enable-evidence-attach
 ```
 
-Without this explicit flag, `hadara.evidence.attach` must not appear in `tools/list` and must not be callable.
+Without this explicit flag, `hadara.evidence.attach` does not appear in the MCP protocol method `tools/list` and a call returns `TOOL_NOT_FOUND`. The separate `hadara.tools.list` discovery report still describes it as `availability:"opt-in"`; that report does not enable the tool.
+
+This is the only implemented MCP write tool. It appends evidence to an existing capsule, refreshes its generated `EVIDENCE.md`, optionally stores an artifact, and writes a private audit event. It does not execute validation, create a task, close a task, or alter handoff guidance.
 
 Input schema:
 
@@ -65,7 +64,7 @@ Input schema:
     "artifactPath": {
       "type": "string",
       "minLength": 1,
-      "description": "Optional project-relative path for an existing evidence artifact."
+      "description": "Optional path for an existing evidence artifact inside the project workspace. Prefer a project-relative path."
     },
     "approval": {
       "type": "object",
@@ -80,7 +79,13 @@ Input schema:
 }
 ```
 
+The adapter retains the legacy `kind` and `result` input vocabulary. The shared writer derives the v2 `category` and `outcome` and preserves the supplied values under `legacy.kind` and `legacy.result`. The MCP schema does not accept `category`, `outcome`, `tags`, `idempotencyKey`, or arbitrary extra fields. Calls have no caller-supplied idempotency key, so a retry can append another record.
+
+`approval.actor` and `approval.reason` are required nonempty strings supplied by the caller and recorded in the audit payload. The current server validates their shape; it does not authenticate the actor or obtain a separate interactive approval.
+
 Initialize metadata:
+
+The following objects are the `result.capabilities._meta` portion of the `initialize` response.
 
 Default read-only startup must report:
 
@@ -110,48 +115,59 @@ Evidence attach-enabled startup must report:
 
 Output payload:
 
-The MCP protocol result must contain one JSON text payload. Parsed text must be the existing HADARA evidence collect report shape:
+The MCP protocol result contains one JSON text payload. Parsed text uses the existing `hadara.evidence.collect.v1` report envelope. A successful append produces a `hadara.evidence.v2` record; the report version and persisted evidence version are separate contracts.
+
+Successful output excerpt (generated identity, timestamp, fingerprint, and append-lock fields omitted):
 
 ```json
 {
   "schemaVersion": "hadara.evidence.collect.v1",
   "command": "evidence.collect",
   "ok": true,
+  "taskId": "T-0046",
   "evidence": {
-    "schemaVersion": "hadara.evidence.v1",
+    "schemaVersion": "hadara.evidence.v2",
     "taskId": "T-0046",
-    "kind": "note",
+    "category": "note",
     "summary": "Contract accepted.",
-    "result": "passed",
+    "outcome": "passed",
     "visibility": "public",
-    "markdownPath": "tasks/T-0046-evidence-attach-tool-contract/EVIDENCE.md"
+    "artifacts": [],
+    "tags": [],
+    "legacy": { "kind": "note", "result": "passed" },
+    "markdownPath": "tasks/T-0046-evidence-attach-tool-contract/EVIDENCE.md",
+    "markdownAppended": true,
+    "jsonlAppended": true,
+    "existing": false
   },
   "issues": []
 }
 ```
 
-## Required Safety Gates
+The full record also carries a durable `id`, `fingerprint`, `idSource:"persisted"`, `idStability:"durable"`, and `time`; the collection result includes `appendLock` diagnostics. Public artifact references can include byte hashes and lengths. Private artifact paths and contents are stored outside shared capsule files.
 
-A future implementation must:
+## Implemented Guards and Audit Boundary
 
-- Reject the tool unless the HADARA MCP phase explicitly allows write-capable evidence tools.
-- Validate the full input schema before writing.
-- Require per-call approval metadata before writing.
-- Require `taskId` to resolve to an existing Task Capsule.
-- Preserve the portable/project store boundary.
-- Resolve `artifactPath` through the workspace boundary resolver before reading.
-- Apply public artifact text/binary and secret redaction policy before creating committed public copies.
-- Avoid writing secrets, private logs, or machine-local paths into committed files.
-- Audit successful and failed write attempts to the private portable audit store.
-- Never execute shell commands.
-- Never call model providers.
-- Return the existing evidence collect JSON report shape when evidence append succeeds or fails at command-report level.
+The current implementation:
+
+- Registers the tool only when the server enables evidence attachment.
+- Validates the declared input schema and requires per-call approval metadata before calling the evidence handler.
+- Requires `taskId` to resolve to an existing Task Capsule.
+- Preserves the portable/project store boundary and resolves artifact paths, including symlinks, within the project workspace.
+- Applies the shared public artifact policy before copying public artifacts; rejected secret-bearing or unsupported artifact content produces an evidence report failure.
+- Serializes evidence appends with the shared task-scoped evidence lock and regenerates `EVIDENCE.md` from the index.
+- Returns the shared evidence collect report for normal append successes and handled collection failures.
+- Never executes shell commands or calls model providers.
+
+After collection returns, the handler writes `mcp.evidence.attach.succeeded` or `mcp.evidence.attach.failed` to the private portable audit store, including approval metadata and reduced issue codes. Calls rejected during dispatch or input validation do not reach this audit handler. Evidence persistence and audit logging are separate writes; the adapter does not provide an atomic transaction across them.
 
 ## Tool Dispatch Error Taxonomy
 
-Write-capable MCP tools should continue to use JSON-RPC errors for adapter/transport-level failures and include a HADARA issue object under `error.data.issue`.
+Dispatch and schema-validation failures use JSON-RPC errors with a HADARA issue under `error.data.issue`. For example, an attachment-disabled server returns `TOOL_NOT_FOUND`; missing approval or an invalid argument returns `TOOL_INPUT_INVALID`.
 
-Issue codes reserved for write-capable MCP tools:
+Handled collection failures are normal MCP text payloads with `schemaVersion:"hadara.evidence.collect.v1"`, `ok:false`, and report-level issues such as `TASK_NOT_FOUND`, `WORKSPACE_FILE_OUTSIDE`, or `PUBLIC_ARTIFACT_SECRET_DETECTED`. Clients must inspect the report even when the JSON-RPC call succeeds.
+
+The following issue codes remain reserved in `src/mcp/tool-dispatch.ts`. The current attachment handler does not translate collection errors into these codes:
 
 | Code | Meaning |
 |---|---|
@@ -170,11 +186,8 @@ Existing read/dispatch issue codes remain valid:
 | `TOOL_NOT_IMPLEMENTED` | The tool is registered but has no handler in the current implementation. |
 | `TOOL_FORBIDDEN_BY_PHASE` | The tool exists but is forbidden by the current HADARA phase. |
 
-## Implementation Prerequisites
+## Implementation and Contract Checks
 
-Before implementation, create a new Task Capsule that:
+`src/mcp/server.ts` controls the process mode and initialize metadata. `src/mcp/tool-registry.ts` owns attachment dispatch and private audit logging. `src/cli/evidence-json.ts` and `src/evidence/evidence.ts` own the shared report and append behavior.
 
-1. Adds `hadara.evidence.attach` to the MCP tool registry with write-capable metadata.
-2. Adds contract tests proving current read-only tools remain unchanged.
-3. Adds tests for each safety gate and error code above.
-4. Runs full Docker validation and done-level harness validation.
+`tests/contract/mcp-evidence-attach-guard.test.ts` verifies default exclusion, explicit enablement, and reserved error-code names. `tests/contract/mcp-evidence-attach-safety.test.ts` verifies v2 append output, artifact boundaries, rejected public secrets, approval validation, and audit events. `tests/unit/mcp-server.test.ts` and `tests/unit/tools-list.test.ts` verify mode and discovery metadata.

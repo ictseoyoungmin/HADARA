@@ -1,26 +1,18 @@
 # MCP_BRIDGE_CONTRACT
 
-This document defines the first HADARA MCP bridge contract.
+This document describes the implemented HADARA MCP server and its eight default read-only tools. The authoritative tool names and input schemas are `HADARA_MCP_READ_CAPABILITIES` and `HADARA_MCP_EVIDENCE_ATTACH_CAPABILITY` in `src/services/capability-registry.ts`; `src/mcp/tool-registry.ts` binds them to handlers.
 
-T-0042 is contract-only. It does not implement a JSON-RPC server or MCP tools.
+## Current Boundary
 
-## Phase
+`hadara mcp serve` starts the implemented local stdio server in read-only mode. It exposes task, evidence, policy, context, capability, and active-run reports without creating tasks or running an agent.
 
-Phase: read-only bridge contract.
+The implemented `hadara.evidence.attach` tool is available only when the server starts with `--enable-evidence-attach`. Its write behavior and per-call approval metadata are defined separately in `docs/MCP_EVIDENCE_ATTACH_CONTRACT.md`. The default server does not register this tool.
 
-The first implementation must be safe for external agents to call while preserving HADARA's Task Capsule, evidence, policy, and harness discipline.
-
-Future write-capable evidence attachment is documented separately in `docs/MCP_EVIDENCE_ATTACH_CONTRACT.md`. It is not part of the read-only bridge.
-
-Planned v1.0 read-only MCP extensions are tracked in `docs/archive/retired-2026-07-26/V1_0_IMPLEMENTATION_SCHEMAS.md`. They are not part of the current default tool contract until their individual Task Capsules complete.
-T-0076 completed `hadara.evidence.list` as a read-only extension.
-T-0077 completed `hadara.context.export` as a read-only memory-payload extension.
-T-0078 completed `hadara.tools.list` as a read-only capability discovery extension.
-T-0086 completed `hadara.active.run.read` and `hadara.active.run.resume` as read-only active-run projection extensions.
+The DB-backed capsule design in the current roadmap does not change this API or its file-backed storage behavior. New tools and schema revisions require their own implementation and compatibility gates.
 
 ## Non-Goals
 
-The following are explicitly out of scope for the first bridge:
+The current default server does not provide:
 
 - File writes.
 - Task creation or task mutation.
@@ -29,13 +21,18 @@ The following are explicitly out of scope for the first bridge:
 - Shell execution.
 - Provider calls.
 - Release gates or deployment.
-- Dashboard integration.
+
+There is no MCP dashboard, controller, task-close, or selected-task-status tool. Use the current CLI task workflow when those task lifecycle operations are required.
 
 ## Transport
 
-The first implementation should use stdio JSON-RPC MCP server behavior.
+The implemented entry point is:
 
-Future server implementations should expose `hadara mcp serve` as the local entry point.
+```bash
+hadara mcp serve
+```
+
+The server reads one JSON-RPC request per line from stdin and writes responses to stdout. It implements `initialize`, `tools/list`, and `tools/call`; `initialize` currently reports protocol version `2024-11-05`, the HADARA package version, and mode metadata under `result.capabilities._meta`.
 
 JSON-RPC requests with no `id` are notifications. Notifications produce no response.
 
@@ -50,7 +47,7 @@ For example, an MCP tool result should carry one text content item whose `text` 
   "content": [
     {
       "type": "text",
-      "text": "{\"schemaVersion\":\"hadara.task.list.v1\",\"command\":\"task.list\",\"ok\":true,\"count\":1,\"tasks\":[]}"
+      "text": "{\"schemaVersion\":\"hadara.task.list.v1\",\"command\":\"task.list\",\"ok\":true,\"count\":0,\"tasks\":[]}"
     }
   ]
 }
@@ -63,9 +60,8 @@ Server internals may use typed payloads, but the external MCP tool result payloa
 - Tool names are namespaced with `hadara.`.
 - Tool outputs should be JSON-serializable objects.
 - Where a tool mirrors an existing CLI command, output should match the existing CLI JSON contract.
-- Tools must not write files in this phase.
-- Tools must not execute shell commands in this phase.
-- Tools must not call model providers in this phase.
+- The eight default tools must not write files.
+- No registered MCP tool executes shell commands or calls model providers, including opt-in evidence attachment.
 - Tools should report validation issues using existing HADARA issue shapes where possible.
 
 ## Tool Dispatch Errors
@@ -81,7 +77,7 @@ Server internals may use typed payloads, but the external MCP tool result payloa
 
 Tool dispatch failures use JSON-RPC errors for transport-level failure and include a HADARA issue object under `error.data.issue`.
 
-Initial HADARA issue codes:
+HADARA dispatch issue codes:
 
 | Code | Meaning |
 |---|---|
@@ -90,7 +86,9 @@ Initial HADARA issue codes:
 | `TOOL_NOT_IMPLEMENTED` | The tool is registered but has no handler in the current implementation. |
 | `TOOL_FORBIDDEN_BY_PHASE` | The tool exists but is forbidden by the current HADARA phase. |
 
-Future write-capable tool errors such as `TOOL_POLICY_DENIED`, `TOOL_WRITE_FORBIDDEN`, `TOOL_WORKSPACE_BOUNDARY`, `TOOL_ARTIFACT_REDACTION_FAILED`, and `TOOL_SCHEMA_VERSION_MISMATCH` are reserved by `docs/MCP_EVIDENCE_ATTACH_CONTRACT.md`.
+The additional `TOOL_POLICY_DENIED`, `TOOL_WRITE_FORBIDDEN`, `TOOL_WORKSPACE_BOUNDARY`, `TOOL_ARTIFACT_REDACTION_FAILED`, and `TOOL_SCHEMA_VERSION_MISMATCH` codes are reserved by `docs/MCP_EVIDENCE_ATTACH_CONTRACT.md`. They are not replacements for the current evidence report's `WORKSPACE_*` and artifact-policy issue codes.
+
+Successful JSON-RPC transport does not imply a successful HADARA operation. Parse the text payload and inspect its `ok` and `issues` fields. A missing task, for example, returns a task report with `ok:false` rather than a dispatch error.
 
 ## Tools
 
@@ -107,13 +105,9 @@ hadara.active.run.read
 hadara.active.run.resume
 ```
 
-Planned v1.0 read-only candidates:
+`hadara.debt.list` and `hadara.debt.show` were removed from the MCP registry and return `TOOL_NOT_FOUND`. Their historical operational-debt report schemas do not make those tools callable.
 
-```text
-none
-```
-
-These candidates must remain read-only. `hadara.context.export` returns a memory payload through MCP; it must not generate or mutate `.hadara/context/HADARA_CONTEXT.md`.
+`hadara.context.export` returns a memory payload through MCP; it does not generate or mutate `.hadara/context/HADARA_CONTEXT.md`.
 
 ### `hadara.context.export`
 
@@ -132,7 +126,7 @@ Input schema:
 }
 ```
 
-Output schema:
+Output example (selected fields):
 
 ```json
 {
@@ -164,7 +158,7 @@ Input schema:
 }
 ```
 
-Output schema:
+Output example (selected fields):
 
 ```json
 {
@@ -174,7 +168,7 @@ Output schema:
   "surfaces": {
     "cli": [
       {
-        "name": "hadara task list --json",
+        "name": "hadara task list [--json]",
         "category": "read",
         "stable": true,
         "readOnly": true,
@@ -182,17 +176,6 @@ Output schema:
         "availability": "default",
         "risk": "low",
         "schemaVersion": "hadara.task.list.v1"
-      },
-      {
-        "name": "hadara evidence collect --task <task-id> ... --json",
-        "category": "write",
-        "stable": true,
-        "readOnly": false,
-        "enabledByDefault": true,
-        "availability": "default",
-        "risk": "medium",
-        "schemaVersion": "hadara.evidence.collect.v1",
-        "notes": "CLI-owned evidence write; public artifacts pass workspace boundary and redaction policy."
       }
     ],
     "mcp": [
@@ -231,7 +214,9 @@ Output schema:
 }
 ```
 
-The report is discovery-only. It must not enable disabled tools, execute commands, call providers, or mutate files. `availability` is the machine-readable status: `default` means usable in the normal CLI or MCP profile, `opt-in` means an explicit profile or flag is required, `disabled` means intentionally unavailable, and `deferred` means planned for later work. `enabledByDefault` is retained as a compatibility boolean derived from `availability`.
+The report is discovery-only. It does not enable disabled tools, execute commands, call providers, or mutate files. `availability` is the machine-readable status: `default` means usable in the current CLI or MCP profile, `opt-in` means an explicit profile or flag is required, `disabled` means intentionally unavailable, and `deferred` means reserved for later work. `enabledByDefault` is retained as a compatibility boolean.
+
+The MCP protocol method `tools/list` lists only callable tools for this server process. The HADARA tool `hadara.tools.list` also describes the opt-in evidence capability and disabled/deferred surfaces. In a default server it reports evidence attachment as `availability:"opt-in"` and `enabledByDefault:false`; in an attachment-enabled server those values become `"default"` and `true`. Discovery metadata never enables a tool by itself.
 
 ### `hadara.active.run.read`
 
@@ -247,7 +232,7 @@ Input schema:
 }
 ```
 
-Output schema:
+Output example (selected fields):
 
 ```json
 {
@@ -268,84 +253,6 @@ Output schema:
 Malformed local active-run state must degrade into warning issues instead of throwing transport errors.
 When the manifest `capsule` path differs from the canonical Task Capsule path resolved by `taskId`, the report should include warning issue code `ACTIVE_RUN_CAPSULE_MISMATCH` and use the canonical path in resume guidance.
 
-### `hadara.debt.list`
-
-List operational debt records, aggregate counts, capsule footprint metrics, and debt-related warnings without mutating state.
-
-Input schema:
-
-```json
-{
-  "type": "object",
-  "additionalProperties": false,
-  "properties": {}
-}
-```
-
-Output schema:
-
-```json
-{
-  "schemaVersion": "hadara.operational_debt.v1",
-  "command": "operational-debt.report",
-  "ok": true,
-  "records": [],
-  "aggregate": {
-    "total": 0,
-    "open": 0,
-    "tracked": 0,
-    "mitigated": 0,
-    "candidate": 0,
-    "highOpen": 0,
-    "bySeverity": {
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    }
-  },
-  "capsuleSizeIndicators": [],
-  "issues": []
-}
-```
-
-### `hadara.debt.show`
-
-Read one operational debt record by id without mutating state.
-
-Input schema:
-
-```json
-{
-  "type": "object",
-  "required": ["id"],
-  "additionalProperties": false,
-  "properties": {
-    "id": { "type": "string", "pattern": "^OD-[0-9]{4}$" }
-  }
-}
-```
-
-Output schema:
-
-```json
-{
-  "schemaVersion": "hadara.operational_debt.show.v1",
-  "command": "operational-debt.show",
-  "ok": true,
-  "id": "OD-0001",
-  "record": {
-    "id": "OD-0001",
-    "title": "Example",
-    "source": "known_issue.log#1",
-    "category": "validation",
-    "status": "mitigated",
-    "severity": "medium",
-    "targetCapability": "Task Capsule format validation"
-  },
-  "issues": []
-}
-```
-
 ### `hadara.active.run.resume`
 
 Read resume guidance derived from the active-run projection. Despite the name, this is a read-only guidance report; it must not mutate active-run state, update handoff, execute commands, call providers, or resume an agent process.
@@ -360,7 +267,7 @@ Input schema:
 }
 ```
 
-Output schema:
+Output example (selected fields):
 
 ```json
 {
@@ -392,7 +299,7 @@ Input schema:
 }
 ```
 
-Output schema:
+Output example (selected fields):
 
 ```json
 {
@@ -405,6 +312,7 @@ Output schema:
       "id": "T-0042",
       "title": "Hermes/MCP Read-Only Contract",
       "status": "Draft",
+      "slug": "hermes-mcp-read-only-contract",
       "capsule": "tasks/T-0042-hermes-mcp-read-only-contract"
     }
   ],
@@ -432,43 +340,32 @@ Input schema:
 
 By default, `task.read` excludes private evidence records from `evidenceIndex` and from `files["evidence.jsonl"]`. Set `includePrivate: true` to include sanitized private evidence metadata. Private artifact paths and artifact contents are never returned.
 
-In `task.read`, `files["evidence.jsonl"]` is a sanitized read-model view, not a byte-for-byte copy of the underlying file. Other Task Capsule Markdown files are currently returned as committed file content and must follow the project rule that secrets, private logs, and machine-local state are not written to committed files.
+In `task.read`, `files["evidence.jsonl"]` is a sanitized read-model view, not a byte-for-byte copy of the underlying file. The current `files` map contains exactly `TASK.md`, `EVIDENCE.md`, `evidence.jsonl`, and `HANDOFF.md`; a missing file has an empty string value. Legacy sidecars such as `PLAN.md` and `ACCEPTANCE.md` are not returned by this tool.
 
-Output schema:
+The three Markdown files are read directly from the current workspace and are not filtered by `includePrivate`. They must follow the project rule that secrets, private logs, and machine-local state are not written to shared capsule documents.
+
+Output example (selected fields):
 
 ```json
 {
   "schemaVersion": "hadara.task.read.v1",
   "command": "task.read",
   "ok": true,
+  "taskId": "T-0042",
   "task": {
     "id": "T-0042",
     "title": "Hermes/MCP Read-Only Contract",
     "status": "Draft",
+    "slug": "hermes-mcp-read-only-contract",
     "capsule": "tasks/T-0042-hermes-mcp-read-only-contract"
   },
   "files": {
     "TASK.md": "...",
-    "PLAN.md": "...",
-    "CONTEXT.md": "...",
-    "ACCEPTANCE.md": "...",
-    "TESTS.md": "...",
-    "RISKS.md": "...",
-    "DECISIONS.md": "...",
     "EVIDENCE.md": "...",
-    "evidence.jsonl": "...",
+    "evidence.jsonl": "",
     "HANDOFF.md": "..."
   },
-  "evidenceIndex": [
-    {
-      "schemaVersion": "hadara.evidence.v1",
-      "taskId": "T-0042",
-      "kind": "test-log",
-      "summary": "...",
-      "result": "passed",
-      "visibility": "public"
-    }
-  ],
+  "evidenceIndex": [],
   "issues": []
 }
 ```
@@ -476,6 +373,10 @@ Output schema:
 ### `hadara.evidence.list`
 
 List evidence index records for one Task Capsule without reading artifact contents.
+
+The report envelope remains `hadara.evidence.list.v1`. Its records can originate from persisted `hadara.evidence.v1` or `hadara.evidence.v2` records. The read model adds `sourceLine` and `persistedSchemaVersion`; v1 records also receive semantic fields and a line-derived compatibility ID with `idStability:"unstable-on-reorder"`, while v2 records retain their durable persisted IDs. New evidence appends use v2. `task.read` uses the same sanitized index parser.
+
+Private records are excluded by default. With `includePrivate:true`, their summaries are redacted and artifact references are omitted. The limit is applied in index order after visibility filtering; `count` is the number returned, not the total number stored.
 
 Input schema:
 
@@ -492,7 +393,7 @@ Input schema:
 }
 ```
 
-Output schema:
+Output example (selected fields):
 
 ```json
 {
@@ -500,18 +401,8 @@ Output schema:
   "command": "evidence.list",
   "ok": true,
   "taskId": "T-0042",
-  "count": 1,
-  "records": [
-    {
-      "schemaVersion": "hadara.evidence.v1",
-      "time": "2026-05-24T00:00:00.000Z",
-      "taskId": "T-0042",
-      "kind": "test-log",
-      "summary": "...",
-      "result": "passed",
-      "visibility": "public"
-    }
-  ],
+  "count": 0,
+  "records": [],
   "issues": []
 }
 ```
@@ -544,7 +435,7 @@ Input schema:
 }
 ```
 
-Output schema:
+Output example (selected fields):
 
 ```json
 {
@@ -569,16 +460,12 @@ Output schema:
 
 This tool does not execute the command. Its output is a policy evaluation result, not execution authorization for MCP. Even if CLI policy would allow a command, MCP tools must not execute it unless a separate write/execution-capable contract and implementation explicitly allow that behavior.
 
-## Recommended First Implementation Order
-
-1. T-0043 MCP JSON-RPC Server Skeleton.
-2. T-0044 MCP Read Tools Implementation.
-3. T-0045 MCP Bridge Harness Tests.
-4. T-0046 Evidence Attach Tool Contract, still no shell execution.
-5. T-0047 Evidence Attach Guard Tests, still no evidence attach implementation.
-
 ## Relationship To CLI JSON
 
 The bridge should treat `docs/CLI_JSON_CONTRACT.md` as the source for command/report envelope behavior. MCP should not invent competing command schemas when a CLI JSON schema already exists.
 
-Future selected-task MCP read tools should prefer `hadara.task.workbench.v1` from `docs/archive/retired-2026-07-26/TASK_WORKBENCH_READ_MODEL_CONTRACT.md` for task readiness, evidence health, close/audit state, protocol summaries, and next actions. Such a tool must remain read-only, wrap the report as JSON text, and must not expose remediation execution, close execution, evidence attach, shell execution, provider calls, or broad file writes.
+`hadara.task.read` is an MCP capsule-content report; it is not a CLI `task read` command or a full task-status report. Current lifecycle guidance comes from `hadara task status --json` or `hadara task status --task T-XXXX --json`. Historical workbench and dashboard schemas do not define additional MCP tools.
+
+## Implementation and Contract Checks
+
+The server is implemented in `src/mcp/server.ts`, tool inputs in `src/services/capability-registry.ts`, dispatch validation in `src/mcp/tool-dispatch.ts`, and handlers in `src/mcp/tool-registry.ts`. Current behavior is covered by `tests/unit/mcp-server.test.ts`, `tests/unit/mcp-tools.test.ts`, `tests/contract/mcp-bridge-contract.test.ts`, and `tests/contract/hermes-compatibility-fixture.test.ts`. The evidence-attach guard and safety tests cover the optional write profile.

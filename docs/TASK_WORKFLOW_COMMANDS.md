@@ -14,7 +14,7 @@ The authoritative command inventory is `src/services/capability-registry.ts`. `d
 
 ## Required Reading Tier
 
-`docs/TASK_WORKFLOW_COMMANDS.md` is `task-work` required reading. Read it when selecting, implementing, finishing, closing, auditing, or changing task workflow commands; do not treat it as a historical archive or a replacement for task status. Start from `.hadara/context/HADARA_CONTEXT.md`, Task Board, and the selected Task Capsule, then use this document for lifecycle command semantics.
+`docs/TASK_WORKFLOW_COMMANDS.md` is `task-work` required reading. Read it when selecting, implementing, finishing, closing, auditing, or changing task workflow commands; do not treat it as a historical archive or a replacement for task status. Start from `task status`, `.hadara/context/READ_MAP.md`, and the selected Task Capsule, then use this document for lifecycle command semantics. Read Task Board rows when routed; the legacy HADARA_CONTEXT file is only a compatibility pointer.
 
 `hadara docs required-reading --json` exposes the same semantic model with additive entry-level `tier` metadata while preserving the existing `documents` and `excluded` arrays.
 
@@ -145,7 +145,7 @@ For current v2 `TASK.md`, the manual `## History` table is part of that close-so
 
 ## Documentation Timing and Write Coordination
 
-Do not defer all documentation until after implementation. Keep `PLAN.md` current before execution; update `DECISIONS.md`, `RISKS.md`, and `FILES.md` during execution; update `TESTS.md` and `EVIDENCE.md` immediately after validation; update `ACCEPTANCE.md` and convert `HANDOFF.md` from any WIP checkpoint into close-time handoff. Finish any human-owned shared prose before the close-source hash is captured.
+Do not defer all documentation until after implementation. Current capsules keep Goal, Scope, Plan, Acceptance, Validation, Changes, Risks, and History inside `TASK.md`; maintain those sections as work evolves. Record checks through the evidence writer and convert `HANDOFF.md` from any WIP checkpoint into close-time handoff. Older sidecars remain compatibility inputs when already present; do not create PLAN/ACCEPTANCE/TESTS/RISKS/DECISIONS/FILES sidecars for a new capsule. Finish any human-owned shared prose before the close-source hash is captured.
 
 Parallelize read-only discovery, `rg`/file inspection, independent validation commands, package or registry metadata inspection, read-only diagnostics, and draft preparation before writes.
 

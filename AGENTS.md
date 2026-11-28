@@ -6,20 +6,23 @@ This repository must be developed using the HADARA protocol.
 
 | Document | When to Read | Purpose |
 |---|---|---|
-| `.hadara/context/READ_MAP.md` | Every session | Generated project-local document read map and routing guide. |
-| `docs/TASK_BOARD.md` | Every session | Task queue and capsule paths. |
+| `.hadara/context/READ_MAP.md` | Every session | Project-local document read map and routing fallback. |
+| `docs/TASK_BOARD.md` | When task status routes to the Board or task selection needs inspection. | Task queue and capsule paths; avoid rereading completed rows by default. |
 | `docs/HADARA_WORKFLOW.md` | Every session | Workflow rules and command-surface routing. |
 | `docs/DEVELOPMENT_SLICES.md` | Starting, completing, or reclassifying a development slice. | Slice order and status. |
 | `docs/ARCHITECTURE.md` | Changing architecture, boundaries, or runtime surfaces. | System structure. |
 | `docs/DECISIONS.md` | Adding or revising decisions. | Decision record. |
 | `docs/SECURITY_MODEL.md` | Changing permissions, secrets, storage, MCP, or execution boundaries. | Security constraints. |
 | `docs/ROADMAP.md` | Changing release, scope, or deferred-work boundaries. | Roadmap and scope boundaries. |
+| `docs/development/BASELINE.md` | Reviewing the S0 starting point or release/inventory observations. | Dated source, publication, capability, and support baseline. |
+| `docs/design/DB_CAPSULE_STORE.md` | Designing or implementing the S1-S7 storage program. | Accepted DB target and explicit activation gates. |
+| `docs/development/REPOSITORY_LAYOUT.md` | Moving files or changing document ownership/routing. | Folder ownership and historical path map. |
 | `docs/TASK_WORKFLOW_COMMANDS.md` | Starting, finishing, closing, auditing, or explaining task workflow commands. | Standard task loop, read/write boundaries, dry-run rules, and `ok` semantics. |
 | Active `tasks/T-*/TASK.md` | Every implementation session. | Active capsule scope. |
 | Active Task Capsule docs | Every implementation session. | Capsule evidence and handoff. |
 | Project-specific specs or roadmap documents referenced by the current task | When referenced by the active task. | Task-specific constraints. |
 
-Task Board, Task Capsules, and task-local handoff docs own inspectable intent. Task-local `tasks/T-*/HANDOFF.md` is compact continuation handoff for a selected capsule. Use `docs/history/` only when older completed-task, validation, or refactor history is explicitly needed.
+Task Board, Task Capsules, and task-local handoff docs own inspectable intent in the current file backend. Task-local `tasks/T-*/HANDOFF.md` is compact continuation handoff for a selected capsule. D-0018 accepts a staged DB target; S0 does not activate that backend. Use `docs/README.md` to select deeper references and `docs/history/` or `docs/archive/` only when older records are explicitly needed.
 
 ## Required Reading Tiers
 
@@ -33,7 +36,7 @@ Use semantic tiers to keep session startup compact:
 | `historical` | Completed-task history, older validation records, and previous-state detail. | Never default required reading; read only when investigating history. |
 | `excluded` | Superseded, archived, local-only, or intentionally non-default material. | Never default required reading unless explicitly reclassified. |
 
-`.hadara/context/READ_MAP.md` is the generated document-routing fallback. The primary ingress is `hadara task status --json`; then read the selected Task Capsule and only the registered or explicitly referenced documents. Historical and superseded docs are never default required reading.
+`.hadara/context/READ_MAP.md` is the compact document-routing fallback. The primary ingress is `hadara task status --json`; then read the selected Task Capsule and only the registered or explicitly referenced documents. Historical and superseded docs are never default required reading.
 
 ## Rules
 

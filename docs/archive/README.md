@@ -15,8 +15,13 @@ Archive files are never default required reading. Use them only for historical i
 | completed agent-UX / proof-reliability plans | `docs/archive/specs/agent-ux/`, `docs/archive/specs/rc3-proof-reliability/` | Completed supporting workstreams. |
 | tracked root next/handoff refactor plan | `docs/archive/specs/root/` | Completed command-priority refactor planning. |
 | `docs/REFACTOR_LOG.md` | `docs/archive/history/REFACTOR_LOG.md` | Historical log already classified never-default. |
+| Pre-S0 ROADMAP, DEVELOPMENT_SLICES, RELEASE_READINESS, RELEASE_NOTES | [pre-db-redesign-2026-11-28/](pre-db-redesign-2026-11-28/README.md) | Exact source snapshots before the DB program and document consolidation. |
+| `docs/RC2_CONTRACT_FREEZE.md` | [pre-db-redesign-2026-11-28/RC2_CONTRACT_FREEZE.md](pre-db-redesign-2026-11-28/RC2_CONTRACT_FREEZE.md) | Completed RC2 freeze; original bytes retained. |
 
-Current `docs/specs/` retains only the active 0.4.1 scope line and the future 0.5 RFC line.
+Current [docs/specs](../specs/README.md) retains implemented RC2, RC3, and RC6
+compatibility references at their stable paths. The accepted storage program is
+in [docs/design/DB_CAPSULE_STORE.md](../design/DB_CAPSULE_STORE.md), with its execution
+sequence in [Development Slices](../DEVELOPMENT_SLICES.md).
 
 ## Workspace-only archive
 

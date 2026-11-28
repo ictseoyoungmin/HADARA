@@ -1,5 +1,23 @@
 # DECISIONS
 
+## Current decision index
+
+The detailed records below retain their original rationale and historical context.
+This index routes the constraints relevant to current development; it does not
+turn old release plans or removed interfaces into active work.
+
+| ID | Decision | Status | Applicability | Evidence / source |
+|---|---|---|---|---|
+| D-0001 | TypeScript and Node.js core | Accepted | Current implementation | [Package](../package.json), [source](../src/) |
+| D-0002 | Harness-first development | Accepted | Validation and future execution work | [Harness](../tests/harness/) |
+| D-0003 | Portable/project ownership | Accepted | Current file mode; committed-handoff clause is gated by D-0018 for DB mode | [Path resolver](../src/core/paths.ts) |
+| D-0004 | Public evidence artifact policy | Accepted | All storage backends | [Evidence implementation](../src/evidence/) |
+| D-0005 | MCP evidence-attach gates | Accepted | Opt-in mutation only | [MCP contract](MCP_EVIDENCE_ATTACH_CONTRACT.md) |
+| D-0015 | Task status ingress and terminal close | Accepted | Current and target workflow | [Workflow contract](TASK_WORKFLOW_COMMANDS.md) |
+| D-0016 | Task-local Markdown authority | Accepted | Existing file mode, including S0; supersedes D-0014 | [Capsule implementation](../src/task/task-capsule.ts) |
+| D-0017 | Static Init v1 authority | Accepted | Init v1 configuration and document ownership | [Init implementation](../src/init/) |
+| D-0018 | Project capsule DB and on-demand views | Accepted, activation gated | S1-S7 target; no DB activation in S0 | [S0 capsule](../tasks/T-0799-establish-s0-baseline-and-reorganize-repository-documentation/TASK.md), [design](design/DB_CAPSULE_STORE.md) |
+
 ## D-0001: TypeScript + Node.js for bootstrap
 
 Reason:
@@ -18,6 +36,8 @@ Reason:
 Reason:
 - USB/portable state should not pollute project history.
 - Project handoff state must be committed so external agents can continue.
+
+Scope note: the committed-handoff requirement remains active for file-mode projects. [D-0018](#d-0018-project-owned-capsule-store-with-on-demand-document-views) replaces that requirement with explicit backup and exchange contracts only after a project completes the gated DB cutover; installation/project ownership remains separate.
 
 ## D-0004: Public evidence artifact baseline policy
 
@@ -139,6 +159,8 @@ Reason:
 - Task close no longer creates or maintains global Project State/Handoff projections.
 - This decision supersedes D-0014 where it calls structured current state the portable canon. Evidence: T-0680 and T-0742.
 
+Scope note: this is still the implemented file-backend authority, including during S0. [D-0018](#d-0018-project-owned-capsule-store-with-on-demand-document-views) accepts a replacement for successfully migrated DB-mode projects only. It preserves inspectability and recovery without reviving the removed global checkpoint.
+
 ## D-0017: Init v1 uses one lifecycle, init-time presets, and minimal explicit state
 
 Reason:
@@ -147,3 +169,32 @@ Reason:
 - JSON, non-interactive, agent, and CI init flows are plan/apply transactions. They must be non-destructive, hash-guarded, root-contained, serialized, recoverable, and explicit about dry-run/applied/no-op results.
 - Optional preset documents are scaffold-once and user-owned; `AGENTS.md` is mixed managed-block content, `HADARA_WORKFLOW.md` is HADARA-managed, `TASK_BOARD.md` is command-managed, and `READ_MAP.md` is a generated projection.
 - T-0698 characterizes the old profile/scaffold behavior and assigns all frozen acceptance areas to eight total capsules before production changes begin.
+
+## D-0018: Project-owned capsule store with on-demand document views
+
+Status: **Accepted for staged implementation; runtime activation is gated.** Accepted in T-0799 on 2026-11-28. S0 changes documentation and the implementation contract; the running file backend, existing capsules, evidence bytes, and package version remain unchanged.
+
+Context:
+
+- Mandatory capsule files and repeated Markdown parsing couple operational state to repository layout, grow routine diffs, and require several files to agree after each mutation.
+- D-0016 also records a failure to avoid: an internal checkpoint became mandatory reading and its corruption blocked otherwise inspectable work. A DB cannot replace accessible read models or recovery material.
+
+Decision:
+
+- A migrated project has one logical SQLite capsule store. Typed capsule revisions, acceptance, handoff, evidence, close proofs, and execution scope own operational state; requested Markdown is a view or export, never a required physical capsule scaffold.
+- Keep source code, human-authored design and policy, and D-0017 static project/document configuration in Git. Keep project store, objects, bindings, and backups durable but ignored; distinguish them from disposable local caches.
+- All transports use shared typed services. Writes use revision checks, idempotency receipts, and applicable lease fencing; current state and its audit record commit together. Do not introduce full event sourcing or claim that a DB transaction covers source edits, Git, or external actions.
+- Close binds the intended final capsule revision, qualifying evidence, immutable code/artifact subject, and policy/verifier identity. Generic content updates cannot write lifecycle completion or proof fields. D-0015's status ingress and terminal successful close remain unchanged.
+- Use explicit export/edit/import contracts. Do not dual-write canonical Markdown, watch exports back into the DB, or fabricate physical paths for consumers that require files.
+- DB-mode reads distinguish missing, corrupt, incompatible, and mismatched stores; they do not create, migrate, or repair a store. A last-valid snapshot can be inspected read-only, and restore is explicit.
+- Require consistent backup, object closure, restored-session checks, and a documented exchange bundle before cutover. Redacted bundles without complete required references are report-only, not restorable. D-0004 public-artifact policy and D-0005 MCP permissions remain in force.
+- New writers validate tracked configuration against durable store/worktree bindings and DB metadata, including after branch changes. Already published binaries cannot be assumed to honor new markers; a qualified compatibility writer and explicit cutover procedure are prerequisites.
+- The first driver candidate is `node:sqlite`, subject to a qualified Node patch, OS, SQLite engine, backup, and locking matrix. Windows and WSL may exchange closed snapshots; simultaneous cross-environment live-file access, network-share databases, and multi-host automatic merge are outside the first DB release.
+
+Activation:
+
+- S1 establishes the typed domain, legacy backend, and API contracts. S2-S5 implement persistence, writes, views, recovery, exchange, and worktree attachment. S6 is the explicit project cutover; S7 validates external use and release readiness.
+- D-0016's Markdown authority and D-0003's committed-handoff requirement are superseded only for projects that complete those cutover gates. File-mode projects retain both requirements; D-0017 static ownership remains unchanged.
+- Do not delete or relocate existing capsule/evidence data in S0. A DB write after cutover cannot be undone by merely flipping a backend flag; rollback must preserve the newer records.
+
+Implementation contract: [DB Capsule Store](design/DB_CAPSULE_STORE.md). Current source and release observations: [S0 baseline](development/BASELINE.md).

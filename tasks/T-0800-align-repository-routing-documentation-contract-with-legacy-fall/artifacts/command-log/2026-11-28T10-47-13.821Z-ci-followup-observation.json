@@ -1,0 +1,18 @@
+{
+  "kind": "S0 hosted CI follow-up observation",
+  "taskId": "T-0800",
+  "sourceCommit": "ffde329520c3eaba8e0d19fef63187d8ec7b22f4",
+  "workflowRunUrl": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46136565434",
+  "jobId": 140953075271,
+  "result": "failed",
+  "failedCheck": "tests/unit/task-workflow-docs.test.ts:123",
+  "expected": "`.hadara/context/READ_MAP.md` is the generated document-routing fallback",
+  "actual": "`.hadara/context/READ_MAP.md` is the compact document-routing fallback",
+  "productTests": {
+    "passed": 1071,
+    "failed": 1
+  },
+  "rootCause": "S0 final root AGENTS wording was corrected after the local full suite had read that file; the literal repository-doc test expectation was not updated. The preserved S0 local test result did not bind the final Git tree.",
+  "scope": "Update this repository-specific expectation; Init v1 generated-template assertions and product runtime are unchanged.",
+  "recordingProvenance": "Observed GitHub Actions job steps and decoded logs through read-only API; this file is a summary, not a locally executed test result."
+}

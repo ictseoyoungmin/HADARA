@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/docs-pages.yml"
-      - "docs/site/**"
+      - "apps/docs/**"
       - "package.json"
   workflow_dispatch:
 
@@ -34,24 +34,24 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: docs/site/package-lock.json
+          cache-dependency-path: apps/docs/package-lock.json
 
       - name: Install site dependencies
-        working-directory: docs/site
+        working-directory: apps/docs
         run: npm ci
 
       - name: Test site content contract
-        working-directory: docs/site
+        working-directory: apps/docs
         run: npm test
 
       - name: Build site
-        working-directory: docs/site
+        working-directory: apps/docs
         run: npm run build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: docs/site/dist
+          path: apps/docs/dist
 
   deploy:
     needs: build

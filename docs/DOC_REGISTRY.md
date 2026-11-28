@@ -7,8 +7,15 @@ Schema: `hadara.docs.registry.v1`
 |---|---|---|---|---|---|
 | `.hadara/context/HADARA_CONTEXT.md` | project-context | reference | never-default | no | hadara-docs |
 | `AGENTS.md` | protocol | canonical | session-start | yes | hadara-docs |
+| `apps/docs/README.md` | implementation-guide | reference | only-when-linked | no | project |
 | `docs/ARCHITECTURE.md` | architecture | reference | only-when-linked | no | hadara-docs |
 | `docs/archive/history/REFACTOR_LOG.md` | historical-plan | historical | never-default | no | hadara-docs |
+| `docs/archive/pre-db-redesign-2026-11-28/DEVELOPMENT_SLICES.md` | historical-plan | historical | never-default | no | project |
+| `docs/archive/pre-db-redesign-2026-11-28/RC2_CONTRACT_FREEZE.md` | release | historical | never-default | no | project |
+| `docs/archive/pre-db-redesign-2026-11-28/README.md` | historical-plan | historical | never-default | no | project |
+| `docs/archive/pre-db-redesign-2026-11-28/RELEASE_NOTES.md` | historical-plan | historical | never-default | no | project |
+| `docs/archive/pre-db-redesign-2026-11-28/RELEASE_READINESS.md` | historical-plan | historical | never-default | no | project |
+| `docs/archive/pre-db-redesign-2026-11-28/ROADMAP.md` | historical-plan | historical | never-default | no | project |
 | `docs/archive/README.md` | historical-plan | historical | never-default | no | hadara-docs |
 | `docs/archive/retired-2026-07-26/CONTEXT_ROUTING_PERFORMANCE_BASELINE.md` | performance-baseline | historical | never-default | no | hadara-dev |
 | `docs/archive/retired-2026-07-26/CONTEXT_ROUTING_PERFORMANCE_THRESHOLDS.json` | performance-thresholds | historical | never-default | no | hadara-dev |
@@ -70,16 +77,23 @@ Schema: `hadara.docs.registry.v1`
 | `docs/archive/specs/0.4.0/productization-redesign/templates/0.4/TASK.md` | task-capsule | historical | never-default | no | hadara-dev |
 | `docs/archive/specs/0.4.0/state-first/proposal.md` | spec | historical | never-default | no | hadara-docs |
 | `docs/DECISIONS.md` | decision-log | reference | only-when-linked | no | hadara-docs |
+| `docs/design/DB_CAPSULE_STORE.md` | spec | active | only-when-linked | no | project |
 | `docs/DEVELOPMENT_SLICES.md` | roadmap | active | task-start | yes | hadara-docs |
+| `docs/development/BASELINE.md` | implementation-guide | reference | only-when-linked | no | project |
+| `docs/development/REPOSITORY_LAYOUT.md` | implementation-guide | reference | only-when-linked | no | project |
 | `docs/GETTING_STARTED.md` | workflow-guide | active | only-when-linked | no | hadara-docs |
-| `docs/GRAPHIFY_FOR_HADARA_AGENTS.md` | implementation-guide | active | only-when-linked | no | project |
+| `docs/guides/GRAPHIFY_FOR_HADARA_AGENTS.md` | implementation-guide | reference | only-when-linked | no | project |
 | `docs/HADARA_WORKFLOW.md` | workflow-guide | canonical | session-start | yes | hadara-docs |
-| `docs/RC2_CONTRACT_FREEZE.md` | release | active | release-work | no | project |
+| `docs/README.md` | workflow-guide | reference | only-when-linked | no | project |
 | `docs/ROADMAP.md` | roadmap | reference | only-when-linked | no | hadara-docs |
 | `docs/SECURITY_MODEL.md` | security-model | reference | only-when-linked | no | hadara-docs |
-| `docs/specs/0.5.0-rc2/HADARA Task Close Transaction Specification.md` | spec | active | only-when-linked | no | project |
-| `docs/specs/0.5.0-rc6/00_TERMINAL_LIFECYCLE_EVIDENCE_AND_CLOSE_CURRENTNESS_HARDENING.md` | spec | active | only-when-linked | yes | project |
-| `docs/specs/0.5.0-rc6/01_RELEASE_IDENTITY_AND_RETAINED_ARTIFACT_PUBLICATION_HARDENING.md` | spec | active | release-work | no | project |
+| `docs/specs/0.5.0-rc2/HADARA Task Close Transaction Specification.md` | spec | reference | only-when-linked | no | project |
+| `docs/specs/0.5.0-rc3/00_Init_V1_Document_Routing_Authority.md` | spec | reference | only-when-linked | no | project |
+| `docs/specs/0.5.0-rc3/01_RC3_Read_Routing_and_Delegated_Lifecycle.md` | spec | reference | only-when-linked | no | project |
+| `docs/specs/0.5.0-rc3/02_RC3_Release_Readiness.md` | spec | reference | only-when-linked | no | project |
+| `docs/specs/0.5.0-rc6/00_TERMINAL_LIFECYCLE_EVIDENCE_AND_CLOSE_CURRENTNESS_HARDENING.md` | spec | reference | only-when-linked | no | project |
+| `docs/specs/0.5.0-rc6/01_RELEASE_IDENTITY_AND_RETAINED_ARTIFACT_PUBLICATION_HARDENING.md` | spec | reference | only-when-linked | no | project |
+| `docs/specs/README.md` | implementation-guide | reference | only-when-linked | no | project |
 | `docs/TASK_BOARD.md` | task-board | active | task-start | yes | hadara-docs |
 | `docs/TASK_WORKFLOW_COMMANDS.md` | workflow-guide | active | task-start | yes | hadara-docs |
 | `docs/VALIDATION_HISTORY.md` | implementation-guide | historical | release-work | no | project |

@@ -9,18 +9,36 @@ Assisted mode.
 - Never execute destructive commands automatically.
 - Never print secrets into logs.
 - Never write outside project root unless the user explicitly configures a path.
-- Keep portable/local state under `data/`.
+- Keep installation-owned portable/private state under the resolved portable root's `data/`. The default portable root is `.hadara/local/portable` unless explicitly configured or overridden by HADARA_HOME. Private evidence, secrets, sessions, and audit are durable data even under `.hadara/local/`; delete only identified disposable cache subtrees and preserve pending recovery journals.
 - Keep reproducible project state under `docs/`, `tasks/`, `.hadara/`, and context files.
 - Public Task Capsule artifacts must be UTF-8 text and pass secret-pattern scanning before they are copied.
 - Binary evidence and secret-bearing evidence must stay private until a dedicated sanitized artifact policy exists.
 - Private evidence source artifacts are copied into the private portable store only when the source resolves inside the project boundary by default.
 - External absolute private evidence paths may be recorded only as sanitized committed evidence metadata unless a future explicit override policy is added.
-- Shell-executing evidence capture is not implemented. Future `evidence from-command` work must follow `docs/archive/retired-2026-07-26/EVIDENCE_FROM_COMMAND_DESIGN.md`, require explicit execution mode, run policy preflight, bound raw logs, and keep raw/private output out of committed evidence by default.
+- Explicit CLI `validation run -- <command...>` is implemented: it launches the supplied executable/arguments in the project root with a timeout and bounded capture, records the actual outcome, and redacts output/argument previews by default. It is not an autonomous general tool runtime or an MCP shell capability. Treat the supplied command as an authorized execution request, not as read-only diagnostics; the wrapper is not a sandbox or a guarantee that every child action passes policy preflight.
+- `validation run --direct-result` records an asserted result from a command executed outside the wrapper; it does not prove the wrapper executed that command. `evidence add-command` likewise records an already-run result.
+- A separate `evidence from-command` surface and general agent tool-runtime execution remain deferred. Any such implementation needs an explicit execution contract, policy integration, bounded output, and private-log handling; the historical proposal is `docs/archive/retired-2026-07-26/EVIDENCE_FROM_COMMAND_DESIGN.md`.
 - Init v1 apply requires a reviewed plan hash; brownfield apply additionally requires explicit adoption confirmation. Apply recomputes the plan under a project-local lock and rejects stale, conflicting, or partially safe plans before writes.
 - Init v1 paths must remain inside the resolved project root, must not traverse symbolic-link path segments, must not collide by case, and must not create nested HADARA projects. Transaction locks and recovery journals stay under ignored `.hadara/local/` runtime state.
 - Init v1 rollback restores only journaled transaction-owned mutations and verifies created-file hashes before removal; a path changed by another actor is retained and reported for manual recovery.
 - Init v1 upgrade cannot change presets, features, document packs, project configuration, existing document-registry bytes, Task Board content, or optional user-authored documents. Malformed AGENTS managed markers and invalid canonical authority files block the whole upgrade before writes.
 - Init v1 Task Board `Result` may come only from the exact optional `TASK.md` Close Summary during a valid close. Lifecycle writers must not infer it from Notes, evidence bodies, or handoff prose, and legacy Board cells must remain byte-preserved when command-owned cells change.
+
+## Accepted DB-Mode Constraints — Not Active in S0
+
+[D-0018](DECISIONS.md#d-0018-project-owned-capsule-store-with-on-demand-document-views) and [DB Capsule Store](design/DB_CAPSULE_STORE.md) govern the planned storage transition. Current file authority, public-artifact rules, and read-only TUI/default MCP permissions remain active until the relevant implementation and migration gates pass.
+
+- Project-owned DB, objects, durable store/worktree bindings, and backups are ignored but persistent data. Cache cleanup must never delete them. Static project/document configuration remains tracked and cannot become a second task-state store.
+- A new writer must match tracked configuration, durable binding, DB project/store identity, generation, and supported schema. Branch checkout, missing DB, or incompatible metadata must not silently select a legacy writer or create an empty store.
+- Published older binaries may ignore new markers. Cutover must use qualified writers and stop legacy writers; the design does not claim an OS-level lockout of arbitrary old programs. Shadow legacy writes are reported, not automatically imported.
+- A linked worktree may access a store outside its own root only through an explicit registered attachment. Its durable locator is not disposable cache. Other external backup/export locations require an explicitly configured destination, preserving the existing project-boundary rule.
+- Generic capsule editing cannot mutate identity, revision, evidence provenance, close proofs, or lifecycle completion. Use typed transitions, expected revisions, idempotency, and applicable fencing. Local audit/hash records are not a tamper-proof guarantee against a user who controls the files.
+- Attachments must be complete and hash-verified before their DB references commit. Public/private classification belongs to each reference and export policy; another public reference to the same bytes does not publish a private one. SQLite storage does not authorize public binary artifacts or add encryption.
+- Shared exports apply record/field allowlists and existing secret scanning to prose as well as evidence. Private source bytes, legacy raw documents, source maps, and local locators are excluded by default. A bundle with required redacted or missing references is report-only and cannot be restored as complete live state.
+- Backup must use a consistent SQLite snapshot and its referenced object set, with integrity/hash checks and protection against concurrent object deletion. Copying only an open main DB file is not a valid backup contract.
+- Whole-store restore requires old writers to be stopped or isolated, preserved data, a new generation, invalidated leases, and explicit workspace rebinding. Imported history cannot activate old processes or grant source-workspace authority. Selective import preserves unrelated destination runs and leases.
+- Missing/corrupt/incompatible stores have distinct errors. Last-valid snapshots may be inspected read-only; reads never silently initialize, migrate, repair, or promote fallback data to write authority.
+- The initial support boundary is one host/environment with a qualified local filesystem. Cross-environment transfer uses verified snapshots/bundles. Simultaneous Windows/WSL access to one live DB, network-share DB operation, and automatic multi-host merge are not part of the initial DB release.
 
 ## Blocked by Default
 

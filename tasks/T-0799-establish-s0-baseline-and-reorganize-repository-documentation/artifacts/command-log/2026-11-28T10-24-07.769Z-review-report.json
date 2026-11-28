@@ -1,0 +1,593 @@
+{
+  "schemaVersion": "hadara.s0.review.v1",
+  "recordedAt": "2026-11-28T10:24:07.557409+00:00",
+  "taskId": "T-0799",
+  "provenance": "Summary of observed command executions and read-only source/document reviews. This summary is an asserted report; separately referenced validation.run records retain executed provenance.",
+  "baseline": {
+    "sourceCommit": "4dc8d630477825dcddd107e3023c3e1c602be71b",
+    "trackedFiles": 7402,
+    "trackedBytes": 24428262,
+    "taskFiles": 6729,
+    "taskBytes": 14274795,
+    "taskMarkdown": 5590,
+    "immediateCapsuleMarkdown": 5496,
+    "capsules": 796,
+    "evidenceRecords": 4286,
+    "evidenceSchemas": {
+      "hadara.evidence.v1": 1015,
+      "hadara.evidence.v2": 3271
+    },
+    "missingEvidenceIndexes": [
+      "tasks/T-0001-bootstrap-repository-skeleton",
+      "tasks/T-0003-cli-command-specification",
+      "tasks/T-0006-hermes-agent-compatibility",
+      "tasks/T-0007-bootstrap-validation-pass"
+    ],
+    "jsonParseErrors": []
+  },
+  "publicObservations": {
+    "evidenceId": "ev:T-0799:b55fe8a7f1aa422d975210a0",
+    "source": "read-only npm dist-tags, GitHub release metadata and hosted workflow observations on 2026-11-28",
+    "sourceCommit": "4dc8d630477825dcddd107e3023c3e1c602be71b",
+    "ciRun": "https://github.com/ictseoyoungmin/HADARA/actions/runs/32646906505",
+    "pagesRun": "https://github.com/ictseoyoungmin/HADARA/actions/runs/32646906515",
+    "artifactSourceCommit": "e8143c0fe86dcb29aa8f99cb70612b4bd606c800",
+    "consumerRecycle": "pending",
+    "publishedOrPromotedByS0": false
+  },
+  "designReview": {
+    "result": "no remaining blockers identified",
+    "scope": [
+      "D-0018 and explicit S0 legacy authority",
+      "single project DB and generated Markdown",
+      "complete lifecycle, acceptance, validation and handoff semantics",
+      "mandatory revision checks and operation receipts",
+      "old published writer limitation and shadow-write detection",
+      "durable private data and pending recovery journals",
+      "snapshot object closure and restore generations",
+      "unknown imported provenance and unresolved references",
+      "S1 bounded file-backend seam and S6 activation gates"
+    ],
+    "runtimeDatabaseActivated": false
+  },
+  "organization": {
+    "schemaVersion": "hadara.s0.organizationReview.v1",
+    "sourceCommit": "4dc8d630477825dcddd107e3023c3e1c602be71b",
+    "scope": "Current changed Markdown targets, preserved pre-S0 capsules/slot registry, exact historical snapshots, site relocation, and document registry. Historical snapshot body links and URL/fragment resolution are outside the local-file link check.",
+    "preservation": {
+      "oldCapsuleAndSlotFilesChecked": 6730,
+      "changed": [],
+      "archiveSnapshots": [
+        {
+          "path": "docs/archive/pre-db-redesign-2026-11-28/ROADMAP.md",
+          "bytes": 19014,
+          "sha256": "854ee40443c2ab98cf7c3e704795ca6fec5b904e313040a04b6ad6a430674401",
+          "byteIdentical": true
+        },
+        {
+          "path": "docs/archive/pre-db-redesign-2026-11-28/DEVELOPMENT_SLICES.md",
+          "bytes": 231591,
+          "sha256": "5d7d5e7f7df837a23c5b00f33af0c9524a32ddba2b778ac360adf567a8bbe69a",
+          "byteIdentical": true
+        },
+        {
+          "path": "docs/archive/pre-db-redesign-2026-11-28/RELEASE_READINESS.md",
+          "bytes": 70281,
+          "sha256": "c4f20d60847aa5c947cbeb544560e27087b64083bc1abf88a828b5d81d8e4f7f",
+          "byteIdentical": true
+        },
+        {
+          "path": "docs/archive/pre-db-redesign-2026-11-28/RELEASE_NOTES.md",
+          "bytes": 73303,
+          "sha256": "2b81490941f3dbd760607fb5c581a20183fb60a05050651a0fe1b85dc95167fd",
+          "byteIdentical": true
+        },
+        {
+          "path": "docs/archive/pre-db-redesign-2026-11-28/RC2_CONTRACT_FREEZE.md",
+          "bytes": 2820,
+          "sha256": "4e9d87bd245967d11f2360f6d66e5140282609da458e634c760c801592b81d97",
+          "byteIdentical": true
+        }
+      ],
+      "siteMoves": [
+        {
+          "from": "docs/site/README.md",
+          "to": "apps/docs/README.md",
+          "byteIdentical": false,
+          "allowedDocumentationChange": true
+        },
+        {
+          "from": "docs/site/content/docs/cli-evidence-validation.md",
+          "to": "apps/docs/content/docs/cli-evidence-validation.md",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/content/docs/cli-init.md",
+          "to": "apps/docs/content/docs/cli-init.md",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/content/docs/cli-task-lifecycle.md",
+          "to": "apps/docs/content/docs/cli-task-lifecycle.md",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/content/docs/evidence.md",
+          "to": "apps/docs/content/docs/evidence.md",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/content/docs/getting-started.md",
+          "to": "apps/docs/content/docs/getting-started.md",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/content/docs/home.md",
+          "to": "apps/docs/content/docs/home.md",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/content/docs/limits-and-recovery.md",
+          "to": "apps/docs/content/docs/limits-and-recovery.md",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/content/docs/project-protocol-files.md",
+          "to": "apps/docs/content/docs/project-protocol-files.md",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/content/docs/task-capsules.md",
+          "to": "apps/docs/content/docs/task-capsules.md",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/content/docs/what-is-hadara.md",
+          "to": "apps/docs/content/docs/what-is-hadara.md",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/content/docs/workflow.md",
+          "to": "apps/docs/content/docs/workflow.md",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/content/images/two-supported-work-styles.webp",
+          "to": "apps/docs/content/images/two-supported-work-styles.webp",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/index.html",
+          "to": "apps/docs/index.html",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/package-lock.json",
+          "to": "apps/docs/package-lock.json",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/package.json",
+          "to": "apps/docs/package.json",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/public/favicon.svg",
+          "to": "apps/docs/public/favicon.svg",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/public/og-image.png",
+          "to": "apps/docs/public/og-image.png",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/src/App.tsx",
+          "to": "apps/docs/src/App.tsx",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/src/docs-content.ts",
+          "to": "apps/docs/src/docs-content.ts",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/src/globals.css",
+          "to": "apps/docs/src/globals.css",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/src/main.tsx",
+          "to": "apps/docs/src/main.tsx",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/src/raw.d.ts",
+          "to": "apps/docs/src/raw.d.ts",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/src/textures/aged-gold-corner.png",
+          "to": "apps/docs/src/textures/aged-gold-corner.png",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/src/textures/charcoal-parchment.webp",
+          "to": "apps/docs/src/textures/charcoal-parchment.webp",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/src/textures/parchment-paper.webp",
+          "to": "apps/docs/src/textures/parchment-paper.webp",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/tests/content-contract.test.mjs",
+          "to": "apps/docs/tests/content-contract.test.mjs",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/tsconfig.json",
+          "to": "apps/docs/tsconfig.json",
+          "byteIdentical": true,
+          "allowedDocumentationChange": false
+        },
+        {
+          "from": "docs/site/vite.config.ts",
+          "to": "apps/docs/vite.config.ts",
+          "byteIdentical": false,
+          "allowedDocumentationChange": true
+        }
+      ]
+    },
+    "links": {
+      "filesChecked": 41,
+      "localTargetsChecked": 174,
+      "errors": [],
+      "appImageResolutions": [
+        {
+          "source": "apps/docs/content/docs/what-is-hadara.md",
+          "target": "two-supported-work-styles.webp",
+          "resolved": "apps/docs/content/images/two-supported-work-styles.webp",
+          "contract": "apps/docs/src/docs-content.ts resolveImage"
+        }
+      ],
+      "files": [
+        ".hadara/README.md",
+        ".hadara/context/HADARA_CONTEXT.md",
+        ".hadara/context/READ_MAP.md",
+        "AGENTS.md",
+        "HERMES.md",
+        "README.md",
+        "apps/README.md",
+        "apps/docs/README.md",
+        "apps/docs/content/docs/cli-evidence-validation.md",
+        "apps/docs/content/docs/cli-init.md",
+        "apps/docs/content/docs/cli-task-lifecycle.md",
+        "apps/docs/content/docs/evidence.md",
+        "apps/docs/content/docs/getting-started.md",
+        "apps/docs/content/docs/home.md",
+        "apps/docs/content/docs/limits-and-recovery.md",
+        "apps/docs/content/docs/project-protocol-files.md",
+        "apps/docs/content/docs/task-capsules.md",
+        "apps/docs/content/docs/what-is-hadara.md",
+        "apps/docs/content/docs/workflow.md",
+        "docs/ARCHITECTURE.md",
+        "docs/DECISIONS.md",
+        "docs/DEVELOPMENT_SLICES.md",
+        "docs/DOC_REGISTRY.md",
+        "docs/GETTING_STARTED.md",
+        "docs/MCP_BRIDGE_CONTRACT.md",
+        "docs/MCP_EVIDENCE_ATTACH_CONTRACT.md",
+        "docs/README.md",
+        "docs/RELEASE_NOTES.md",
+        "docs/RELEASE_READINESS.md",
+        "docs/ROADMAP.md",
+        "docs/SECURITY_MODEL.md",
+        "docs/TASK_BOARD.md",
+        "docs/TASK_WORKFLOW_COMMANDS.md",
+        "docs/VALIDATION_HISTORY.md",
+        "docs/archive/README.md",
+        "docs/archive/pre-db-redesign-2026-11-28/README.md",
+        "docs/design/DB_CAPSULE_STORE.md",
+        "docs/development/BASELINE.md",
+        "docs/development/REPOSITORY_LAYOUT.md",
+        "docs/guides/GRAPHIFY_FOR_HADARA_AGENTS.md",
+        "docs/specs/README.md"
+      ]
+    },
+    "registry": {
+      "exitCode": 0,
+      "report": {
+        "schemaVersion": "hadara.docs.doctor.v1",
+        "command": "docs.doctor",
+        "ok": true,
+        "scope": "all",
+        "semantics": {
+          "ok": "command-completed-without-error-issues",
+          "health": "compatibility-document-health",
+          "currentnessVerdict": "clean-warning-or-semantic-drift"
+        },
+        "summary": {
+          "health": "warning",
+          "currentnessVerdict": "warning",
+          "registryPresent": true,
+          "registeredDocuments": 92,
+          "missingRegisteredDocuments": 0,
+          "unregisteredActiveLookingDocuments": 0,
+          "requiredReadingIssues": 0,
+          "canonicalConflicts": 0,
+          "currentnessIssues": 0,
+          "semanticDriftIssues": 0
+        },
+        "issues": [
+          {
+            "severity": "warning",
+            "code": "DOC_ARCHIVE_CANDIDATE",
+            "path": "docs/VALIDATION_HISTORY.md",
+            "message": "docs/VALIDATION_HISTORY.md can be considered for dry-run archive planning."
+          }
+        ]
+      }
+    },
+    "currentDocumentReduction": [
+      {
+        "name": "ROADMAP.md",
+        "beforeBytes": 19014,
+        "currentBytes": 6405
+      },
+      {
+        "name": "DEVELOPMENT_SLICES.md",
+        "beforeBytes": 231591,
+        "currentBytes": 6273
+      },
+      {
+        "name": "RELEASE_READINESS.md",
+        "beforeBytes": 70281,
+        "currentBytes": 19481
+      },
+      {
+        "name": "RELEASE_NOTES.md",
+        "beforeBytes": 73303,
+        "currentBytes": 4306
+      }
+    ],
+    "ok": true
+  },
+  "sourceAndContracts": {
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "nodeVersion": "v22.23.5",
+    "platform": "Linux",
+    "exitCode": 0,
+    "durationMs": 47966,
+    "evidenceId": "ev:T-0799:011abda0e4424cc399ea505a",
+    "sourceBuild": "passed",
+    "maintainerToolsTypecheck": "passed",
+    "productContractTests": {
+      "files": 131,
+      "passed": 1072,
+      "failed": 0
+    },
+    "maintainerTests": {
+      "files": 18,
+      "passed": 145,
+      "failed": 0
+    },
+    "environmentAdjustment": "Prepended isolated Node 22 binary directory to child PATH and appended only --disable-warning=UNDICI-EHPA to inherited NODE_OPTIONS; existing proxy instrumentation and all test assertions were retained.",
+    "testLauncherChange": "Existing real multi-process append test uses node --import tsx for the same worker instead of the tsx CLI IPC wrapper. Worker count, start barrier and locking/idempotency assertions are unchanged.",
+    "earlierAttempts": [
+      {
+        "runtime": "host Node 24.22.3",
+        "passed": 1066,
+        "failed": 6,
+        "causes": [
+          "four Node 22 install-plan expectation failures",
+          "two tsx CLI IPC socket permission failures"
+        ],
+        "evidenceId": "ev:T-0799:6bafa200c553453c841f8b78"
+      },
+      {
+        "runtime": "isolated Node 22.23.5, inherited warning settings",
+        "passed": 1071,
+        "failed": 1,
+        "cause": "environment-injected UNDICI-EHPA advisory violates existing empty-stderr CLI fixture assertion",
+        "exitCode": 1,
+        "recordBehavior": "The existing evidence writer deduplicated this same failed command/check outcome to the first failed record; this report retains the distinct observation."
+      }
+    ],
+    "resolution": "Successful executed retry automatically resolves the failed validation record."
+  },
+  "documentationSite": {
+    "schemaVersion": "hadara.s0.siteNodeReview.v1",
+    "recordedAt": "2026-11-28T10:20:35.584946+00:00",
+    "runtime": {
+      "version": "v22.23.5",
+      "execPath": "isolated Node 22 toolchain under ignored .hadara/local/s0/node22-runtime/",
+      "npmVersion": "11.19.1"
+    },
+    "environmentChange": {
+      "pathPrefix": "isolated Node 22 binary directory",
+      "otherVariables": "inherited unchanged"
+    },
+    "dependencyInstallPerformed": false,
+    "commands": [
+      {
+        "command": "npm test",
+        "argv": [
+          "npm",
+          "test"
+        ],
+        "cwd": "apps/docs",
+        "exitCode": 0,
+        "durationMs": 495,
+        "stderr": "(node:28) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\nnpm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n(node:62) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+        "counts": {
+          "tests": 17,
+          "suites": 0,
+          "pass": 17,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "stdoutSummary": "val\nok 10 - complete agent lifecycle traces mark the implementation-work interval\n  ---\n  duration_ms: 4.178513\n  type: 'test'\n  ...\n# Subtest: lifecycle narrative and atomic task-command reference remain distinct\nok 11 - lifecycle narrative and atomic task-command reference remain distinct\n  ---\n  duration_ms: 0.59003\n  type: 'test'\n  ...\n# Subtest: supported work styles uses a delivery-sized WebP\nok 12 - supported work styles uses a delivery-sized WebP\n  ---\n  duration_ms: 1.58305\n  type: 'test'\n  ...\n# Subtest: native diagram markers replace legacy SVG diagrams\nok 13 - native diagram markers replace legacy SVG diagrams\n  ---\n  duration_ms: 0.354683\n  type: 'test'\n  ...\n# Subtest: page chrome hides audience metadata while native diagrams expose hardened semantics\nok 14 - page chrome hides audience metadata while native diagrams expose hardened semantics\n  ---\n  duration_ms: 1.965211\n  type: 'test'\n  ...\n# Subtest: public copy avoids generation labels and duplicated page ownership\nok 15 - public copy avoids generation labels and duplicated page ownership\n  ---\n  duration_ms: 0.954705\n  type: 'test'\n  ...\n# Subtest: titles reserve \\\\n for intentional line breaks only\nok 16 - titles reserve \\\\n for intentional line breaks only\n  ---\n  duration_ms: 0.151769\n  type: 'test'\n  ...\n# Subtest: every image reference resolves to a file under content/images/\nok 17 - every image reference resolves to a file under content/images/\n  ---\n  duration_ms: 0.330066\n  type: 'test'\n  ...\n1..17\n# tests 17\n# suites 0\n# pass 17\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 142.944983"
+      },
+      {
+        "command": "npm run build",
+        "argv": [
+          "npm",
+          "run",
+          "build"
+        ],
+        "cwd": "apps/docs",
+        "exitCode": 0,
+        "durationMs": 8100,
+        "stderr": "(node:29) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\nnpm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n(node:77) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+        "transformedModules": 1600,
+        "viteVersion": "7.3.6",
+        "stdoutSummary": "> hadara-docs@0.1.0 build\n> tsc --noEmit && vite build\nvite v7.3.6 building client environment for production...\n✓ 1600 modules transformed.\n✓ built in 3.95s"
+      }
+    ],
+    "workflowChecks": {
+      "path": ".github/workflows/docs-pages.yml",
+      "pushPath": "apps/docs/**",
+      "pushPathPresent": true,
+      "cacheDependencyPath": "apps/docs/package-lock.json",
+      "cacheDependencyPathExists": true,
+      "workingDirectories": [
+        "apps/docs",
+        "apps/docs",
+        "apps/docs"
+      ],
+      "workingDirectoriesExist": true,
+      "uploadArtifactPath": "apps/docs/dist",
+      "staleDocsSiteReferences": false,
+      "configuredNodeMajor": 22
+    },
+    "buildArtifacts": {
+      "index.html": {
+        "exists": true,
+        "byteLength": 2361
+      },
+      "robots.txt": {
+        "exists": true,
+        "byteLength": 85
+      },
+      "sitemap.xml": {
+        "exists": true,
+        "byteLength": 219
+      },
+      "favicon.svg": {
+        "exists": true,
+        "byteLength": 541102
+      },
+      "og-image.png": {
+        "exists": true,
+        "byteLength": 571124
+      }
+    },
+    "ok": true
+  },
+  "routingCheckAdjustment": {
+    "initialFailureEvidence": "ev:T-0799:169599faa50f44088be482ed",
+    "cause": "One-time filesystem link checker initially treated the app bare image filename as a sibling Markdown path.",
+    "correction": "Applied the inspected apps/docs/src/docs-content.ts image resolver contract and verified the actual content/images asset; app content was not modified.",
+    "successfulExecutedEvidence": "ev:T-0799:79f7653bbd9443b1a87fafc1"
+  },
+  "diffHygiene": {
+    "command": [
+      "git",
+      "diff",
+      "--cached",
+      "--check"
+    ],
+    "exitCode": 0,
+    "output": "",
+    "existingTaskFilesChanged": [],
+    "slotRegistryChanged": false,
+    "packageVersionChanged": false,
+    "productRuntimeSourceChanged": false
+  },
+  "remainingLimits": [
+    "DB target is design-only; S1 implementation is the next bounded stage.",
+    "Public installed-package RC6 lifecycle recycle remains unverified.",
+    "Docker unavailable; no new Windows, WSL, macOS or SQLite runtime qualification is claimed.",
+    "docs doctor retains one intentional DOC_ARCHIVE_CANDIDATE warning for VALIDATION_HISTORY.md, whose current path is consumed by release checks.",
+    "Historical task-source warnings are not repaired by rewriting closed capsule bytes.",
+    "Exact historical snapshots retain old path references and are excluded from current-link policy."
+  ],
+  "reviewedDocumentHashes": {
+    ".hadara/README.md": "1422f120cdac67d48bddbc628b16578d18f2ee33a61e4de51551c3bf8605cf5f",
+    ".hadara/context/HADARA_CONTEXT.md": "014c56489587dff05e922885ba023fc188d3287d112d837d24d70d9390aff860",
+    ".hadara/context/READ_MAP.md": "d9c1c4369668f111ffa46a9ea28cf12c00fda75a851988de0c2b38b2db11b455",
+    "AGENTS.md": "5186cb02e912598672eb6d97120c08f483a5360452901920d7a446055e836b42",
+    "HERMES.md": "b3c2bde3c0e233418ce317bd79928e52b1c28c5dd3a4b20692b2746c3938d069",
+    "README.md": "01cef550dbdc6e0f0ab3256e0b21284023c49893fa70f9715295b936d7c06443",
+    "apps/README.md": "3346406bb13510a5683ad9556e54875df7f0b1f4e34e45e060644c4edea2bca7",
+    "apps/docs/README.md": "1230be914c18096f14d6a2831b51354a58420980bcc0194b9a72e21c39329174",
+    "apps/docs/content/docs/cli-evidence-validation.md": "65f2ce1f7d5672d513e695b5ed304da29a1f130acf306cb93eab24eddbea6815",
+    "apps/docs/content/docs/cli-init.md": "41b11fce708f31c50cb37cf1052f5875ae8aea608850ff22ec9b3520f0f69d57",
+    "apps/docs/content/docs/cli-task-lifecycle.md": "3c04ed8fa140bca9630f03c08883ca361194865870001cf073b66a687bb95b0e",
+    "apps/docs/content/docs/evidence.md": "72ff87afbd3ac2a6a09b7a1414e3d615869edea383b175a8e3ead05e0b14c214",
+    "apps/docs/content/docs/getting-started.md": "7ed02447789a8bd63430966cfe82bd6eb4241820611e0600781f1046fc544187",
+    "apps/docs/content/docs/home.md": "48ed9911a168c09a74fcd04366741f3980692a84470e7cd0ef86ea93bce3565e",
+    "apps/docs/content/docs/limits-and-recovery.md": "e005fa0271e4a8f0cba756cb2882664250f0bcb8180e80151505a9c874f0ea83",
+    "apps/docs/content/docs/project-protocol-files.md": "5731869de14166fc3b3c74cb7dd500c4c724a7de6558b9960862d82fbedbdc51",
+    "apps/docs/content/docs/task-capsules.md": "9d3795b55ad4cc9b3df7f7add6a10095f9bbeb362a5d1bd85eef1bc30dcb5aec",
+    "apps/docs/content/docs/what-is-hadara.md": "f5845ba2c4e73f5bd0ab37d86c9b046c9fbb1d578c33f9d70e46ae7e76305b9b",
+    "apps/docs/content/docs/workflow.md": "7993aa329e388e7fdcbd5401340771c40e73aac102ead11f248670efc42c7852",
+    "docs/ARCHITECTURE.md": "14b18d22f062a282eb37c48fa9e623f04720739080aefda1f862479d5ae343ca",
+    "docs/DECISIONS.md": "576c9acbf6c172d270d02e6b6b4d34b7d7ad23f5a6fe67468c734662fce856a1",
+    "docs/DEVELOPMENT_SLICES.md": "51a49288f62e6f36c7ad7f3206fdb13d08d080ebf01214adf043b7983d86997a",
+    "docs/DOC_REGISTRY.md": "e41702572138157b84e8e66a3bb9cee45be912ae2a20c0bb0b0222dbefcdfd80",
+    "docs/GETTING_STARTED.md": "0b8c26a9c8c8a702b2065ff1d6b8517d4b678bc3735eacefca3b7b034bf149bc",
+    "docs/MCP_BRIDGE_CONTRACT.md": "b9d27d9072f14a77a856801dcdc5421ea00fc499882b19a8ff5a6cbffb1b3974",
+    "docs/MCP_EVIDENCE_ATTACH_CONTRACT.md": "90c6ded6471e82a6df41185ed39ce7eb0ee629181d1d392379cf712ef18a7f86",
+    "docs/README.md": "a28f454abf75d8f1df325f29b6caa1e055d750d55a24aa581a413e2aa3546583",
+    "docs/RELEASE_NOTES.md": "41fc8d1833a8a75b0d1f37e0c415886a675cbfe6aa0873e8382ab64edb969c5f",
+    "docs/RELEASE_READINESS.md": "7ac56ce40cbef7f5f1da5512af2f8989dadf4f185a645b2174d54b4cf4d7cea2",
+    "docs/ROADMAP.md": "570dca2a5cb034d291c80aa7479ae78bbd722115ca70348390e63108374068da",
+    "docs/SECURITY_MODEL.md": "9e39ab8bb9bd2b7ad444e487085b31ef1413bdaf1b5e0d05bf95c844dff3d098",
+    "docs/TASK_BOARD.md": "9d22b97dde35f9ce926f75d22014df2e2f2b02dd7a6bf138ea682ba8f765a5a7",
+    "docs/TASK_WORKFLOW_COMMANDS.md": "325c50fb40417d2163fc4281edd8f4d5061efea76792714455d3e2d90d05958b",
+    "docs/VALIDATION_HISTORY.md": "f0b6a3682d460eb8171b99a6c01241d9f493291fdd71b2a00befb87d10cef111",
+    "docs/archive/README.md": "0f33dac78e03ca4235e97fd20b6a5a00336c6fbffe8e602c7046f2439a2edb75",
+    "docs/archive/pre-db-redesign-2026-11-28/README.md": "000283863bac3aed053022eb878487dd26f88d376ae70eb53f047bed0f345a24",
+    "docs/design/DB_CAPSULE_STORE.md": "72bbc748423ea7dd82d0d85bdc6798d7002741a8b4c06af7e734a26ec83d2021",
+    "docs/development/BASELINE.md": "549cae79edf8aef6ac1eebed313f7a92a5477dd33a82dd01897dab5ba7585a84",
+    "docs/development/REPOSITORY_LAYOUT.md": "3a4118aa31c3ece68b2d67091007dda1af1929138c2def4944373f4ebc16e66b",
+    "docs/guides/GRAPHIFY_FOR_HADARA_AGENTS.md": "afcfb288141df8f6eb180dd41b41ded72d25bb96a71bb3b3be81b0ad2fd2e2d5",
+    "docs/specs/README.md": "709cb086737c46c7764499af3126b75b5306113a1dc5b5d910fd610b05ed8b1c"
+  },
+  "ok": true
+}
