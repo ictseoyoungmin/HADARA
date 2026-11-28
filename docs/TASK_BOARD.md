@@ -807,4 +807,4 @@
 | T-0805 | Implement SQLite recovery, exchange and workspace attachment | Done | tasks/T-0805-implement-sqlite-recovery-exchange-and-workspace-attachment | |
 | T-0806 | Implement safe SQLite default cutover | Done | tasks/T-0806-implement-safe-sqlite-default-cutover | |
 | T-0807 | Qualify external SQLite workflows and release candidate | Done | tasks/T-0807-qualify-external-sqlite-workflows-and-release-candidate | |
-| T-0808 | Accelerate imported history reads and qualify the SQLite prerelease | Draft | tasks/T-0808-accelerate-imported-history-reads-and-qualify-the-sqlite-prerele | |
+| T-0808 | Accelerate imported history reads and qualify the SQLite prerelease | Done | tasks/T-0808-accelerate-imported-history-reads-and-qualify-the-sqlite-prerele | |

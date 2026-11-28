@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "hadara.t0808.history-performance-verification.v1",
+  "ok": true,
+  "taskId": "T-0808",
+  "verifierSha256": "sha256:54326e99a6c61dccff92f96de0cb2ca04ae84531e88b65b8d43c3b75cbbfbd6c",
+  "source": {
+    "commit": "0d497a3ff4e1bb3cfc3a66aaa678b13e7ed50523",
+    "validationManifestHash": "sha256:4b41f0843a65be990de35b9855eeb0fa09956ece60c9b9460012c05a35307f93",
+    "operationalManifestHash": "sha256:c53113658ffafcfa8eebb59a635869efa7c98380f4b275ac5f71e3869cb38924",
+    "fileCount": 833
+  },
+  "candidate": {
+    "version": "0.6.0-alpha.2",
+    "artifactSha256": "sha256:131e5ef7c20bae6a9d2bc6ffb6cdfefb59a759dd013e538ecb45cb3d39c9c43f",
+    "artifactByteLength": 663838,
+    "installedContentDigest": "sha256:a3d4cda45600b65686cf7b1049d9f84388b8b3b74c053ff04d90e0bc268ee614",
+    "installedFiles": 352,
+    "distDigest": "sha256:d5394c6c71a3a8b82333e7ddc36b126396e954039d6e66fdadfe7df7fc5c9267",
+    "cliSha256": "sha256:a11559a23ee5f1692a391899be6add204b491a629f1439276acf9d2777a4abff",
+    "manifestSha256": "sha256:98bf02c679eff7e42e90191b6e504e2080a632d630f3f4cb28645c9f328d3a0c"
+  },
+  "baseline": {
+    "provenance": "reused-S7-alpha.1-observations-not-rerun",
+    "reportSha256": "sha256:88418a4f191ac14b435c480754435846ad2201db5da4a026c4dc46eadb40c9f5",
+    "artifactSha256": "sha256:e2fad397f82e8bedf06b6407689cd56a443043c6731d06ff3321fcbac4a33055",
+    "originalExecutionEvidenceId": "ev:T-0807:4146a88ae51045599cecab26"
+  },
+  "measurement": {
+    "reportSha256": "sha256:e7493d60b233f9310788aae05c93ec34cbbfffe7caaa8e1a79961f7606d35dd5",
+    "executionEvidenceId": "ev:T-0808:b877c10ac7274a5681bf028d",
+    "wrapperSha256": "sha256:b9690fa6ea4b46f04a07b73d39b89e77b4767709d6d1225eca3c6076157f5cc1",
+    "harnessSha256": "sha256:632f6a965543ee36f4c5f5c2a0f4bd8ff4813b8d253a359b02bdb940117096bd",
+    "rawSamples": 120,
+    "excludedWarmups": 6,
+    "untimedDiagnosticAndContextCalls": 3,
+    "p95BudgetMs": 8000,
+    "allFourP95Passed": true,
+    "fullOutputParity": true,
+    "groups": [
+      {
+        "workload": "status",
+        "mode": "processCold",
+        "samples": 30,
+        "p50Ms": 4707.485,
+        "p95Ms": 5943.414,
+        "reusedAlpha1P50Ms": 17266.5,
+        "reusedAlpha1P95Ms": 20688.101,
+        "stdoutSha256": "sha256:cba0b644aca735bdfd7ca672e74b8266ab1812c8936e8933bb4e644a914b1701",
+        "stdoutByteLength": 408242
+      },
+      {
+        "workload": "status",
+        "mode": "processWarm",
+        "samples": 30,
+        "p50Ms": 4203.139,
+        "p95Ms": 4947.463,
+        "reusedAlpha1P50Ms": 15916.175,
+        "reusedAlpha1P95Ms": 17742.87,
+        "stdoutSha256": "sha256:cba0b644aca735bdfd7ca672e74b8266ab1812c8936e8933bb4e644a914b1701",
+        "stdoutByteLength": 408242
+      },
+      {
+        "workload": "list",
+        "mode": "processCold",
+        "samples": 30,
+        "p50Ms": 4603.216,
+        "p95Ms": 5349.291,
+        "reusedAlpha1P50Ms": 17343.933,
+        "reusedAlpha1P95Ms": 18846.245,
+        "stdoutSha256": "sha256:5730b5186a9da8c2b773063b6913ccd160bc7ef51c14ddebb7b116d1d5cf4e2b",
+        "stdoutByteLength": 103927
+      },
+      {
+        "workload": "list",
+        "mode": "processWarm",
+        "samples": 30,
+        "p50Ms": 3997.577,
+        "p95Ms": 4520.319,
+        "reusedAlpha1P50Ms": 16169.728,
+        "reusedAlpha1P95Ms": 19683.674,
+        "stdoutSha256": "sha256:5730b5186a9da8c2b773063b6913ccd160bc7ef51c14ddebb7b116d1d5cf4e2b",
+        "stdoutByteLength": 103927
+      }
+    ]
+  },
+  "preservation": {
+    "reportSha256": "sha256:a1900913a0ba37f1a88470054cc62233a15219766cbf0df892a78de9c9de8648",
+    "wrapperSha256": "sha256:b1c0f5662046ac90629a740617c0d691997dd2fd7f9de52cd2c30f50cca25d7f",
+    "verifierSha256": "sha256:1e8cb3859a2d1f32c83cfb6009e6ee587b9e0b663ea7ef42063f9f68f09fbc96",
+    "executionEvidenceId": "ev:T-0808:2f851592afa94f0c831690ba",
+    "fixtureFiles": 14415,
+    "walShmExcluded": false
+  },
+  "limitations": [
+    "Fresh alpha.2 observations are compared with retained S7 alpha.1 observations on one host.",
+    "Process-cold does not mean OS-cache-cold; scheduler and OS cache are uncontrolled.",
+    "This verifier reads retained results and executes no benchmark or package publication."
+  ]
+}

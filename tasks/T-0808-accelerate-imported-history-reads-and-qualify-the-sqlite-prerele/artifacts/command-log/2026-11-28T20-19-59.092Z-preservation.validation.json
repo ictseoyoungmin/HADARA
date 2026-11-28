@@ -1,0 +1,164 @@
+{
+  "schemaVersion": "hadara.validation.run.v2",
+  "command": "validation.run",
+  "ok": true,
+  "taskId": "T-0808",
+  "check": "Repository preservation",
+  "cwd": "/workspace/scratch/77589161f67f/HADARA",
+  "argvHash": "sha256:7e3291c07a1d2c1ac6561e8a1280a3893b79d11d689de1e66df6f5e4a9f0e3fe",
+  "argvPreview": [
+    "/tmp/hadara-runtime22/node_modules/node-linux-x64/bin/node",
+    "tasks/T-0808-accelerate-imported-history-reads-and-qualify-the-sqlite-prerele/artifacts/command-log/verify-preservation.cjs",
+    "--project-root",
+    "/workspace/scratch/77589161f67f/HADARA",
+    "--baseline",
+    "/workspace/scratch/77589161f67f/HADARA/.hadara/local/t0808/preservation-baseline.json",
+    "--sealed-db",
+    "/workspace/scratch/0514c63e2bc7/HADARA/.hadara/store/staging/s2-repository-20261128.sqlite3",
+    "--cli",
+    "/tmp/hadara-t0808-installed/node_modules/hadara/dist/cli/main.js",
+    "--fixture-baseline",
+    "/tmp/hadara-t0808-profile/fixture-before.json",
+    "--fixture-root",
+    "/tmp/hadara-s7-history-fixtures/historical-migrated",
+    "--fixture-copy",
+    "/tmp/hadara-t0808-profile/preserved-fixture"
+  ],
+  "argvRedacted": false,
+  "argvPreviewLimitBytes": 16384,
+  "argvPreviewTruncated": false,
+  "argvOmittedBytes": 0,
+  "execution": {
+    "exitCode": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 3119,
+    "stdoutHash": "sha256:a1900913a0ba37f1a88470054cc62233a15219766cbf0df892a78de9c9de8648",
+    "stderrHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "commandStarted": true,
+    "failureKind": "none",
+    "failureClass": "none",
+    "capture": {
+      "mode": "file",
+      "stdoutBytes": 2233,
+      "stderrBytes": 0,
+      "stdoutPreview": "{\n  \"schemaVersion\": \"hadara.t0808.preservation.v1\",\n  \"ok\": true,\n  \"baseCommit\": \"53fa310cd7ef9e8f886f20fb0b01414020b4f8d9\",\n  \"baselineSha256\": \"sha256:7a5e99027f5b1433db8f0d951c0ca01ab807c737b45bc9ec3686af946981ccbb\",\n  \"fixtureBaselineSha256\": \"sha256:8186974482c05cd8432eb71483a850243dd58b098ac80dc0d99bf56a17f9a70b\",\n  \"issueCount\": 0,\n  \"issues\": [],\n  \"verifier\": {\n    \"sha256\": \"sha256:1e8cb3859a2d1f32c83cfb6009e6ee587b9e0b663ea7ef42063f9f68f09fbc96\",\n    \"nodeVersion\": \"22.23.5\"\n  },\n  \"priorCapsules\": {\n    \"capsules\": 805,\n    \"ok\": true,\n    \"expectedFiles\": 6877,\n    \"observedFiles\": 6877,\n    \"matchedFiles\": 6877,\n    \"missingFiles\": 0,\n    \"changedFiles\": 0,\n    \"addedFiles\": 0,\n    \"expectedInventorySha256\": \"sha256:85932f3697cd46194026c9d3a63d404e85559338d6f9bf118090eb22b74ce904\",\n    \"observedInventorySha256\": \"sha256:85932f3697cd46194026c9d3a63d404e85559338d6f9bf118090eb22b74ce904\"\n  },\n  \"sealedS2\": {\n    \"sha256\": \"sha256:09fffee4eb754444ccd5c84be52d590894c713b3f5b1b31de8ffe3cf70b21965\",\n    \"byteLength\": 46690304\n  },\n  \"fileAuthority\": {\n    \"ok\": true,\n    \"cliSha256\": \"sha256:a11559a23ee5f1692a391899be6add204b491a629f1439276acf9d2777a4abff\",\n    \"cliByteLength\": 9631\n  },\n  \"measurementFixture\": {\n    \"baselineProvenance\": \"complete-tree-before-t0808-profiling\",\n    \"walShmExcluded\": false,\n    \"gitExcluded\": false,\n    \"source\": {\n      \"ok\": true,\n      \"expectedFiles\": 14415,\n      \"observedFiles\": 14415,\n      \"matchedFiles\": 14415,\n      \"missingFiles\": 0,\n      \"changedFiles\": 0,\n      \"addedFiles\": 0,\n      \"expectedInventorySha256\": \"sha256:c37744ada848c56334023de979da0f83f4670bed9e3886957504f71674be31c0\",\n      \"observedInventorySha256\": \"sha256:c37744ada848c56334023de979da0f83f4670bed9e3886957504f71674be31c0\"\n    },\n    \"preservedCopy\": {\n      \"ok\": true,\n      \"expectedFiles\": 14415,\n      \"observedFiles\": 14415,\n      \"matchedFiles\": 14415,\n      \"missingFiles\": 0,\n      \"changedFiles\": 0,\n      \"addedFiles\": 0,\n      \"expectedInventorySha256\": \"sha256:c37744ada848c56334023de979da0f83f4670bed9e3886957504f71674be31c0\",\n      \"observedInventorySha256\": \"sha256:c37744ada848c56334023de979da0f83f4670bed9e3886957504f71674be31c0\"\n    }\n  },\n  \"omittedIssues\": 0\n}\n",
+      "stderrPreview": "",
+      "stdoutTruncated": false,
+      "stderrTruncated": false,
+      "previewLimitBytes": 16384,
+      "previewMode": "redacted",
+      "redacted": false,
+      "redactionFindingCount": 0,
+      "omittedBytes": 0,
+      "controlSequenceFindingCount": 0,
+      "controlCharactersStripped": false,
+      "fallbackUsed": false
+    }
+  },
+  "status": "Passed",
+  "detail": "exit 0 in 3119ms",
+  "result": "Passed",
+  "attempt": {
+    "id": "va:cd0d91a2-112f-462f-be36-0cf703fe529a",
+    "recordingRequestId": "validation-record:e23df71d-303d-49d1-8955-da66cbf420a8",
+    "provenance": {
+      "kind": "executed",
+      "executor": "node-child-process",
+      "recorder": {
+        "nodeVersion": "v22.23.5",
+        "platform": "linux",
+        "arch": "x64"
+      },
+      "environment": "inherited-not-captured"
+    },
+    "subject": {
+      "state": "stable",
+      "before": {
+        "state": "available",
+        "kind": "git-worktree-input-manifest",
+        "policy": "hadara.validation.git-inputs.v1",
+        "manifestHash": "sha256:4b41f0843a65be990de35b9855eeb0fa09956ece60c9b9460012c05a35307f93",
+        "fileCount": 833,
+        "headCommit": "0d497a3ff4e1bb3cfc3a66aaa678b13e7ed50523",
+        "scope": {
+          "trackedFiles": true,
+          "nonIgnoredUntrackedFiles": true,
+          "ignoredFiles": "excluded",
+          "gitMetadata": "excluded",
+          "symlinksAndSubmodules": "unsupported",
+          "fileMode": "executable-bit",
+          "excludedPrefixes": [
+            "tasks/",
+            ".hadara/local/"
+          ],
+          "excludedPaths": [
+            "docs/TASK_BOARD.md",
+            "docs/DEVELOPMENT_SLICES.md",
+            "docs/VALIDATION_HISTORY.md",
+            "docs/RELEASE_READINESS.md"
+          ]
+        }
+      },
+      "after": {
+        "state": "available",
+        "kind": "git-worktree-input-manifest",
+        "policy": "hadara.validation.git-inputs.v1",
+        "manifestHash": "sha256:4b41f0843a65be990de35b9855eeb0fa09956ece60c9b9460012c05a35307f93",
+        "fileCount": 833,
+        "headCommit": "0d497a3ff4e1bb3cfc3a66aaa678b13e7ed50523",
+        "scope": {
+          "trackedFiles": true,
+          "nonIgnoredUntrackedFiles": true,
+          "ignoredFiles": "excluded",
+          "gitMetadata": "excluded",
+          "symlinksAndSubmodules": "unsupported",
+          "fileMode": "executable-bit",
+          "excludedPrefixes": [
+            "tasks/",
+            ".hadara/local/"
+          ],
+          "excludedPaths": [
+            "docs/TASK_BOARD.md",
+            "docs/DEVELOPMENT_SLICES.md",
+            "docs/VALIDATION_HISTORY.md",
+            "docs/RELEASE_READINESS.md"
+          ]
+        }
+      }
+    },
+    "checkKey": "b18a55ff0038a23d",
+    "previousFailedOrBlockedEvidenceIds": [],
+    "autoResolvedEvidenceIds": []
+  },
+  "evidence": {
+    "id": "ev:T-0808:2f851592afa94f0c831690ba",
+    "result": "passed",
+    "kind": "command-log",
+    "tags": [
+      "validation-check:b18a55ff0038a23d"
+    ],
+    "markdownPath": "/workspace/scratch/77589161f67f/HADARA/tasks/T-0808-accelerate-imported-history-reads-and-qualify-the-sqlite-prerele/EVIDENCE.md",
+    "jsonlAppended": true,
+    "markdownAppended": true,
+    "appendLock": {
+      "path": ".hadara/local/locks/evidence/T-0808.lock",
+      "waitedMs": 0,
+      "contended": false,
+      "timeoutMs": 5000
+    }
+  },
+  "taskValidationRow": {
+    "mode": "skipped",
+    "updated": false,
+    "appended": false,
+    "path": "tasks/T-0808-accelerate-imported-history-reads-and-qualify-the-sqlite-prerele/TASK.md",
+    "reason": "TASK.md Validation row sync is opt-in; rerun with --update-task or update task prose deliberately before finalize."
+  },
+  "acceptanceRows": {
+    "updated": false,
+    "reason": "Acceptance rows are not updated unless an explicit validation-to-acceptance mapping exists."
+  },
+  "issues": [],
+  "nextActions": []
+}

@@ -50,12 +50,19 @@ historical corpora. Its representative 804-capsule/4443-evidence distribution ha
 17.267/20.688 seconds and list is 17.344/18.846 seconds. The bounded S6 migrated
 baseline has only three samples per group and no p95. T-0807 retains the full raw
 observations, historical unresolved issues and shared-host measurement limits.
-The user selected this follow-up and authorized release. T-0808 targets
-imported-history read cost while preserving full corpus integrity/currentness
-checks, profiles actual execution and qualifies a fresh prerelease. Its capsule
-owns the new measurements and completion. After source delivery, a separate
-release capsule records authorized publication and public consumer verification;
-the retained S7 alpha.1 bytes and historical evidence remain unchanged.
+The user selected this follow-up and authorized release. T-0808 implements the
+owner-level history read changes while retaining full-corpus integrity and
+per-transaction currentness checks. Its 120 installed alpha.2 observations pass
+the declared p95 budget: full status cold/warm 5.943/4.947 seconds and list
+cold/warm 5.349/4.520 seconds, with 30 samples per group and exact full output
+parity. The actual measurement is `ev:T-0808:b877c10ac7274a5681bf028d`; final
+source/package/execution/preservation verification is
+`ev:T-0808:b4af2186f8c642e8a2cdea72`. The full source suite passes 1,892 checks
+and the selected native Linux/Windows runs pass. Completion is governed by the
+T-0808 guarded close and its [qualification record](../tasks/T-0808-accelerate-imported-history-reads-and-qualify-the-sqlite-prerele/QUALIFICATION.md).
+After source delivery, a separate release capsule records authorized publication
+and public consumer verification; the retained S7 alpha.1 bytes and historical
+evidence remain unchanged.
 
 T-0807 resolves the published RC6 consumer recycle through an actual official
 registry install, exact tarball/installed-file comparison and terminal lifecycle

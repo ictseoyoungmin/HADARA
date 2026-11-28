@@ -24,20 +24,37 @@ The source version is read from package metadata. A published artifact keeps its
 
 ## Alpha.2 Qualification and Publication
 
-T-0808 profiles the retained 804-capsule/4,443-evidence migrated history and
-qualifies the owner-level read changes against unchanged full status/list output.
-Its acceptance budget is p95 at most 8 seconds for each process-cold and
-same-process warm status/list group on the same fixture and host, with 30 final
-installed-candidate samples per group. This is an observed workload budget;
-OS cache eviction, other hardware and other filesystems are not implied.
+T-0808 qualifies the owner-level read changes against unchanged full status/list
+output on the retained 804-capsule/4,443-evidence migrated history. All 120
+installed-candidate samples pass. Full-status process-cold/warm p95 is
+5,943.414/4,947.463 ms and list p95 is 5,349.291/4,520.319 ms, each with 30
+samples and below the declared 8,000 ms budget. The comparison reuses S7's
+alpha.1 distribution; it does not claim a fresh baseline run, OS cache eviction
+or universal performance on other hardware/filesystems.
 
-The candidate must pass full source checks, complete-history integrity and
-diagnostic regressions, native Linux/Windows installed qualification, exact
-artifact package smoke and terminal recycle, separate clean-checkout smoke,
-and preservation checks before delivery. Source qualification does not replace
-registry or GitHub publication verification. The separate release capsule binds
-the qualified main run, source identities and retained bytes to the authorized
-npm `next` and GitHub prerelease targets; stable `latest` remains unchanged.
+The [alpha.2 qualification record](../tasks/T-0808-accelerate-imported-history-reads-and-qualify-the-sqlite-prerele/QUALIFICATION.md)
+binds 1,892 passing source checks, 21 final integrity/diagnostic regressions,
+all twelve selected native Linux/Windows CI jobs, exact package smoke and terminal
+recycle, independent clean-checkout checks, strict readiness and both dry-run
+plans. Actual measurement and retained-report verification are
+`ev:T-0808:b877c10ac7274a5681bf028d` and
+`ev:T-0808:b4af2186f8c642e8a2cdea72`. Post-measurement preservation
+`ev:T-0808:2f851592afa94f0c831690ba` keeps all 6,877 prior capsule files,
+sealed S2 and both complete 14,415-file fixture trees unchanged.
+
+The qualified tarball is 663,838 bytes with SHA-256
+`131e5ef7c20bae6a9d2bc6ffb6cdfefb59a759dd013e538ecb45cb3d39c9c43f`;
+all 352 installed files match locally and on both native platforms. Its source
+is `0d497a3ff4e1bb3cfc3a66aaa678b13e7ed50523`; release-input hash is
+`sha256:00bc6c9e6bb23e71aec3a260d571fa2483483d5c2354ee8bdd4788a94a995379`.
+
+Source qualification does not replace registry or GitHub publication verification.
+The separate release capsule must bind the subsequent successful main run and
+its own retained candidate manifest to the same package bytes, source identities,
+authorized npm `next` and GitHub prerelease targets. Stable `latest` remains
+unchanged. Local credentials are absent; actual Actions outcomes, including any
+authentication refusal or partial publication, must be recorded before managed
+public release fields change.
 
 ## Retained Alpha.1 Qualification (T-0807)
 

@@ -2,7 +2,7 @@
 // Read-only verification of retained observations; never runs a benchmark or appends evidence.
 // --source-manifest is the explicit v1 SHA256. --source-root is the clean retained build checkout.
 // Required path inputs: --project-root --source-root --candidate-manifest --artifact
-// --installed-package --baseline --fixture-manifest --report --execution --preservation-report;
+// --installed-package --baseline --fixture-manifest --report --execution --preservation-report --preservation-execution;
 // also --source-commit and --source-manifest. Safe reduced JSON is written only to stdout.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +23,7 @@ const ALPHA1 = 'sha256:e2fad397f82e8bedf06b6407689cd56a443043c6731d06ff3321fcbac
 const V1 = 'hadara.validation.git-inputs.v1', V2 = 'hadara.validation.git-inputs.v2';
 const SHA = /^sha256:[a-f0-9]{64}$/, COMMIT = /^[a-f0-9]{40}$/;
 const INPUTS = ['project-root', 'source-root', 'source-commit', 'source-manifest', 'candidate-manifest', 'artifact',
-  'installed-package', 'baseline', 'fixture-manifest', 'report', 'execution', 'preservation-report'];
+  'installed-package', 'baseline', 'fixture-manifest', 'report', 'execution', 'preservation-report', 'preservation-execution'];
 const STATS = ['count', 'successful', 'failed', 'p50Ms', 'p95Ms', 'minMs', 'maxMs', 'meanMs', 'percentileMethod', 'sufficientForP95'];
 const HOST = ['node', 'executableSha256', 'platform', 'architecture', 'osRelease', 'cpuModel',
   'logicalCpus', 'availableParallelism', 'totalMemoryBytes', 'hostFingerprint'];
@@ -91,6 +91,16 @@ export function verifyMeasurements(candidate, baseline, manifest) {
   return groups;
 }
 
+export function verifyInvocation(argv, cwd, entry, paths, values, extra = []) {
+  need(Array.isArray(argv) && argv.length >= 2 && fs.realpathSync(argv[0]) === fs.realpathSync(process.execPath)
+    && path.resolve(cwd, argv[1]) === entry, 'EXECUTION_ENTRYPOINT');
+  const flags = [...paths, ...values].map(([flag]) => flag).concat(extra), command = options(argv.slice(2), flags);
+  need(flags.every(flag => command.has(flag)), 'EXECUTION_ARGUMENTS_REQUIRED');
+  for (const [flag, expected] of paths) need(path.resolve(cwd, command.get(flag)) === expected, 'EXECUTION_PATH_BINDING');
+  for (const [flag, expected] of values) need(command.get(flag) === expected, 'EXECUTION_ARGUMENT_BINDING');
+  return command;
+}
+
 function main() {
   const args = options(process.argv.slice(2), INPUTS.map(name => '--' + name));
   need(INPUTS.every(name => args.has('--' + name)), 'ARGUMENTS_REQUIRED');
@@ -135,17 +145,17 @@ function main() {
   }
 
   stage = 'measurement-and-execution';
-  const freshInput = json(absolute('report')), fresh = freshInput.value, wrapperInput = json(absolute('execution')), wrapper = wrapperInput.value;
+  const freshInput = json(absolute('report')), fresh = freshInput.value, wrapperInput = json(absolute('execution'));
   need(same(fresh.package, identity), 'MEASURED_PACKAGE_IDENTITY');
   const currentHost = hostIdentity();
   need(same(pick(fresh.host, HOST), pick(baseline.host, HOST)) && same(pick(fresh.host, HOST), pick(currentHost, HOST)), 'FIXED_HOST_RUNTIME');
   const groups = verifyMeasurements(fresh, baseline, fixture);
   const ledger = read(path.join(project, CAPSULE, 'evidence.jsonl')).bytes.toString('utf8').split(/\r?\n/).filter(line => line.trim()).map(JSON.parse);
-  const execution = (hash, check, id, after) => {
-    const records = ledger.filter(row => row.validation?.execution?.stdoutHash === hash && row.validation.check === check && (!id || row.id === id)
-      && (!after || Date.parse(row.validation.observedAt) >= Date.parse(after)));
-    need(records.length > 0 && (!id || records.length === 1), 'CANONICAL_EXECUTION_REQUIRED');
-    const record = records.at(-1), attempt = record.validation, observed = attempt.execution;
+  const execution = (hash, check, id) => {
+    need(typeof id === 'string' && /^ev:T-0808:[a-f0-9]+$/.test(id), 'WRAPPER_EVIDENCE_REQUIRED');
+    const records = ledger.filter(row => row.validation?.execution?.stdoutHash === hash && row.validation.check === check && row.id === id);
+    need(records.length === 1, 'CANONICAL_EXECUTION_REQUIRED');
+    const record = records[0], attempt = record.validation, observed = attempt.execution;
     need(isValidV2Record(record, TASK) && record.fingerprint === createEvidenceV2Fingerprint(record)
       && record.category === 'validation' && record.outcome === 'passed' && isValidationAttemptMetadata(attempt), 'EXECUTION_RECORD_INVALID');
     need(attempt.provenance.kind === 'executed' && attempt.provenance.executor === 'node-child-process'
@@ -155,29 +165,41 @@ function main() {
     need(attempt.subject.state === 'stable' && same(attempt.subject.before, v1) && same(attempt.subject.after, v1), 'EXECUTION_SOURCE_SUBJECT');
     return record;
   };
-  need(wrapper.schemaVersion === 'hadara.validation.run.v2' && wrapper.ok === true && wrapper.taskId === TASK
-    && wrapper.check === CHECK && wrapper.status === 'Passed' && wrapper.result === 'Passed', 'WRAPPER_NOT_PASSED');
-  const record = execution(freshInput.hash, CHECK, wrapper.evidence?.id);
-  need(record.validation.id === wrapper.attempt?.id && record.validation.argvHash === wrapper.argvHash
-    && same(record.validation.subject, wrapper.attempt.subject) && same(record.validation.provenance, wrapper.attempt.provenance)
-    && Object.entries(record.validation.execution).every(([key, entry]) => same(wrapper.execution[key], entry)), 'WRAPPER_LEDGER_PARITY');
-  need(wrapper.execution.capture.stdoutBytes === freshInput.bytes.length && wrapper.execution.stdoutHash === freshInput.hash
-    && wrapper.argvRedacted === false && wrapper.argvPreviewTruncated === false
-    && digest(wrapper.argvPreview.join('\0')) === wrapper.argvHash, 'WRAPPER_PAYLOAD_BINDING');
-  const argv = wrapper.argvPreview;
-  need(fs.realpathSync(argv[0]) === fs.realpathSync(process.execPath) && path.resolve(project, argv[1]) === harness, 'MEASUREMENT_ENTRYPOINT');
-  const command = options(argv.slice(2), ['--cli', '--artifact', '--manifest', '--targets', '--samples', '--warmups', '--status-detail', '--diagnostics', '--timeout-ms', '--label', '--output']);
-  for (const [flag, expected] of [['--cli', cli], ['--artifact', absolute('artifact')], ['--manifest', absolute('fixture-manifest')], ['--output', absolute('report')]]) {
-    need(path.resolve(project, command.get(flag) ?? '') === expected, 'MEASUREMENT_PATH_BINDING');
-  }
-  for (const [flag, expected] of [['--targets', 'historical-migrated'], ['--samples', '30'], ['--warmups', '3'], ['--status-detail', 'full'],
-    ['--diagnostics', 'include'], ['--timeout-ms', '120000'], ['--label', 't0808-alpha2-final-historical-migrated']]) need(command.get(flag) === expected, 'MEASUREMENT_ARGUMENT_BINDING');
+  const bindWrapper = (input, payload, check) => {
+    const wrapper = input.value;
+    need(wrapper.schemaVersion === 'hadara.validation.run.v2' && wrapper.ok === true && wrapper.taskId === TASK
+      && wrapper.check === check && wrapper.status === 'Passed' && wrapper.result === 'Passed', 'WRAPPER_NOT_PASSED');
+    const record = execution(payload.hash, check, wrapper.evidence?.id);
+    need(record.validation.id === wrapper.attempt?.id && record.validation.argvHash === wrapper.argvHash
+      && same(record.validation.subject, wrapper.attempt.subject) && same(record.validation.provenance, wrapper.attempt.provenance)
+      && Object.entries(record.validation.execution).every(([key, entry]) => same(wrapper.execution[key], entry)), 'WRAPPER_LEDGER_PARITY');
+    need(wrapper.execution.capture.stdoutBytes === payload.bytes.length && wrapper.execution.stdoutHash === payload.hash
+      && wrapper.argvRedacted === false && wrapper.argvPreviewTruncated === false
+      && digest(wrapper.argvPreview.join('\0')) === wrapper.argvHash, 'WRAPPER_PAYLOAD_BINDING');
+    return { record, argv: wrapper.argvPreview };
+  };
+  const { record, argv } = bindWrapper(wrapperInput, freshInput, CHECK);
+  verifyInvocation(argv, project, harness,
+    [['--cli', cli], ['--artifact', absolute('artifact')], ['--manifest', absolute('fixture-manifest')], ['--output', absolute('report')]],
+    [['--targets', 'historical-migrated'], ['--samples', '30'], ['--warmups', '3'], ['--status-detail', 'full'],
+      ['--diagnostics', 'include'], ['--timeout-ms', '120000'], ['--label', 't0808-alpha2-final-historical-migrated']]);
   need(Date.parse(record.validation.observedAt) <= Date.parse(fresh.startedAt) && Date.parse(fresh.startedAt) > Date.parse(baseline.completedAt)
     && Date.parse(fresh.startedAt) <= Date.parse(fresh.completedAt) && Date.parse(fresh.completedAt) <= Date.parse(record.validation.completedAt), 'EXECUTION_TIME_BINDING');
 
   stage = 'fixture-preservation';
   const preservationInput = json(absolute('preservation-report')), preservation = preservationInput.value;
-  const preservationRecord = execution(preservationInput.hash, 'Repository preservation', undefined, fresh.completedAt);
+  const preservationWrapper = json(absolute('preservation-execution'));
+  const { record: preservationRecord, argv: preservationArgv } = bindWrapper(preservationWrapper, preservationInput, 'Repository preservation');
+  const preservationEntry = path.join(project, CAPSULE, 'artifacts/command-log/verify-preservation.cjs');
+  const preservationOwner = read(preservationEntry), fixtureRoot = fixture.targets.find(row => row.label === 'historical-migrated').projectRoot;
+  const preservationArgs = verifyInvocation(preservationArgv, project, preservationEntry,
+    [['--project-root', project], ['--cli', cli], ['--fixture-root', fixtureRoot]], [],
+    ['--baseline', '--sealed-db', '--fixture-baseline', '--fixture-copy']);
+  read(path.resolve(project, preservationArgs.get('--fixture-baseline')), FIXTURE_TREE);
+  need(preservation.verifier.sha256 === preservationOwner.hash && preservation.verifier.nodeVersion === process.versions.node
+    && preservation.fileAuthority.ok === true && preservation.fileAuthority.cliSha256 === identity.cliSha256
+    && fs.realpathSync(path.resolve(project, preservationArgs.get('--fixture-copy'))) !== fs.realpathSync(fixtureRoot),
+  'PRESERVATION_EXECUTION_BINDING');
   need(preservation.schemaVersion === 'hadara.t0808.preservation.v1' && preservation.ok === true && preservation.issueCount === 0
     && preservation.fixtureBaselineSha256 === FIXTURE_TREE && preservation.measurementFixture.baselineProvenance === 'complete-tree-before-t0808-profiling'
     && preservation.measurementFixture.walShmExcluded === false && preservation.measurementFixture.gitExcluded === false
@@ -201,7 +223,8 @@ function main() {
     measurement: { reportSha256: freshInput.hash, executionEvidenceId: record.id, wrapperSha256: wrapperInput.hash,
       harnessSha256: harnessHash, rawSamples: 120, excludedWarmups: 6, untimedDiagnosticAndContextCalls: 3,
       p95BudgetMs: 8000, allFourP95Passed: true, fullOutputParity: true, groups },
-    preservation: { reportSha256: preservationInput.hash, executionEvidenceId: preservationRecord.id, fixtureFiles: 14415, walShmExcluded: false },
+    preservation: { reportSha256: preservationInput.hash, wrapperSha256: preservationWrapper.hash, verifierSha256: preservationOwner.hash,
+      executionEvidenceId: preservationRecord.id, fixtureFiles: 14415, walShmExcluded: false },
     limitations: ['Fresh alpha.2 observations are compared with retained S7 alpha.1 observations on one host.',
       'Process-cold does not mean OS-cache-cold; scheduler and OS cache are uncontrolled.',
       'This verifier reads retained results and executes no benchmark or package publication.'] };

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "hadara.releaseGate.v1",
+  "command": "release.gate",
+  "mode": "strict",
+  "ok": true,
+  "checks": [
+    {
+      "code": "PACKAGE_BIN_MISSING",
+      "name": "Package bin entry",
+      "status": "passed",
+      "summary": "package.json exposes hadara at ./dist/cli/main.js."
+    },
+    {
+      "code": "VALIDATION_SCRIPT_MISSING",
+      "name": "Package validation scripts",
+      "status": "passed",
+      "summary": "build, test, test:contract, test:harness, check scripts are defined."
+    },
+    {
+      "code": "NODE_POLICY_UNCLEAR",
+      "name": "Node version policy",
+      "status": "passed",
+      "summary": "Development typings and CI target Node 22."
+    },
+    {
+      "code": "CI_CLEAN_INSTALL_UNCLEAR",
+      "name": "CI clean install check",
+      "status": "passed",
+      "summary": "CI installs dependencies cleanly and runs npm run check."
+    },
+    {
+      "code": "CLEAN_CHECKOUT_SMOKE_UNCLEAR",
+      "name": "Clean checkout smoke policy",
+      "status": "passed",
+      "summary": "Release planning documents the clean-checkout package smoke sequence."
+    },
+    {
+      "code": "PACKAGE_SMOKE_ARTIFACT_BOUNDARY",
+      "name": "Package smoke artifact boundary",
+      "status": "passed",
+      "summary": "Executable package-smoke artifact and evidence boundaries are documented before implementation."
+    },
+    {
+      "code": "PACKAGE_SMOKE_COMMAND_SURFACE",
+      "name": "Package smoke command surface",
+      "status": "passed",
+      "summary": "Package-smoke command naming, flags, approval, cleanup, failure, evidence, and MCP boundaries are documented."
+    },
+    {
+      "code": "PACKAGE_METADATA_RELEASE_READINESS",
+      "name": "Package metadata release readiness",
+      "status": "passed",
+      "summary": "Package name, publishable version, private transition, files target, license path, publish target, and installed CLI verification decisions are documented without publishing."
+    },
+    {
+      "code": "CI_RELEASE_WORKFLOW_TARGET_DECISION",
+      "name": "CI/release workflow target decision",
+      "status": "passed",
+      "summary": "Release targets, token names, approval boundary, and T-0140 evidence hardening requirements are documented."
+    },
+    {
+      "code": "INSTALLER_SCRIPT_SURFACE_SCHEMA",
+      "name": "Installer script surface and schema",
+      "status": "passed",
+      "summary": "Installer script paths, portable launchers, install locations, Node/WSL checks, and install plan schema are documented without install mutation."
+    },
+    {
+      "code": "INSTALL_MATRIX_SMOKE_PLAN",
+      "name": "Install matrix smoke plan",
+      "status": "passed",
+      "summary": "Install matrix rows, platform boundaries, evidence shape, and non-execution release-gate behavior are documented."
+    },
+    {
+      "code": "PACKAGE_SMOKE_EVIDENCE",
+      "name": "Package smoke evidence",
+      "status": "passed",
+      "summary": "Latest package-smoke evidence is recorded: T-0808 at 2026-11-28T20:02:47.006Z; linked summary artifact is schema-valid."
+    },
+    {
+      "code": "CLEAN_CHECKOUT_SMOKE_EVIDENCE",
+      "name": "Clean checkout smoke evidence",
+      "status": "passed",
+      "summary": "Latest clean-checkout smoke evidence is recorded: T-0808 at 2026-11-28T20:05:46.325Z; linked summary artifact is schema-valid."
+    },
+    {
+      "code": "RELEASE_ARTIFACT_EVIDENCE",
+      "name": "Release artifact evidence",
+      "status": "passed",
+      "summary": "Latest release artifact build evidence is recorded: T-0808 at 2026-11-28T20:01:36.311Z; linked summary artifact is schema-valid."
+    },
+    {
+      "code": "INSTALL_MATRIX_SMOKE_EVIDENCE",
+      "name": "Install matrix smoke evidence",
+      "status": "passed",
+      "summary": "Install-matrix evidence enforcement is deferred until an executable install-matrix smoke surface exists."
+    },
+    {
+      "code": "GENERATED_ARTIFACT_POLICY_UNCLEAR",
+      "name": "Generated artifact policy",
+      "status": "passed",
+      "summary": "Context export and TUI cache boundaries are documented as non-committed/generated or read-only surfaces."
+    },
+    {
+      "code": "REMOTE_CI_OBSERVATION",
+      "name": "Remote CI observation evidence",
+      "status": "passed",
+      "summary": "Remote GitHub Actions status is recorded separately from local release-gate checks."
+    },
+    {
+      "code": "OPEN_HIGH_OPERATIONAL_DEBT",
+      "name": "No high severity operational debt",
+      "status": "passed",
+      "summary": "No open high-severity operational debt records."
+    }
+  ],
+  "issues": []
+}

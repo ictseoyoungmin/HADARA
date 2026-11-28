@@ -1,0 +1,316 @@
+{
+  "schemaVersion": "hadara.releaseDryRun.v1",
+  "command": "release.dryRun",
+  "mode": "dry-run",
+  "ok": true,
+  "current": {
+    "packageName": "hadara",
+    "packageVersion": "0.6.0-alpha.2",
+    "releaseInputHash": "sha256:00bc6c9e6bb23e71aec3a260d571fa2483483d5c2354ee8bdd4788a94a995379"
+  },
+  "releaseTargets": {
+    "primary": "npm-package",
+    "secondary": "github-release",
+    "dockerImage": "deferred",
+    "descriptors": [
+      {
+        "id": "npm-package",
+        "ecosystem": "npm",
+        "role": "primary",
+        "status": "active",
+        "manifestPath": "package.json",
+        "packageName": "hadara",
+        "version": "0.6.0-alpha.2",
+        "artifactKinds": [
+          "npm-tarball"
+        ],
+        "smokeProfile": "npm-package-smoke",
+        "publishProvider": "npm",
+        "publishDeferred": false,
+        "notes": [
+          "Current primary release target for the HADARA Node CLI/workbench. Publish mutation remains approval-gated."
+        ]
+      },
+      {
+        "id": "github-release",
+        "ecosystem": "github-release",
+        "role": "secondary",
+        "status": "active",
+        "manifestPath": "dist-release/",
+        "artifactKinds": [
+          "tarball",
+          "checksum",
+          "manifest"
+        ],
+        "smokeProfile": "release-artifact",
+        "publishProvider": "github-release",
+        "publishDeferred": false,
+        "notes": [
+          "Secondary release target for tarball/checksum/manifest inspection; mutation remains approval-gated and currently blocked."
+        ]
+      },
+      {
+        "id": "docker-image",
+        "ecosystem": "docker",
+        "role": "deferred",
+        "status": "deferred",
+        "manifestPath": "Dockerfile",
+        "artifactKinds": [
+          "image"
+        ],
+        "smokeProfile": "deferred",
+        "publishProvider": "docker",
+        "publishDeferred": true,
+        "notes": [
+          "Docker image publishing is deferred until HADARA has a server/runtime product surface that needs container distribution."
+        ]
+      }
+    ]
+  },
+  "releaseTargetConfiguration": {
+    "configPath": ".hadara/release-targets.json",
+    "effectivePrimaryTarget": "npm-package",
+    "autoPromotion": false,
+    "targets": [
+      {
+        "id": "npm-package",
+        "role": "primary",
+        "status": "active"
+      },
+      {
+        "id": "python-package-preview",
+        "role": "preview",
+        "status": "preview"
+      },
+      {
+        "id": "docker-image",
+        "role": "deferred",
+        "status": "deferred"
+      }
+    ],
+    "source": "default",
+    "supported": true,
+    "issues": []
+  },
+  "providerCapabilities": {
+    "npm-package": {
+      "detect": "supported",
+      "buildPlan": "supported",
+      "smokePlan": "supported",
+      "artifactPlan": "supported",
+      "publishPlan": "supported",
+      "notes": [
+        "Current npm release provider supports release target detection and planning; publish mutation remains approval-gated outside dry-run."
+      ]
+    },
+    "python-package-preview": {
+      "detect": "unsupported",
+      "buildPlan": "unsupported",
+      "smokePlan": "unsupported",
+      "artifactPlan": "unsupported",
+      "publishPlan": "unsupported",
+      "notes": [
+        "No pyproject.toml detected; Python provider remains unavailable for this project.",
+        "Planned Python commands are preview-only and are not executed by release dry-run."
+      ]
+    }
+  },
+  "providerAdvisories": [
+    {
+      "provider": "python",
+      "status": "preview",
+      "smokeEvidence": "missing",
+      "blocking": false,
+      "summary": "Python package smoke evidence is missing; this is advisory because npm remains the active primary release target."
+    }
+  ],
+  "checks": [
+    {
+      "code": "STRICT_RELEASE_GATE",
+      "name": "Strict release gate",
+      "status": "passed",
+      "summary": "Strict read-only release gate passes before release dry-run planning."
+    },
+    {
+      "code": "PACKAGE_SMOKE_EVIDENCE",
+      "name": "Package smoke evidence",
+      "status": "passed",
+      "summary": "T-0808 at 2026-11-28T20:02:47.006Z has a current schema-valid public artifact."
+    },
+    {
+      "code": "CLEAN_CHECKOUT_SMOKE_EVIDENCE",
+      "name": "Clean checkout smoke evidence",
+      "status": "passed",
+      "summary": "T-0808 at 2026-11-28T20:05:46.325Z has a current schema-valid public artifact."
+    },
+    {
+      "code": "RELEASE_ARTIFACT_EVIDENCE",
+      "name": "Release artifact evidence",
+      "status": "passed",
+      "summary": "T-0808 at 2026-11-28T20:01:36.311Z has a current schema-valid public artifact."
+    },
+    {
+      "code": "PACKAGE_TARBALL_PROVENANCE",
+      "name": "Package tarball provenance",
+      "status": "passed",
+      "summary": "Package smoke tarball SHA-256 matches the release artifact tarball SHA-256."
+    },
+    {
+      "code": "RELEASE_TARGETS",
+      "name": "Release target plan",
+      "status": "passed",
+      "summary": "Dry-run plans npm package first, GitHub Release second, and keeps Docker image publishing deferred."
+    }
+  ],
+  "evidence": [
+    {
+      "code": "PACKAGE_SMOKE_EVIDENCE",
+      "taskId": "T-0808",
+      "time": "2026-11-28T20:02:47.006Z",
+      "artifactExists": true,
+      "result": "passed",
+      "evidencePath": "artifacts/package-smoke/2026-11-28T20-02-47.006Z-summary.json",
+      "artifactSchemaValid": true,
+      "sourceOk": true,
+      "category": "package-smoke",
+      "mode": "local",
+      "providerEcosystem": "npm",
+      "sourceKind": "tarball",
+      "releaseInputHash": "sha256:00bc6c9e6bb23e71aec3a260d571fa2483483d5c2354ee8bdd4788a94a995379",
+      "tarballSha256": "sha256:131e5ef7c20bae6a9d2bc6ffb6cdfefb59a759dd013e538ecb45cb3d39c9c43f"
+    },
+    {
+      "code": "CLEAN_CHECKOUT_SMOKE_EVIDENCE",
+      "taskId": "T-0808",
+      "time": "2026-11-28T20:05:46.325Z",
+      "artifactExists": true,
+      "result": "passed",
+      "evidencePath": "artifacts/clean-checkout-smoke/2026-11-28T20-05-46.325Z-summary.json",
+      "artifactSchemaValid": true,
+      "sourceOk": true,
+      "category": "clean-checkout-smoke",
+      "mode": "execute",
+      "sourceKind": "source-checkout",
+      "releaseInputHash": "sha256:00bc6c9e6bb23e71aec3a260d571fa2483483d5c2354ee8bdd4788a94a995379"
+    },
+    {
+      "code": "RELEASE_ARTIFACT_EVIDENCE",
+      "taskId": "T-0808",
+      "time": "2026-11-28T20:01:36.311Z",
+      "artifactExists": true,
+      "result": "passed",
+      "evidencePath": "artifacts/release-artifact/2026-11-28T20-01-36.311Z-report.json",
+      "artifactSchemaValid": true,
+      "sourceOk": true,
+      "category": "release-artifact",
+      "mode": "execute",
+      "packageVersion": "0.6.0-alpha.2",
+      "gitCommit": "0d497a3ff4e1bb3cfc3a66aaa678b13e7ed50523",
+      "releaseInputHash": "sha256:00bc6c9e6bb23e71aec3a260d571fa2483483d5c2354ee8bdd4788a94a995379",
+      "manifestHash": "sha256:d04f576ff888f400389dd28937b8e0b1b1b6c378793efa62c60d82cdf115677c",
+      "tarballSha256": "sha256:131e5ef7c20bae6a9d2bc6ffb6cdfefb59a759dd013e538ecb45cb3d39c9c43f"
+    }
+  ],
+  "plannedSteps": [
+    {
+      "id": "npm-publish",
+      "target": "npm-package",
+      "willExecute": false,
+      "requiresApproval": true,
+      "summary": "Would publish the package only in a later approval-gated release command with NPM_TOKEN presence checks."
+    },
+    {
+      "id": "github-release",
+      "target": "github-release",
+      "willExecute": false,
+      "requiresApproval": true,
+      "summary": "Would create a GitHub Release with tarball, checksum, and manifest only in a later approval-gated release command."
+    },
+    {
+      "id": "docker-image",
+      "target": "docker-image",
+      "willExecute": false,
+      "requiresApproval": true,
+      "summary": "Docker image publishing remains deferred unless the product/server runtime surface changes."
+    }
+  ],
+  "readiness": {
+    "status": "ready",
+    "blockers": 0,
+    "warnings": 0,
+    "nextActions": [
+      {
+        "id": "review-publish-dry-run",
+        "required": false,
+        "command": "node --import tsx tools/dev-surfaces.ts release publish --mode dry-run --json",
+        "reason": "RELEASE_DRY_RUN_READY",
+        "summary": "Release dry-run is ready; review publish/deploy dry-run gates without executing release mutation."
+      }
+    ]
+  },
+  "diagnostics": {
+    "generatedAt": "2026-11-28T20:17:55.593Z",
+    "durationMs": 2109,
+    "advisories": [],
+    "stageTimings": [
+      {
+        "stage": "release-targets",
+        "durationMs": 0,
+        "status": "passed",
+        "summary": "release-targets completed."
+      },
+      {
+        "stage": "release-target-configuration",
+        "durationMs": 0,
+        "status": "passed",
+        "summary": "release-target-configuration completed."
+      },
+      {
+        "stage": "git-commit",
+        "durationMs": 0,
+        "status": "passed",
+        "summary": "git-commit completed."
+      },
+      {
+        "stage": "release-input-hash",
+        "durationMs": 96,
+        "status": "passed",
+        "summary": "release-input-hash completed."
+      },
+      {
+        "stage": "strict-release-gate",
+        "durationMs": 1820,
+        "status": "passed",
+        "summary": "strict-release-gate completed."
+      },
+      {
+        "stage": "release-evidence-scan",
+        "durationMs": 44,
+        "status": "passed",
+        "summary": "release-evidence-scan completed."
+      },
+      {
+        "stage": "release-evidence-validation",
+        "durationMs": 113,
+        "status": "passed",
+        "summary": "release-evidence-validation completed."
+      },
+      {
+        "stage": "provider-advisories",
+        "durationMs": 35,
+        "status": "passed",
+        "summary": "provider-advisories completed."
+      }
+    ],
+    "slowStageWarnings": []
+  },
+  "privacy": {
+    "tokenValuesIncluded": false,
+    "rawLogsIncluded": false,
+    "privatePathsIncluded": false,
+    "publishExecuted": false,
+    "githubReleaseCreated": false,
+    "dockerImageBuilt": false
+  },
+  "issues": []
+}
