@@ -33,7 +33,7 @@ jobs:
       # POSIX process-death cases are explicitly skipped by the recovery suite
       # on Windows. The full Linux source/maintainer suite remains in CI.
       - name: Run native attachment, recovery, policy and exchange checks
-        run: npm test -- tests/unit/operational-workspace.test.ts tests/unit/operational-recovery.test.ts tests/unit/operational-recovery-policy.test.ts tests/unit/operational-exchange.test.ts --testTimeout=30000 --hookTimeout=30000
+        run: npm test -- tests/unit/operational-path-identity.test.ts tests/unit/operational-workspace.test.ts tests/unit/operational-recovery.test.ts tests/unit/operational-recovery-policy.test.ts tests/unit/operational-exchange.test.ts --testTimeout=30000 --hookTimeout=30000
       - name: Produce a sealed fixture from real execution and close
         run: node scripts/verify-s5-platform.mjs produce
         env:

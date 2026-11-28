@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { existingPathIdentity } from '../core/paths';
 import { redactSecrets } from '../core/redaction';
 import { assertInitProjectConfig } from '../init/model';
 import { assertNoSymlinkComponents } from '../storage/legacy-import-capture';
@@ -231,7 +232,7 @@ function canonicalRoot(root: string): string {
     const resolved = path.resolve(root); assertSafe(resolved);
     if (!fs.statSync(resolved).isDirectory()) throw new Error('Not a directory');
     if (/^(?:\\\\|\/\/)/.test(resolved) || (environment().wsl && /^\/mnt\/[a-z](?:\/|$)/i.test(resolved))) fail('STORE_ATTACHMENT_ENVIRONMENT_UNSUPPORTED', 'Live attachments require a local filesystem in one execution environment; use verified transfer across Windows and WSL.');
-    return fs.realpathSync(resolved);
+    return existingPathIdentity(resolved);
   } catch (error) {
     if (error instanceof OperationalDomainError) throw error;
     fail('STORE_ATTACHMENT_PRIMARY_MISSING', 'A selected project directory is missing or cannot be inspected. No fallback store is opened.');
@@ -249,9 +250,9 @@ function gitWorkspace(input: string): GitWorkspace {
   const lines = result.stdout.replace(/\r\n/g, '\n').slice(0, -1).split('\n');
   if (lines.length !== 3) fail('STORE_WORKTREE_INSPECTION_UNAVAILABLE', 'Git returned an incomplete worktree identity.');
   try {
-    const top = fs.realpathSync(lines[0]);
-    const gitDir = fs.realpathSync(lines[1]);
-    const commonDir = fs.realpathSync(path.resolve(root, lines[2]));
+    const top = existingPathIdentity(lines[0]);
+    const gitDir = existingPathIdentity(lines[1]);
+    const commonDir = existingPathIdentity(path.resolve(root, lines[2]));
     for (const item of [top, gitDir, commonDir]) assertSafe(item);
     if (top !== root) fail('STORE_WORKTREE_ROOT_REQUIRED', 'An attachment must be created at the Git worktree root.');
     if (gitDir !== commonDir) {
@@ -260,7 +261,7 @@ function gitWorkspace(input: string): GitWorkspace {
       const backlink = new TextDecoder('utf-8', { fatal: true }).decode(stableBytes(path.join(gitDir, 'gitdir'), 8192)).replace(/\r?\n$/, '');
       if (!path.isAbsolute(backlink) || /[\x00-\x1f\x7f]/.test(backlink)) fail('STORE_WORKTREE_INSPECTION_UNAVAILABLE', 'Git returned an invalid worktree registration.');
       assertSafe(backlink);
-      if (fs.realpathSync(backlink) !== fs.realpathSync(marker)) fail('STORE_WORKTREE_RELATIONSHIP_MISMATCH', 'The linked Git administration directory is registered to a different worktree.');
+      if (existingPathIdentity(backlink) !== existingPathIdentity(marker)) fail('STORE_WORKTREE_RELATIONSHIP_MISMATCH', 'The linked Git administration directory is registered to a different worktree.');
     }
     return { root, gitDir, commonDir };
   } catch (error) {

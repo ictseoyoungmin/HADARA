@@ -79,12 +79,13 @@ describe('explicit same-host native workspace attachments', () => {
     const target = path.join(f.linked, OPERATIONAL_ATTACHMENT_PATH);
     expect(git(f.linked, ['check-ignore', '--', OPERATIONAL_ATTACHMENT_PATH]).trim()).toBe(OPERATIONAL_ATTACHMENT_PATH);
     expect(JSON.stringify(report)).not.toContain(f.root);
+    expect(JSON.stringify(report)).not.toContain(fs.realpathSync.native(f.root));
     expect(JSON.stringify(report)).not.toContain(os.hostname());
     if (process.platform !== 'win32') expect(fs.statSync(target).mode & 0o777).toBe(0o600);
     expect(fs.existsSync(path.join(f.linked, 'tasks'))).toBe(false);
     expect(fs.existsSync(path.join(f.linked, '.hadara/store/binding.json'))).toBe(false);
     expect(resolveAttachedOperationalTarget(f.linked, projectId)).toMatchObject({
-      absolutePath: path.join(f.primary, dbPath), expectedProjectId: projectId,
+      absolutePath: path.join(fs.realpathSync.native(f.primary), dbPath), expectedProjectId: projectId,
       expectedStoreId: f.identity.storeId, expectedGeneration: f.identity.generation,
       workspaceId: report.attachment!.workspaceId
     });

@@ -33,7 +33,7 @@ Schema hint: use `hadara schema --json` or `hadara schema --domain <domain-id> -
 |---|---|---|
 | 1 | Inspect S4 contracts and define recovery, transfer, compatibility and attachment boundaries. | Done |
 | 2 | Implement consistent backup/restore, immutable transfer verification, compatible import and explicit attachments in owning modules. | Done |
-| 3 | Wire CLI, schemas, recovery policy and fixed-subject CI verification; keep docs aligned. | In Progress |
+| 3 | Wire CLI, schemas, recovery policy and fixed-subject CI verification; keep docs aligned. | Done |
 | 4 | Verify actual lifecycle/restore/transfer/worktree/crash/privacy behavior, prior-file preservation and supported runtime matrix. | In Progress |
 | 5 | Finalize evidence and handoff, close the capsule, deliver through PR/merge and verify main CI. | Pending |
 
@@ -77,7 +77,12 @@ Schema hint: use `hadara schema --json` or `hadara schema --domain <domain-id> -
 | Baseline | Verified S4 main f8f582a6fe1fdf8d596669b1b3ddada4a2174e19 and selected S5 under the new user instruction; reused the clean isolated worktree on a new branch. |
 | Recovery design | Preserve immutable original generation in historical receipts, separate it from current replay/result authority; fresh/restored stores use physical schema 3 and reader/writer capability 3, including independent immutable destination import receipts. Existing schema-2 stores remain supported without in-place upgrade. |
 | Exchange design | Preserve immutable global sequence/key facts. Accept compatible same-store lineage; explicitly reject independent or divergent histories instead of silently reindexing evidence. |
-| Attachment design | Explicit @attached selection binds Git worktree/common directory, static project identity, store/generation and generated workspace identity; no default authority switch. |
+| Attachment design | Explicit @attached selection binds actual reciprocal Git worktree registration/common directory, static project identity, host/environment, store/generation and generated workspace identity; no default authority switch. |
+| Recovery policy | Explicit private opt-in; timezone-based prior-state daily snapshot and independent post-close observation; retention per kind only removes verified automatic inventory after completed replacement. Committed replay remains observable under later policy failure. |
+| Transfer integrity | Verify exact executable schema, canonical rows/object closure and operation-to-fact plus fact-to-operation ownership. Legitimate asserted check metadata remains distinct from executed result provenance. |
+| Public contracts | Eleven explicit S5 CLI routes and bounded JSON contracts; success envelopes require actual completion/receipt/proof/attachment facts. Identity strings count Unicode code points and reject lossy UTF-8 input before SQLite publication. |
+| Verification | Built CLI 45 calls and 70 standard-schema samples pass; 6786 historical capsule files and retained sealed S2 bytes preserved. Full local source checks passed 1528 product/contract/harness plus 145 maintainer tests before the Windows path follow-up. |
+| Hosted qualification | PR #9 carries actual Linux/Windows native and two cross-platform jobs. First Linux native run passed; Windows Git/private-path observation failed and prevented transfer execution. Failure is retained while shared path ownership is diagnosed. |
 
 ## Risks / Follow-ups
 
