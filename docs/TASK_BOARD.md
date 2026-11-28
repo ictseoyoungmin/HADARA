@@ -808,3 +808,4 @@
 | T-0806 | Implement safe SQLite default cutover | Done | tasks/T-0806-implement-safe-sqlite-default-cutover | |
 | T-0807 | Qualify external SQLite workflows and release candidate | Done | tasks/T-0807-qualify-external-sqlite-workflows-and-release-candidate | |
 | T-0808 | Accelerate imported history reads and qualify the SQLite prerelease | Done | tasks/T-0808-accelerate-imported-history-reads-and-qualify-the-sqlite-prerele | |
+| T-0809 | Publish qualified alpha.2 and verify public consumers | Draft | tasks/T-0809-publish-qualified-alpha-2-and-verify-public-consumers | |

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "hadara.s7.installed-candidate.v1",
+  "packageName": "hadara",
+  "packageVersion": "0.6.0-alpha.2",
+  "artifact": {
+    "name": "hadara-0.6.0-alpha.2.tgz",
+    "sha256": "sha256:131e5ef7c20bae6a9d2bc6ffb6cdfefb59a759dd013e538ecb45cb3d39c9c43f",
+    "byteLength": 663838
+  },
+  "sourceSubject": {
+    "state": "available",
+    "kind": "git-worktree-input-manifest",
+    "policy": "hadara.validation.git-inputs.v2",
+    "manifestHash": "sha256:c53113658ffafcfa8eebb59a635869efa7c98380f4b275ac5f71e3869cb38924",
+    "fileCount": 833,
+    "headCommit": "7aceca81fcd07e99fa58f0ba81b5f5be1253c88f",
+    "scope": {
+      "trackedFiles": true,
+      "nonIgnoredUntrackedFiles": true,
+      "ignoredFiles": "excluded",
+      "gitMetadata": "excluded",
+      "symlinksAndSubmodules": "unsupported",
+      "fileMode": "executable-bit",
+      "excludedPrefixes": [
+        "tasks/",
+        ".hadara/local/",
+        ".hadara/store/",
+        ".hadara/objects/",
+        ".hadara/backups/",
+        ".hadara/exports/"
+      ],
+      "excludedPaths": [
+        "docs/TASK_BOARD.md",
+        "docs/DEVELOPMENT_SLICES.md",
+        "docs/VALIDATION_HISTORY.md",
+        "docs/RELEASE_READINESS.md"
+      ]
+    }
+  },
+  "cliSha256": "sha256:a11559a23ee5f1692a391899be6add204b491a629f1439276acf9d2777a4abff"
+}

@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "hadara.releaseRequest.v1",
+  "taskId": "T-0809",
+  "approved": true,
+  "approval": {
+    "actor": "ictseoyoungmin",
+    "reason": "The user explicitly authorized continuing development and prerelease publication in this session on 2026-11-29 (Asia/Seoul). This request publishes only the qualified alpha.2 bytes to npm next and a GitHub prerelease."
+  },
+  "qualification": {
+    "runId": 46186565071,
+    "runAttempt": 1,
+    "artifactId": 15279613290,
+    "workflowPath": ".github/workflows/s7-candidate.yml",
+    "artifactName": "s7-candidate"
+  },
+  "source": {
+    "commit": "7aceca81fcd07e99fa58f0ba81b5f5be1253c88f",
+    "manifestHash": "sha256:c53113658ffafcfa8eebb59a635869efa7c98380f4b275ac5f71e3869cb38924",
+    "releaseInputHash": "sha256:00bc6c9e6bb23e71aec3a260d571fa2483483d5c2354ee8bdd4788a94a995379"
+  },
+  "package": {
+    "name": "hadara",
+    "version": "0.6.0-alpha.2",
+    "tarball": {
+      "name": "hadara-0.6.0-alpha.2.tgz",
+      "sha256": "sha256:131e5ef7c20bae6a9d2bc6ffb6cdfefb59a759dd013e538ecb45cb3d39c9c43f",
+      "byteLength": 663838
+    },
+    "checksum": {
+      "name": "hadara-0.6.0-alpha.2.tgz.sha256",
+      "sha256": "sha256:1d14fda16d722d6914211ac7ed808d82b453cec37b72ed9ad0f49aecd7cb8850",
+      "byteLength": 91
+    },
+    "manifest": {
+      "name": "hadara-0.6.0-alpha.2.tgz.manifest.json",
+      "sha256": "sha256:d04f576ff888f400389dd28937b8e0b1b1b6c378793efa62c60d82cdf115677c",
+      "byteLength": 32205
+    },
+    "candidateManifest": {
+      "name": "candidate-manifest.json",
+      "sha256": "sha256:ce5e77478f4da0e92d650ea519f4622adc91e4e37664a2b25c30c4d8e99b195d",
+      "byteLength": 1313
+    }
+  },
+  "targets": {
+    "npm": {
+      "registry": "https://registry.npmjs.org/",
+      "distTag": "next"
+    },
+    "github": {
+      "repository": "ictseoyoungmin/HADARA",
+      "tagName": "v0.6.0-alpha.2",
+      "prerelease": true,
+      "draftOnNpmAuthFailure": true
+    }
+  },
+  "expectedDistTags": {
+    "latest": "0.4.6",
+    "next": "0.5.0-rc.6"
+  },
+  "notes": {
+    "path": "tasks/T-0809-publish-qualified-alpha-2-and-verify-public-consumers/RELEASE_NOTES.md",
+    "sha256": "sha256:f14cc3cb3aa446b3d7ae1b1fee958817513c030392a702752c26dd6bfc956237"
+  }
+}

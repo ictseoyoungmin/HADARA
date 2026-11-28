@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "hadara.t0809.main-artifact-observation.v1",
+  "ok": true,
+  "mode": "read-only",
+  "repository": "ictseoyoungmin/HADARA",
+  "qualification": {
+    "runId": 46186565071,
+    "runAttempt": 1,
+    "artifactId": 15279613290,
+    "workflowPath": ".github/workflows/s7-candidate.yml",
+    "artifactName": "s7-candidate",
+    "event": "push",
+    "branch": "main",
+    "headCommit": "7aceca81fcd07e99fa58f0ba81b5f5be1253c88f",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46186565071",
+    "jobs": [
+      {
+        "id": 141107700413,
+        "name": "package",
+        "runAttempt": 1,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 141107814398,
+        "name": "Installed candidate (windows-latest)",
+        "runAttempt": 1,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 141107814484,
+        "name": "Installed candidate (ubuntu-latest)",
+        "runAttempt": 1,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "archive": {
+    "sha256": "sha256:514c20258de4acda0246a854e212554a6242c22cf62265c16d1e8c46cc0d3b48",
+    "byteLength": 671045,
+    "advertisedDigestMatched": true,
+    "advertisedSizeMatched": true,
+    "regularFiles": [
+      "artifact-report.json",
+      "candidate-manifest.json",
+      "hadara-0.6.0-alpha.2.tgz",
+      "hadara-0.6.0-alpha.2.tgz.manifest.json",
+      "hadara-0.6.0-alpha.2.tgz.sha256"
+    ]
+  },
+  "source": {
+    "commit": "7aceca81fcd07e99fa58f0ba81b5f5be1253c88f",
+    "manifestHash": "sha256:c53113658ffafcfa8eebb59a635869efa7c98380f4b275ac5f71e3869cb38924",
+    "releaseInputHash": "sha256:00bc6c9e6bb23e71aec3a260d571fa2483483d5c2354ee8bdd4788a94a995379"
+  },
+  "sourceSubject": {
+    "state": "available",
+    "kind": "git-worktree-input-manifest",
+    "policy": "hadara.validation.git-inputs.v2",
+    "manifestHash": "sha256:c53113658ffafcfa8eebb59a635869efa7c98380f4b275ac5f71e3869cb38924",
+    "fileCount": 833,
+    "headCommit": "7aceca81fcd07e99fa58f0ba81b5f5be1253c88f",
+    "scope": {
+      "trackedFiles": true,
+      "nonIgnoredUntrackedFiles": true,
+      "ignoredFiles": "excluded",
+      "gitMetadata": "excluded",
+      "symlinksAndSubmodules": "unsupported",
+      "fileMode": "executable-bit",
+      "excludedPrefixes": [
+        "tasks/",
+        ".hadara/local/",
+        ".hadara/store/",
+        ".hadara/objects/",
+        ".hadara/backups/",
+        ".hadara/exports/"
+      ],
+      "excludedPaths": [
+        "docs/TASK_BOARD.md",
+        "docs/DEVELOPMENT_SLICES.md",
+        "docs/VALIDATION_HISTORY.md",
+        "docs/RELEASE_READINESS.md"
+      ]
+    }
+  },
+  "package": {
+    "name": "hadara",
+    "version": "0.6.0-alpha.2",
+    "tarball": {
+      "name": "hadara-0.6.0-alpha.2.tgz",
+      "sha256": "sha256:131e5ef7c20bae6a9d2bc6ffb6cdfefb59a759dd013e538ecb45cb3d39c9c43f",
+      "byteLength": 663838
+    },
+    "checksum": {
+      "name": "hadara-0.6.0-alpha.2.tgz.sha256",
+      "sha256": "sha256:1d14fda16d722d6914211ac7ed808d82b453cec37b72ed9ad0f49aecd7cb8850",
+      "byteLength": 91
+    },
+    "manifest": {
+      "name": "hadara-0.6.0-alpha.2.tgz.manifest.json",
+      "sha256": "sha256:d04f576ff888f400389dd28937b8e0b1b1b6c378793efa62c60d82cdf115677c",
+      "byteLength": 32205
+    },
+    "candidateManifest": {
+      "name": "candidate-manifest.json",
+      "sha256": "sha256:ce5e77478f4da0e92d650ea519f4622adc91e4e37664a2b25c30c4d8e99b195d",
+      "byteLength": 1313
+    }
+  },
+  "artifactFiles": [
+    {
+      "name": "artifact-report.json",
+      "sha256": "sha256:156148935305bb08c5aab42f2b214ec15b1c8c43c824488d20c314cd21c7ee92",
+      "byteLength": 2901
+    },
+    {
+      "name": "candidate-manifest.json",
+      "sha256": "sha256:ce5e77478f4da0e92d650ea519f4622adc91e4e37664a2b25c30c4d8e99b195d",
+      "byteLength": 1313
+    },
+    {
+      "name": "hadara-0.6.0-alpha.2.tgz",
+      "sha256": "sha256:131e5ef7c20bae6a9d2bc6ffb6cdfefb59a759dd013e538ecb45cb3d39c9c43f",
+      "byteLength": 663838
+    },
+    {
+      "name": "hadara-0.6.0-alpha.2.tgz.manifest.json",
+      "sha256": "sha256:d04f576ff888f400389dd28937b8e0b1b1b6c378793efa62c60d82cdf115677c",
+      "byteLength": 32205
+    },
+    {
+      "name": "hadara-0.6.0-alpha.2.tgz.sha256",
+      "sha256": "sha256:1d14fda16d722d6914211ac7ed808d82b453cec37b72ed9ad0f49aecd7cb8850",
+      "byteLength": 91
+    }
+  ],
+  "priorQualifiedTarballIdentical": true,
+  "priorChecksumAndManifestIdentical": true,
+  "installedContent": {
+    "digest": "sha256:a3d4cda45600b65686cf7b1049d9f84388b8b3b74c053ff04d90e0bc268ee614",
+    "files": 352
+  },
+  "installedCliSha256": "sha256:a11559a23ee5f1692a391899be6add204b491a629f1439276acf9d2777a4abff",
+  "manifestFilesVerified": 352,
+  "runnerSha256": "sha256:be3f499a325863d369a9c78df646f916f6265d3e2c52431fdba86aa8c0cdd801",
+  "approvalFileCreated": false,
+  "installExecuted": false,
+  "buildExecuted": false,
+  "publicationPerformed": false
+}
