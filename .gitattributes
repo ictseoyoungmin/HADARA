@@ -1,0 +1,2 @@
+# The cross-platform artifact contract binds the verifier's exact source bytes.
+scripts/verify-s5-platform.mjs text eol=lf
