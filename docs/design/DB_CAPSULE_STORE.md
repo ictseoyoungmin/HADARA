@@ -1,10 +1,10 @@
 # DB Capsule Store
 
-Status: **Accepted for staged implementation. S1 supplies the typed legacy boundary; S2 supplies sealed SQLite import/inspection; S3 supplies explicit transactional development stores; S4 supplies shared reads and revision-guarded documents. Default SQLite authority remains inactive.**
+Status: **Accepted for staged implementation. S1 supplies the typed legacy boundary; S2 supplies sealed SQLite import/inspection; S3 supplies explicit transactional development stores; S4 supplies shared reads and revision-guarded documents; S5 supplies explicit recovery, exchange and worktree/CI inputs. Default SQLite authority remains inactive.**
 
 Decision: [D-0018](../DECISIONS.md#d-0018-project-owned-capsule-store-with-on-demand-document-views). Acceptance capsule: [T-0799](../../tasks/T-0799-establish-s0-baseline-and-reorganize-repository-documentation/TASK.md).
 
-This contract governs S1-S7. The [baseline](../development/BASELINE.md) describes the S0 source and release observations; [Architecture](../ARCHITECTURE.md) describes current runtime boundaries. [T-0801](../../tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation/TASK.md) owns S1, [T-0802](../../tasks/T-0802-implement-staged-sqlite-capsule-import-and-inspection/TASK.md) owns S2 staging, [T-0803](../../tasks/T-0803-implement-transactional-sqlite-capsule-writes-and-close/TASK.md) owns S3 development stores, and [T-0804](../../tasks/T-0804-implement-shared-sqlite-reads-and-revision-guarded-documents/TASK.md) owns S4 documents and transports. Existing file-mode projects still use Task Board, capsule Markdown, task-local handoff, and append-only evidence JSONL. The implemented DB surfaces are bounded by sections 14–16; default activation and broader recovery/exchange operations remain gated.
+This contract governs S1-S7. The [baseline](../development/BASELINE.md) describes the S0 source and release observations; [Architecture](../ARCHITECTURE.md) describes current runtime boundaries. [T-0801](../../tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation/TASK.md) owns S1, [T-0802](../../tasks/T-0802-implement-staged-sqlite-capsule-import-and-inspection/TASK.md) owns S2 staging, [T-0803](../../tasks/T-0803-implement-transactional-sqlite-capsule-writes-and-close/TASK.md) owns S3 development stores, and [T-0804](../../tasks/T-0804-implement-shared-sqlite-reads-and-revision-guarded-documents/TASK.md) owns S4 documents and transports. Existing file-mode projects still use Task Board, capsule Markdown, task-local handoff, and append-only evidence JSONL. [T-0805](../../tasks/T-0805-implement-sqlite-recovery-exchange-and-workspace-attachment/TASK.md) owns S5. The implemented DB surfaces are bounded by sections 14–17; default activation remains gated.
 
 ## 1. Authority and Scope
 
@@ -539,7 +539,94 @@ S4 adds no editor process launcher, watcher, automatic Markdown writeback, binar
 export, history merge, backup/restore or worktree attachment. Those boundaries
 stay distinct from the completed read/document experience and S5/S6 gates.
 
-## 17. Program Gates and Validation
+## 17. S5 Recovery, Exchange, Worktree and CI Contract
+
+S5 adds explicit development-only commands detailed in
+[CLI_JSON_CONTRACT](../CLI_JSON_CONTRACT.md). New stores and restored copies have
+physical schema 3 and reader/writer capability 3. Existing schema-2 stores remain
+supported without read-time or in-place upgrade. The added immutable
+`transfer_imports` table records destination import observations separately from
+source operation/evidence sequences. A compatible forward import therefore does
+not consume the next source sequence or fabricate an evidence event.
+
+### Consistent backup and isolated restore
+
+Backup uses SQLite `VACUUM INTO` on a read-only source connection. It validates
+the completed sealed database, exact known executable schema, foreign keys,
+canonical immutable records, execution ownership, operation/proof digests and
+all inline object bytes. A private directory publishes its DB first and its
+completion manifest last. Partial output is explicitly incomplete; existing
+outputs cannot be overwritten. No raw open-main-file copy qualifies as backup.
+
+Restore validates the exact manifest/database and works only at a new private
+destination. Schema-2 metadata is upgraded in the isolated copy; immutable
+triggers are reinstated before publication. The restored generation changes,
+pending attempts receive real interruption records, and historical receipts
+retain their original generation. Replaying an inherited request or recording
+a late source result is fenced. Original source writers may continue working on
+their independent source; they cannot acquire the new destination's authority.
+Restored proofs stay historical/current according to their actual immutable
+basis and independently captured checkout source. Filesystem cleanup or sync
+failure after publication retains the real completion identity in the report.
+
+### Selective exchange and proof input
+
+Default public bundles use the same sanitized read projection as documents and
+list their omissions; they are report-only. Explicit private bundles preserve
+raw immutable rows and bounded UTF-8 objects in an ignored namespace. Canonical
+manifest, records and object hashes bind exact transport identity, selected
+capsules, revision/evidence frontier and store lineage. No undeclared task is
+automatically selected to complete a private reference. Closure must be complete
+before a restorable bundle is accepted.
+
+Imports accept compatible same-lineage immutable subsets or forward histories,
+preserve unrelated destination work, and commit inserted facts plus the local
+import receipt together. Global sequence or alias collisions, different store
+lineage, diverged revisions and incoming pending execution intents are explicit
+conflicts. A general merge/reindex model remains outside S5. Exact replay uses
+its destination generation and receipt even if a transport directory was later
+removed; changed requests cannot borrow that receipt.
+
+CI verification independently captures the checkout source and requires an exact
+bundle digest, task/revision and expected source-manifest hash, optionally a Git
+commit. It returns recorded proof/verifier identity, evidence digest/frontier,
+qualifying evidence IDs and current applicability. Redacted/incomplete bundles,
+wrong source subjects or stale proofs cannot establish a full current result.
+
+### Workspaces and optional recovery policy
+
+`@attached` is the only special selector. A durable ignored locator binds the
+actual registered Git worktree, reciprocal administration directory, Git common
+directory, static project configuration, host/environment, store and generation.
+Every open checks these facts; mutation context must use the attached workspace
+ID. The service owner resolves the primary store while CLI, MCP and TUI retain
+their existing read/write boundaries. No project-ID, remote-URL or branch-name
+match alone grants external store authority. Repair/detach uses an observed
+locator digest and never switches a missing store to file mode.
+
+Automatic recovery is opt-in and explicitly private. A shared primary policy
+specifies operating-day timezone, pre-write daily backups, separate post-close
+backups and retention of 1–30 completed snapshots per kind. Daily failure blocks
+a new guarded write. Post-close failure retains the committed domain receipt;
+retries may complete the missing backup without another proof. A child that
+crosses midnight keeps its actual execution observation if the next-day result
+backup guard fails. Verified request replay survives later policy errors.
+Retention only removes verified policy-owned snapshots after another completed
+snapshot is registered; changed inventories and manual/foreign material remain.
+This policy is not a database trigger or an external-writer enforcement mechanism.
+
+The tested limits are 256 MiB physical backup DB, 64 MiB logical transfer,
+100,000 rows/objects, 1,000 tasks and 1 MiB UTF-8 objects. SQLite schema and
+object verification remain bounded. S5 does not add binary/external attachments,
+source/dependency/toolchain backup, encryption, multi-host synchronization or
+in-place migration. Linux and Windows checks and both closed-snapshot transfer
+directions run in `.github/workflows/s5-platform.yml`; their actual evidence
+belongs to T-0805. Windows reports directory sync `not-supported`; a later
+actual sync error reports `failed`. WSL-specific qualification remains open and
+cannot be inferred from ordinary Linux CI. S6 must retain these limits and
+unqualified-platform gates during default cutover.
+
+## 18. Program Gates and Validation
 
 | Stage | Outcome | Gate |
 |---|---|---|

@@ -70,7 +70,7 @@ The source build exposes four explicit advanced commands. They return
 
 | Command | Operation and success meaning |
 |---|---|
-| `store create --project-id <id> --db .hadara/store/development/<name>.sqlite3` | Create a new private schema-2 store and return its identity. Existing targets are never replaced. |
+| `store create --project-id <id> --db .hadara/store/development/<name>.sqlite3` | Create a new private schema-3 store and return its identity. Existing targets are never replaced. |
 | `store write --db <development-db> --request-file <relative.json>` | Apply one typed request and return the committed receipt, or the original receipt on an identical replay. |
 | `store read --project-id <id> --db <development-db> [--task <alias-or-id>] [--limit <1-100>]` | Read bounded task metadata or a selected typed capsule; no domain mutation or missing-DB initialization. |
 | `store validate --db <development-db> --request-file <relative.json> [--timeout-ms <ms>] -- <command...>` | Persist an execution intent, run the explicit command outside the transaction, then record its observed result. `ok` means a passing result was recorded or replayed. |
@@ -163,7 +163,7 @@ evidence/proof applicability, not to revision alone after independent facts chan
 
 `domainWrites` remains false for read/render/export/edit preparation. Output
 publication reports its relative `path`, SHA-256, byte length, `created`,
-`reused`, and `complete`. Different existing bytes cause
+`reused`, `complete`, and observed `directorySync` when publication synchronizes a directory. Different existing bytes cause
 `DOCUMENT_TARGET_CONFLICT`; no previous export or draft is overwritten. A failure
 after completed publication retains `output` even with `ok:false`. Deleting or
 regenerating exports cannot affect capsule revision or proof. Export documents
@@ -220,6 +220,134 @@ evidence attachment are unavailable in this selected profile. DB TUI accepts
 bounded to 100 capsules; an explicit `--task` can select one outside that page.
 The interactive DB view supports navigation, scrolling and refresh, without the
 legacy cache. Failed reads produce `ok:false` and no fallback view.
+
+### S5 Recovery, Exchange, Worktrees, and Fixed CI Inputs
+
+S5 keeps the development store explicit. New stores and restored copies use
+physical schema 3 with reader/writer capability 3. Existing schema-2 stores keep
+capability 2 and support ordinary reads/writes and backup; they are not upgraded
+on open. Import requires a schema-3 destination. Restore a verified schema-2
+backup into a **new path** to obtain schema 3. S2 sealed imports retain their
+separate format and inspector. The historical `restoreQualified:false` field in
+S3/S4 reports stays unchanged: an ordinary read or write does not establish a
+recovery test. S5 completion and verification are reported by the commands below.
+
+| Command | Report schema | Required inputs and effects |
+|---|---|---|
+| `store backup` | `hadara.store.backup.v1` | `--db`, `--project-id`, `--output .hadara/backups/<name>`, `--include-private`. Consistent source snapshot; verified DB and manifest published without replacement. |
+| `store backup-inspect` | `hadara.store.backup_inspect.v1` | `--backup .hadara/backups/<name>`, `--project-id`. Verify the exact completed inventory, immutable history and objects. |
+| `store restore` | `hadara.store.restore.v1` | `--backup`, `--project-id`, `--db .hadara/store/development/<new>.sqlite3`, `--actor-id`, `--workspace-id`. Publish a new generation; preserve history and interrupt inherited pending attempts. |
+| `store bundle` | `hadara.store.exchange.report.v1` | `--db`, `--project-id`, one or more `--task`, `--output`. Default public output under `.hadara/exports/<name>` is report-only. `--include-private` requires `.hadara/local/exchange/<name>` and produces a complete bounded bundle. |
+| `store bundle-inspect` | `hadara.store.exchange.report.v1` | `--bundle`, `--project-id`, optional `--bundle-digest`. Verify transport bytes and classify completeness. |
+| `store import` | `hadara.store.exchange.report.v1` | `--db`, `--request-file`. Import compatible same-lineage history and commit an independent destination receipt atomically. |
+| `store verify-bundle` | `hadara.store.exchange.report.v1` | `--bundle`, `--project-id`, `--task`, `--revision`, `--bundle-digest`, `--source-hash`, optional `--head-commit`. Re-evaluate the exact recorded proof against the actual checkout subject. |
+| `store attach` | `hadara.store.workspace.v1` | `--primary-root`, `--db`, `--project-id`, optional `--attachment-digest` for explicit replacement. Write the current registered linked worktree's durable locator. |
+| `store attachment` | `hadara.store.workspace.v1` | Inspect the current locator and validity, including a safe file digest for deliberate repair of an invalid regular locator. |
+| `store detach` | `hadara.store.workspace.v1` | `--attachment-digest`. Remove only the matching local locator. |
+| `store recovery-policy` | `hadara.store.recovery_policy.v1` | `--db`, `--project-id`, optional `--request-file`. Without a request, inspect only; with a request, configure explicit private automatic backups. |
+
+These commands emit JSON and accept `--json`; duplicate options and child-command
+separators are rejected. Only `store bundle --task` is repeatable. Existing
+`store export` remains the S4 single-Markdown-view operation.
+
+Backup directories contain exactly `store.sqlite3` and `manifest.json`. The
+manifest is linked last and binds original project/store/generation, byte hash,
+logical digest, commit sequence, counts and verified integrity/object closure.
+Its `sourceCompleteness` states that checkout, dependencies and toolchain are not
+included. Restore preserves IDs, revisions, evidence, audit and close proofs,
+rotates generation and records interruption of inherited pending intents. It
+never replaces the source, resumes a copied process or transfers source-workspace
+authority. A newer old-generation result or request cannot be accepted as a new
+write. Completed publication remains in `backup` or `restore` when a later
+synchronization/cleanup error makes `ok:false`; operators must inspect that
+completion identity before choosing a new output name.
+
+Bundle directories contain `manifest.json`, canonical typed `records.jsonl`, and
+exactly the declared `objects/<sha256>.txt` files. The manifest digest binds the
+records/object hashes and explicit task scope. Public bundles enumerate omitted
+private records/objects, authored history and execution ledger; they cannot pass
+restore or full proof verification. Private bundles include immutable closure
+and original bytes, require an ignored namespace and retain the same bounded
+UTF-8 object policy. Related capsule references require explicit selection;
+there is no automatic expansion into other private task histories.
+
+Import requests contain exactly:
+
+```json
+{
+  "schemaVersion": "hadara.store.import.request.v1",
+  "context": {
+    "projectId": "example",
+    "storeId": "destination-store-id",
+    "storeGeneration": "destination-generation",
+    "actorId": "operator",
+    "workspaceId": "destination-workspace",
+    "operationId": "import-0001",
+    "requestKey": "import-0001"
+  },
+  "bundlePath": ".hadara/local/exchange/reviewed",
+  "expectedBundleDigest": "sha256:<64-lowercase-hex-digits>",
+  "expectedCommitSequence": 12
+}
+```
+
+The destination must share the permanent store lineage and contain an identical
+immutable subset or compatible forward history. Aliases, permanent IDs, global
+evidence/operation sequences and revision histories cannot be silently remapped.
+Unrelated, divergent or colliding histories fail atomically. Incoming pending
+runtime intents are rejected; unrelated destination attempts stay intact.
+`hadara.store.import.operation.v1` records imported task/revision/evidence scope,
+origin/destination generation and exact bundle digest in immutable
+`transfer_imports`. These observations consume no native commit sequence, so a
+later compatible forward import remains possible. Identical retries verify and
+return the original destination receipt; a changed request conflicts. Restored
+receipt history does not grant replay authority in its new generation.
+
+`--db @attached` explicitly selects the current worktree locator for existing
+read/write/validate/render/export/edit/apply commands and recovery/bundle/import
+operations. MCP/TUI can use the same selector. Each open rechecks registered Git
+worktree/common-directory identity, reciprocal Git administration registration,
+host/environment, canonical roots, tracked static configuration and store
+identity/generation. Writes must use the attachment's returned `workspaceId`.
+No missing, stale or mismatched attachment falls back to local files or an empty
+DB. A locator is private durable state at `.hadara/store/attachment.json`.
+Attachment repair/detach requires its observed digest; an interrupted lock must
+be inspected explicitly before removal.
+
+Recovery configuration uses `hadara.store.recovery.policy.request.v1` with
+`projectId`, `storeId`, `generation`, `includePrivate:true`, booleans `daily` and
+`postClose`, `retain` from 1 to 30 **per backup kind**, and a supported IANA
+`timeZone`. Replacing a different policy requires `expectedPolicyDigest` from
+inspection. An example is `daily:true`, `postClose:true`, `retain:7`,
+`timeZone:"Asia/Seoul"`. Attachment users share the primary store's policy.
+No policy is created by reading or by an ordinary write without opt-in.
+
+Daily policy completes and verifies the first operating-day snapshot before a
+new guarded service mutation. Validation checks this before intent and result
+writes; a process that crosses the day boundary can finish execution while a
+failed second guard leaves its observation `result-unrecorded`. Post-close
+backup is separate: failure returns the actual committed receipt/proof and an
+unsuccessful `recovery` observation. Retrying the same close retains its original
+receipt and proof and may retry the snapshot. A verified committed replay is not
+hidden by a later broken pre-write policy. Retention removes only verified
+policy-owned automatic snapshots of the same kind, after registering a completed
+replacement. Manual snapshots, foreign files and changed inventories are
+preserved. Interrupted or conflicting policy locks are never auto-broken.
+
+These policies guard the public service writes, not an external process writing
+SQLite directly. Filesystem backups and DB commits are separate transactions;
+backup observations never become acceptance evidence or change close proof.
+
+The bounded implementation permits 256 MiB physical recovery DBs, a 64 MiB
+logical transfer payload, at most 100,000 typed rows/objects, 1,000 selected tasks,
+and existing 1 MiB UTF-8 objects. Exceeding these limits fails explicitly. Native
+Linux and Windows are candidate runtimes with per-run platform evidence in
+T-0805; a Linux-only test does not qualify Windows or WSL. Directory publication
+reports `synced`, `not-supported` on native Windows, or `failed` after an actual
+sync error. This reports observed directory synchronization, not a hardware
+power-loss guarantee. Direct WSL qualification remains outstanding. Same-host
+local live stores and closed verified transfers are distinct support boundaries;
+network shares and mixed Windows/WSL live access remain unsupported.
 
 ### Existing Command Reports
 

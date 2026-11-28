@@ -17,6 +17,11 @@ S4 adds the explicit profile below; it does not activate a project-wide DB backe
 hadara mcp serve --db .hadara/store/development/work.sqlite3 --project-id example
 ```
 
+A registered linked worktree may select `--db @attached` with its project ID.
+The shared selector revalidates Git/workspace/static/store/generation identity on
+every open. A stale or missing attachment produces a visible error; it cannot
+redirect the MCP server to legacy files or initialize a local database.
+
 Both selection options are required together and fixed for the server process.
 The DB cannot be changed through tool arguments. This profile registers exactly
 `hadara.store.read`, `hadara.store.render`, `hadara.policy.evaluate`, and

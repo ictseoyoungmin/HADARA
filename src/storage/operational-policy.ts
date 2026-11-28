@@ -403,7 +403,7 @@ function object(value: unknown): value is Record<string, unknown> { return value
 function keys(value: Record<string, unknown>, allowed: readonly string[]): boolean { return Object.keys(value).every((key) => allowed.includes(key)); }
 function items(value: unknown): value is unknown[] { return Array.isArray(value) && value.length <= OPERATIONAL_DOMAIN_LIMITS.items; }
 function id(value: unknown): value is string { return typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}$/.test(value) && redactSecrets(value) === value; }
-function projectIdentity(value: unknown): value is string { return typeof value === 'string' && value.trim() === value && value.length > 0 && value.length <= 256 && !/[\u0000-\u001f\u007f]/.test(value) && redactSecrets(value) === value; }
+function projectIdentity(value: unknown): value is string { return typeof value === 'string' && value.length > 0 && value.length <= 512 && Array.from(value).length <= 256 && value.trim() === value && !/[\u0000-\u001f\u007f]/.test(value) && redactSecrets(value) === value; }
 function refs(value: unknown): value is string[] { return items(value) && value.every(id) && new Set(value).size === value.length; }
 function proofRefs(value: unknown): value is string[] { return Array.isArray(value) && value.length <= OPERATIONAL_DOMAIN_LIMITS.evidenceRecords && value.every(id) && new Set(value).size === value.length; }
 function text(value: unknown, nonempty = false): value is string { return typeof value === 'string' && (!nonempty || value.trim().length > 0) && !value.includes('\0') && Buffer.byteLength(value, 'utf8') <= OPERATIONAL_DOMAIN_LIMITS.textBytes; }

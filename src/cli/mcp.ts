@@ -1,7 +1,7 @@
 import { startMcpStdioServer } from '../mcp/server';
 import { CliArgsError, getFlag } from './args';
 import { assertDevelopmentTransportOptions, getDevelopmentStoreSelection } from './development-store-selection';
-import { assertOperationalProjectIdentity, resolveOperationalTarget } from '../services/operational-store-input';
+import { resolveSelectedOperationalStore } from '../services/operational-store-selection';
 
 export interface McpCommandInput {
   args: string[];
@@ -18,8 +18,8 @@ export function handleMcpCommand(input: McpCommandInput): boolean {
     if (getFlag(input.args, '--enable-evidence-attach')) {
       throw new CliArgsError('CLI_OPTION_INVALID_VALUE', 'Development-store MCP is read-only and cannot enable evidence attach.');
     }
-    resolveOperationalTarget(input.projectRoot, developmentStore.dbPath);
-    assertOperationalProjectIdentity(input.projectRoot, developmentStore.projectId);
+    resolveSelectedOperationalStore(input.projectRoot, developmentStore.dbPath,
+      { expectedProjectId: developmentStore.projectId, readOnly: true });
   }
 
   startMcpStdioServer({

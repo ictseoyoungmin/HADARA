@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hadara.store.backup.manifest.v1",
+  "x-hadara-schema-id": "hadara.store.backup.manifest.v1",
+  "title": "HADARA Complete Private Recovery Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "completeness",
+    "visibility",
+    "createdAt",
+    "origin",
+    "snapshot",
+    "verification",
+    "sourceCompleteness"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.store.backup.manifest.v1"
+    },
+    "completeness": {
+      "const": "restorable"
+    },
+    "visibility": {
+      "const": "including-private"
+    },
+    "createdAt": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1
+    },
+    "origin": {
+      "$ref": "hadara.store.development.v1#/$defs/identity"
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "sha256",
+        "byteLength",
+        "logicalDigest",
+        "commitSequence",
+        "counts"
+      ],
+      "properties": {
+        "file": {
+          "const": "store.sqlite3"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 268435456
+        },
+        "logicalDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "commitSequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "counts": {
+          "$ref": "hadara.store.development.v1#/$defs/counts"
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verifier",
+        "integrity",
+        "foreignKeys",
+        "objects"
+      ],
+      "properties": {
+        "verifier": {
+          "const": "hadara.s5.recovery.v1"
+        },
+        "integrity": {
+          "const": "ok"
+        },
+        "foreignKeys": {
+          "const": "ok"
+        },
+        "objects": {
+          "const": "verified"
+        }
+      }
+    },
+    "sourceCompleteness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkout",
+        "dependencies",
+        "toolchain"
+      ],
+      "properties": {
+        "checkout": {
+          "const": false
+        },
+        "dependencies": {
+          "const": false
+        },
+        "toolchain": {
+          "const": false
+        }
+      }
+    }
+  }
+}

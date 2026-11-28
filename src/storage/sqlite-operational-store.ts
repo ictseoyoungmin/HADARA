@@ -12,7 +12,7 @@ import { assertOperationalPath, OperationalCommitError, OperationalPublicationEr
 import { operationalImmutableTriggers, OPERATIONAL_SQLITE_SCHEMA } from './sqlite-operational-schema';
 import type { OperationalBeginValidationCommand, OperationalBeginValidationResult, OperationalCapsuleStore, OperationalMutationCommand, OperationalMutationContext, OperationalMutationObservation, OperationalMutationReceipt, OperationalMutationResult, OperationalOpenOptions, OperationalStoreIdentity, OperationalValidationResultInput } from './sqlite-operational-types';
 import { assertExpectedRevision, assertMutationCommand, assertMutationContext, boundedText, identityText, object, only, prepareInlineObjects, requireOperationalSubject, type PreparedInlineObject } from './sqlite-operational-validation';
-import { configureSqlite, sha256, sqliteDriver } from './sqlite-runtime';
+import { configureSqlite, sha256, sqliteDriver, syncOperationalDirectory } from './sqlite-runtime';
 import { SQLITE_STORE_APPLICATION_ID } from './sqlite-schema';
 
 export { OperationalCommitError, OperationalPublicationError, OperationalStoreError } from './sqlite-operational-runtime';
@@ -29,13 +29,13 @@ export function createOperationalSqliteStore(dbPath: string, input: { projectId:
   const target = path.resolve(dbPath);
   assertOperationalPath(target, true);
   if (fs.existsSync(target)) throw new OperationalStoreError('STORE_ALREADY_EXISTS', 'The development store already exists; creation never overwrites or converts it.');
-  const { DatabaseSync } = sqliteDriver();
+  const { DatabaseSync } = sqliteDriver({ operational: true });
   fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 });
   assertOperationalPath(target, true);
   const temporary = path.join(path.dirname(target), `.${path.basename(target)}.create-${crypto.randomUUID()}.sqlite3`);
   const descriptor = fs.openSync(temporary, 'wx', 0o600);
   fs.closeSync(descriptor);
-  const identity: OperationalStoreIdentity = { projectId: input.projectId, storeId: `store:${crypto.randomUUID()}`, generation: crypto.randomUUID(), schemaVersion: 2, minReaderVersion: 2, minWriterVersion: 2, createdAt: new Date().toISOString() };
+  const identity: OperationalStoreIdentity = { projectId: input.projectId, storeId: `store:${crypto.randomUUID()}`, generation: crypto.randomUUID(), schemaVersion: 3, minReaderVersion: 3, minWriterVersion: 3, createdAt: new Date().toISOString() };
   let db: DatabaseSync | undefined;
   let published = false;
   try {
@@ -43,16 +43,17 @@ export function createOperationalSqliteStore(dbPath: string, input: { projectId:
     configureSqlite(db, 'import');
     db.exec('BEGIN IMMEDIATE');
     try {
-      db.exec(`PRAGMA application_id=${SQLITE_STORE_APPLICATION_ID}; PRAGMA user_version=2;`);
+      db.exec(`PRAGMA application_id=${SQLITE_STORE_APPLICATION_ID}; PRAGMA user_version=3;`);
       db.exec(OPERATIONAL_SQLITE_SCHEMA);
-      db.prepare('INSERT INTO store_meta VALUES (1, ?, ?, ?, 2, 2, 2, ?, ?, 0, 1)').run(identity.projectId, identity.storeId, identity.generation, 'development-only', identity.createdAt);
+      db.prepare('INSERT INTO store_meta VALUES (1, ?, ?, ?, 3, 3, 3, ?, ?, 0, 1)').run(identity.projectId, identity.storeId, identity.generation, 'development-only', identity.createdAt);
       db.exec(operationalImmutableTriggers());
       db.exec('COMMIT');
     } catch (error) { db.exec('ROLLBACK'); throw error; }
     if (db.prepare('PRAGMA foreign_key_check').all().length > 0) throw new OperationalStoreError('STORE_CORRUPT', 'The new operational schema failed its relational integrity check.');
     if (Number(db.prepare('PRAGMA wal_checkpoint(TRUNCATE)').get()?.busy) !== 0) throw new OperationalStoreError('STORE_BUSY', 'The new store could not complete its bootstrap checkpoint.');
     db.close(); db = undefined;
-    const complete = fs.openSync(temporary, 'r');
+    // Windows FlushFileBuffers requires write access; this is our private new file.
+    const complete = fs.openSync(temporary, fs.constants.O_RDWR | (fs.constants.O_NOFOLLOW ?? 0));
     try { fs.fsyncSync(complete); } finally { fs.closeSync(complete); }
     assertOperationalPath(target, true);
     try { fs.linkSync(temporary, target); }
@@ -72,8 +73,7 @@ export function createOperationalSqliteStore(dbPath: string, input: { projectId:
       try { fs.unlinkSync(filename); } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') failed = true; }
     }
     try {
-      const directory = fs.openSync(path.dirname(target), 'r');
-      try { fs.fsyncSync(directory); } finally { fs.closeSync(directory); }
+      syncOperationalDirectory(path.dirname(target));
     } catch { failed = true; }
     if (failed) {
       if (published) throw new OperationalPublicationError(identity);
@@ -95,6 +95,18 @@ interface MutationChange {
 }
 
 class OperationalSqliteStore extends OperationalSqliteReader implements OperationalCapsuleStore {
+  hasCommittedRequest(context: OperationalMutationContext): boolean {
+    assertMutationContext(context);
+    return this.readTransaction(() => {
+      this.assertContextIdentity(context);
+      const row = this.db.prepare('SELECT * FROM operations WHERE request_key = ? OR operation_id = ?').get(context.requestKey, context.operationId);
+      if (!row || row.generation !== this.identity.generation || row.request_key !== context.requestKey || row.operation_id !== context.operationId
+        || row.actor_id !== context.actorId || row.workspace_id !== context.workspaceId || row.run_id !== (context.runId ?? null)) return false;
+      this.operationReceipt(row);
+      return true;
+    });
+  }
+
   mutate(command: OperationalMutationCommand, context: OperationalMutationContext, observation: OperationalMutationObservation = {}): OperationalMutationResult {
     assertMutationContext(context);
     assertMutationCommand(command);
@@ -210,6 +222,8 @@ class OperationalSqliteStore extends OperationalSqliteReader implements Operatio
     const objects = prepareInlineObjects(input.attachments);
     return this.writeOperation('validation.result', input, context, (recordedAt) => {
       const intent = this.intent(input.attemptId);
+      const origin = this.db.prepare('SELECT o.generation FROM validation_intents i JOIN operations o ON o.operation_id = i.operation_id WHERE i.attempt_id = ?').get(intent.id);
+      if (origin?.generation !== this.identity.generation) throw new OperationalStoreError('VALIDATION_GENERATION_MISMATCH', 'This execution intent belongs to an earlier store generation. Its history is retained, but restoration does not transfer recorder authority. Start a new validation request.');
       if (intent.state === 'completed') throw new OperationalStoreError('VALIDATION_RESULT_ALREADY_RECORDED', 'This attempt already has an immutable result. Retry its original result-recording request.');
       if (intent.actorId !== context.actorId || intent.workspaceId !== context.workspaceId || intent.runId !== context.runId) throw new OperationalStoreError('VALIDATION_RECORDER_MISMATCH', 'The result recorder does not match the execution intent actor, workspace and run owner.');
       if (input.validation.argvHash !== intent.argvHash || input.validation.check !== intent.checkLabel || input.validation.subject.before.policy !== intent.sourcePolicy || input.validation.subject.after.policy !== intent.sourcePolicy || Date.parse(input.validation.observedAt) < Date.parse(intent.startedAt)) throw new OperationalStoreError('VALIDATION_INTENT_MISMATCH', 'The observation does not match the durable intent identity, command, source policy or observation time.');
@@ -270,6 +284,10 @@ class OperationalSqliteStore extends OperationalSqliteReader implements Operatio
 
   private assertWritable(context: OperationalMutationContext): void {
     if (this.readOnly) throw new OperationalStoreError('CAPABILITY_UNAVAILABLE', 'This connection is read-only. Open an explicitly selected writer to perform mutations.');
+    this.assertContextIdentity(context);
+  }
+
+  private assertContextIdentity(context: OperationalMutationContext): void {
     const meta = readOperationalMeta(this.db);
     assertOperationalIdentity(meta, { expectedProjectId: context.projectId, expectedStoreId: context.storeId, expectedGeneration: context.storeGeneration });
     if (meta.store_id !== this.identity.storeId || meta.generation !== this.identity.generation || meta.project_id !== this.identity.projectId) throw new OperationalStoreError('STORE_GENERATION_MISMATCH', 'The connection identity changed; reopen through the declared store binding.');
@@ -278,6 +296,7 @@ class OperationalSqliteStore extends OperationalSqliteReader implements Operatio
   private replay(context: OperationalMutationContext, digest: string): OperationalMutationResult | undefined {
     const row = this.db.prepare('SELECT * FROM operations WHERE request_key = ? OR operation_id = ?').get(context.requestKey, context.operationId);
     if (!row) return undefined;
+    if (row.generation !== this.identity.generation) throw new OperationalStoreError('REQUEST_GENERATION_MISMATCH', 'This request identity belongs to an earlier store generation. Its immutable receipt remains history; use a new request identity for new work.');
     if (row.request_key !== context.requestKey || row.operation_id !== context.operationId || row.request_digest !== digest) throw new OperationalStoreError('REQUEST_PAYLOAD_CONFLICT', 'This request or operation identity already belongs to a different canonical mutation.');
     return { receipt: this.operationReceipt(row), replayed: true };
   }

@@ -87,6 +87,9 @@ export type CommandWriteBoundary =
   | 'development-store-mutation'
   | 'document-export'
   | 'private-edit-document'
+  | 'private-recovery-artifact'
+  | 'workspace-attachment'
+  | 'recovery-policy'
   | 'sqlite-wal-coordination'
   | 'integration-opt-in';
 
@@ -180,6 +183,149 @@ export const HADARA_COMMAND_REGISTRY_VERSION = 1;
 
 export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
   commandEntry({
+    id: "store.backup", command: "hadara store backup --db <development-db|@attached> --project-id <id> --output .hadara/backups/<name> --include-private [--json]",
+    summary: "Capture and verify a complete private SQLite recovery snapshot.",
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'project', lifecycleStage: 'none',
+    requiredness: 'advanced', writeBoundary: "private-recovery-artifact", readOnly: false, risk: 'medium', actor: 'operator', status: 'experimental',
+    schemaVersion: "hadara.store.backup.v1",
+    implementationFiles: ['src/cli/store-transfer.ts', 'src/services/operational-recovery.ts'],
+    testFiles: ['tests/unit/operational-recovery.test.ts', 'tests/unit/store-transfer-command.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example("Inspect store backup options", "hadara store backup --help", 'Select explicit development-store inputs and scope.')],
+    related: ['store.read', 'store.backup', 'store.bundle'], conflictsWith: [],
+    notes: "Source reads a consistent snapshot; the completion manifest is published last. Existing targets are preserved; this command never activates a backend."
+  }),
+  commandEntry({
+    id: "store.backup-inspect", command: "hadara store backup-inspect --backup .hadara/backups/<name> --project-id <id> [--json]",
+    summary: "Verify an immutable recovery manifest, sealed database and complete object closure.",
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'project', lifecycleStage: 'none',
+    requiredness: 'advanced', writeBoundary: "read-only", readOnly: true, risk: 'low', actor: 'operator', status: 'experimental',
+    schemaVersion: "hadara.store.backup_inspect.v1",
+    implementationFiles: ['src/cli/store-transfer.ts', 'src/services/operational-recovery.ts'],
+    testFiles: ['tests/unit/operational-recovery.test.ts', 'tests/unit/store-transfer-command.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example("Inspect store backup-inspect options", "hadara store backup-inspect --help", 'Select explicit development-store inputs and scope.')],
+    related: ['store.read', 'store.backup', 'store.bundle'], conflictsWith: [],
+    notes: "Requires the exact declared inventory and immutable schema, history, receipt and object integrity. No missing output is created."
+  }),
+  commandEntry({
+    id: "store.restore", command: "hadara store restore --backup .hadara/backups/<name> --project-id <id> --db .hadara/store/development/<new>.sqlite3 --actor-id <id> --workspace-id <id> [--json]",
+    summary: "Restore verified history to a new schema-3 store and generation.",
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'project', lifecycleStage: 'none',
+    requiredness: 'advanced', writeBoundary: "development-store-create", readOnly: false, risk: 'medium', actor: 'operator', status: 'experimental',
+    schemaVersion: "hadara.store.restore.v1",
+    implementationFiles: ['src/cli/store-transfer.ts', 'src/services/operational-recovery.ts'],
+    testFiles: ['tests/unit/operational-recovery.test.ts', 'tests/unit/store-transfer-command.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example("Inspect store restore options", "hadara store restore --help", 'Select explicit development-store inputs and scope.')],
+    related: ['store.read', 'store.backup', 'store.bundle'], conflictsWith: [],
+    notes: "No in-place overwrite or activation. Existing schema-2 snapshots upgrade only in an isolated new copy. Pending intents are interrupted; inherited runtime authority is not resumed."
+  }),
+  commandEntry({
+    id: "store.bundle", command: "hadara store bundle --db <development-db|@attached> --project-id <id> --task <alias-or-id> [--task <alias-or-id> ...] --output <bundle-directory> [--include-private] [--json]",
+    summary: "Export explicitly selected capsules with a fixed transport digest.",
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'project', lifecycleStage: 'none',
+    requiredness: 'advanced', writeBoundary: "document-export", readOnly: false, risk: 'medium', actor: 'operator', status: 'experimental',
+    schemaVersion: "hadara.store.exchange.report.v1",
+    implementationFiles: ['src/cli/store-transfer.ts', 'src/services/operational-exchange.ts'],
+    testFiles: ['tests/unit/operational-exchange.test.ts', 'tests/unit/store-transfer-command.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example("Inspect store bundle options", "hadara store bundle --help", 'Select explicit development-store inputs and scope.')],
+    related: ['store.read', 'store.backup', 'store.bundle'], conflictsWith: [],
+    notes: "Default public .hadara/exports output is report-only with explicit omissions. Restorable private-inclusive output requires --include-private and .hadara/local/exchange. No undeclared related task is selected automatically."
+  }),
+  commandEntry({
+    id: "store.bundle-inspect", command: "hadara store bundle-inspect --bundle <bundle-directory> --project-id <id> [--bundle-digest <sha256>] [--json]",
+    summary: "Verify an exchange manifest and every declared record and object.",
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'project', lifecycleStage: 'none',
+    requiredness: 'advanced', writeBoundary: "read-only", readOnly: true, risk: 'low', actor: 'operator', status: 'experimental',
+    schemaVersion: "hadara.store.exchange.report.v1",
+    implementationFiles: ['src/cli/store-transfer.ts', 'src/services/operational-exchange.ts'],
+    testFiles: ['tests/unit/operational-exchange.test.ts', 'tests/unit/store-transfer-command.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example("Inspect store bundle-inspect options", "hadara store bundle-inspect --help", 'Select explicit development-store inputs and scope.')],
+    related: ['store.read', 'store.backup', 'store.bundle'], conflictsWith: [],
+    notes: "Reports report-only versus restorable completeness; undeclared paths, links, hash changes and malformed immutable history are rejected."
+  }),
+  commandEntry({
+    id: "store.import", command: "hadara store import --db <development-db|@attached> --request-file <relative.json> [--json]",
+    summary: "Atomically import compatible same-lineage capsule history into schema 3.",
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'project', lifecycleStage: 'none',
+    requiredness: 'advanced', writeBoundary: "development-store-mutation", readOnly: false, risk: 'medium', actor: 'operator', status: 'experimental',
+    schemaVersion: "hadara.store.exchange.report.v1",
+    implementationFiles: ['src/cli/store-transfer.ts', 'src/services/operational-exchange.ts'],
+    testFiles: ['tests/unit/operational-exchange.test.ts', 'tests/unit/store-transfer-command.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example("Inspect store import options", "hadara store import --help", 'Select explicit development-store inputs and scope.')],
+    related: ['store.read', 'store.backup', 'store.bundle'], conflictsWith: [],
+    notes: "Requires a complete private bundle, exact digest, destination identity/frontier and request key. Immutable destination import receipts have independent identities; divergence and incoming live intents conflict without overwriting history."
+  }),
+  commandEntry({
+    id: "store.verify-bundle", command: "hadara store verify-bundle --bundle <bundle-directory> --project-id <id> --task <alias-or-id> --revision <integer> --bundle-digest <sha256> --source-hash <sha256> [--head-commit <git-sha>] [--json]",
+    summary: "Verify a recorded close proof against fixed bundle, revision and actual checkout inputs.",
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'project', lifecycleStage: 'none',
+    requiredness: 'advanced', writeBoundary: "read-only", readOnly: true, risk: 'low', actor: 'operator', status: 'experimental',
+    schemaVersion: "hadara.store.exchange.report.v1",
+    implementationFiles: ['src/cli/store-transfer.ts', 'src/services/operational-exchange.ts'],
+    testFiles: ['tests/unit/operational-exchange.test.ts', 'tests/unit/store-transfer-command.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example("Inspect store verify-bundle options", "hadara store verify-bundle --help", 'Select explicit development-store inputs and scope.')],
+    related: ['store.read', 'store.backup', 'store.bundle'], conflictsWith: [],
+    notes: "CI must supply independent expected values. A public report-only bundle, wrong task revision, changed source or stale proof cannot pass. No evidence or acceptance status is synthesized."
+  }),
+  commandEntry({
+    id: "store.attach", command: "hadara store attach --primary-root <absolute-primary-root> --db .hadara/store/development/<name>.sqlite3 --project-id <id> [--attachment-digest <sha256>] [--json]",
+    summary: "Explicitly connect a registered same-host linked worktree to its primary store.",
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'project', lifecycleStage: 'none',
+    requiredness: 'advanced', writeBoundary: "workspace-attachment", readOnly: false, risk: 'medium', actor: 'operator', status: 'experimental',
+    schemaVersion: "hadara.store.workspace.v1",
+    implementationFiles: ['src/cli/store-transfer.ts', 'src/services/operational-workspace.ts'],
+    testFiles: ['tests/unit/operational-workspace.test.ts', 'tests/unit/store-transfer-command.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example("Inspect store attach options", "hadara store attach --help", 'Select explicit development-store inputs and scope.')],
+    related: ['store.read', 'store.backup', 'store.bundle'], conflictsWith: [],
+    notes: "Writes an ignored durable locator, separate from disposable cache. Every @attached open rechecks Git registration, host/workspace identity, static configuration and store generation. Changed attachments require the inspected digest."
+  }),
+  commandEntry({
+    id: "store.attachment", command: "hadara store attachment [--json]",
+    summary: "Inspect the current worktree locator and its present validity.",
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'project', lifecycleStage: 'none',
+    requiredness: 'advanced', writeBoundary: "read-only", readOnly: true, risk: 'low', actor: 'operator', status: 'experimental',
+    schemaVersion: "hadara.store.workspace.v1",
+    implementationFiles: ['src/cli/store-transfer.ts', 'src/services/operational-workspace.ts'],
+    testFiles: ['tests/unit/operational-workspace.test.ts', 'tests/unit/store-transfer-command.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example("Inspect store attachment options", "hadara store attachment --json", 'Select explicit development-store inputs and scope.')],
+    related: ['store.read', 'store.backup', 'store.bundle'], conflictsWith: [],
+    notes: "Returns a safe locator-file digest even when a regular locator is invalid, enabling deliberate digest-guarded repair or detach. Does not create a missing database or use a fallback."
+  }),
+  commandEntry({
+    id: "store.detach", command: "hadara store detach --attachment-digest <sha256> [--json]",
+    summary: "Remove exactly the explicitly inspected worktree locator.",
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'project', lifecycleStage: 'none',
+    requiredness: 'advanced', writeBoundary: "workspace-attachment", readOnly: false, risk: 'medium', actor: 'operator', status: 'experimental',
+    schemaVersion: "hadara.store.workspace.v1",
+    implementationFiles: ['src/cli/store-transfer.ts', 'src/services/operational-workspace.ts'],
+    testFiles: ['tests/unit/operational-workspace.test.ts', 'tests/unit/store-transfer-command.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example("Inspect store detach options", "hadara store detach --help", 'Select explicit development-store inputs and scope.')],
+    related: ['store.read', 'store.backup', 'store.bundle'], conflictsWith: [],
+    notes: "Only the matching local attachment is removed; the shared store and other worktree locators retain their identities."
+  }),
+  commandEntry({
+    id: "store.recovery-policy", command: "hadara store recovery-policy --db <development-db|@attached> --project-id <id> [--request-file <relative.json>] [--json]",
+    summary: "Inspect or explicitly configure automatic private recovery points and retention.",
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'project', lifecycleStage: 'none',
+    requiredness: 'advanced', writeBoundary: "recovery-policy", readOnly: false, risk: 'medium', actor: 'operator', status: 'experimental',
+    schemaVersion: "hadara.store.recovery_policy.v1",
+    implementationFiles: ['src/cli/store-transfer.ts', 'src/services/operational-recovery-policy.ts'],
+    testFiles: ['tests/unit/operational-recovery-policy.test.ts', 'tests/unit/store-transfer-command.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example("Inspect store recovery-policy options", "hadara store recovery-policy --help", 'Select explicit development-store inputs and scope.')],
+    related: ['store.read', 'store.backup', 'store.bundle'], conflictsWith: [],
+    notes: "No request means read-only inspection. Configuration explicitly binds identity, private scope, operating-day timezone, daily/prewrite and post-close policies, retention per kind and existing policy digest. Committed receipts remain observable when a later backup fails."
+  }),
+  commandEntry({
     id: 'store.render',
     command: 'hadara store render --project-id <id> --db <development-db> --view <TASK|HANDOFF|EVIDENCE|BOARD> [--task <alias-or-id>] [--limit <1-100>] [--json]',
     summary: 'Render a deterministic public Markdown view from one coherent development-store snapshot.',
@@ -240,7 +386,7 @@ export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
     docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
     examples: [example('Create a development store', 'hadara store create --project-id example --db .hadara/store/development/work.sqlite3 --json', 'For an explicit S3 lifecycle exercise; an existing target is never overwritten.')],
     related: ['store.read', 'store.write', 'store.validate'], conflictsWith: [],
-    notes: 'Creates a private durable schema-2 store. No backend binding, migration, recovery qualification, or default task routing is changed.'
+    notes: 'Creates a private durable schema-3 store. Existing schema-2 stores remain supported; backend binding and default task routing stay unchanged.'
   }),
   commandEntry({
     id: 'store.write',

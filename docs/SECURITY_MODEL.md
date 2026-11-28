@@ -64,9 +64,9 @@ byte deduplication. Hashes and local audit identify corruption; they do not defe
 against a file owner rewriting the whole database. Native source policy v2
 excludes declared store/object/backup/export outputs; historical v1 observations
 keep their original policy. Live WAL readers can create coordination sidecars
-and explicitly report that effect while remaining domain-read-only. Operational
-backup, restore, worktree fencing, and default activation still require later
-gates.
+and explicitly report that effect while remaining domain-read-only. S5 adds explicit operational
+backup, restore and worktree fencing under the boundary below; default activation
+still requires S6.
 
 S4 selects development DB reads explicitly in CLI/MCP/TUI. The DB MCP profile
 has read/render tools only plus policy/discovery; it cannot attach evidence,
@@ -107,6 +107,42 @@ text; report JSON includes only their identity, path and digest.
 - Whole-store restore requires old writers to be stopped or isolated, preserved data, a new generation, invalidated leases, and explicit workspace rebinding. Imported history cannot activate old processes or grant source-workspace authority. Selective import preserves unrelated destination runs and leases.
 - Missing/corrupt/incompatible stores have distinct errors. Last-valid snapshots may be inspected read-only; reads never silently initialize, migrate, repair, or promote fallback data to write authority.
 - The initial support boundary is one host/environment with a qualified local filesystem. Cross-environment transfer uses verified snapshots/bundles. Simultaneous Windows/WSL access to one live DB, network-share DB operation, and automatic multi-host merge are not part of the initial DB release.
+
+## S5 Implemented Recovery and Transfer Boundary
+
+Complete backups and private bundles require explicit private scope and verified
+Git exclusion. Public bundles use the shared field projection and declare
+omissions; they cannot be imported or used as complete proof input. Every
+restorable input verifies known schema, declared inventory, canonical typed
+rows, hashes, object bytes and execution/proof ownership. Filesystem paths cannot
+traverse symlinks, and publication cannot replace a different prior target.
+Private artifacts are not encrypted; local access controls remain the operator's
+responsibility.
+
+New-path restore isolates the old writer and rotates generation. Imported
+historical receipts retain provenance without current replay authority. The
+schema-3 reader/writer fence causes older schema-2 binaries to refuse the new
+store; it does not stop an already-running old process on its independent source.
+Selective imports keep unrelated destination work and reject conflicting global
+IDs/sequences, aliases, divergent revisions and incoming live execution intents.
+Import receipts are immutable destination observations, not new source evidence.
+
+A registered same-host linked worktree can select a primary DB only through its
+explicit durable attachment. Every open verifies reciprocal Git registration,
+common directory, local environment, static identity and generation. This
+prevents a copied `.git` redirect, same remote URL or matching project label from
+becoming a substitute for actual workspace registration. Missing/corrupt/stale
+locators remain errors. A safe file digest supports explicit repair/detach;
+locks left by interruption require deliberate inspection, never automatic theft.
+
+Optional automatic recovery has a narrow deletion grant: retention covers only
+verified entries in that identity/generation policy's automatic backup inventory,
+per kind, after registering a replacement. Manual snapshots and extra/changed
+files are preserved. Required pre-write sync failure blocks a new write; a failed
+post-close observation keeps the committed receipt/proof visible. Policies guard
+HADARA services and cannot constrain arbitrary external SQLite writers. Native
+Windows reports its lack of directory-fsync support honestly; WSL/live network
+or mixed-environment access is not qualified by the ordinary Linux matrix.
 
 ## Blocked by Default
 

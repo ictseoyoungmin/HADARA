@@ -1,11 +1,11 @@
 import { redactSecrets } from '../core/redaction';
 import { VALIDATION_OPERATIONAL_SOURCE_POLICY } from '../evidence/validation-attempt';
 import { OperationalDomainError, operationalDigest } from '../storage/operational-domain';
-import { openOperationalSqliteStore } from '../storage/sqlite-operational-store';
+import { openSelectedOperationalStore } from './operational-store-selection';
 import { OperationalStoreError } from '../storage/sqlite-operational-runtime';
 import { SqliteStoreError } from '../storage/sqlite-runtime';
 import type { OperationalCapsuleSnapshot, OperationalCapsuleStore, OperationalStoreIdentity, OperationalStoreInspection } from '../storage/sqlite-operational-types';
-import { assertOperationalProjectIdentity, OperationalInputError, resolveOperationalTarget } from './operational-store-input';
+import { OperationalInputError } from './operational-store-input';
 import { captureValidationSubject } from './validation-subject';
 
 export interface OperationalStoreSelection { dbPath: string; projectId: string }
@@ -44,14 +44,12 @@ export function readOperationalReadModel(projectRoot: string, options: Operation
       throw new OperationalInputError('STORE_INSPECTION_LIMIT_INVALID', 'The read limit must be an integer from 1 to 100.');
     }
     if (options.taskId !== undefined && (typeof options.taskId !== 'string' || !options.taskId || options.taskId !== options.taskId.trim()
-      || options.taskId.length > 256 || /[\x00-\x1f\x7f]/.test(options.taskId))) {
+      || options.taskId.length > 512 || Array.from(options.taskId).length > 256 || /[\x00-\x1f\x7f]/.test(options.taskId))) {
       throw new OperationalInputError('STORE_TASK_ID_INVALID', 'Select a nonempty bounded task identity without control characters.');
     }
-    const target = resolveOperationalTarget(projectRoot, options.dbPath);
-    assertOperationalProjectIdentity(projectRoot, options.projectId);
     const currentSubject = options.taskId === undefined ? undefined : captureValidationSubject(projectRoot, { policy: VALIDATION_OPERATIONAL_SOURCE_POLICY });
     report.readEffects = 'sqlite-wal-coordination';
-    store = openOperationalSqliteStore(target, { expectedProjectId: options.projectId, readOnly: true });
+    store = openSelectedOperationalStore(projectRoot, options.dbPath, { expectedProjectId: options.projectId, readOnly: true });
     const view = store.readView({ taskId: options.taskId, limit: options.limit ?? 20, currentSubject });
     report.store = { ...store.identity };
     report.inspection = publicOperationalInspection(view.inspection);

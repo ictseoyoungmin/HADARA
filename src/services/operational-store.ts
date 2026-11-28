@@ -2,13 +2,15 @@ import { redactSecrets } from '../core/redaction';
 import { readOperationalReadModel } from './operational-read-model';
 import { VALIDATION_OPERATIONAL_SOURCE_POLICY } from '../evidence/validation-attempt';
 import { OperationalDomainError, type OperationalEvidenceRecord } from '../storage/operational-domain';
-import { createOperationalSqliteStore, openOperationalSqliteStore, OperationalCloseBlockedError } from '../storage/sqlite-operational-store';
+import { createOperationalSqliteStore, OperationalCloseBlockedError } from '../storage/sqlite-operational-store';
+import { openSelectedOperationalStore } from './operational-store-selection';
 import { OperationalCommitError, OperationalPublicationError, OperationalStoreError } from '../storage/sqlite-operational-runtime';
 import { SqliteStoreError } from '../storage/sqlite-runtime';
 import type { OperationalBeginValidationCommand, OperationalCapsuleSnapshot, OperationalCapsuleStore, OperationalMutationCommand, OperationalMutationContext, OperationalMutationReceipt, OperationalStoreIdentity, OperationalStoreInspection, OperationalValidationIntent } from '../storage/sqlite-operational-types';
 import { assertOperationalMutationContext, assertOperationalProjectIdentity, OperationalInputError, prepareOperationalStoreDirectory, readOperationalRequest, resolveOperationalTarget } from './operational-store-input';
 import { argvReportFields, executeValidationObservation, ValidationExecutionInputError, type ValidationObservation } from './validation-execution';
 import { captureValidationSubject } from './validation-subject';
+import { observeOperationalRecovery, type OperationalRecoveryObservation } from './operational-recovery-policy';
 
 export interface OperationalRequest {
   schemaVersion: 'hadara.store.request.v1';
@@ -30,6 +32,7 @@ export interface OperationalStoreReport {
   receipt?: OperationalMutationReceipt;
   resultReceipt?: OperationalMutationReceipt;
   replayed?: boolean;
+  recovery?: OperationalRecoveryObservation[];
   inspection?: OperationalStoreInspection;
   snapshot?: OperationalCapsuleSnapshot;
   validation?: {
@@ -87,6 +90,7 @@ export function writeOperationalStoreReport(projectRoot: string, options: StoreR
     const request = loadRequest(projectRoot, options.requestFile, false);
     store = openForRequest(projectRoot, options.dbPath, request, report);
     const command = request.command as OperationalMutationCommand;
+    if (!store.hasCommittedRequest(request.context) && !recoveryGuard(projectRoot, options.dbPath, store.identity, report, 'before-write')) return report;
     const needsSubject = command.kind === 'capsule.close' || (command.kind === 'evidence.append' && command.evidence.checkId !== undefined);
     const result = store.mutate(command, request.context, needsSubject ? { currentSubject: currentSubject(projectRoot) } : undefined);
     report.receipt = result.receipt;
@@ -94,7 +98,12 @@ export function writeOperationalStoreReport(projectRoot: string, options: StoreR
     report.domainWrites = !result.replayed;
     report.ok = true;
   } catch (error) { addError(report, error); }
-  finally { closeStore(store, report); }
+  finally {
+    if (store && report.receipt?.commandKind === 'capsule.close' && report.receipt.proofId) {
+      recoveryGuard(projectRoot, options.dbPath, store.identity, report, 'after-close', report.receipt.proofId);
+    }
+    closeStore(store, report);
+  }
   return report;
 }
 
@@ -115,6 +124,7 @@ export function validateOperationalStoreReport(projectRoot: string, options: Sto
     const request = loadRequest(projectRoot, options.requestFile, true);
     store = openForRequest(projectRoot, options.dbPath, request, report);
     const argvHash = argvReportFields(options.argv, false).argvHash;
+    if (!store.hasCommittedRequest(request.context) && !recoveryGuard(projectRoot, options.dbPath, store.identity, report, 'before-write')) return report;
     const begin = store.beginValidation(request.command as OperationalBeginValidationCommand, request.context, {
       argvHash, timeoutMs, sourcePolicy: VALIDATION_OPERATIONAL_SOURCE_POLICY
     });
@@ -142,6 +152,7 @@ export function validateOperationalStoreReport(projectRoot: string, options: Sto
     }));
     report.validation = { attemptId: begin.intent.id, state: 'result-unrecorded', commandExecuted: observed.execution.commandStarted,
       status: observed.status, observation: observed };
+    if (!store.hasCommittedRequest(validationResultContext(request.context, begin.intent)) && !recoveryGuard(projectRoot, options.dbPath, store.identity, report, 'before-write')) return report;
     const result = store.recordValidation({
       attemptId: begin.intent.id, status: observed.status, summary: observed.summary, visibility: 'public', validation: observed.validation,
       attachments: [{ text: JSON.stringify(observed, null, 2) + '\n', visibility: 'public', artifactType: 'command-log' }]
@@ -163,6 +174,15 @@ function baseReport(command: OperationalStoreReport['command'], dbPath: string):
     restoreQualified: false, domainWrites: false, readEffects: 'none', dbPath: redactSecrets(dbPath), issues: [] };
 }
 
+function recoveryGuard(root: string, selector: string, identity: OperationalStoreIdentity, report: OperationalStoreReport,
+  phase: 'before-write' | 'after-close', proofId?: string): boolean {
+  const observations = observeOperationalRecovery(root, selector, identity, phase, proofId);
+  if (observations.length) report.recovery = [...(report.recovery ?? []), ...observations];
+  report.issues.push(...observations.flatMap(value => value.issues));
+  if (observations.some(value => !value.ok)) { report.ok = false; return false; }
+  return true;
+}
+
 function loadRequest(projectRoot: string, requestFile: string, validation: boolean): OperationalRequest {
   const value = readOperationalRequest(projectRoot, requestFile);
   if (!isObject(value) || Object.keys(value).some((key) => !['schemaVersion', 'context', 'command'].includes(key))
@@ -177,11 +197,9 @@ function loadRequest(projectRoot: string, requestFile: string, validation: boole
 }
 
 function openForRequest(projectRoot: string, dbPath: string, request: OperationalRequest, report: OperationalStoreReport): OperationalCapsuleStore {
-  const target = resolveOperationalTarget(projectRoot, dbPath);
-  assertOperationalProjectIdentity(projectRoot, request.context.projectId);
   report.readEffects = 'sqlite-wal-coordination';
-  const store = openOperationalSqliteStore(target, { expectedProjectId: request.context.projectId, expectedStoreId: request.context.storeId,
-    expectedGeneration: request.context.storeGeneration, readOnly: false });
+  const store = openSelectedOperationalStore(projectRoot, dbPath, { expectedProjectId: request.context.projectId, expectedStoreId: request.context.storeId,
+    expectedGeneration: request.context.storeGeneration, workspaceId: request.context.workspaceId, readOnly: false });
   report.store = store.identity;
   return store;
 }

@@ -64,7 +64,7 @@ export function assertOperationalHeader(dbPath: string): void {
     const header = Buffer.alloc(100);
     if (fs.readSync(fd, header, 0, header.length, 0) !== header.length || header.subarray(0, 16).toString('binary') !== 'SQLite format 3\0') throw new OperationalStoreError('STORE_CORRUPT', 'The requested store has no complete SQLite database header.');
     if (header.readUInt32BE(68) !== SQLITE_STORE_APPLICATION_ID) throw new OperationalStoreError('STORE_CORRUPT', 'The database is not an identified HADARA store.');
-    if (header.readUInt32BE(60) !== 2) throw new OperationalStoreError('STORE_VERSION_UNSUPPORTED', 'Only the operational schema is accepted. Sealed S2 stores are never converted or opened as writers.');
+    if (![2, 3].includes(header.readUInt32BE(60))) throw new OperationalStoreError('STORE_VERSION_UNSUPPORTED', 'Only supported operational schemas are accepted. Sealed S2 stores are never converted or opened as writers.');
     if (header[18] !== 2 || header[19] !== 2) throw new OperationalStoreError('STORE_MODE_UNSUPPORTED', 'An operational store must already use WAL mode; opening it never migrates the journal format.');
   } finally { fs.closeSync(fd); }
 }
