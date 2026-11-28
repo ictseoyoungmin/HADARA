@@ -1,0 +1,101 @@
+{
+  "scriptDigest": "sha256:acdfbfcae7052fb1339aa47252bb4da8825b7b719e65fcc1227344886a45ffb6",
+  "schemaVersion": "hadara.dev.s2_repository_verification.v1",
+  "ok": true,
+  "observedAt": "2026-11-28T12:04:24.538Z",
+  "runtime": {
+    "node": "22.23.5",
+    "sqlite": "3.54.1",
+    "platform": "linux"
+  },
+  "baseline": {
+    "commit": "0e086c21d09d95975565298acbbd06a8e7b8b571",
+    "unchangedTrackedCapsuleFiles": 6754,
+    "manifestDigest": "sha256:97a27b187635eb22c527cff8f4c27bdeae3be874b62b0d6e3294eef233841abf"
+  },
+  "inventory": {
+    "digest": "sha256:d99bce4a8269b84cba98e2daa67887785738a6f1465b546e7cfe9531fe8b67e2",
+    "counts": {
+      "tasks": 800,
+      "revisions": 800,
+      "evidence": 4318,
+      "sources": 6761,
+      "sourceBytes": 14652421,
+      "artifactReferences": 323,
+      "evidenceRelations": 355,
+      "unresolvedReferences": 113,
+      "validEvidence": 4281,
+      "invalidEvidence": 37,
+      "legacyV1": 978,
+      "legacyV2": 3303,
+      "privateEvidence": 0,
+      "privateSourcesUnresolved": 0,
+      "missingArtifacts": 0,
+      "corruptArtifacts": 0
+    },
+    "resolutionState": "needs-resolution",
+    "issues": [
+      {
+        "severity": "warning",
+        "code": "EVIDENCE_ROW_INVALID",
+        "count": 37,
+        "message": "Preserved as an explicit unresolved legacy import condition."
+      },
+      {
+        "severity": "warning",
+        "code": "MISSING_EVIDENCE_INDEX",
+        "count": 4,
+        "message": "Preserved as an explicit unresolved legacy import condition."
+      },
+      {
+        "severity": "warning",
+        "code": "MISSING_OR_INVALID_EVIDENCE_REFERENCE",
+        "count": 72,
+        "message": "Preserved as an explicit unresolved legacy import condition."
+      }
+    ]
+  },
+  "checks": {
+    "rawSources": 6761,
+    "rawEvidenceRows": 4318,
+    "parityTasks": 800,
+    "parityEvidence": 4281,
+    "originalCompatibilityIdsAndOrdinals": true,
+    "boardRowsAndExtraColumns": true,
+    "sourceBytesIdentical": true,
+    "independentPermanentIds": true,
+    "fourMissingIndexesPreserved": true,
+    "readOnlyZeroWrites": true,
+    "sameInputRetryReceiptAndBytes": true,
+    "originalFilesUnchanged": true,
+    "activationUnchanged": true
+  },
+  "receipt": {
+    "schemaVersion": "hadara.store.import-receipt.v1",
+    "projectId": "HADARA",
+    "storeId": "store:8a23fc34-a8cf-433f-a655-bc96c3505f45",
+    "generation": "daaa5758-7119-4626-9fce-7dce8634d5e7",
+    "importId": "import:47195cab1157172bb2dd6582a6a23f0149e84526094b92da7a42d37906d580ab",
+    "inventoryDigest": "sha256:d99bce4a8269b84cba98e2daa67887785738a6f1465b546e7cfe9531fe8b67e2",
+    "payloadDigest": "sha256:0bb21f020c5a108c6ca2f1c57a95ac537986bf349ef02ca0163efbb6eacdbc4c",
+    "parserVersion": "hadara.legacy-import.v1",
+    "importedAt": "2026-11-28T12:04:13.709Z",
+    "counts": {
+      "tasks": 800,
+      "revisions": 800,
+      "evidence": 4318,
+      "evidenceRelations": 355,
+      "sources": 6761,
+      "sourceBytes": 14652421,
+      "artifactReferences": 323,
+      "unresolvedReferences": 113
+    }
+  },
+  "artifact": {
+    "path": ".hadara/store/staging/s2-repository-20261128.sqlite3",
+    "digest": "sha256:09fffee4eb754444ccd5c84be52d590894c713b3f5b1b31de8ffe3cf70b21965",
+    "publicExport": false,
+    "restoreQualified": false
+  },
+  "scope": "Actual local repository snapshot; no DB cutover, no fresh close claims, no backup/restore or power-loss qualification."
+}

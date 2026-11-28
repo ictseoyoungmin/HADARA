@@ -10,8 +10,10 @@ import {
   EvidenceRecord,
   EvidenceResultOutcomeMismatchError,
   EvidenceTaskDirectoryError,
-  PersistedEvidenceRecord
+  toPublicEvidenceRecord,
+  PublicEvidenceRecord
 } from '../evidence/evidence';
+import { PrivateEvidenceStorageError } from '../evidence/private-manifest';
 import { listTaskCapsules } from '../task/task-capsule';
 import { WorkspaceFileError } from '../core/workspace';
 import { createLegacyFileStore } from '../storage/legacy-file-store';
@@ -34,7 +36,7 @@ export interface EvidenceCollectReport {
   command: 'evidence.collect';
   ok: boolean;
   taskId: string;
-  evidence?: PersistedEvidenceRecord & {
+  evidence?: PublicEvidenceRecord & {
     markdownPath: string;
     markdownAppended: boolean;
     jsonlAppended: boolean;
@@ -90,7 +92,8 @@ export function createEvidenceCollectReport(projectRoot: string, input: Evidence
       error instanceof EvidenceValidationMetadataError ||
       error instanceof EvidenceAppendLockError ||
       error instanceof EvidenceResultOutcomeMismatchError ||
-      error instanceof EvidenceTaskDirectoryError
+      error instanceof EvidenceTaskDirectoryError ||
+      error instanceof PrivateEvidenceStorageError
     ) {
       return {
         schemaVersion: 'hadara.evidence.collect.v1',
@@ -110,6 +113,14 @@ export function createEvidenceCollectReport(projectRoot: string, input: Evidence
   }
 
   const issues: EvidenceCollectReport['issues'] = [];
+  if (input.visibility === 'private' && input.path
+    && (appendResult.evidence.schemaVersion !== 'hadara.evidence.v2' || !appendResult.evidence.privateArtifact)) {
+    issues.push({
+      severity: 'warning',
+      code: 'PRIVATE_EVIDENCE_SOURCE_UNAVAILABLE',
+      message: 'The record has no bound private artifact; source bytes are unavailable through this evidence reference.'
+    });
+  }
   if (appendResult.appendLock.contended) {
     issues.push({
       severity: 'warning',
@@ -124,7 +135,7 @@ export function createEvidenceCollectReport(projectRoot: string, input: Evidence
     ok: true,
     taskId: input.taskId,
     evidence: {
-      ...appendResult.evidence,
+      ...toPublicEvidenceRecord(appendResult.evidence),
       markdownPath: toPortablePath(path.relative(projectRoot, appendResult.markdownPath)),
       markdownAppended: appendResult.markdownAppended,
       jsonlAppended: appendResult.jsonlAppended,

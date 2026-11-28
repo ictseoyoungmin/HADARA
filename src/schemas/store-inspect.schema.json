@@ -1,0 +1,443 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "command",
+    "mode",
+    "ok",
+    "writes",
+    "activationChanged",
+    "projection",
+    "store",
+    "issues"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.store.inspect.v1"
+    },
+    "command": {
+      "const": "store.inspect"
+    },
+    "mode": {
+      "const": "read-only"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "writes": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "activationChanged": {
+      "const": false
+    },
+    "projection": {
+      "const": "public-redacted-metadata"
+    },
+    "store": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/inspection"
+        }
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "severity",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "severity": {
+            "const": "error"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hadara.store.inspect.v1",
+  "x-hadara-schema-id": "hadara.store.inspect.v1",
+  "title": "HADARA Sealed Staging Store Inspection",
+  "$defs": {
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tasks",
+        "revisions",
+        "evidence",
+        "sources",
+        "sourceBytes",
+        "artifactReferences",
+        "unresolvedReferences",
+        "evidenceRelations"
+      ],
+      "properties": {
+        "tasks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revisions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sources": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sourceBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "artifactReferences": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unresolvedReferences": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidenceRelations": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "projectId",
+        "storeId",
+        "generation",
+        "importId",
+        "inventoryDigest",
+        "payloadDigest",
+        "parserVersion",
+        "importedAt",
+        "counts"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "hadara.store.import-receipt.v1"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "storeId": {
+          "type": "string"
+        },
+        "generation": {
+          "type": "string"
+        },
+        "importId": {
+          "type": "string"
+        },
+        "inventoryDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "payloadDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "parserVersion": {
+          "type": "string"
+        },
+        "importedAt": {
+          "type": "string"
+        },
+        "counts": {
+          "$ref": "#/$defs/counts"
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "title",
+        "lifecycle",
+        "contentRevision",
+        "evidenceCount",
+        "unresolvedReferenceCount",
+        "migrationState"
+      ],
+      "properties": {
+        "identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "alias",
+            "kind"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "alias": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "permanent"
+            }
+          }
+        },
+        "title": {
+          "type": "string"
+        },
+        "lifecycle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner",
+            "recordedStatus",
+            "rawStatus"
+          ],
+          "properties": {
+            "owner": {
+              "const": "lifecycle-writer"
+            },
+            "recordedStatus": {
+              "enum": [
+                "Draft",
+                "In Progress",
+                "Blocked",
+                "Done",
+                "Partial",
+                "Superseded",
+                "Archived",
+                null
+              ]
+            },
+            "rawStatus": {
+              "type": "string"
+            }
+          }
+        },
+        "contentRevision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "revision",
+            "digest",
+            "scope",
+            "persisted"
+          ],
+          "properties": {
+            "kind": {
+              "const": "stored-revision"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "scope": {
+              "const": "capsule-revision"
+            },
+            "persisted": {
+              "const": true
+            }
+          }
+        },
+        "evidenceCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unresolvedReferenceCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "migrationState": {
+          "enum": [
+            "staged",
+            "needs-resolution"
+          ]
+        }
+      }
+    },
+    "inspection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage",
+        "authority",
+        "schemaVersion",
+        "minReaderVersion",
+        "minWriterVersion",
+        "commitSequence",
+        "receipt",
+        "runtime",
+        "counts",
+        "artifactAvailability",
+        "historicalProof",
+        "tasks",
+        "taskCount",
+        "truncated"
+      ],
+      "properties": {
+        "stage": {
+          "const": "sealed-import"
+        },
+        "authority": {
+          "const": "inactive"
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "minReaderVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "minWriterVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "commitSequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "receipt": {
+          "$ref": "#/$defs/receipt"
+        },
+        "runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "driver",
+            "nodeVersion",
+            "sqliteVersion",
+            "platform",
+            "foreignKeys",
+            "journalMode",
+            "queryOnly",
+            "busyTimeoutMs"
+          ],
+          "properties": {
+            "driver": {
+              "const": "node:sqlite"
+            },
+            "nodeVersion": {
+              "type": "string"
+            },
+            "sqliteVersion": {
+              "type": "string"
+            },
+            "platform": {
+              "type": "string"
+            },
+            "foreignKeys": {
+              "const": true
+            },
+            "journalMode": {
+              "const": "delete"
+            },
+            "queryOnly": {
+              "const": true
+            },
+            "busyTimeoutMs": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "counts": {
+          "$ref": "#/$defs/counts"
+        },
+        "artifactAvailability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "public",
+            "private",
+            "verified",
+            "presentUnverified",
+            "missing",
+            "corrupt",
+            "unchecked",
+            "withheld"
+          ],
+          "properties": {
+            "public": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "private": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "verified": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "presentUnverified": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "missing": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "corrupt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unchecked": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "withheld": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "historicalProof": {
+          "const": "not-reverified"
+        },
+        "tasks": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/task"
+          }
+        },
+        "taskCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

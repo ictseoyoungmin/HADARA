@@ -4,6 +4,7 @@ import { redactSecrets } from '../core/redaction';
 import { EvidenceCategory, EvidenceIndexRecord, EvidenceOutcome, EvidenceV2IndexRecord, PersistedEvidenceRecord } from '../evidence/evidence';
 import { normalizeEvidenceRecord } from '../evidence/normalizer';
 import { isEvidenceRecordingReceipt, isValidationAttemptMetadata } from '../evidence/validation-attempt';
+import { isPrivateEvidenceArtifactRef } from '../evidence/private-manifest';
 import { findTaskCapsule } from '../task/task-capsule';
 
 export interface EvidenceListInput {
@@ -104,7 +105,19 @@ export function parseEvidenceIndexFile(indexPath: string, taskId: string): {
     };
   }
 
-  const content = fs.readFileSync(indexPath, 'utf8').trim();
+  return parseEvidenceIndexText(fs.readFileSync(indexPath, 'utf8'), taskId);
+}
+
+/**
+ * Compatibility projection of captured source text. This deliberately retains
+ * the historical trim-based ordinals/IDs; lossless importers must also retain
+ * the original bytes and physical source line separately.
+ */
+export function parseEvidenceIndexText(source: string, taskId: string): {
+  records: EvidenceListRecord[];
+  issues: EvidenceListIssue[];
+} {
+  const content = source.trim();
   if (!content) return { records: [], issues: [] };
 
   const records: EvidenceListRecord[] = [];
@@ -140,7 +153,7 @@ export function parseEvidenceIndexFile(indexPath: string, taskId: string): {
   return { records, issues };
 }
 
-function isEvidenceIndexRecord(value: unknown): value is PersistedEvidenceRecord {
+export function isEvidenceIndexRecord(value: unknown): value is PersistedEvidenceRecord {
   if (typeof value !== 'object' || value === null) return false;
   const record = value as Partial<PersistedEvidenceRecord>;
   if (isEvidenceV2IndexRecord(value)) return true;
@@ -181,11 +194,12 @@ function isEvidenceV2IndexRecord(value: unknown): value is EvidenceV2IndexRecord
     isEvidenceResult(record.legacy.result) &&
     (record.legacy.evidencePath === undefined || typeof record.legacy.evidencePath === 'string') &&
     (record.validation === undefined || isValidationAttemptMetadata(record.validation)) &&
-    (record.recording === undefined || isEvidenceRecordingReceipt(record.recording))
+    (record.recording === undefined || isEvidenceRecordingReceipt(record.recording)) &&
+    (record.privateArtifact === undefined || (record.visibility === 'private' && isPrivateEvidenceArtifactRef(record.privateArtifact)))
   );
 }
 
-function normalizeEvidenceIndexRecord(record: PersistedEvidenceRecord, sourceLine: number): EvidenceListRecord {
+export function normalizeEvidenceIndexRecord(record: PersistedEvidenceRecord, sourceLine: number): EvidenceListRecord {
   if (record.schemaVersion === 'hadara.evidence.v2') return normalizeEvidenceV2IndexRecord(record, sourceLine);
   const normalizedRecord = normalizeEvidenceRecord(record, { lineNumber: sourceLine });
   const normalized: EvidenceIndexRecord = {

@@ -13,6 +13,7 @@ Assisted mode.
 - Keep reproducible project state under `docs/`, `tasks/`, `.hadara/`, and context files.
 - Public Task Capsule artifacts must be UTF-8 text and pass secret-pattern scanning before they are copied.
 - Binary evidence and secret-bearing evidence must stay private until a dedicated sanitized artifact policy exists.
+- New private file-mode artifacts are prepared as complete blob/immutable manifest pairs before the canonical evidence append. An opaque binding ties the manifest to the canonical task/evidence ID and expected bytes; public projections omit the binding. A failed preparation cannot leave a successful canonical reference to unfinished material. Unreferenced preparations can remain after interruption and require explicit later recovery; this is not a filesystem-wide transaction. Historical unbound manifests remain readable under their original contract and are not guessed into import relations.
 - Private evidence source artifacts are copied into the private portable store only when the source resolves inside the project boundary by default.
 - External absolute private evidence paths may be recorded only as sanitized committed evidence metadata unless a future explicit override policy is added.
 - Explicit CLI `validation run -- <command...>` is implemented: it launches the supplied executable/arguments in the project root with a timeout and bounded capture, records the actual outcome, and redacts output/argument previews by default. It is not an autonomous general tool runtime or an MCP shell capability. Treat the supplied command as an authorized execution request, not as read-only diagnostics; the wrapper is not a sandbox or a guarantee that every child action passes policy preflight.
@@ -26,9 +27,19 @@ Assisted mode.
 - Init v1 upgrade cannot change presets, features, document packs, project configuration, existing document-registry bytes, Task Board content, or optional user-authored documents. Malformed AGENTS managed markers and invalid canonical authority files block the whole upgrade before writes.
 - Init v1 Task Board `Result` may come only from the exact optional `TASK.md` Close Summary during a valid close. Lifecycle writers must not infer it from Notes, evidence bodies, or handoff prose, and legacy Board cells must remain byte-preserved when command-owned cells change.
 
-## Accepted DB-Mode Constraints — Not Active in S1
+## S2 Staging and Accepted DB-Mode Constraints
 
 [D-0018](DECISIONS.md#d-0018-project-owned-capsule-store-with-on-demand-document-views) and [DB Capsule Store](design/DB_CAPSULE_STORE.md) govern the planned storage transition. Current file authority, public-artifact rules, and read-only TUI/default MCP permissions remain active until the relevant implementation and migration gates pass.
+
+S2 `store import-legacy` defaults to a zero-write source inventory and requires
+an explicit matching plan hash for execution. Its only target is a new named file
+under `.hadara/store/staging/`; source files and static backend declarations are
+unchanged. Stage data is private, ignored, and durable. Raw legacy source bytes
+can contain private material and must not be shared as a public report.
+`store inspect` returns only redacted bounded metadata. It rejects missing,
+incompatible, corrupt, unsealed, or live-WAL stores before opening a write path.
+It does not turn imported history into a current close verdict or a restorable
+recovery bundle.
 
 - Project-owned DB, objects, durable store/worktree bindings, and backups are ignored but persistent data. Cache cleanup must never delete them. Static project/document configuration remains tracked and cannot become a second task-state store.
 - A new writer must match tracked configuration, durable binding, DB project/store identity, generation, and supported schema. Branch checkout, missing DB, or incompatible metadata must not silently select a legacy writer or create an empty store.

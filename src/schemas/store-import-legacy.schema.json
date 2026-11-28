@@ -1,0 +1,307 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "command",
+    "mode",
+    "ok",
+    "authority",
+    "stagedOnly",
+    "restoreQualified",
+    "projectId",
+    "dbPath",
+    "parserVersion",
+    "issues",
+    "writes"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.store.import_legacy.v1"
+    },
+    "command": {
+      "const": "store.import-legacy"
+    },
+    "mode": {
+      "enum": [
+        "plan",
+        "execute"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "authority": {
+      "const": "legacy-files"
+    },
+    "stagedOnly": {
+      "const": true
+    },
+    "restoreQualified": {
+      "const": false
+    },
+    "projectId": {
+      "type": "string"
+    },
+    "dbPath": {
+      "type": "string"
+    },
+    "parserVersion": {
+      "type": "string"
+    },
+    "planHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "inventoryDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tasks",
+        "revisions",
+        "evidence",
+        "sources",
+        "sourceBytes",
+        "artifactReferences",
+        "unresolvedReferences",
+        "validEvidence",
+        "invalidEvidence",
+        "legacyV1",
+        "legacyV2",
+        "privateEvidence",
+        "privateSourcesUnresolved",
+        "missingArtifacts",
+        "corruptArtifacts",
+        "evidenceRelations"
+      ],
+      "properties": {
+        "tasks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revisions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sources": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sourceBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "artifactReferences": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unresolvedReferences": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "validEvidence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalidEvidence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "legacyV1": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "legacyV2": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "privateEvidence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "privateSourcesUnresolved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missingArtifacts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "corruptArtifacts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidenceRelations": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "resolutionState": {
+      "enum": [
+        "complete",
+        "needs-resolution"
+      ]
+    },
+    "targetState": {
+      "enum": [
+        "absent",
+        "exists"
+      ]
+    },
+    "receipt": {
+      "$ref": "#/$defs/receipt"
+    },
+    "writes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reused": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "severity",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "severity": {
+            "enum": [
+              "warning",
+              "error"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hadara.store.import_legacy.v1",
+  "x-hadara-schema-id": "hadara.store.import_legacy.v1",
+  "title": "HADARA Staged Legacy Import Plan and Execution",
+  "$defs": {
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tasks",
+        "revisions",
+        "evidence",
+        "sources",
+        "sourceBytes",
+        "artifactReferences",
+        "unresolvedReferences",
+        "evidenceRelations"
+      ],
+      "properties": {
+        "tasks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revisions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sources": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sourceBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "artifactReferences": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unresolvedReferences": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidenceRelations": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "projectId",
+        "storeId",
+        "generation",
+        "importId",
+        "inventoryDigest",
+        "payloadDigest",
+        "parserVersion",
+        "importedAt",
+        "counts"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "hadara.store.import-receipt.v1"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "storeId": {
+          "type": "string"
+        },
+        "generation": {
+          "type": "string"
+        },
+        "importId": {
+          "type": "string"
+        },
+        "inventoryDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "payloadDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "parserVersion": {
+          "type": "string"
+        },
+        "importedAt": {
+          "type": "string"
+        },
+        "counts": {
+          "$ref": "#/$defs/counts"
+        }
+      }
+    }
+  }
+}

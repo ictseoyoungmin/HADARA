@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { countEvidenceProjectionRows } from '../evidence/evidence';
+import { countEvidenceProjectionRows, toPublicEvidenceRecord } from '../evidence/evidence';
 import { EvidenceIndexRecord, EvidenceV2IndexRecord, PersistedEvidenceRecord } from '../evidence/evidence';
 import { EvidenceIndexRecordWithSourceLine, normalizeEvidenceRecordsWithSourceLines } from '../evidence/normalizer';
 import { analyzeTaskEvidenceSemantics, EvidenceSemanticIssue, EvidenceSemanticSummary } from '../evidence/semantics';
@@ -10,6 +10,7 @@ import { readTaskEvidenceDocs } from '../evidence/task-docs';
 import { parseAcceptanceRows } from '../task/acceptance';
 import { findTaskCapsule } from '../task/task-capsule';
 import { parseMarkdownRows, readMarkdownSection } from './markdown-table';
+import { isPrivateEvidenceArtifactRef } from '../evidence/private-manifest';
 
 export interface EvidenceLintReport {
   schemaVersion: 'hadara.evidence.lint.v1';
@@ -254,6 +255,9 @@ function lintSchemaSpecificEvidenceRecord(
     } else if (v2.visibility === 'public') {
       for (const artifact of v2.artifacts) lintPublicArtifact(indexPath, artifact, relativePath, lineNumber, issues);
     }
+    if (v2.privateArtifact !== undefined && (v2.visibility !== 'private' || !isPrivateEvidenceArtifactRef(v2.privateArtifact))) {
+      issues.push({ severity: 'error', code: 'EVIDENCE_INDEX_PRIVATE_BINDING_INVALID', message: `evidence.jsonl line ${lineNumber} has an invalid private evidence binding.`, path: relativePath, line: lineNumber });
+    }
     if (!Array.isArray(v2.tags) || !v2.tags.every((tag) => typeof tag === 'string')) {
       issues.push({ severity: 'error', code: 'EVIDENCE_INDEX_TAGS_INVALID', message: `evidence.jsonl line ${lineNumber} has invalid evidence tags.`, path: relativePath, line: lineNumber });
     }
@@ -304,6 +308,7 @@ function isValidV2Record(record: Partial<EvidenceV2IndexRecord>, taskId: string)
     EVIDENCE_VISIBILITIES.has(record.visibility) &&
     Array.isArray(record.artifacts) &&
     record.artifacts.every(isEvidenceV2ArtifactRef) &&
+    (record.privateArtifact === undefined || (record.visibility === 'private' && isPrivateEvidenceArtifactRef(record.privateArtifact))) &&
     Array.isArray(record.tags) &&
     record.tags.every((tag) => typeof tag === 'string') &&
     isEvidenceV2Legacy(record.legacy)
@@ -338,7 +343,7 @@ function buildReport(
       },
       ...(semantics ? { semantics } : {})
     },
-    records,
+    records: records.map(toPublicEvidenceRecord),
     issues
   };
 }

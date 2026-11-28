@@ -857,6 +857,8 @@ export function createGitignoreDoc(): string {
 dist/
 coverage/
 *.log
+# Public capsule logs pass artifact policy before copying and must remain trackable.
+!tasks/T-*/artifacts/**/*.log
 
 # Python and test artifacts
 __pycache__/

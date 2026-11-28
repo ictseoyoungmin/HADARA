@@ -139,7 +139,18 @@ After close, replace the pre-close action with a terminal or genuinely actionabl
 
 `TASK.md` `## Close Summary` is the completed outcome only. Phrases such as “ready for reviewed close” belong in `Pre-Close Operator Action`, not in the close summary or post-close continuation.
 
-`Disposition` controls continuation semantics. Use `actionable` when a new task may be created, `waiting-for-operator` when a human must act before task creation, `blocked` when progress is blocked, `terminal` when no further work is queued, and `unresolved` when the next step is intentionally unclear. `Create Task` controls whether `task status` may emit a task-create command. Legacy three-column rows remain readable for older capsules, but new capsules must not rely on phrase detection such as "no further work" to encode terminal state.
+`Disposition` controls whether the continuation can proceed. Use `actionable`
+for executable follow-up, `waiting-for-operator` when an operator must act first,
+`blocked` when progress is blocked, `terminal` when no further work is queued,
+and `unresolved` when the next step is intentionally unclear. `Create Task`
+independently controls whether `task status` may emit a task-create command.
+An `actionable | no` post-close row is valid for authorized delivery or work in an
+existing capsule. A non-actionable row cannot grant task creation. All nonempty
+rows are checked; a valid first row does not hide a conflicting later row.
+Done-level close still requires resolved pre-close actions and explicit permission
+when a row actually requests a new capsule. Mentioning a completed close proof
+does not make a delivery action a request to close the task again. Legacy
+three-column rows remain readable; new rows must use explicit disposition tokens.
 
 For current v2 `TASK.md`, the manual `## History` table is part of that close-source set. Before task close, append a final row such as `| 2026-06-12 | Done | Finished task capsule. |`. `task status` and `task close --dry-run --json` surface this as authoring guidance before close; done-level validation blocks a `TASK.md` whose persistent status is `Done` but whose latest History row is not `Done`.
 

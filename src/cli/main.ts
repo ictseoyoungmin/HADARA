@@ -98,6 +98,12 @@ export async function main(args = process.argv.slice(2)): Promise<void> {
       break;
     }
 
+    case 'store': {
+      const { handleStoreCommand } = await import('./store');
+      if (handleStoreCommand({ args, projectRoot: paths.projectRoot, jsonOutput })) return;
+      break;
+    }
+
     case 'evidence': {
       const { handleEvidenceCommand } = await import('./evidence');
       if (handleEvidenceCommand({ args, projectRoot: paths.projectRoot, jsonOutput })) return;

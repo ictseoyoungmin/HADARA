@@ -2,6 +2,20 @@
   "schemaVersion": "hadara.schema.index.v1",
   "schemas": [
     {
+      "id": "hadara.store.import_legacy.v1",
+      "path": "src/schemas/store-import-legacy.schema.json",
+      "status": "fixture",
+      "owner": "storage/legacy-import",
+      "notes": "Experimental S2 source-bound plan and staged execution; incompleteness is explicit and file authority remains active."
+    },
+    {
+      "id": "hadara.store.inspect.v1",
+      "path": "src/schemas/store-inspect.schema.json",
+      "status": "fixture",
+      "owner": "services/store-inspect",
+      "notes": "Read-only metadata allowlist for sealed S2 imports, with no raw bytes, private locators, migration, or proof promotion."
+    },
+    {
       "id": "hadara.taskSelection.status.v2",
       "path": "src/schemas/task-selection-status.schema.json",
       "status": "fixture",
@@ -294,6 +308,13 @@
       "status": "fixture",
       "owner": "evidence/private-manifest",
       "notes": "Documents private portable-store manifest records without private raw content or source paths."
+    },
+    {
+      "id": "hadara.privateEvidence.v2",
+      "path": "src/schemas/private-evidence-v2.schema.json",
+      "status": "fixture",
+      "owner": "evidence/private-manifest",
+      "notes": "Binds an immutable private artifact manifest to one canonical evidence identity; public projections omit its opaque storage reference."
     },
     {
       "id": "hadara.protocol.consistency.v1",

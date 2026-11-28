@@ -917,6 +917,34 @@ describe('Task Capsule validation', () => {
     expect(allowed.ok).toBe(true);
   });
 
+  it('allows actionable post-close delivery with task creation disabled', () => {
+    const { root, task } = completedValidationFixture('Authorized delivery');
+    fs.writeFileSync(path.join(task.dir, 'HANDOFF.md'), canonicalHandoff(
+      '| No pending same-task action. | terminal | no | Ready for proof-last close. | docs/TASK_WORKFLOW_COMMANDS.md |',
+      `| Publish the already closed-valid ${task.id} changes. | actionable | no | Delivery is authorized. | docs/RELEASE_READINESS.md |`
+    ), 'utf8');
+
+    expect(validateTaskCapsule(root, task.id, { level: 'done' }).ok).toBe(true);
+  });
+
+  it.each([
+    ['blocked', 'yes', 'HANDOFF_CONTINUATION_SEMANTIC_CONFLICT'],
+    ['waiting-for-operator', 'yes', 'HANDOFF_CONTINUATION_SEMANTIC_CONFLICT'],
+    ['not-a-disposition', 'no', 'HANDOFF_CONTINUATION_DISPOSITION_INVALID'],
+    ['actionable', 'perhaps', 'HANDOFF_CONTINUATION_CREATE_TASK_INVALID']
+  ])('validates later post-close rows with disposition %s and Create Task %s', (disposition, createTask, code) => {
+    const { root, task } = completedValidationFixture('Handoff later-row semantics');
+    fs.writeFileSync(path.join(task.dir, 'HANDOFF.md'), canonicalHandoff(
+      '| No pending same-task action. | terminal | no | Ready for proof-last close. | docs/TASK_WORKFLOW_COMMANDS.md |',
+      `| Publish the reviewed changes. | actionable | no | Delivery is authorized. | docs/RELEASE_READINESS.md |\n| Inspect release readiness. | ${disposition} | ${createTask} | Invalid later row. | docs/RELEASE_READINESS.md |`
+    ), 'utf8');
+
+    const result = validateTaskCapsule(root, task.id, { level: 'done' });
+
+    expect(result.ok).toBe(false);
+    expect(result.issues).toContainEqual(expect.objectContaining({ code }));
+  });
+
   it('blocks done-level validation for note-only evidence', () => {
     const root = tempProject();
     const task = createTaskCapsule(root, 'Weak done evidence');

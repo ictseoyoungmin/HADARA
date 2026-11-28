@@ -25,6 +25,45 @@ Failure output has two layers:
 
 ## Command-Specific Failures
 
+### S2 Staged Store Reports
+
+`hadara store import-legacy --project-id <id> --db .hadara/store/staging/<name>.sqlite3 --json`
+returns `hadara.store.import_legacy.v1` in `mode: plan` without writes. Execute
+requires `--execute --plan-hash <reported-hash>` and the same explicit project and
+destination. The hash binds the parser version and complete current source
+inventory. Normal task commands keep file authority; `stagedOnly:true` and
+`restoreQualified:false` remain explicit even when the import itself succeeds.
+
+`ok:true` means the plan or staged preservation operation succeeded. Inspect
+`resolutionState`, counts, and grouped issue codes before treating any imported
+data as complete. Missing/invalid/private/unresolved source records do not become
+healthy evidence merely because their raw bytes were preserved. Original IDs and
+historical proofs remain historical. Identical retries reuse the original receipt;
+changed input or an unrelated existing target conflicts and is never overwritten.
+
+`writes` records actual publication, and successful identical retry reports
+`reused:true` with no writes. If publication completed but later synchronization,
+notification, or cleanup failed, the failure report retains the receipt and the
+published target in `writes`; it cannot claim that nothing was written. Retry
+checks the existing receipt and does not repeat the import into that target.
+
+`hadara store inspect --db .hadara/store/staging/<name>.sqlite3 [--project-id <id>] [--task <alias-or-id>] [--limit <1-100>] --json`
+returns `hadara.store.inspect.v1`, `mode:read-only`, `writes:[]`, and
+`activationChanged:false`. The default limit is 20 tasks. The public report is an
+allowlisted redacted metadata projection: store/project/generation, schema,
+receipt, counts, artifact availability, task identities/revisions/lifecycle, and
+unresolved counts. It omits raw sources, authored prose, evidence payloads, and
+private storage bindings. `historicalProof:not-reverified` prevents confusing
+inspection with a close audit. A selected task that is absent is an explicit
+failure. Missing, corrupt, incompatible, unsealed, or live-WAL stores fail without
+initializing or repairing anything. Ordinary v1 file-path reports are unchanged.
+
+These commands are experimental advanced CLI capabilities. They do not add MCP
+mutation permission or general DB editing. Unknown/duplicate/contradictory CLI
+options fail before mutation; early parse failures use `hadara.cli.error.v1`.
+
+### Existing Command Reports
+
 If a command can safely construct its normal report, it should return that command's JSON schema even when `ok` is `false`.
 
 Examples include:

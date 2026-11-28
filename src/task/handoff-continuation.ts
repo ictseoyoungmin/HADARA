@@ -32,17 +32,53 @@ export function isConsumedDoneContinuation(input: {
   doneTaskIds: ReadonlySet<string>;
 }): boolean {
   const step = input.step.trim();
-  if (!step || !hasCloseReviewIntent(step)) return false;
-  const referencedTaskIds = new Set([...step.matchAll(/\bT-\d{4}\b/gi)].map((match) => match[0].toUpperCase()));
+  if (!step || !hasHandoffCloseAction(step)) return false;
+  const commandTargets = [...step.matchAll(/\b(?:hadara\s+)?task\s+(?:close|finalize|audit-close)\b[^.\n;]{0,120}?--task\s+(T-\d{4})\b/gi)].map((match) => match[1].toUpperCase());
+  const referencedTaskIds = new Set(commandTargets.length ? commandTargets : [...step.matchAll(/\bT-\d{4}\b/gi)].map((match) => match[0].toUpperCase()));
   if (referencedTaskIds.has(input.sourceTaskId.toUpperCase())) return true;
   return [...referencedTaskIds].some((taskId) => input.doneTaskIds.has(taskId));
 }
 
-function hasCloseReviewIntent(step: string): boolean {
-  return /\b(?:closed-valid|close-proof|audit-close)\b/i.test(step)
-    || /\bhadara\s+task\s+(?:close|finalize)\b/i.test(step)
-    || /\b(?:review(?:ed|ing)?|execute|run|perform|append|record|inspect)\b[^.\n]{0,100}\b(?:close|finalize|audit)\b/i.test(step)
-    || /\bclose\b\s+(?:the|this|same|already|target|task|plan|proof|transaction|operation|dry-run|command|process)\b/i.test(step);
+/** A recorded close verdict is context, not an instruction to close again. */
+export function hasHandoffCloseAction(step: string): boolean {
+  const clause = String.raw`(?:^|[.;,\n]|\b(?:then|and)\b)\s*(?:please\s+)?`;
+  const command = String.raw`(?:hadara\s+)?task\s+(?:close|finalize|audit-close)\b`;
+  return new RegExp(`${clause}(?:\x60)?${command}`, 'i').test(step)
+    || new RegExp(`${clause}(?:run|execute|invoke|perform)\\s+(?:the\\s+command\\s+)?(?:\x60)?${command}`, 'i').test(step)
+    || new RegExp(`${clause}(?:close|finalize)\\s+(?:(?:the|this|same|already|target|completed)\\s+)*(?:T-\\d{4}|task|capsule)\\b`, 'i').test(step)
+    || /\b(?:execute|run|perform|finish|complete)\b[^.\n;]{0,80}\bclose\s+(?:plan|transaction|operation|process|command|dry-run)\b/i.test(step)
+    || new RegExp(`${clause}(?:append|record)\\s+(?:(?:the|a|new|final|reviewed)\\s+)*close[- ]proof\\b`, 'i').test(step)
+    || /\breview\b[^.\n]{0,100}\bclose\s+(?:dry-run\s+)?plan\b[^.\n]{0,100}\b(?:then|and|before)\s+(?:execute|executing|run|running|perform|performing)\b/i.test(step);
+}
+
+/** Disposition describes work readiness; task creation is a separate permission. */
+export function validateHandoffContinuationSemantics(input: {
+  disposition?: string;
+  createTask?: string;
+}): { code: string; message: string } | null {
+  const disposition = (input.disposition ?? '').trim().toLowerCase().replace(/[_\s]+/g, '-');
+  if (disposition && disposition !== 'tbd' && !['actionable', 'waiting-for-operator', 'blocked', 'terminal', 'unresolved'].includes(disposition)) {
+    return {
+      code: 'HANDOFF_CONTINUATION_DISPOSITION_INVALID',
+      message: `HANDOFF.md continuation uses invalid Disposition "${input.disposition}". Allowed: actionable, waiting-for-operator, blocked, terminal, unresolved.`
+    };
+  }
+  const createTask = (input.createTask ?? '').trim().toLowerCase();
+  const createTaskAllowed = normalizeCreateTaskAllowed(createTask);
+  if (createTask && createTask !== 'tbd' && createTaskAllowed === null) {
+    return {
+      code: 'HANDOFF_CONTINUATION_CREATE_TASK_INVALID',
+      message: `HANDOFF.md continuation uses invalid Create Task "${input.createTask}". Allowed: yes/no or true/false.`
+    };
+  }
+  if (!disposition || disposition === 'tbd' || createTaskAllowed === null) return null;
+  if (disposition !== 'actionable' && createTaskAllowed) {
+    return {
+      code: 'HANDOFF_CONTINUATION_SEMANTIC_CONFLICT',
+      message: `HANDOFF.md continuation uses Disposition "${input.disposition}" with Create Task enabled. Only Disposition=actionable may create a follow-up task.`
+    };
+  }
+  return null;
 }
 
 const PLACEHOLDER_STEP_PATTERN = /^(tbd|step|)$/i;
@@ -93,6 +129,7 @@ function isTerminalStep(step: string): boolean {
 }
 
 function isSameTaskCloseStep(step: string, taskId: string): boolean {
+  if (!hasHandoffCloseAction(step)) return false;
   const escapedTaskId = taskId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp(String.raw`\bhadara\s+task\s+(?:close|finalize)\s+--task\s+${escapedTaskId}\b`, 'i').test(step);
 }
