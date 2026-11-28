@@ -924,14 +924,15 @@ export function readDocsRegistryStorage(projectRoot: string): RegistryStorageSta
     };
   }
   if (initState.kind === 'partial' || initState.kind === 'invalid') {
-    const content = fs.existsSync(path.join(projectRoot, INIT_DOCUMENTS_PATH))
-      ? fs.readFileSync(path.join(projectRoot, INIT_DOCUMENTS_PATH), 'utf8')
+    const selectedPath = initState.registryAuthority === 'legacy' ? DOCS_REGISTRY_PATH : INIT_DOCUMENTS_PATH;
+    const content = fs.existsSync(path.join(projectRoot, selectedPath))
+      ? fs.readFileSync(path.join(projectRoot, selectedPath), 'utf8')
       : '';
     return {
       registry: null,
       beforeHash: hashText(content),
       issues: initState.issues.map(toDocsIssue),
-      registryPath: INIT_DOCUMENTS_PATH
+      registryPath: selectedPath
     };
   }
 
@@ -946,7 +947,7 @@ export function readDocsRegistryStorage(projectRoot: string): RegistryStorageSta
   }
   const content = fs.readFileSync(target, 'utf8');
   try {
-    return { registry: JSON.parse(content) as DocumentRegistryFile, beforeHash: hashText(content), issues: [], registryPath: DOCS_REGISTRY_PATH };
+    return { registry: JSON.parse(content) as DocumentRegistryFile, beforeHash: hashText(content), issues: initState.issues.map(toDocsIssue), registryPath: DOCS_REGISTRY_PATH };
   } catch (error) {
     return {
       registry: null,
@@ -1399,7 +1400,8 @@ function loadRegistryOrInfer(projectRoot: string): {
     return {
       registry: inferRegistry(projectRoot),
       issues: initState.issues.map(toDocsIssue),
-      source: { registryPath: INIT_DOCUMENTS_PATH, registryPresent: initState.documentsPresent, inferred: true }
+      source: { registryPath: initState.registryAuthority === 'legacy' ? DOCS_REGISTRY_PATH : INIT_DOCUMENTS_PATH,
+        registryPresent: initState.registryAuthority === 'legacy' ? initState.legacyRegistryPresent : initState.documentsPresent, inferred: true }
     };
   }
   const registryPath = path.join(projectRoot, DOCS_REGISTRY_PATH);
@@ -1412,7 +1414,7 @@ function loadRegistryOrInfer(projectRoot: string): {
   }
   try {
     const parsed = JSON.parse(fs.readFileSync(registryPath, 'utf8')) as DocumentRegistryFile;
-    return { registry: normalizeDocumentRegistryFile(parsed), issues: [], source: { registryPath: DOCS_REGISTRY_PATH, registryPresent: true, inferred: false } };
+    return { registry: normalizeDocumentRegistryFile(parsed), issues: initState.issues.map(toDocsIssue), source: { registryPath: DOCS_REGISTRY_PATH, registryPresent: true, inferred: false } };
   } catch (error) {
     return {
       registry: inferRegistry(projectRoot),

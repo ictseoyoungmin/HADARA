@@ -10,14 +10,14 @@ import { OperationalStoreError } from '../storage/sqlite-operational-runtime';
 import { SqliteStoreError, syncOperationalDirectory } from '../storage/sqlite-runtime';
 import { assertPrivateOperationalPathIgnored } from './operational-private-path';
 import { assertOperationalProjectIdentity, OperationalInputError, prepareOperationalStoreDirectory, resolveOperationalTarget } from './operational-store-input';
-import { resolveSelectedOperationalStore } from './operational-store-selection';
+import { operationalStoreAuthority, resolveSelectedOperationalStore } from './operational-store-selection';
 
 type RecoveryCommand = 'store.backup' | 'store.backup-inspect' | 'store.restore';
 export interface OperationalRecoveryReport {
   schemaVersion: 'hadara.store.backup.v1' | 'hadara.store.backup_inspect.v1' | 'hadara.store.restore.v1';
   command: RecoveryCommand;
   ok: boolean;
-  authority: 'development-only';
+  authority: 'development-only' | 'project';
   activationChanged: false;
   domainWrites: boolean;
   sourceDomainWrites: false;
@@ -81,7 +81,7 @@ export function resolveOperationalBackupPath(projectRoot: string, relative: stri
   return absolute;
 }
 
-function prepareBackupDirectory(projectRoot: string, selected: string): void {
+export function prepareBackupDirectory(projectRoot: string, selected: string): void {
   const directory = path.resolve(projectRoot, '.hadara/backups');
   assertSafe(directory);
   fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
@@ -107,7 +107,7 @@ function prepareBackupDirectory(projectRoot: string, selected: string): void {
 
 function baseReport(command: RecoveryCommand, backup: string, dbPath?: string): OperationalRecoveryReport {
   const versions = { 'store.backup': 'hadara.store.backup.v1', 'store.backup-inspect': 'hadara.store.backup_inspect.v1', 'store.restore': 'hadara.store.restore.v1' } as const;
-  return { schemaVersion: versions[command], command, ok: false, authority: 'development-only', activationChanged: false,
+  return { schemaVersion: versions[command], command, ok: false, authority: operationalStoreAuthority(dbPath), activationChanged: false,
     domainWrites: false, sourceDomainWrites: false, readEffects: 'none', backupPath: typeof backup === 'string' ? redactSecrets(backup) : '',
     ...(typeof dbPath === 'string' ? { dbPath: redactSecrets(dbPath) } : {}), issues: [] };
 }

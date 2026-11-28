@@ -238,7 +238,7 @@ function validateProjectIdentity(capture: LegacySourceCapture, projectId: string
   const source = capture.sources.find((source) => source.sourceKey === 'project:.hadara/project.json');
   if (!source) return;
   try {
-    const config: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(source.bytes));
+    const config: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(source.bytes));
     assertInitProjectConfig(config);
     if (config.projectId !== projectId) throw new LegacyImportError('IMPORT_PROJECT_ID_MISMATCH', 'The selected project identity differs from the existing Init v1 configuration.');
   } catch (error) {

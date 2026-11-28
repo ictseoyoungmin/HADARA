@@ -157,10 +157,10 @@ describe('explicit S2 store command boundary', () => {
     expect(findCommandRegistryEntry('store.import-legacy')).toMatchObject({ readOnly: false, writeBoundary: 'staged-store-import', status: 'experimental' });
   });
 
-  it('respects a fresh Init project identity and fails closed when its canonical configuration is malformed', () => {
+  it('respects an explicitly file-backed Init project identity and fails closed when its canonical configuration is malformed', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hadara-store-init-command-'));
     roots.push(root);
-    const planned = createInitPlanningResult(root, 'minimal');
+    const planned = createInitPlanningResult(root, 'minimal', { storage: 'file' });
     expect(applyInitPlanningResult(root, planned, { planHash: planned.plan.planHash }).ok).toBe(true);
     expect(createTaskCreateReport(root, 'Fresh identity').ok).toBe(true);
     const configPath = path.join(root, '.hadara/project.json');

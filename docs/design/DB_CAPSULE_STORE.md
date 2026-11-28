@@ -663,3 +663,121 @@ Required scenarios include:
 - [SQLite synchronous](https://www.sqlite.org/pragma.html#pragma_synchronous), [foreign keys](https://www.sqlite.org/foreignkeys.html): durability and per-connection constraints.
 - [Node 22 SQLite](https://nodejs.org/docs/latest-v22.x/api/sqlite.html): qualify actual supported patches instead of copying newer-major APIs.
 - [Git worktree](https://git-scm.com/docs/git-worktree), [rev-parse](https://git-scm.com/docs/git-rev-parse): worktree and common-directory resolution.
+
+## Implemented S6 Authority Transition
+
+The current source build implements S6 through T-0806. New Init v1 projects use
+schema-4 SQLite authority. Existing file projects activate it only through a
+reviewed `store migrate`; explicit development stores and sealed S2 imports keep
+their separate contracts. This repository's original development capsules are
+preserved in file authority while the implementation is verified on isolated
+replicas. S7 external dogfood, workflow-cost measurements and release promotion
+remain separate.
+
+### Static and durable ownership
+
+The version-1 static project format adds optional `storage` with
+`schemaVersion:hadara.project.storage.v1`, `backend:sqlite`, and reader/writer
+protocol floors of 1. Existing configurations without that field keep file mode.
+An explicit `documentRegistry:legacy` selector preserves an older registry's
+identity and exact bytes; no invalid/missing chosen registry falls back to a
+second one. New default Init and the current `--preset` route use this contract;
+the older explicit `--profile` brownfield adoption route retains file compatibility.
+
+A private canonical binding selects the permanent project/store, generation,
+workspace, native root/environment and DB path. Every project open checks the
+static declaration, selected registry, binding, DB identity and retained legacy
+shadow. Linked Git workspaces revalidate their local attachment and the primary
+binding. Copied bindings, missing stores, newer protocols and mismatches fail
+closed. The fixed primary path and restored instance paths cannot be used as
+unrestricted development-store selectors.
+
+The database directory, binding, journal, original archives and backups are
+ignored durable data. A Git clone carries static source/configuration, so a clone
+of a DB project must explicitly restore a verified snapshot or attach a registered
+workspace. Reads do not create empty databases. User-authored design documents
+and application source remain ordinary tracked files.
+
+### Historical import and current native work
+
+Schema 4 stores the frozen S2 projection in immutable historical tables: original
+source bytes and ordering, permanent IDs/aliases, malformed and failed evidence,
+relations, private object references, unresolved conditions and historical proof
+claims. Backup and private transfer preserve that material. Public reports redact
+private locators/raw history; their omission is explicit. A private bundle touching
+a frozen history inventory requires all of that inventory's capsules to be
+explicitly selected; it never silently broadens the user's selection.
+
+An imported capsule remains a historical snapshot. Explicit `task adopt-legacy`
+authors native revision 2 with the same identity. `task resolve-legacy` records
+named blocker resolutions against applicable current execution evidence; earlier
+rows remain intact. Historical Done/proof fields are not reverified native
+success. The original source schema is never modified in place.
+
+### Reviewed transition, publication and retry
+
+A migration plan performs no writes and binds actual input hashes, original modes,
+static adoption, qualified runtime/entrypoint and target. Execute requires the
+exact hash and explicit acknowledgement that known older writers have stopped.
+It archives all captured bytes, prepares a candidate, records its exact identity
+and commit frontier before publication, creates a complete private snapshot,
+and actually restores that snapshot as verification. Static declaration and
+migration guidance are written before the final binding publication.
+
+Each stage has a durable validated journal. Replay verifies every before-image
+hash, path, mode, identity and phase requirement. A candidate published immediately
+before process death can be recognized without manufacturing a replacement or
+adopting a later candidate frontier. Committed replay rechecks current root,
+environment, static identity and legacy shadow; it reports no new activation or
+domain write. A post-publication error retains the committed identity and exposes
+whether authority is currently usable and whether recovery is required.
+
+All native transactions/imports and authority transitions use one process-owned
+commit/publication gate. Its complete owner record is atomically published;
+validation child execution holds no gate. Interleaved restore cannot commit an
+old-generation result or proof after the binding changes. Retained gate/transition
+locks require exact reviewed inactive-owner digests; active or uncertain owners
+are not automatically stolen. A changed executing writer has its own newly
+reviewed resume plan. Qualification is rechecked during unfinished replay.
+
+Already-published older binaries and already-running file writers may ignore new
+markers. The protocol therefore requires stopped-writer acknowledgement and
+checks exact legacy inventories before publication and on subsequent opens.
+Later shadow changes are reported and retained, never auto-imported or silently
+made the new baseline. Fresh Init tracks only capsule paths and the reserved
+Board; ordinary unrelated application files under `tasks/` remain editable.
+
+### Recovery and rollback
+
+`store recover --backup` verifies an explicitly selected completed snapshot,
+retains old DB/binding bytes, and restores a new instance/generation. It preserves
+existing static source bytes and does not add a new guide, so restoration alone
+does not invalidate an otherwise applicable source proof. Pending inherited
+executions are explicitly interrupted by the restore owner. Recognized old-source
+corruption can be recovered while unsafe paths and identity conflicts remain
+blocked. Even malformed non-UTF-8 binding bytes are archived as opaque originals.
+
+A pre-cutover rollback exists only for a migrated file project. It requires an
+explicit reviewed recovery point and first preserves the latest native work in
+an exact verified snapshot. Digest, commit frontier and source identity are
+checked again before original metadata is restored. Partially applied rollback
+reports its actual changes and remains blocked until journal recovery finishes;
+newer DB bytes and the saved snapshot are retained. A backend-field edit is not
+rollback. Fresh projects recover from selected snapshots instead.
+
+Optional Git cleanup removes only reviewed index entries whose current/indexed
+bytes match the retained archive; it preserves physical originals and never
+rewrites Git history. Private data must be backed up independently of Git. No
+automatic cleanup of this repository is part of the feature implementation.
+
+### Qualification and limits
+
+Native local-filesystem Node 22 Linux/Windows workflows are exercised through
+focused fault tests, actual built CLI flows and cross-OS transfers of closed
+schema-4 snapshots. POSIX SIGKILL observations apply to Linux; Windows directory
+fsync remains unavailable. WSL activation/replay is explicitly blocked until a
+separate actual qualification exists. Live Windows/WSL file sharing, network
+filesystems, hostile same-owner path replacement, arbitrary binary native evidence,
+provider execution and broad MCP writes remain outside the supported boundary.
+Legacy byte preservation does not expand the native UTF-8 attachment contract.
+No performance improvement is claimed from these correctness gates.

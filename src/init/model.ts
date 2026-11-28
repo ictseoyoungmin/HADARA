@@ -11,11 +11,26 @@ import type {
   InitPreset,
   InitPresetSpecV1,
   InitProjectConfigV1,
+  InitProjectStorageV1,
   TargetRef
 } from './types';
+export type { InitProjectConfigV1 } from './types';
 
 export const INIT_LIFECYCLE_VERSION = '1' as const;
 export const INIT_ARTIFACT_MANIFEST_VERSION = '1' as const;
+export const INIT_SQLITE_STORAGE: InitProjectStorageV1 = {
+  schemaVersion: 'hadara.project.storage.v1', backend: 'sqlite', minReaderProtocol: 1, minWriterProtocol: 1
+};
+export type InitStorageMode = 'file' | 'sqlite';
+export const INIT_SQLITE_PATHS = [
+  '.hadara/store/.gitignore',
+  '.hadara/backups/.gitignore',
+  '.hadara/store/project.sqlite3',
+  '.hadara/store/binding.json',
+  '.hadara/backups/initial/store.sqlite3',
+  '.hadara/backups/initial/manifest.json'
+] as const;
+export const INIT_IGNORE_LINES = ['.hadara/local/', '.hadara/store/', '.hadara/backups/', '.hadara/objects/', '.hadara/exports/'] as const;
 
 const ALL_PRESETS: InitPreset[] = ['minimal', 'standard', 'governed'];
 const BASE_FEATURES: InitFeature[] = ['task-lifecycle', 'evidence', 'document-routing'];
@@ -92,6 +107,7 @@ export interface ValidatedInitV1State {
   projectPresent: boolean;
   documentsPresent: boolean;
   legacyRegistryPresent: boolean;
+  registryAuthority: 'init-v1' | 'legacy';
   project: InitProjectConfigV1 | null;
   documents: InitDocumentsV1 | null;
   issues: InitV1StateIssue[];
@@ -115,13 +131,14 @@ export function readValidatedInitV1State(projectRoot: string): ValidatedInitV1St
     projectPresent,
     documentsPresent,
     legacyRegistryPresent,
+    registryAuthority: 'init-v1' as const,
     project: null,
     documents: null,
     issues: [] as InitV1StateIssue[]
   };
 
   if (!projectPresent && !documentsPresent) return { ...base, kind: 'none' };
-  if (!projectPresent || !documentsPresent) {
+  if (!projectPresent) {
     const missingPath = projectPresent ? '.hadara/documents.json' : '.hadara/project.json';
     return {
       ...base,
@@ -145,6 +162,22 @@ export function readValidatedInitV1State(projectRoot: string): ValidatedInitV1St
   } catch (error) {
     issues.push(initStateIssue(error, '.hadara/project.json', 'INIT_PROJECT_CONFIG_INVALID', 'Init v1 project config is invalid.'));
   }
+  if (project?.documentRegistry === 'legacy') {
+    if (!legacyRegistryPresent) return {
+      ...base, project, registryAuthority: 'legacy', kind: 'partial',
+      issues: [{ severity: 'error', code: 'INIT_V1_PARTIAL_STATE', path: '.hadara/docs-registry.json',
+        message: 'The explicitly selected legacy document registry is missing; no fallback authority was selected.' }]
+    };
+    try { readLegacyRegistryForAdoption(projectRoot); }
+    catch (error) { issues.push(initStateIssue(error, '.hadara/docs-registry.json', 'INIT_DOCUMENT_REGISTRY_INVALID', 'The selected legacy registry is invalid.')); }
+    if (documentsPresent && issues.length === 0) issues.push({ severity: 'warning', code: 'INIT_V1_DOCUMENTS_IGNORED', path: '.hadara/documents.json',
+      message: 'The project explicitly selects the retained legacy registry; documents.json is not selected for read or write operations.' });
+    return { ...base, project, registryAuthority: 'legacy', kind: issues.some((issue) => issue.severity === 'error') ? 'invalid' : 'init-v1', issues };
+  }
+  if (!documentsPresent && issues.length === 0) return {
+    ...base, project, kind: 'partial', issues: [{ severity: 'error', code: 'INIT_V1_PARTIAL_STATE', path: '.hadara/documents.json',
+      message: 'Init v1 requires both .hadara/project.json and .hadara/documents.json; no writable authority was selected.' }]
+  };
   try {
     const parsed = JSON.parse(fs.readFileSync(documentsPath, 'utf8')) as unknown;
     assertInitDocuments(parsed);
@@ -202,14 +235,19 @@ export function parsePreset(value: string): InitPreset {
   );
 }
 
-export function initArtifactManifest(preset: InitPreset): InitArtifactV1[] {
+export function initArtifactManifest(preset: InitPreset, storage: InitStorageMode = 'file', registry: 'init-v1' | 'legacy' = 'init-v1'): InitArtifactV1[] {
+  const core = registry === 'legacy'
+    ? CORE_ARTIFACTS.filter((entry) => ['.hadara/project.json', '.hadara/documents.json'].includes(entry.path))
+    : CORE_ARTIFACTS.filter((entry) => storage === 'file' || !['tasks', 'docs/TASK_BOARD.md'].includes(entry.path));
   return [
-    ...CORE_ARTIFACTS,
-    ...INIT_PRESET_SPECS[preset].optionalDocuments.map((documentPath) => OPTIONAL_ARTIFACTS[documentPath])
-  ].map((entry) => ({ ...entry, presets: [...entry.presets] }));
+    ...core,
+    ...(storage === 'sqlite' ? INIT_SQLITE_PATHS.map((filePath) => artifact(filePath, 'file', 'command-managed')) : []),
+    ...(registry === 'legacy' ? [] : INIT_PRESET_SPECS[preset].optionalDocuments.map((documentPath) => OPTIONAL_ARTIFACTS[documentPath]))
+  ].map((entry) => ({ ...entry, path: entry.path === '.hadara/documents.json' && registry === 'legacy' ? '.hadara/docs-registry.json' : entry.path,
+    presets: [...entry.presets] }));
 }
 
-export function createInitProjectConfig(projectId: string, preset: InitPreset): InitProjectConfigV1 {
+export function createInitProjectConfig(projectId: string, preset: InitPreset, storage: InitStorageMode = 'file'): InitProjectConfigV1 {
   const spec = INIT_PRESET_SPECS[preset];
   const config: InitProjectConfigV1 = {
     schemaVersion: 'hadara.project.v1',
@@ -217,13 +255,48 @@ export function createInitProjectConfig(projectId: string, preset: InitPreset): 
     lifecycleVersion: INIT_LIFECYCLE_VERSION,
     presetOrigin: preset,
     features: [...spec.features],
-    documentPacks: [...spec.documentPacks]
+    documentPacks: [...spec.documentPacks],
+    ...(storage === 'sqlite' ? { storage: { ...INIT_SQLITE_STORAGE } } : {})
   };
   assertInitProjectConfig(config);
   return config;
 }
 
-export function createInitDocuments(preset: InitPreset): InitDocumentsV1 {
+/** Build only the reviewed static declaration; never rewrite the retained registry. */
+export function createLegacySqliteProjectConfig(projectRoot: string, projectId: string): InitProjectConfigV1 {
+  const registry = readLegacyRegistryForAdoption(projectRoot);
+  const project = typeof registry.project === 'object' && registry.project !== null && !Array.isArray(registry.project)
+    ? registry.project as Record<string, unknown> : undefined;
+  const profile = project?.hadaraProfile ?? registry.projectProfile;
+  const preset: InitPreset = profile === 'basic' ? 'minimal' : profile === 'governed' || profile === 'hadara-dev' ? 'governed' : 'standard';
+  const config: InitProjectConfigV1 = { ...createInitProjectConfig(projectId, preset, 'sqlite'), documentRegistry: 'legacy' };
+  assertInitProjectConfig(config);
+  return config;
+}
+
+function readLegacyRegistryForAdoption(projectRoot: string): Record<string, unknown> {
+  const registry: unknown = JSON.parse(fs.readFileSync(path.join(projectRoot, '.hadara/docs-registry.json'), 'utf8'));
+  const object = asObject(registry, 'INIT_DOCUMENT_REGISTRY_INVALID', 'The selected legacy registry must be an object.');
+  if (!['hadara.docs.registry.v1', 'hadara.docsRegistry.v2', 'hadara.docsRegistry.v3'].includes(String(object.schemaVersion))
+    || !Number.isInteger(object.registryVersion) || Number(object.registryVersion) < 1 || Number(object.registryVersion) > 3
+    || !Array.isArray(object.documents)) {
+    fail('INIT_DOCUMENT_REGISTRY_INVALID', 'The selected legacy registry must use a supported legacy schema and documents array.');
+  }
+  const paths = new Set<string>();
+  for (const [index, value] of (object.documents as unknown[]).entries()) {
+    const document = asObject(value, 'INIT_DOCUMENT_REGISTRY_INVALID', `legacy documents[${index}] must be an object.`);
+    const documentPath = stringValue(document.path, `legacy documents[${index}].path`, 'INIT_DOCUMENT_REGISTRY_INVALID');
+    assertSafeRelativePath(documentPath);
+    if (paths.has(documentPath)) fail('INIT_DOCUMENT_REGISTRY_INVALID', `Duplicate legacy document path: ${documentPath}.`);
+    paths.add(documentPath);
+    for (const key of ['title', 'kind', 'status']) stringValue(document[key], `legacy documents[${index}].${key}`, 'INIT_DOCUMENT_REGISTRY_INVALID');
+    stringArray(document.readWhen, `legacy documents[${index}].readWhen`, 'INIT_DOCUMENT_REGISTRY_INVALID');
+    if (typeof document.requiredReading !== 'boolean') fail('INIT_DOCUMENT_REGISTRY_INVALID', `legacy documents[${index}].requiredReading must be boolean.`);
+  }
+  return object;
+}
+
+export function createInitDocuments(preset: InitPreset, storage: InitStorageMode = 'file'): InitDocumentsV1 {
   const documents: InitDocumentV1[] = [
     {
       id: 'hadara-agents',
@@ -266,23 +339,23 @@ export function createInitDocuments(preset: InitPreset): InitDocumentsV1 {
   }
   const registry: InitDocumentsV1 = {
     schemaVersion: 'hadara.documents.v1',
-    documents
+    documents: documents.filter((document) => storage === 'file' || document.path !== 'docs/TASK_BOARD.md')
   };
   assertInitDocuments(registry);
   return registry;
 }
 
-export function createInitV1ScaffoldFiles(projectId: string, preset: InitPreset): GeneratedScaffoldFile[] {
-  const project = createInitProjectConfig(projectId, preset);
-  const registry = createInitDocuments(preset);
+export function createInitV1ScaffoldFiles(projectId: string, preset: InitPreset, storage: InitStorageMode = 'file'): GeneratedScaffoldFile[] {
+  const project = createInitProjectConfig(projectId, preset, storage);
+  const registry = createInitDocuments(preset, storage);
   const files: GeneratedScaffoldFile[] = [
-    { path: 'AGENTS.md', content: createInitV1AgentsDoc() },
-    { path: '.gitignore', content: '.hadara/local/\n' },
+    { path: 'AGENTS.md', content: storage === 'sqlite' ? createInitSqliteAgentsDoc() : createInitV1AgentsDoc() },
+    { path: '.gitignore', content: storage === 'sqlite' ? `${INIT_IGNORE_LINES.join('\n')}\n` : '.hadara/local/\n' },
     { path: '.hadara/project.json', content: jsonFile(project) },
     { path: '.hadara/documents.json', content: jsonFile(registry) },
     { path: '.hadara/context/READ_MAP.md', content: createReadMap(registry) },
-    { path: 'docs/HADARA_WORKFLOW.md', content: createInitV1WorkflowDoc(preset) },
-    { path: 'docs/TASK_BOARD.md', content: createTaskBoard() }
+    { path: 'docs/HADARA_WORKFLOW.md', content: storage === 'sqlite' ? createInitSqliteWorkflowDoc() : createInitV1WorkflowDoc(preset) },
+    ...(storage === 'file' ? [{ path: 'docs/TASK_BOARD.md', content: createTaskBoard() }] : [])
   ];
   for (const documentPath of INIT_PRESET_SPECS[preset].optionalDocuments) {
     files.push({ path: documentPath, content: createOptionalDocument(documentPath) });
@@ -311,9 +384,10 @@ export function createInitV1UpgradeFiles(
   project: InitProjectConfigV1,
   registry: InitDocumentsV1
 ): GeneratedScaffoldFile[] {
-  const generated = createInitV1ScaffoldFiles(project.projectId, initPresetForGeneratedProjection(project));
-  const coreFiles = new Set(CORE_ARTIFACTS.filter((artifact) => artifact.type === 'file').map((artifact) => artifact.path));
-  return generated
+  const storage = project.storage?.backend === 'sqlite' ? 'sqlite' : 'file';
+  const selected = createInitV1ScaffoldFiles(project.projectId, initPresetForGeneratedProjection(project), storage);
+  const coreFiles = new Set(CORE_ARTIFACTS.filter((artifact) => artifact.type === 'file' && (storage === 'file' || artifact.path !== 'docs/TASK_BOARD.md')).map((artifact) => artifact.path));
+  return selected
     .filter((file) => coreFiles.has(file.path))
     .map((file) => {
       if (file.path === '.hadara/project.json') return { ...file, content: jsonFile(project) };
@@ -324,13 +398,13 @@ export function createInitV1UpgradeFiles(
 }
 
 export function assertInitProjectConfig(value: unknown): asserts value is InitProjectConfigV1 {
+  const object = asObject(value);
+  assertExactKeys(object, ['schemaVersion', 'projectId', 'lifecycleVersion', 'presetOrigin', 'features', 'documentPacks', 'storage', 'documentRegistry'], 'project config', 'INIT_PROJECT_CONFIG_INVALID', true);
   const schemaResult = validateSchema('hadara.project.v1', value);
   if (!schemaResult.ok) {
     const issue = schemaResult.issues[0];
     fail('INIT_PROJECT_CONFIG_INVALID', issue ? `${issue.path}: ${issue.message}` : 'schema validation failed');
   }
-  const object = asObject(value);
-  assertExactKeys(object, ['schemaVersion', 'projectId', 'lifecycleVersion', 'presetOrigin', 'features', 'documentPacks'], 'project config');
   if (typeof object.projectId !== 'string' || object.projectId.trim().length === 0 || object.projectId !== object.projectId.trim()) {
     fail('INIT_PROJECT_CONFIG_INVALID', 'projectId must be a non-empty, trimmed string.');
   }
@@ -492,6 +566,75 @@ ${contextRow}| \`Active tasks/T-*/TASK.md\` | Every task-work session | Active T
 Only registered documents are HADARA routing authority. Do not hand-edit command-managed files such as \`.hadara/project.json\`, \`.hadara/documents.json\`, or \`docs/TASK_BOARD.md\`.
 Identity fields in Task Capsules are command-owned; update them with \`task create\` or \`task close\`. See \`docs/HADARA_WORKFLOW.md#task-capsule-identity-ownership\`.
 <!-- hadara:managed:end bootstrap -->
+`;
+}
+
+function createInitSqliteAgentsDoc(): string {
+  return `# AGENTS.md
+
+<!-- hadara:managed:start bootstrap -->
+This is a HADARA project. Its capsule authority is the project SQLite store.
+
+At the start of each session:
+
+1. Read \`docs/HADARA_WORKFLOW.md\`.
+2. Run \`hadara task status --json\` with the qualified writer shown by \`hadara version --json\`.
+3. Read the selected capsule and its registered required documents through the CLI.
+4. Use \`.hadara/context/READ_MAP.md\` only for registered document routing when needed.
+
+## Required Reading
+
+| Document or record | When to Read | Purpose |
+|---|---|---|
+| \`docs/HADARA_WORKFLOW.md\` | Every session and lifecycle work | Capsule authoring, evidence, validation and guarded close. |
+| Selected \`capsule:<id>@<revision>\` | Every task-work session | Current authored content, acceptance and handoff. |
+| Registered task source documents | When selected by task/read routing | Project-owned requirements and design. |
+
+Capsule Markdown and Board files are optional views. Their absence does not authorize file-backed writes or empty-store creation. A missing, corrupt, incompatible or differently bound store must be reported and explicitly recovered.
+
+Do not hand-edit \`.hadara/project.json\`, \`.hadara/documents.json\`, storage bindings or the database. Use the shared CLI services with expected revisions. Validation executes explicitly requested commands; passing checks do not automatically fulfill authored acceptance. Close only after actual evidence and handoff are complete, then preserve the closed revision.
+<!-- hadara:managed:end bootstrap -->
+`;
+}
+
+function createInitSqliteWorkflowDoc(): string {
+  return `# HADARA_WORKFLOW
+
+## Authority
+
+The project declares SQLite capsule authority in \`.hadara/project.json\`. Capsule content, acceptance, handoff, immutable evidence and close proofs live in the bound project store. Source code, project configuration and registered human documents remain project files.
+
+The store and its recovery snapshots are durable private data. A Git clone supplies configuration and source, not the ignored store. Restore explicitly when the declared store is missing. Do not select a file backend, create an empty replacement or migrate during a read.
+
+## Minimal Loop
+
+1. Run \`hadara version --json\` to confirm the actual CLI entrypoint and runtime.
+2. Run \`hadara task status --json\` and inspect the selected logical capsule.
+3. Create a task with \`hadara task create "Task title" --json\` when no suitable task exists.
+4. Author its goal, scope, plan, acceptance, validation definitions and handoff using revision-guarded commands. Use \`hadara help lifecycle\` and \`hadara help command <id>\` for the current request contract.
+5. Implement the scoped work, execute the declared checks and record actual results. Preserve failures, interruptions and their explicit resolution relationships.
+6. Complete authored acceptance and handoff deliberately, then use \`hadara task close --task T-XXXX --json\` for guarded close.
+7. Treat a successful \`closed-valid\` result as terminal unless the current user has authorized a concrete post-close delivery action.
+
+## Authoring and Evidence
+
+Use \`hadara task read --task T-XXXX --json\` to inspect a selected revision. For document editing, use \`hadara task edit --task T-XXXX --output .hadara/local/edits/task.md\`, edit its authored fields, then \`hadara task apply-edit --edit-file .hadara/local/edits/task.md\`. Typed JSON updates use \`hadara task update --task T-XXXX --content-file content.json --expected-revision <revision>\`.
+
+Define a check before running \`hadara validation run --task T-XXXX --check <check-id> --expected-revision <revision> --request-key <key> -- <command...>\`. A retry must keep the same request key, expected revision and command. Tokens after \`--\` belong to the child command. Assertions recorded through \`evidence add-command\` do not claim that HADARA executed a command.
+
+Identity, revision, execution provenance, receipts and close proofs are machine-owned. Generic authored edits cannot create completion or replace a recorded execution. Expected revisions reject stale edits; request keys make retries inspectable without silently repeating a command.
+
+Task lookup returns logical capsule references. No physical \`tasks/\`, \`TASK.md\`, \`HANDOFF.md\`, \`EVIDENCE.md\` or Board file is required. Use explicit render/export/edit commands when a document is useful; export creation or deletion does not change revision or proof.
+
+## Documents
+
+\`.hadara/documents.json\` remains the static registry for human project documents. \`.hadara/context/READ_MAP.md\` is its generated routing fallback. Optional design documents are authored once and registered through \`hadara docs\`; they are not a second task-state store.
+
+## Recovery and Compatibility
+
+Use \`hadara store\` help for backup, restore, exchange, attachment and recovery-policy commands. Recovery includes the DB and supported objects; preserve source checkout, dependencies and toolchain separately. A restored store uses a new generation, so historical requests and old recorder results do not gain current write authority.
+
+Use only qualified compatible writers. Older binaries may ignore the declaration: stop them before cutover. Later shadow writes to retained legacy files are reported and never imported automatically. Follow explicit recovery guidance instead of deleting a binding or changing only a backend flag.
 `;
 }
 

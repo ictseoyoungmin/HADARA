@@ -1,0 +1,13 @@
+S6 routing implementation — retained initial failure observations
+
+These are observations from actual commands executed during implementation. They are not a new execution transcript, and they do not claim that the current source still has these failures. Full raw terminal output is preserved only for the two adjacent log artifacts named below; earlier short build/focus outputs were observed in the session and are summarized honestly here.
+
+1. Initial build: src/tui/operational.ts had invalid mechanical selector expressions at lines 137, 145 and 167 (TS1003). Corrected to parenthesized native-or-historical selection.
+2. Next build: MCP tool registry used arbitrary string error codes where the published transport requires TOOL_* codes (TS2322). Corrected by retaining TOOL_INPUT_INVALID and carrying the exact storage error code in the sanitized message. The same build also observed the in-flight missing project-store-cutover module and schema-4 exchange report typing, owned and later completed by the coordinating agents.
+3. Initial ordinary workflow focus: 4 passed, 1 failed. MCP suppressed the STORE_MISSING reason because the resolver's database-open error was OperationalStoreError. The allowlist now preserves known storage/domain/input codes without falling back.
+4. Subsequent build: operationalStoreAuthority expected string while backup-inspect has no dbPath (TS2345). The helper now accepts an absent selector.
+5. Existing routing regression: 78 passed, 1 failed. The standard development report schema rejected authority project. Raw output: s6-routing-initial-regression.log. Coordinator widened the report contract for explicit project selection.
+6. Concurrent schema editing temporarily left invalid JSON: tsc reported store-development.schema.json(103,4), and the Vite JSON loader reported an incomplete hex escape at line 54. No tests ran in that attempt. Coordinator repaired the JSON before the next passing build.
+7. New project-workflow schema assertions: 1 passed, 10 failed before reaching their behavior checks because hadara.project.workflow.v1 was missing from the runtime schema registration. Raw output: s6-routing-schema-registration-failure.log. Reported to schema owner for registration repair.
+
+A later recorded validation run will provide executed evidence for the complete routing/gate/history and prior surface regression suites. This artifact retains failures and does not substitute a manual assertion for that execution.

@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hadara.project.workflow.v1",
+  "x-hadara-schema-id": "hadara.project.workflow.v1",
+  "title": "HADARA SQLite Project Workflow",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "command",
+    "ok",
+    "authority",
+    "domainWrites",
+    "readEffects",
+    "issues",
+    "nextActions"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.project.workflow.v1"
+    },
+    "command": {
+      "enum": [
+        "task.create",
+        "task.list",
+        "task.read",
+        "task.status",
+        "task.update",
+        "task.handoff",
+        "task.transition",
+        "task.reopen",
+        "task.close",
+        "task.edit",
+        "task.apply-edit",
+        "task.export",
+        "task.render",
+        "task.adopt-legacy",
+        "task.resolve-legacy",
+        "evidence.list",
+        "evidence.add-command",
+        "evidence.lint",
+        "evidence.project",
+        "validation.run"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "authority": {
+      "const": "project"
+    },
+    "domainWrites": {
+      "type": "boolean"
+    },
+    "readEffects": {
+      "enum": [
+        "none",
+        "sqlite-wal-coordination"
+      ]
+    },
+    "store": {
+      "$ref": "hadara.store.development.v1#/$defs/identity"
+    },
+    "reference": {
+      "type": "string",
+      "maxLength": 512
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operationId",
+        "requestKey"
+      ],
+      "properties": {
+        "operationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "requestKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "readModel": {
+      "$ref": "hadara.store.read.v1"
+    },
+    "operation": {
+      "$ref": "hadara.store.development.v1"
+    },
+    "document": {
+      "oneOf": [
+        {
+          "$ref": "hadara.store.render.v1"
+        },
+        {
+          "$ref": "hadara.store.export.v1"
+        },
+        {
+          "$ref": "hadara.store.edit.v1"
+        },
+        {
+          "$ref": "hadara.store.apply_edit.v1"
+        }
+      ]
+    },
+    "phase": {
+      "enum": [
+        "author-task",
+        "work",
+        "closed-valid",
+        "closed-stale",
+        "historical",
+        "select-task"
+      ]
+    },
+    "close": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "closeState",
+        "planHash",
+        "expectedRevision"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "dry-run",
+            "execute"
+          ]
+        },
+        "closeState": {
+          "enum": [
+            "ready",
+            "blocked",
+            "closed-valid",
+            "closed-stale"
+          ]
+        },
+        "planHash": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "evaluation": {
+          "$ref": "hadara.store.development.v1#/$defs/evaluation"
+        }
+      }
+    },
+    "issues": {
+      "$ref": "hadara.store.development.v1#/properties/issues"
+    },
+    "nextActions": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "command",
+          "message"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "maxLength": 65536
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 65536
+          }
+        }
+      }
+    }
+  }
+}

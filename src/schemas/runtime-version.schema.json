@@ -13,6 +13,7 @@
     "cwd": { "type": "string" },
     "projectRoot": { "type": "string" },
     "packageVersion": { "type": "string" },
+    "storageProtocol": { "const": 1 },
     "git": {
       "type": "object",
       "additionalProperties": true,

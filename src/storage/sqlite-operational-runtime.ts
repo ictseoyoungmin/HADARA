@@ -64,7 +64,7 @@ export function assertOperationalHeader(dbPath: string): void {
     const header = Buffer.alloc(100);
     if (fs.readSync(fd, header, 0, header.length, 0) !== header.length || header.subarray(0, 16).toString('binary') !== 'SQLite format 3\0') throw new OperationalStoreError('STORE_CORRUPT', 'The requested store has no complete SQLite database header.');
     if (header.readUInt32BE(68) !== SQLITE_STORE_APPLICATION_ID) throw new OperationalStoreError('STORE_CORRUPT', 'The database is not an identified HADARA store.');
-    if (![2, 3].includes(header.readUInt32BE(60))) throw new OperationalStoreError('STORE_VERSION_UNSUPPORTED', 'Only supported operational schemas are accepted. Sealed S2 stores are never converted or opened as writers.');
+    if (![2, 3, 4].includes(header.readUInt32BE(60))) throw new OperationalStoreError('STORE_VERSION_UNSUPPORTED', 'Only supported operational schemas are accepted. Sealed S2 stores are never converted or opened as writers.');
     if (header[18] !== 2 || header[19] !== 2) throw new OperationalStoreError('STORE_MODE_UNSUPPORTED', 'An operational store must already use WAL mode; opening it never migrates the journal format.');
   } finally { fs.closeSync(fd); }
 }
@@ -84,4 +84,21 @@ export function operationalSqliteError(error: unknown): Error {
   const code = Number((error as { errcode?: number })?.errcode);
   if ((code & 0xff) === 5 || (code & 0xff) === 6) return new OperationalStoreError('STORE_BUSY', 'The store remained busy beyond its bounded wait. Retry the same request.');
   return new OperationalStoreError('STORE_OPERATION_FAILED', 'The SQLite operation failed. No partial domain mutation is acknowledged.');
+}
+
+/** Keep service authority errors typed without importing a service into storage. */
+export function assertOperationalWriteAuthority(assertion?: () => void): void {
+  try { assertion?.(); }
+  catch (error) {
+    if (error instanceof Error && error.name === 'OperationalInputError' && typeof (error as Error & { code?: unknown }).code === 'string') {
+      throw new OperationalStoreError((error as Error & { code: string }).code, error.message);
+    }
+    throw operationalSqliteError(error);
+  }
+}
+
+export function acquireOperationalWriteAuthority(acquisition?: () => () => void): (() => void) | undefined {
+  let release: (() => void) | undefined;
+  assertOperationalWriteAuthority(() => { release = acquisition?.(); });
+  return release;
 }

@@ -29,11 +29,11 @@ export function renderOperationalTuiSnapshot(model: OperationalReadModel, option
   const height = Math.min(120, Math.max(10, Math.floor(options.height ?? 32)));
   const view = options.view ?? 'BOARD';
   const tasks = model.inspection?.tasks ?? [];
-  const selected = tasks[options.selectedIndex ?? Math.max(0, tasks.findIndex((task) => task.identity.id === model.snapshot?.identity.id))];
-  const displayed = view === 'BOARD' ? selected : model.snapshot;
+  const selected = tasks[options.selectedIndex ?? Math.max(0, tasks.findIndex((task) => task.identity.id === (model.snapshot ?? model.historical)?.identity.id))];
+  const displayed = view === 'BOARD' ? selected : model.snapshot ?? model.historical;
   const theme = options.theme ?? 'none';
   const header = [
-    'HADARA Work Console | READ ONLY | DEVELOPMENT STORE',
+    `HADARA Work Console | READ ONLY | ${model.authority === 'project' ? 'PROJECT STORE' : 'DEVELOPMENT STORE'}`,
     `${model.store?.projectId ?? 'Store unavailable'} | Snapshot ${model.inspection?.commitSequence ?? '?'} | Public view`,
     `[1] BOARD  [2] TASK  [3] HANDOFF  [4] EVIDENCE | ${view}`,
     displayed ? `${displayed.identity.alias} | revision ${displayed.contentRevision.revision} | ${displayed.lifecycle.recordedStatus}` : 'No selected capsule',
@@ -47,10 +47,10 @@ export function renderOperationalTuiSnapshot(model: OperationalReadModel, option
     content = [
       `Capsules ${tasks.length}/${model.inspection?.taskCount ?? 0}${model.inspection?.truncated ? ' (bounded list; use --task for a specific capsule)' : ''}`,
       ...tasks.map((task, index) => `${task === selected ? '>' : ' '} ${task.identity.alias ?? task.identity.id} | r${task.contentRevision.revision} | ${task.lifecycle.recordedStatus} | ${task.title}`),
-      ...(tasks.length === 0 ? ['No capsules in this development store.'] : []),
+      ...(tasks.length === 0 ? ['No capsules in this store.'] : []),
       ...model.issues.map((issue) => `${issue.code}: ${issue.message}`)
     ];
-  } else if (!model.snapshot) {
+  } else if (!model.snapshot && !model.historical) {
     content = ['Select a capsule on the Board to inspect its generated documents.'];
   } else {
     content = renderMarkdownDocument(terminalText(renderOperationalDocument(model, view).content), width);
@@ -66,7 +66,7 @@ export function renderOperationalTuiSnapshot(model: OperationalReadModel, option
     .map((line) => fit(terminalText(line).replace(/\n/g, ' '), width));
   lines[0] = tuiFg(theme, 'gold', lines[0]);
   return { schemaVersion: 'hadara.tui.store.snapshot.v1' as const, command: 'tui.snapshot' as const, ok: model.ok,
-    authority: 'development-only' as const, domainWrites: false as const, readEffects: model.readEffects,
+    authority: model.authority, domainWrites: false as const, readEffects: model.readEffects,
     view, text: lines.join('\n') + '\n', readModel: model, maxScroll, scroll };
 }
 
@@ -134,7 +134,7 @@ export class OperationalTuiSession {
     if (!this.running) return;
     if (key === 'q' || key === 'ctrl-c') { this.stop(); return; }
     const rows = this.model.inspection?.tasks ?? [];
-    const taskId = rows[this.selectedIndex]?.identity.id ?? this.model.snapshot?.identity.id ?? this.options.taskId;
+    const taskId = rows[this.selectedIndex]?.identity.id ?? (this.model.snapshot ?? this.model.historical)?.identity.id ?? this.options.taskId;
     if (key === 'r' || (key === 'enter' && this.view === 'BOARD')) {
       this.model = loadOperationalTuiModel(this.options.projectRoot, this.options.selection, taskId);
       this.reconcileSelection();
@@ -142,7 +142,7 @@ export class OperationalTuiSession {
       this.scroll = 0;
     } else if (VIEWS[Number(key) - 1] || ['tab', 'right', 'left', 'shift-tab'].includes(key)) {
       const next = VIEWS[Number(key) - 1] ?? VIEWS[(VIEWS.indexOf(this.view) + (key === 'left' || key === 'shift-tab' ? 3 : 1)) % VIEWS.length];
-      if (this.view === 'BOARD' && next !== 'BOARD' && taskId !== this.model.snapshot?.identity.id) {
+      if (this.view === 'BOARD' && next !== 'BOARD' && taskId !== (this.model.snapshot ?? this.model.historical)?.identity.id) {
         this.model = loadOperationalTuiModel(this.options.projectRoot, this.options.selection, taskId);
         this.reconcileSelection();
       }
@@ -164,7 +164,7 @@ export class OperationalTuiSession {
   }
 
   private reconcileSelection(): void {
-    this.selectedIndex = Math.max(0, this.model.inspection?.tasks.findIndex((task) => task.identity.id === this.model.snapshot?.identity.id) ?? 0);
+    this.selectedIndex = Math.max(0, this.model.inspection?.tasks.findIndex((task) => task.identity.id === (this.model.snapshot ?? this.model.historical)?.identity.id) ?? 0);
   }
 
   private render(): void {

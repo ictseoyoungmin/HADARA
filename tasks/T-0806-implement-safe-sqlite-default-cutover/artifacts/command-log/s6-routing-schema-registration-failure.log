@@ -1,0 +1,200 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> hadara@0.5.0-rc.6 test:focused
+> vitest run tests/unit/project-workflow.test.ts
+
+
+ RUN  v4.1.8 /workspace/scratch/77589161f67f/HADARA
+
+(node:53) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/unit/project-workflow.test.ts (11 tests | 10 failed) 1521ms
+     × creates, authors, executes once across retries and closes through normal commands without task files 114ms
+     × rejects stale revisions and changed reviewed close plans without weakening acceptance or performing writes 65ms
+     × shares the selected DB between normal CLI, MCP and TUI, and revalidates broken authority 60ms
+     × uses revision-bound edit files and explicit exports without changing the DB through document cleanup 70ms
+     × replays validation using its original authored check after later edits remove the check 68ms
+     × guards ordinary project writes with a verified daily backup of the primary authority 176ms
+     × uses the explicitly attached primary DB as ordinary authority in a registered worktree 701ms
+     × retains a pending old intent when a child completes after authority moves to a restored generation 66ms
+     × rechecks authority after native close evaluation before committing a proof to the old instance 63ms
+     × reads historical facts publicly and adopts/resolves through explicit ordinary commands before native close 90ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/project-workflow.test.ts > ordinary project DB workflow > creates, authors, executes once across retries and closes through normal commands without task files
+Error: Unknown HADARA schema: hadara.project.workflow.v1
+ ❯ loadSchema src/core/schema.ts:262:11
+    260|   const schema = registeredSchemas[schemaId];
+    261|   if (!indexEntry || !schema) {
+    262|     throw new Error(`Unknown HADARA schema: ${schemaId}`);
+       |           ^
+    263|   }
+    264|   return schema;
+ ❯ validateSchema src/core/schema.ts:268:18
+ ❯ assertSchema src/core/schema.ts:279:18
+ ❯ schema tests/unit/project-workflow.test.ts:77:36
+ ❯ cli tests/unit/project-workflow.test.ts:74:12
+ ❯ tests/unit/project-workflow.test.ts:109:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  tests/unit/project-workflow.test.ts > ordinary project DB workflow > rejects stale revisions and changed reviewed close plans without weakening acceptance or performing writes
+Error: Unknown HADARA schema: hadara.project.workflow.v1
+ ❯ loadSchema src/core/schema.ts:262:11
+    260|   const schema = registeredSchemas[schemaId];
+    261|   if (!indexEntry || !schema) {
+    262|     throw new Error(`Unknown HADARA schema: ${schemaId}`);
+       |           ^
+    263|   }
+    264|   return schema;
+ ❯ validateSchema src/core/schema.ts:268:18
+ ❯ assertSchema src/core/schema.ts:279:18
+ ❯ schema tests/unit/project-workflow.test.ts:77:36
+ ❯ cli tests/unit/project-workflow.test.ts:74:12
+ ❯ tests/unit/project-workflow.test.ts:146:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  tests/unit/project-workflow.test.ts > ordinary project DB workflow > shares the selected DB between normal CLI, MCP and TUI, and revalidates broken authority
+Error: Unknown HADARA schema: hadara.project.workflow.v1
+ ❯ loadSchema src/core/schema.ts:262:11
+    260|   const schema = registeredSchemas[schemaId];
+    261|   if (!indexEntry || !schema) {
+    262|     throw new Error(`Unknown HADARA schema: ${schemaId}`);
+       |           ^
+    263|   }
+    264|   return schema;
+ ❯ validateSchema src/core/schema.ts:268:18
+ ❯ assertSchema src/core/schema.ts:279:18
+ ❯ schema tests/unit/project-workflow.test.ts:77:36
+ ❯ cli tests/unit/project-workflow.test.ts:74:12
+ ❯ tests/unit/project-workflow.test.ts:162:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  tests/unit/project-workflow.test.ts > ordinary project DB workflow > uses revision-bound edit files and explicit exports without changing the DB through document cleanup
+Error: Unknown HADARA schema: hadara.project.workflow.v1
+ ❯ loadSchema src/core/schema.ts:262:11
+    260|   const schema = registeredSchemas[schemaId];
+    261|   if (!indexEntry || !schema) {
+    262|     throw new Error(`Unknown HADARA schema: ${schemaId}`);
+       |           ^
+    263|   }
+    264|   return schema;
+ ❯ validateSchema src/core/schema.ts:268:18
+ ❯ assertSchema src/core/schema.ts:279:18
+ ❯ schema tests/unit/project-workflow.test.ts:77:36
+ ❯ cli tests/unit/project-workflow.test.ts:74:12
+ ❯ tests/unit/project-workflow.test.ts:200:39
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  tests/unit/project-workflow.test.ts > ordinary project DB workflow > replays validation using its original authored check after later edits remove the check
+Error: Unknown HADARA schema: hadara.project.workflow.v1
+ ❯ loadSchema src/core/schema.ts:262:11
+    260|   const schema = registeredSchemas[schemaId];
+    261|   if (!indexEntry || !schema) {
+    262|     throw new Error(`Unknown HADARA schema: ${schemaId}`);
+       |           ^
+    263|   }
+    264|   return schema;
+ ❯ validateSchema src/core/schema.ts:268:18
+ ❯ assertSchema src/core/schema.ts:279:18
+ ❯ schema tests/unit/project-workflow.test.ts:77:36
+ ❯ cli tests/unit/project-workflow.test.ts:74:12
+ ❯ tests/unit/project-workflow.test.ts:216:39
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  tests/unit/project-workflow.test.ts > ordinary project DB workflow > guards ordinary project writes with a verified daily backup of the primary authority
+Error: Unknown HADARA schema: hadara.project.workflow.v1
+ ❯ loadSchema src/core/schema.ts:262:11
+    260|   const schema = registeredSchemas[schemaId];
+    261|   if (!indexEntry || !schema) {
+    262|     throw new Error(`Unknown HADARA schema: ${schemaId}`);
+       |           ^
+    263|   }
+    264|   return schema;
+ ❯ validateSchema src/core/schema.ts:268:18
+ ❯ assertSchema src/core/schema.ts:279:18
+ ❯ schema tests/unit/project-workflow.test.ts:77:36
+ ❯ cli tests/unit/project-workflow.test.ts:74:12
+ ❯ tests/unit/project-workflow.test.ts:237:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  tests/unit/project-workflow.test.ts > ordinary project DB workflow > uses the explicitly attached primary DB as ordinary authority in a registered worktree
+Error: Unknown HADARA schema: hadara.project.workflow.v1
+ ❯ loadSchema src/core/schema.ts:262:11
+    260|   const schema = registeredSchemas[schemaId];
+    261|   if (!indexEntry || !schema) {
+    262|     throw new Error(`Unknown HADARA schema: ${schemaId}`);
+       |           ^
+    263|   }
+    264|   return schema;
+ ❯ validateSchema src/core/schema.ts:268:18
+ ❯ assertSchema src/core/schema.ts:279:18
+ ❯ schema tests/unit/project-workflow.test.ts:77:36
+ ❯ cli tests/unit/project-workflow.test.ts:74:12
+ ❯ tests/unit/project-workflow.test.ts:253:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  tests/unit/project-workflow.test.ts > ordinary project DB workflow > retains a pending old intent when a child completes after authority moves to a restored generation
+Error: Unknown HADARA schema: hadara.project.workflow.v1
+ ❯ loadSchema src/core/schema.ts:262:11
+    260|   const schema = registeredSchemas[schemaId];
+    261|   if (!indexEntry || !schema) {
+    262|     throw new Error(`Unknown HADARA schema: ${schemaId}`);
+       |           ^
+    263|   }
+    264|   return schema;
+ ❯ validateSchema src/core/schema.ts:268:18
+ ❯ assertSchema src/core/schema.ts:279:18
+ ❯ schema tests/unit/project-workflow.test.ts:77:36
+ ❯ cli tests/unit/project-workflow.test.ts:74:12
+ ❯ tests/unit/project-workflow.test.ts:266:39
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  tests/unit/project-workflow.test.ts > ordinary project DB workflow > rechecks authority after native close evaluation before committing a proof to the old instance
+Error: Unknown HADARA schema: hadara.project.workflow.v1
+ ❯ loadSchema src/core/schema.ts:262:11
+    260|   const schema = registeredSchemas[schemaId];
+    261|   if (!indexEntry || !schema) {
+    262|     throw new Error(`Unknown HADARA schema: ${schemaId}`);
+       |           ^
+    263|   }
+    264|   return schema;
+ ❯ validateSchema src/core/schema.ts:268:18
+ ❯ assertSchema src/core/schema.ts:279:18
+ ❯ schema tests/unit/project-workflow.test.ts:77:36
+ ❯ cli tests/unit/project-workflow.test.ts:74:12
+ ❯ tests/unit/project-workflow.test.ts:282:39
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  tests/unit/project-workflow.test.ts > ordinary project DB workflow > reads historical facts publicly and adopts/resolves through explicit ordinary commands before native close
+Error: Unknown HADARA schema: hadara.project.workflow.v1
+ ❯ loadSchema src/core/schema.ts:262:11
+    260|   const schema = registeredSchemas[schemaId];
+    261|   if (!indexEntry || !schema) {
+    262|     throw new Error(`Unknown HADARA schema: ${schemaId}`);
+       |           ^
+    263|   }
+    264|   return schema;
+ ❯ validateSchema src/core/schema.ts:268:18
+ ❯ assertSchema src/core/schema.ts:279:18
+ ❯ schema tests/unit/project-workflow.test.ts:77:36
+ ❯ cli tests/unit/project-workflow.test.ts:74:12
+ ❯ tests/unit/project-workflow.test.ts:307:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 1 passed (11)
+   Start at  00:47:14
+   Duration  3.93s (transform 1.78s, setup 0ms, import 2.22s, tests 1.52s, environment 0ms)
+

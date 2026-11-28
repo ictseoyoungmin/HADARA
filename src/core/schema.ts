@@ -1,4 +1,7 @@
 import storeBackupManifestSchemaJson from '../schemas/store-backup-manifest.schema.json';
+import cliErrorSchemaJson from '../schemas/cli-error.schema.json';
+import projectWorkflowSchemaJson from '../schemas/project-workflow.schema.json';
+import storeCutoverSchemaJson from '../schemas/store-cutover.schema.json';
 import storeBackupSchemaJson from '../schemas/store-backup.schema.json';
 import storeBackupInspectSchemaJson from '../schemas/store-backup-inspect.schema.json';
 import storeRestoreSchemaJson from '../schemas/store-restore.schema.json';
@@ -189,6 +192,9 @@ const registeredSchemas: Record<string, JsonObject> = {
   'hadara.store.import_legacy.v1': storeImportLegacySchemaJson as JsonObject,
   'hadara.store.inspect.v1': storeInspectSchemaJson as JsonObject,
   'hadara.store.development.v1': storeDevelopmentSchemaJson as JsonObject,
+  'hadara.cli.error.v1': cliErrorSchemaJson as JsonObject,
+  'hadara.project.workflow.v1': projectWorkflowSchemaJson as JsonObject,
+  'hadara.store.cutover.v1': storeCutoverSchemaJson as JsonObject,
   'hadara.store.request.v1': storeRequestSchemaJson as JsonObject,
   'hadara.docs.patchPlan.v1': docsPatchPlanSchemaJson as JsonObject,
   'hadara.docs.readMap.v1': docsReadMapSchemaJson as JsonObject,
@@ -427,6 +433,13 @@ function validateObject(value: JsonObject, schema: JsonObject, rootSchema: JsonO
   }
 
   const properties = objectProperty(schema, 'properties');
+  const additionalSchema = objectProperty(schema, 'additionalProperties');
+  if (additionalSchema) {
+    for (const [key, item] of Object.entries(value)) {
+      if (properties && Object.prototype.hasOwnProperty.call(properties, key)) continue;
+      validateValue(item, additionalSchema, rootSchema, `${valuePath}.${key}`, issues, state);
+    }
+  }
   if (schema.additionalProperties === false) {
     const knownProperties = new Set(properties ? Object.keys(properties) : []);
     for (const key of Object.keys(value)) {

@@ -805,3 +805,4 @@
 | T-0803 | Implement transactional SQLite capsule writes and close | Done | tasks/T-0803-implement-transactional-sqlite-capsule-writes-and-close | |
 | T-0804 | Implement shared SQLite reads and revision-guarded documents | Done | tasks/T-0804-implement-shared-sqlite-reads-and-revision-guarded-documents | |
 | T-0805 | Implement SQLite recovery, exchange and workspace attachment | Done | tasks/T-0805-implement-sqlite-recovery-exchange-and-workspace-attachment | |
+| T-0806 | Implement safe SQLite default cutover | Draft | tasks/T-0806-implement-safe-sqlite-default-cutover | |

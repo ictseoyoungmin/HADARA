@@ -6,21 +6,29 @@ import type { DocumentRegistryFile } from '../services/docs-registry';
 import { requiredDocsForProfile } from './profile';
 import type { InitAction, InitFollowUpReport, InitIssue, InitProfile } from './types';
 import { readProjectText } from './files';
+import { resolveProjectStoreAuthority } from '../services/project-store-authority';
 
 export function createInitDoctorReport(projectRoot: string): InitFollowUpReport {
   const issues: InitIssue[] = [];
   const actions: InitAction[] = [];
   const initV1State = readValidatedInitV1State(projectRoot);
   const initV1 = initV1State.kind !== 'none';
+  const sqlite = initV1State.project?.storage?.backend === 'sqlite';
+  const retainedRegistry = initV1State.registryAuthority === 'legacy';
   const profile = inferProfileFromGeneratedDocs(projectRoot, initV1State);
-  const requiredCore: Array<{ path: string; code: string }> = initV1
+  const requiredCore: Array<{ path: string; code: string }> = retainedRegistry
+    ? [
+      { path: '.hadara/project.json', code: 'INIT_PROJECT_CONFIG_MISSING' },
+      { path: '.hadara/docs-registry.json', code: 'INIT_DOCUMENTS_REGISTRY_MISSING' }
+    ]
+    : initV1
     ? [
       { path: 'AGENTS.md', code: 'INIT_CORE_DOC_MISSING' },
       { path: '.gitignore', code: 'INIT_GITIGNORE_MISSING' },
       { path: '.hadara/project.json', code: 'INIT_PROJECT_CONFIG_MISSING' },
-      { path: '.hadara/documents.json', code: 'INIT_DOCUMENTS_REGISTRY_MISSING' },
+      { path: initV1State.registryAuthority === 'legacy' ? '.hadara/docs-registry.json' : '.hadara/documents.json', code: 'INIT_DOCUMENTS_REGISTRY_MISSING' },
       { path: '.hadara/context/READ_MAP.md', code: 'INIT_READ_MAP_MISSING' },
-      { path: 'docs/TASK_BOARD.md', code: 'INIT_CORE_DOC_MISSING' },
+      ...(sqlite ? [] : [{ path: 'docs/TASK_BOARD.md', code: 'INIT_CORE_DOC_MISSING' }]),
       { path: 'docs/HADARA_WORKFLOW.md', code: 'INIT_WORKFLOW_DOC_MISSING' }
     ]
     : [
@@ -55,6 +63,13 @@ export function createInitDoctorReport(projectRoot: string): InitFollowUpReport 
   }
 
   if (initV1) validateInitV1State(projectRoot, issues);
+  if (sqlite) {
+    try { resolveProjectStoreAuthority(projectRoot); }
+    catch (error) {
+      issues.push({ severity: 'error', code: error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : 'STORE_BINDING_CONFLICT',
+        message: error instanceof Error ? error.message : String(error) });
+    }
+  }
 
   for (const relativePath of ['HERMES.md', '.hermes.md']) {
     if (fs.existsSync(path.join(projectRoot, relativePath))) {
@@ -63,9 +78,9 @@ export function createInitDoctorReport(projectRoot: string): InitFollowUpReport 
   }
 
   const gitignore = readProjectText(projectRoot, '.gitignore');
-  if (gitignore === null) {
+  if (gitignore === null && !retainedRegistry) {
     issues.push({ severity: 'error', code: 'INIT_GITIGNORE_MISSING', path: '.gitignore', message: 'Generated scaffold .gitignore is missing.' });
-  } else if (/^data\/$/m.test(gitignore)) {
+  } else if (gitignore !== null && /^data\/$/m.test(gitignore)) {
     issues.push({ severity: 'warning', code: 'INIT_BROAD_DATA_IGNORE', path: '.gitignore', message: 'Top-level data/ is ignored; generated init should only ignore HADARA local/private state.' });
   }
 

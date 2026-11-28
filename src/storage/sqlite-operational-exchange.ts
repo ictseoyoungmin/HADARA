@@ -2,22 +2,27 @@ import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
 import { canonicalOperationalJson, operationalDigest } from './operational-domain';
 import { operationalImportRequestKey, validateOperationalImportRow, type OperationalImportReceipt } from './operational-transfer-receipt';
 import { assertOperationalIdentity, openOperationalConnection, readOperationalMeta } from './sqlite-operational-reader';
-import { operationalSqliteError, OperationalStoreError } from './sqlite-operational-runtime';
-import { captureOperationalTransferSnapshot, OPERATIONAL_TRANSFER_COLUMNS, validateOperationalTransferData,
+import { acquireOperationalWriteAuthority, assertOperationalWriteAuthority, operationalSqliteError, OperationalStoreError } from './sqlite-operational-runtime';
+import { captureOperationalTransferSnapshot, OPERATIONAL_TRANSFER_COLUMNS, transferTaskReferences, validateOperationalTransferData,
   type OperationalTransferRow, type OperationalTransferSnapshot, type OperationalTransferTable, type OperationalTransferTables } from './sqlite-operational-transfer';
 import type { OperationalMutationContext, OperationalOpenOptions } from './sqlite-operational-types';
+import { OPERATIONAL_HISTORY_TABLES } from './sqlite-operational-history';
 
 const tables = Object.keys(OPERATIONAL_TRANSFER_COLUMNS) as OperationalTransferTable[];
 const keys: Record<OperationalTransferTable, string[]> = {
   tasks: ['task_id'], task_aliases: ['alias'], capsule_revisions: ['task_id', 'revision'], evidence_records: ['sequence'],
   evidence_objects_refs: ['evidence_id', 'ordinal'], evidence_relations: ['source_id', 'target_id', 'kind'],
   validation_intents: ['attempt_id'], validation_results: ['attempt_id'], validation_interruptions: ['attempt_id'], close_proofs: ['proof_id'],
-  operations: ['request_key'], audit_events: ['sequence'], transfer_imports: ['request_key']
+  operations: ['request_key'], audit_events: ['sequence'], transfer_imports: ['request_key'],
+  legacy_runs: ['singleton'], legacy_sources: ['source_key'], legacy_capsules: ['task_id'], legacy_evidence: ['record_id'],
+  legacy_artifact_refs: ['record_id', 'ordinal'], legacy_relations: ['source_record_id', 'target_record_id', 'kind'],
+  legacy_unresolved: ['reference_id'], legacy_resolutions: ['reference_id', 'task_id', 'revision']
 };
 const uniqueKeys: Partial<Record<OperationalTransferTable, string[][]>> = {
   task_aliases: [['task_id']], evidence_records: [['evidence_id']], validation_intents: [['operation_id']],
   validation_results: [['evidence_id'], ['operation_id']], validation_interruptions: [['evidence_id'], ['operation_id']],
-  close_proofs: [['task_id', 'final_revision'], ['operation_id']], operations: [['operation_id'], ['commit_sequence']], audit_events: [['operation_id']], transfer_imports: [['import_id']]
+  close_proofs: [['task_id', 'final_revision'], ['operation_id']], operations: [['operation_id'], ['commit_sequence']], audit_events: [['operation_id']], transfer_imports: [['import_id']],
+  legacy_runs: [['import_id']], legacy_capsules: [['alias']]
 };
 const rowKey = (table: OperationalTransferTable, row: OperationalTransferRow) => canonicalOperationalJson(keys[table].map((key) => row[key]));
 const equal = (a: unknown, b: unknown) => canonicalOperationalJson(a) === canonicalOperationalJson(b);
@@ -35,11 +40,12 @@ export function readOperationalTransfer(dbPath: string, options: OperationalOpen
 export function selectOperationalTransfer(source: OperationalTransferSnapshot, selectors: string[]): OperationalTransferSnapshot {
   if (!Array.isArray(selectors) || selectors.length < 1 || selectors.length > 1000 || selectors.some((id) => typeof id !== 'string')) fail('STORE_BUNDLE_SCOPE_INVALID', 'Select between 1 and 1000 explicit capsule identities.');
   const taskIds = new Set(selectors.map((selector) => {
-    const alias = source.tables.task_aliases.find((row) => row.task_id === selector || row.alias === selector);
+    const alias = [...source.tables.task_aliases, ...source.tables.legacy_capsules].find((row) => row.task_id === selector || row.alias === selector);
     if (!alias) fail('TASK_NOT_FOUND', 'A selected capsule does not exist in the source store.');
     return String(alias.task_id);
   }));
   if (taskIds.size !== selectors.length) fail('STORE_BUNDLE_SCOPE_INVALID', 'The capsule selection contains repeated identities or aliases.');
+  if (source.tables.legacy_capsules.some((row) => taskIds.has(String(row.task_id))) && source.tables.legacy_capsules.some((row) => !taskIds.has(String(row.task_id)))) fail('STORE_BUNDLE_SCOPE_INCOMPLETE', 'The frozen legacy import has a shared raw inventory. Select all of its historical capsules explicitly to transfer that complete private provenance.');
   const selected = scopedTransferData(source, taskIds);
   try { return validateOperationalTransferData(selected); }
   catch (error) {
@@ -56,6 +62,7 @@ function scopedTransferData(source: OperationalTransferSnapshot, taskIds: Set<st
   const operationIds = new Set(audit.map((row) => row.operation_id));
   const refs = t.evidence_objects_refs.filter((row) => evidenceIds.has(row.evidence_id));
   const objectIds = new Set(refs.map((row) => row.sha256));
+  const history = t.legacy_capsules.some((row) => taskIds.has(String(row.task_id)));
   const selected: OperationalTransferTables = {
     tasks: t.tasks.filter((row) => taskIds.has(String(row.task_id))), task_aliases: t.task_aliases.filter((row) => taskIds.has(String(row.task_id))),
     capsule_revisions: t.capsule_revisions.filter((row) => taskIds.has(String(row.task_id))), evidence_records: t.evidence_records.filter((row) => evidenceIds.has(row.evidence_id)),
@@ -64,7 +71,10 @@ function scopedTransferData(source: OperationalTransferSnapshot, taskIds: Set<st
     validation_interruptions: t.validation_interruptions.filter((row) => attemptIds.has(row.attempt_id)), close_proofs: t.close_proofs.filter((row) => taskIds.has(String(row.task_id))),
     operations: t.operations.filter((row) => operationIds.has(row.operation_id)), audit_events: audit,
     // Destination observations are independent of original task facts and may describe other scopes.
-    transfer_imports: []
+    transfer_imports: [],
+    legacy_runs: history ? t.legacy_runs : [], legacy_sources: history ? t.legacy_sources : [], legacy_capsules: history ? t.legacy_capsules : [],
+    legacy_evidence: history ? t.legacy_evidence : [], legacy_artifact_refs: history ? t.legacy_artifact_refs : [], legacy_relations: history ? t.legacy_relations : [],
+    legacy_unresolved: history ? t.legacy_unresolved : [], legacy_resolutions: history ? t.legacy_resolutions.filter((row) => taskIds.has(String(row.task_id))) : []
   };
   return { ...source, tables: selected, objects: source.objects.filter((object) => objectIds.has(object.sha256)) };
 }
@@ -91,16 +101,21 @@ export function importOperationalTransfer(dbPath: string, options: OperationalOp
   let receipt: OperationalImportReceipt | undefined;
   let committed = false;
   let transaction = false;
+  let release: (() => void) | undefined;
   try {
-    if (identity.schemaVersion !== 3 || identity.minWriterVersion !== 3) fail('STORE_IMPORT_VERSION_UNSUPPORTED', 'Imports require schema 3. Restore an older store into a new destination before importing.');
+    assertOperationalWriteAuthority(options.assertWriteAuthority);
+    if (identity.schemaVersion < 3 || incoming.identity.schemaVersion > identity.schemaVersion) fail('STORE_IMPORT_VERSION_UNSUPPORTED', 'Imports require a compatible writable schema. Restore or explicitly migrate to a new destination before importing.');
     if (incoming.identity.projectId !== identity.projectId || incoming.identity.storeId !== identity.storeId || incoming.identity.createdAt !== identity.createdAt) fail('STORE_IMPORT_ORIGIN_CONFLICT', 'Exchange accepts the same permanent project/store lineage. Independent histories require an explicit future reconciliation policy.');
+    release = acquireOperationalWriteAuthority(options.acquireWriteAuthority);
     db.exec('BEGIN IMMEDIATE'); transaction = true;
+    assertOperationalWriteAuthority(options.assertWriteAuthority);
     assertOperationalIdentity(readOperationalMeta(db), { expectedProjectId: identity.projectId, expectedStoreId: identity.storeId, expectedGeneration: identity.generation });
     const requestKey = operationalImportRequestKey(identity.generation, input.context.requestKey);
     const oldReceipt = db.prepare('SELECT * FROM transfer_imports WHERE request_key=?').get(requestKey) as OperationalTransferRow | undefined;
     if (oldReceipt) {
       receipt = validateOperationalImportRow(oldReceipt, identity);
       if (receipt.requestDigest !== input.requestDigest || receipt.importId !== input.context.operationId || oldReceipt.actor_id !== input.context.actorId || oldReceipt.workspace_id !== input.context.workspaceId) fail('REQUEST_PAYLOAD_CONFLICT', 'This generation-scoped import request key already belongs to a different request.');
+      assertOperationalWriteAuthority(options.assertWriteAuthority);
       db.exec('COMMIT'); transaction = false; committed = true;
       return { receipt, replayed: true };
     }
@@ -112,13 +127,10 @@ export function importOperationalTransfer(dbPath: string, options: OperationalOp
     receipt = { schemaVersion: 'hadara.store.import.operation.v1', importId: input.context.operationId, requestKey: input.context.requestKey,
       requestDigest: input.requestDigest, projectId: identity.projectId, storeId: identity.storeId, destinationGeneration: identity.generation,
       originGeneration: incoming.identity.generation, bundleDigest: input.bundleDigest, sourceLogicalDigest: incoming.logicalDigest,
-      importedAt: new Date().toISOString(), tasks: incoming.tables.tasks.map((task) => {
-        const alias = incoming.tables.task_aliases.find((row) => row.task_id === task.task_id)!;
-        const revision = incoming.tables.capsule_revisions.find((row) => row.task_id === task.task_id && row.revision === task.current_revision)!;
-        return { taskId: String(task.task_id), alias: String(alias.alias), revision: Number(task.current_revision), revisionDigest: String(revision.digest), evidenceFrontier: Number(task.evidence_frontier) };
-      }).sort((a, b) => a.taskId < b.taskId ? -1 : 1), addedRows: merged.addedRows, advancedTasks: merged.advancedTasks };
+      importedAt: new Date().toISOString(), tasks: transferTaskReferences(incoming), addedRows: merged.addedRows, advancedTasks: merged.advancedTasks };
     db.exec('PRAGMA defer_foreign_keys=ON');
     for (const table of tables) {
+      if (identity.schemaVersion < 4 && (OPERATIONAL_HISTORY_TABLES as readonly string[]).includes(table)) continue;
       const columns = OPERATIONAL_TRANSFER_COLUMNS[table];
       const insert = db.prepare(`INSERT INTO ${table} (${columns.join(',')}) VALUES (${columns.map(() => '?').join(',')})`);
       for (const row of merged.additions[table]) insert.run(...columns.map((key) => row[key] as SQLInputValue));
@@ -129,6 +141,7 @@ export function importOperationalTransfer(dbPath: string, options: OperationalOp
     db.prepare('INSERT INTO transfer_imports VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(requestKey, receipt.importId, identity.generation, input.bundleDigest,
       input.requestDigest, input.context.actorId, input.context.workspaceId, receipt.importedAt, operationalDigest(receipt), canonicalOperationalJson(receipt));
     captureOperationalTransferSnapshot(db, identity);
+    assertOperationalWriteAuthority(options.assertWriteAuthority);
     db.exec('COMMIT'); transaction = false; committed = true;
     return { receipt, replayed: false };
   } catch (error) {
@@ -136,7 +149,13 @@ export function importOperationalTransfer(dbPath: string, options: OperationalOp
     if (committed && receipt) throw new OperationalImportCommitError(receipt);
     throw operationalSqliteError(error);
   } finally {
-    try { db.close(); } catch { if (committed && receipt) throw new OperationalImportCommitError(receipt); }
+    let failure: unknown;
+    try { db.close(); } catch (error) { failure = error; }
+    try { assertOperationalWriteAuthority(release); } catch (error) { failure ??= error; }
+    if (failure) {
+      if (committed && receipt) throw new OperationalImportCommitError(receipt);
+      throw operationalSqliteError(failure);
+    }
   }
 }
 

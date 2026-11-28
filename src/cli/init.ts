@@ -6,7 +6,7 @@ import { createInitDoctorReport } from '../init/doctor';
 import { initProject } from '../init/project';
 import { parseInitProfile } from '../init/profile';
 import { printInitFollowUpReport } from '../init/report';
-import { INIT_PRESET_SPECS, resolveInitPreset } from '../init/model';
+import { INIT_PRESET_SPECS, readValidatedInitV1State, resolveInitPreset } from '../init/model';
 import { createInitPlanningResult, createInitUpgradePlanningResult, printInitV1Report } from '../init/planner';
 import { applyInitPlanningResult } from '../init/transaction';
 import { shouldUseAdoptionPlan } from '../init/adoption';
@@ -80,6 +80,9 @@ export function handleInitCommand(input: InitCommandInput): boolean {
   const profileValue = getStringOption(input.args, '--profile');
   const useV1Planner = presetValue !== undefined
     || profileValue === undefined
+    || readValidatedInitV1State(input.projectRoot).project?.storage !== undefined
+    || fs.existsSync(path.join(input.projectRoot, '.hadara/store/binding.json'))
+    || fs.existsSync(path.join(input.projectRoot, '.hadara/store/transition.json'))
     || (!getFlag(input.args, '--adopt') && !shouldUseAdoptionPlan(input.projectRoot));
   if (useV1Planner) {
     const selection = resolveInitPreset({ preset: presetValue, profile: profileValue });
@@ -134,6 +137,9 @@ Presets:
 ${renderPresetHelp()}
 
 Notes:
+  New Init v1 projects use the project SQLite store. Task/Board Markdown is
+    available through explicit render/export commands and is not scaffolded.
+  Existing file projects keep their authority until an explicit store cutover.
   --help is read-only and does not create scaffold files.
   --profile basic is a deprecated compatibility alias for --preset minimal.
   Interactive TTY: plain "hadara init" prints the reviewed plan, then prompts

@@ -1,4 +1,5 @@
 import { SQLITE_STORE_APPLICATION_ID } from './sqlite-schema';
+import { OPERATIONAL_HISTORY_SCHEMA, OPERATIONAL_HISTORY_TABLES } from './sqlite-operational-history';
 
 export { SQLITE_STORE_APPLICATION_ID };
 
@@ -146,8 +147,15 @@ export const OPERATIONAL_STORE_META_SCHEMA_V3 = OPERATIONAL_SQLITE_SCHEMA_V2.sli
 export const OPERATIONAL_SQLITE_SCHEMA = OPERATIONAL_STORE_META_SCHEMA_V3
   + OPERATIONAL_SQLITE_SCHEMA_V2.slice(OPERATIONAL_SQLITE_SCHEMA_V2.indexOf('CREATE TABLE tasks')) + OPERATIONAL_TRANSFER_IMPORTS_SCHEMA;
 
-export function operationalImmutableTriggers(version: 2 | 3 = 3): string {
-  const tables = version === 3 ? [...OPERATIONAL_IMMUTABLE_TABLES, 'transfer_imports'] : OPERATIONAL_IMMUTABLE_TABLES;
+export const OPERATIONAL_SQLITE_SCHEMA_V4 = OPERATIONAL_SQLITE_SCHEMA.replace('schema_version = 3', 'schema_version = 4')
+  .replace('min_reader_version >= 3', 'min_reader_version >= 4').replace('min_writer_version >= 3', 'min_writer_version >= 4') + OPERATIONAL_HISTORY_SCHEMA;
+
+export function operationalSchema(version: 2 | 3 | 4): string {
+  return version === 2 ? OPERATIONAL_SQLITE_SCHEMA_V2 : version === 3 ? OPERATIONAL_SQLITE_SCHEMA : OPERATIONAL_SQLITE_SCHEMA_V4;
+}
+
+export function operationalImmutableTriggers(version: 2 | 3 | 4 = 3): string {
+  const tables: readonly string[] = [...OPERATIONAL_IMMUTABLE_TABLES, ...(version >= 3 ? ['transfer_imports'] : []), ...(version >= 4 ? OPERATIONAL_HISTORY_TABLES : [])];
   return tables.map((table) => `
 CREATE TRIGGER ${table}_no_update BEFORE UPDATE ON ${table}
 BEGIN SELECT RAISE(ABORT, 'Operational facts are immutable'); END;

@@ -6,8 +6,10 @@ import { createGeneratedScaffoldFiles } from './scaffold';
 import type { InitAction, InitFollowUpMode, InitFollowUpReport, InitIssue, InitProfile, InitWriteOperation } from './types';
 import { readProjectText, writeFilesAtomically } from './files';
 import { createHermesIntegrationDoc, createMcpIntegrationDoc, formatTableRow } from './templates';
+import { assertLegacyProjectAuthority } from '../services/project-store-authority';
 
 export function createInitUpgradeReport(projectRoot: string, profile: InitProfile, mode: InitFollowUpMode): InitFollowUpReport {
+  assertLegacyProjectAuthority(projectRoot);
   const actions: InitAction[] = [];
   const issues: InitIssue[] = [];
   const writes: InitWriteOperation[] = [];
@@ -158,6 +160,7 @@ export function createIntegrationEnableReport(
   projectRoot: string,
   input: { integration: string; mode: InitFollowUpMode }
 ): InitFollowUpReport {
+  assertLegacyProjectAuthority(projectRoot);
   const integration = parseIntegration(input.integration);
   const relativePath = integration === 'hermes' ? 'docs/integrations/HERMES.md' : 'docs/integrations/MCP.md';
   const content = integration === 'hermes' ? createHermesIntegrationDoc() : createMcpIntegrationDoc();

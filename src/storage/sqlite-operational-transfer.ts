@@ -5,11 +5,13 @@ import type { CapsuleLifecycleStatus } from './capsule-domain';
 import { canonicalOperationalJson, operationalCheckDigest, operationalDigest, operationalRevisionDigest,
   type OperationalAttemptState, type OperationalCapsuleContent, type OperationalEvidenceRecord } from './operational-domain';
 import { assertOperationalCloseEvaluation, assertOperationalContent, assertOperationalEvidenceRecord,
-  canResolveOperationalEvidence, evaluateOperationalProofApplicability } from './operational-policy';
+  canResolveOperationalEvidence, evaluateOperationalProofApplicability, qualifiesCheck } from './operational-policy';
 import { assertOperationalIdentity, identityFromMeta, operationalEvidencePayloadDigest, readOperationalMeta } from './sqlite-operational-reader';
 import { OperationalStoreError } from './sqlite-operational-runtime';
-import { operationalImmutableTriggers, OPERATIONAL_SQLITE_SCHEMA, OPERATIONAL_SQLITE_SCHEMA_V2 } from './sqlite-operational-schema';
-import type { OperationalCapsuleSnapshot, OperationalMutationReceipt, OperationalStoreIdentity, OperationalStoreInspection } from './sqlite-operational-types';
+import { operationalImmutableTriggers, operationalSchema } from './sqlite-operational-schema';
+import { OPERATIONAL_HISTORY_COLUMNS, OPERATIONAL_HISTORY_TABLES, projectHistoricalCapsule, validateStoredLegacyHistory } from './sqlite-operational-history';
+import type { HistoricalCapsuleSnapshot, ImportedHistoryMetadata, OperationalCapsuleSnapshot, OperationalMutationReceipt, OperationalStoreIdentity, OperationalStoreInspection } from './sqlite-operational-types';
+import type { SqliteLegacyImportInput, SqliteUnresolvedImportRef } from './sqlite-import-types';
 import { identityText } from './sqlite-operational-validation';
 import { sha256, sqliteDriver } from './sqlite-runtime';
 import { validateOperationalImportRow } from './operational-transfer-receipt';
@@ -29,7 +31,8 @@ export const OPERATIONAL_TRANSFER_COLUMNS = {
   close_proofs: ['proof_id', 'task_id', 'final_revision', 'basis_digest', 'recorded_at', 'evaluation_digest', 'evaluation_json', 'operation_id'],
   operations: ['request_key', 'operation_id', 'request_digest', 'actor_id', 'workspace_id', 'run_id', 'generation', 'commit_sequence', 'receipt_digest', 'receipt_json'],
   audit_events: ['sequence', 'operation_id', 'task_id', 'kind', 'actor_id', 'workspace_id', 'request_digest', 'recorded_at'],
-  transfer_imports: ['request_key', 'import_id', 'destination_generation', 'bundle_digest', 'request_digest', 'actor_id', 'workspace_id', 'imported_at', 'receipt_digest', 'receipt_json']
+  transfer_imports: ['request_key', 'import_id', 'destination_generation', 'bundle_digest', 'request_digest', 'actor_id', 'workspace_id', 'imported_at', 'receipt_digest', 'receipt_json'],
+  ...OPERATIONAL_HISTORY_COLUMNS
 } as const;
 export type OperationalTransferTable = keyof typeof OPERATIONAL_TRANSFER_COLUMNS;
 export type OperationalTransferRow = Record<string, string | number | null>;
@@ -49,7 +52,7 @@ export interface OperationalTransferSnapshot extends OperationalTransferData {
 }
 
 const tableNames = Object.keys(OPERATIONAL_TRANSFER_COLUMNS) as OperationalTransferTable[];
-const revisionKinds = new Set(['capsule.create', 'capsule.update', 'capsule.handoff', 'capsule.transition', 'capsule.reopen', 'capsule.close']);
+const revisionKinds = new Set(['capsule.create', 'capsule.adopt-legacy', 'capsule.resolve-legacy', 'capsule.update', 'capsule.handoff', 'capsule.transition', 'capsule.reopen', 'capsule.close']);
 const receiptKinds = new Set([...revisionKinds, 'evidence.append', 'validation.begin', 'validation.result', 'validation.interrupt']);
 const expectedSchemas = new Map<number, string>();
 
@@ -77,10 +80,10 @@ function canonicalParse(text: string): unknown {
 export function assertOperationalTransferSchema(db: DatabaseSync): void {
   const schema = (connection: DatabaseSync) => canonicalOperationalJson(connection.prepare("SELECT type, name, tbl_name, sql FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name").all());
   const version = Number(db.prepare('SELECT schema_version FROM store_meta WHERE singleton=1').get()?.schema_version);
-  if (version !== 2 && version !== 3) corrupt('The transfer schema version is unsupported.');
+  if (version !== 2 && version !== 3 && version !== 4) corrupt('The transfer schema version is unsupported.');
   if (!expectedSchemas.has(version)) {
     const memory = new (sqliteDriver({ operational: true }).DatabaseSync)(':memory:');
-    try { memory.exec((version === 2 ? OPERATIONAL_SQLITE_SCHEMA_V2 : OPERATIONAL_SQLITE_SCHEMA) + operationalImmutableTriggers(version)); expectedSchemas.set(version, schema(memory)); }
+    try { memory.exec(operationalSchema(version) + operationalImmutableTriggers(version)); expectedSchemas.set(version, schema(memory)); }
     finally { memory.close(); }
   }
   if (schema(db) !== expectedSchemas.get(version)) corrupt('The store schema differs from the known operational tables, indexes and immutable triggers.');
@@ -97,7 +100,7 @@ export function captureOperationalTransferSnapshot(db: DatabaseSync, identity: O
   let bytes = 0;
   const tables = {} as OperationalTransferTables;
   for (const table of tableNames) {
-    if (table === 'transfer_imports' && identity.schemaVersion === 2) { tables[table] = []; continue; }
+    if (table === 'transfer_imports' && identity.schemaVersion === 2 || identity.schemaVersion < 4 && isHistoryTable(table)) { tables[table] = []; continue; }
     const count = Number(db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get()?.n);
     rows += count;
     if (!nonnegative(count) || rows > OPERATIONAL_TRANSFER_LIMITS.rows || (table === 'tasks' && count > OPERATIONAL_TRANSFER_LIMITS.tasks)) limit();
@@ -119,7 +122,7 @@ export function validateOperationalTransferData(input: OperationalTransferData):
   if (!object(input) || input.schemaVersion !== 'hadara.store.transfer.snapshot.v1' || !object(input.identity)
     || !exact(input.identity as unknown as Record<string, unknown>, ['projectId', 'storeId', 'generation', 'schemaVersion', 'minReaderVersion', 'minWriterVersion', 'createdAt'])
     || ![input.identity.projectId, input.identity.storeId, input.identity.generation].every(identityText)
-    || ![2, 3].includes(input.identity.schemaVersion) || input.identity.minReaderVersion !== input.identity.schemaVersion || input.identity.minWriterVersion !== input.identity.schemaVersion
+    || ![2, 3, 4].includes(input.identity.schemaVersion) || input.identity.minReaderVersion !== input.identity.schemaVersion || input.identity.minWriterVersion !== input.identity.schemaVersion
     || !timestamp(input.identity.createdAt) || !nonnegative(input.commitSequence) || !positive(input.nextAlias) || input.nextAlias > 10000
     || !object(input.tables) || !exact(input.tables, tableNames) || !Array.isArray(input.objects)) corrupt('The transfer identity, compatibility or table inventory is malformed.');
   let rowCount = input.objects.length;
@@ -134,7 +137,7 @@ export function validateOperationalTransferData(input: OperationalTransferData):
       byteCount += Buffer.byteLength(canonicalOperationalJson(row));
     }
   }
-  if (input.tables.tasks.length > OPERATIONAL_TRANSFER_LIMITS.tasks) limit();
+  if (new Set([...input.tables.tasks, ...input.tables.legacy_capsules].map((row) => row.task_id)).size > OPERATIONAL_TRANSFER_LIMITS.tasks) limit();
   const objects = new Map<string, OperationalTransferObject>();
   for (const material of input.objects) {
     if (!object(material) || !exact(material as unknown as Record<string, unknown>, ['sha256', 'byteLength', 'bytes']) || !hash(material.sha256) || !nonnegative(material.byteLength)
@@ -147,13 +150,14 @@ export function validateOperationalTransferData(input: OperationalTransferData):
   if (byteCount > OPERATIONAL_TRANSFER_LIMITS.bytes) limit();
   const memory = new (sqliteDriver({ operational: true }).DatabaseSync)(':memory:', { enableForeignKeyConstraints: true });
   try {
-    memory.exec(input.identity.schemaVersion === 2 ? OPERATIONAL_SQLITE_SCHEMA_V2 : OPERATIONAL_SQLITE_SCHEMA);
+    memory.exec(operationalSchema(input.identity.schemaVersion));
     memory.exec('BEGIN; PRAGMA defer_foreign_keys=ON;');
     try {
       memory.prepare('INSERT INTO store_meta VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(input.identity.projectId, input.identity.storeId, input.identity.generation,
         input.identity.schemaVersion, input.identity.minReaderVersion, input.identity.minWriterVersion, 'development-only', input.identity.createdAt, input.commitSequence, input.nextAlias);
       for (const table of tableNames) {
         if (table === 'transfer_imports' && input.identity.schemaVersion === 2) { if (input.tables[table].length) corrupt('Schema 2 cannot contain destination import observations.'); continue; }
+        if (input.identity.schemaVersion < 4 && isHistoryTable(table)) { if (input.tables[table].length) corrupt('Older schemas cannot contain imported legacy history.'); continue; }
         const columns = OPERATIONAL_TRANSFER_COLUMNS[table];
         const statement = memory.prepare(`INSERT INTO ${table} (${columns.join(',')}) VALUES (${columns.map(() => '?').join(',')})`);
         for (const row of input.tables[table]) statement.run(...columns.map((key) => row[key] as SQLInputValue));
@@ -165,17 +169,19 @@ export function validateOperationalTransferData(input: OperationalTransferData):
   } finally { memory.close(); }
   const t = input.tables;
   const terminal = new Set([...t.validation_results, ...t.validation_interruptions].map((row) => row.attempt_id));
-  const counts: OperationalStoreInspection['counts'] = { tasks: t.tasks.length, revisions: t.capsule_revisions.length, evidence: t.evidence_records.length,
+  const counts: OperationalStoreInspection['counts'] = { tasks: new Set([...t.tasks, ...t.legacy_capsules].map((row) => row.task_id)).size, revisions: t.capsule_revisions.length + t.legacy_capsules.length, evidence: t.evidence_records.length + t.legacy_evidence.length,
     objects: objects.size, attempts: t.validation_intents.length, pendingAttempts: t.validation_intents.filter((row) => !terminal.has(row.attempt_id)).length,
     proofs: t.close_proofs.length, operations: t.operations.length, auditEvents: t.audit_events.length };
   const data = { schemaVersion: input.schemaVersion, identity: { ...input.identity }, commitSequence: input.commitSequence, nextAlias: input.nextAlias,
     tables: Object.fromEntries(tableNames.map((table) => [table, [...t[table]].sort((a, b) => canonicalOperationalJson(a) < canonicalOperationalJson(b) ? -1 : canonicalOperationalJson(a) > canonicalOperationalJson(b) ? 1 : 0)])) as OperationalTransferTables,
     objects: [...objects.values()].sort((a, b) => a.sha256 < b.sha256 ? -1 : a.sha256 > b.sha256 ? 1 : 0) };
-  return { ...data, counts, logicalDigest: operationalDigest({ ...data, objects: data.objects.map(({ sha256, byteLength }) => ({ sha256, byteLength })) }) };
+  const digestTables = Object.fromEntries(Object.entries(data.tables).filter(([name]) => input.identity.schemaVersion >= 4 || !isHistoryTable(name)));
+  return { ...data, counts, logicalDigest: operationalDigest({ ...data, tables: digestTables, objects: data.objects.map(({ sha256, byteLength }) => ({ sha256, byteLength })) }) };
 }
 
 function validateFacts(input: OperationalTransferData, db: DatabaseSync, objects: Map<string, OperationalTransferObject>): void {
   const t = input.tables;
+  if (input.identity.schemaVersion === 4) validateStoredLegacyHistory(db, input.identity.projectId);
   for (const row of t.operations) validateReceipt(input, row, db);
   const evidence = new Map<string, OperationalEvidenceRecord>();
   const evidenceRowsById = new Map(t.evidence_records.map((row) => [String(row.evidence_id), row]));
@@ -213,7 +219,8 @@ function validateFacts(input: OperationalTransferData, db: DatabaseSync, objects
   const contents = new Map<string, OperationalCapsuleContent>();
   const taskIds = new Set(t.tasks.map((row) => String(row.task_id)));
   const aliases = new Map(t.task_aliases.map((row) => [String(row.alias), String(row.task_id)]));
-  if (aliases.size !== taskIds.size || [...aliases.keys()].some((alias) => !/^T-\d{4}$/.test(alias)) || input.nextAlias <= Math.max(0, ...[...aliases.keys()].map((alias) => Number(alias.slice(2))))) corrupt('Task aliases or their allocation frontier are invalid.');
+  if (aliases.size !== taskIds.size || [...aliases.keys()].some((alias) => !/^T-\d{4}$/.test(alias)) || input.nextAlias <= Math.max(0, ...[...aliases.keys(), ...t.legacy_capsules.map((row) => String(row.alias))].map((alias) => Number(alias.slice(2))))) corrupt('Task aliases or their allocation frontier are invalid.');
+  for (const row of t.legacy_capsules) { taskIds.add(String(row.task_id)); aliases.set(String(row.alias), String(row.task_id)); }
   for (const row of t.capsule_revisions) {
     const parsed = canonicalParse(String(row.content_json)); assertOperationalContent(parsed);
     if (parsed.title !== row.title || !timestamp(row.recorded_at) || operationalRevisionDigest(parsed, row.lifecycle as CapsuleLifecycleStatus) !== row.digest) corrupt('An authored revision does not match its original content digest.');
@@ -228,7 +235,9 @@ function validateFacts(input: OperationalTransferData, db: DatabaseSync, objects
   }
   for (const task of t.tasks) {
     const revisions = (revisionsByTask.get(String(task.task_id)) ?? []).sort((a, b) => Number(a.revision) - Number(b.revision));
-    if (revisions.length !== task.current_revision || revisions.some((row, index) => row.revision !== index + 1)) corrupt('A capsule revision chain is incomplete or its current pointer diverges.');
+    const adopted = t.legacy_capsules.some((row) => row.task_id === task.task_id);
+    const first = adopted ? 2 : 1;
+    if (revisions.length !== Number(task.current_revision) - first + 1 || revisions.some((row, index) => row.revision !== index + first)) corrupt('A capsule revision chain is incomplete or its current pointer diverges.');
     const records = evidenceByTask.get(String(task.task_id)) ?? [];
     if (task.evidence_frontier !== Math.max(0, ...records.map((record) => record.sequence))
       || task.state_version !== Number(task.current_revision) + records.length + (intentsByTask.get(String(task.task_id)) ?? []).length) corrupt('The task state or evidence frontier does not match its recorded history.');
@@ -285,15 +294,67 @@ function validateFacts(input: OperationalTransferData, db: DatabaseSync, objects
   for (const row of t.transfer_imports) {
     const receipt = validateOperationalImportRow(row, input.identity);
     for (const task of receipt.tasks) {
-      if (db.prepare('SELECT task_id FROM task_aliases WHERE alias=?').get(task.alias)?.task_id !== task.taskId
+      const historical = input.identity.schemaVersion === 4 && task.revision === 1 ? db.prepare('SELECT task_id, digest FROM legacy_capsules WHERE alias=?').get(task.alias) : undefined;
+      if (historical ? historical.task_id !== task.taskId || historical.digest !== task.revisionDigest : db.prepare('SELECT task_id FROM task_aliases WHERE alias=?').get(task.alias)?.task_id !== task.taskId
         || db.prepare('SELECT digest FROM capsule_revisions WHERE task_id=? AND revision=?').get(task.taskId, task.revision)?.digest !== task.revisionDigest) corrupt('A destination import observation lacks its preserved task and revision facts.');
     }
   }
   for (const row of t.capsule_revisions) {
     const receipt = receiptsById.get(row.operation_id)!;
     if (!revisionKinds.has(receipt.commandKind) || receipt.taskId !== row.task_id || receipt.revision !== row.revision || receipt.revisionDigest !== row.digest
-      || receipt.committedAt !== row.recorded_at || (row.revision === 1) !== (receipt.commandKind === 'capsule.create')) corrupt('An authored revision does not belong to its recorded operation.');
+      || receipt.committedAt !== row.recorded_at || (row.revision === 1) !== (receipt.commandKind === 'capsule.create')
+      || (row.revision === 2 && t.legacy_capsules.some((item) => item.task_id === row.task_id)) !== (receipt.commandKind === 'capsule.adopt-legacy')) corrupt('An authored revision does not belong to its recorded operation.');
   }
+  for (const row of t.legacy_capsules) {
+    const nativeAlias = t.task_aliases.find((item) => item.alias === row.alias || item.task_id === row.task_id);
+    if (nativeAlias && (nativeAlias.alias !== row.alias || nativeAlias.task_id !== row.task_id)) corrupt('A native alias conflicts with retained historical identity.');
+  }
+  for (const row of t.legacy_resolutions) {
+    const unresolved = t.legacy_unresolved.find((item) => item.reference_id === row.reference_id);
+    const receipt = receiptsById.get(row.operation_id);
+    const refs = canonicalParse(String(row.evidence_json));
+    if (!unresolved || unresolved.task_id !== null && unresolved.task_id !== row.task_id || !receipt || receipt.commandKind !== 'capsule.resolve-legacy'
+      || receipt.taskId !== row.task_id || receipt.revision !== row.revision || typeof row.reason !== 'string' || !row.reason.trim() || Buffer.byteLength(row.reason) > 65536
+      || !Array.isArray(refs) || !refs.length || new Set(refs).size !== refs.length || refs.some((id) => typeof id !== 'string' || evidence.get(id)?.taskId !== row.task_id
+        || evidence.get(id)?.provenance !== 'executed' || evidence.get(id)?.outcome !== 'passed' || evidence.get(id)!.sequence > Number(t.tasks.find((task) => task.task_id === row.task_id)?.evidence_frontier))) corrupt('An imported-reference resolution lacks its native revision, operation or successful execution evidence.');
+    const content = contents.get(`${row.task_id}@${row.revision}`)!;
+    for (const id of refs as string[]) {
+      const record = evidence.get(id)!;
+      const check = content.validationChecks.find((item) => item.id === record.checkId);
+      const evidenceOwner = receiptsById.get(evidenceRowsById.get(id)!.operation_id)!;
+      if (!check || evidenceOwner.commitSequence >= receipt.commitSequence || !record.validation || !qualifiesCheck(record, check, {
+        projectId: input.identity.projectId, taskId: String(row.task_id), currentRevision: Number(row.revision), lifecycle: 'In Progress', content,
+        evidenceFrontier: record.sequence, evidence: evidenceByTask.get(String(row.task_id)) ?? [], attempts: attemptsByTask.get(String(row.task_id)) ?? [],
+        knownTaskIds: [...taskIds], currentSubject: record.validation.subject.after
+      }, () => undefined)) corrupt('A legacy resolution is not bound to earlier executed evidence for its authored check definition.');
+    }
+  }
+  for (const receipt of receiptsById.values()) if (receipt.commandKind === 'capsule.resolve-legacy' && !t.legacy_resolutions.some((row) => row.operation_id === receipt.operationId)) corrupt('A legacy-resolution operation has no retained resolution facts.');
+}
+
+function isHistoryTable(name: string): boolean { return (OPERATIONAL_HISTORY_TABLES as readonly string[]).includes(name); }
+
+export function transferTaskReferences(input: OperationalTransferData): Array<{ taskId: string; alias: string; revision: number; revisionDigest: string; evidenceFrontier: number }> {
+  const native = input.tables.tasks.map((task) => {
+    const alias = input.tables.task_aliases.find((row) => row.task_id === task.task_id)!;
+    const revision = input.tables.capsule_revisions.find((row) => row.task_id === task.task_id && row.revision === task.current_revision)!;
+    return { taskId: String(task.task_id), alias: String(alias.alias), revision: Number(task.current_revision), revisionDigest: String(revision.digest), evidenceFrontier: Number(task.evidence_frontier) };
+  });
+  for (const task of input.tables.legacy_capsules) if (!native.some((row) => row.taskId === task.task_id)) native.push({ taskId: String(task.task_id), alias: String(task.alias), revision: 1, revisionDigest: String(task.digest), evidenceFrontier: 0 });
+  return native.sort((a, b) => a.taskId < b.taskId ? -1 : a.taskId > b.taskId ? 1 : 0);
+}
+
+export function transferHistoricalCapsuleSnapshot(input: OperationalTransferData, taskId: string, includePrivate = false): HistoricalCapsuleSnapshot | undefined {
+  const row = input.tables.legacy_capsules.find((item) => item.task_id === taskId || item.alias === taskId);
+  if (!row) return undefined;
+  const metadata = JSON.parse(String(input.tables.legacy_runs[0].metadata_json)).input as SqliteLegacyImportInput;
+  const importedHistory: ImportedHistoryMetadata = { importId: metadata.importId, parserVersion: metadata.parserVersion, importedAt: metadata.importedAt, historicalProof: 'not-reverified',
+    unresolvedReferences: input.tables.legacy_unresolved.filter((ref) => ref.task_id === row.task_id || ref.task_id === null).map((ref) => ({ ...(JSON.parse(String(ref.record_json)) as SqliteUnresolvedImportRef),
+      id: String(ref.reference_id), resolved: input.tables.legacy_resolutions.some((resolution) => resolution.reference_id === ref.reference_id && resolution.task_id === row.task_id) })) };
+  const records = input.tables.legacy_evidence.filter((item) => item.task_id === row.task_id).map((item) => JSON.parse(String(item.record_json)) as SqliteLegacyImportInput['evidence'][number]);
+  const recordIds = new Set(records.map((item) => item.recordId));
+  const refs = input.tables.legacy_artifact_refs.filter((item) => recordIds.has(String(item.record_id))).map((item) => JSON.parse(String(item.record_json)) as SqliteLegacyImportInput['artifactRefs'][number]);
+  return projectHistoricalCapsule(JSON.parse(String(row.record_json)), String(row.digest), records, refs, importedHistory, includePrivate);
 }
 
 function validateReceipt(input: OperationalTransferData, row: OperationalTransferRow, db: DatabaseSync): void {
@@ -364,12 +425,25 @@ export function transferCapsuleSnapshot(input: OperationalTransferSnapshot, task
   const attempts = transferAttempts(input, String(task.task_id));
   const row = input.tables.close_proofs.filter((item) => item.task_id === task.task_id).sort((a, b) => Number(b.final_revision) - Number(a.final_revision))[0];
   const proof = row ? { id: String(row.proof_id), taskId: String(task.task_id), finalRevision: Number(row.final_revision), recordedAt: String(row.recorded_at), verdict: 'closed-valid' as const, evaluation: JSON.parse(String(row.evaluation_json)) } : undefined;
-  const applicability = !proof ? 'not-evaluated' : currentSubject ? evaluateOperationalProofApplicability(proof.evaluation, { projectId: input.identity.projectId, taskId: String(task.task_id),
+  const importedHistory = transferHistoricalCapsuleSnapshot(input, String(task.task_id), true)?.importedHistory;
+  const closeInput = currentSubject ? { projectId: input.identity.projectId, taskId: String(task.task_id),
     currentRevision: Number(task.current_revision), lifecycle: revision.lifecycle as CapsuleLifecycleStatus, content, evidenceFrontier: Number(task.evidence_frontier), evidence, attempts, currentSubject,
-    knownTaskIds: input.tables.task_aliases.flatMap((item) => [String(item.task_id), String(item.alias)]), currentTaskAliases: [String(alias.alias)] }) : proof.finalRevision === task.current_revision ? 'not-evaluated' : 'stale';
+    knownTaskIds: [...new Set([...input.tables.task_aliases, ...input.tables.legacy_capsules].flatMap((item) => [String(item.task_id), String(item.alias)]))], currentTaskAliases: [String(alias.alias)], unresolvedReferences: 0 } : undefined;
+  if (importedHistory && closeInput) {
+    for (const ref of importedHistory.unresolvedReferences) {
+      const resolution = input.tables.legacy_resolutions.filter((item) => item.reference_id === ref.id && item.task_id === task.task_id).sort((a, b) => Number(b.revision) - Number(a.revision))[0];
+      const ids = resolution ? JSON.parse(String(resolution.evidence_json)) as string[] : [];
+      ref.resolved = Boolean(resolution) && ids.length > 0 && ids.every((id) => {
+        const record = evidence.find((item) => item.id === id); const check = content.validationChecks.find((item) => item.id === record?.checkId);
+        return record?.provenance === 'executed' && !!check && qualifiesCheck(record, check, closeInput, () => undefined);
+      });
+    }
+    closeInput.unresolvedReferences = importedHistory.unresolvedReferences.filter((ref) => !ref.resolved).length;
+  }
+  const applicability = !proof ? 'not-evaluated' : closeInput ? evaluateOperationalProofApplicability(proof.evaluation, closeInput) : proof.finalRevision === task.current_revision ? 'not-evaluated' : 'stale';
   return { identity: { id: String(task.task_id), alias: String(alias.alias), kind: 'permanent' }, title: content.title,
     lifecycle: { owner: 'lifecycle-writer', recordedStatus: revision.lifecycle as CapsuleLifecycleStatus, rawStatus: String(revision.lifecycle) },
     contentRevision: { kind: 'stored-revision', revision: Number(task.current_revision), digest: String(revision.digest), scope: 'capsule-revision', persisted: true },
     content, evidenceFrontier: Number(task.evidence_frontier), evidence, evidenceVisibility: 'including-private', attempts,
-    ...(proof ? { proof } : {}), proofApplicability: applicability };
+    ...(proof ? { proof } : {}), proofApplicability: applicability, ...(importedHistory ? { importedHistory } : {}) };
 }

@@ -1,6 +1,6 @@
 import { startMcpStdioServer } from '../mcp/server';
 import { CliArgsError, getFlag } from './args';
-import { assertDevelopmentTransportOptions, getDevelopmentStoreSelection } from './development-store-selection';
+import { assertDevelopmentTransportOptions, getTransportStoreSelection } from './development-store-selection';
 import { resolveSelectedOperationalStore } from '../services/operational-store-selection';
 
 export interface McpCommandInput {
@@ -12,7 +12,7 @@ export function handleMcpCommand(input: McpCommandInput): boolean {
   const sub = input.args[1];
   if (sub !== 'serve') return false;
 
-  const developmentStore = getDevelopmentStoreSelection(input.args);
+  const developmentStore = getTransportStoreSelection(input.projectRoot, input.args);
   if (developmentStore) {
     assertDevelopmentTransportOptions(input.args, 2, ['--json', '--enable-evidence-attach'], ['--project', '--db', '--project-id']);
     if (getFlag(input.args, '--enable-evidence-attach')) {

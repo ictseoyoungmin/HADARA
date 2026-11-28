@@ -1,8 +1,11 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { assertInitDocuments, assertInitProjectConfig } from './model';
-import { createInitPlanningResult, createInitUpgradePlanningResult, type InitPlanningResult } from './planner';
+import { readValidatedInitV1State } from './model';
+import { createInitPlanningResult, createInitUpgradePlanningResult, isSqlitePath, type InitPlanningResult } from './planner';
+import { initializeProjectStore, rollbackInitializedProjectStore } from '../services/project-store-cutover';
+import { readProjectStoreBinding } from '../services/project-store-authority';
+import { syncOperationalDirectory } from '../storage/sqlite-runtime';
 import { validateInitPaths } from './safety';
 import type { InitIssue, InitPlanActionV1, InitReportV1 } from './types';
 
@@ -23,6 +26,12 @@ interface InitJournal {
   planHash: string;
   preset: string;
   entries: JournalEntry[];
+  activation?: {
+    projectId: string;
+    operationId: string;
+    status: 'pending' | 'committed';
+    report: InitReportV1;
+  };
 }
 
 interface InitLock {
@@ -65,12 +74,13 @@ export function applyInitPlanningResult(
   let lock: { path: string; token: string } | null = null;
   try {
     lock = acquireInitLock(projectRoot);
-    const recoveryIssues = recoverIncompleteTransaction(projectRoot);
-    if (recoveryIssues.length > 0) return failedReport(reviewed, ...recoveryIssues, true);
+    const recovered = recoverIncompleteTransaction(projectRoot, requestedHash);
+    if (recovered.report) return recovered.report;
+    if (recovered.issues.length > 0) return failedReport(reviewed, ...recovered.issues, true);
 
     const current = reviewed.plan.operation === 'upgrade'
       ? createInitUpgradePlanningResult(projectRoot)
-      : createInitPlanningResult(projectRoot, reviewed.plan.preset);
+      : createInitPlanningResult(projectRoot, reviewed.plan.preset, { storage: reviewed.storageMode });
     if (requestedHash !== current.plan.planHash) {
       const code = reviewed.plan.planHash === requestedHash || current.plan.projectMode === 'brownfield'
         ? 'INIT_PLAN_STALE'
@@ -126,10 +136,12 @@ function executePlan(projectRoot: string, planning: InitPlanningResult, input: I
     entries: []
   };
   const changedActions = planning.plan.actions.filter((action) => !['preserve', 'skip'].includes(action.kind));
+  const staticActions = changedActions.filter((action) => !planning.initializeStore || !isSqlitePath(action.path));
   let activePath = '.';
+  let committed = false;
   try {
-    for (let index = 0; index < changedActions.length; index += 1) {
-      const action = changedActions[index];
+    for (let index = 0; index < staticActions.length; index += 1) {
+      const action = staticActions[index];
       activePath = action.path;
       if (input.faultAfterActions !== undefined && index >= input.faultAfterActions) {
         throw new Error(`injected transaction failure after ${index} action(s)`);
@@ -155,29 +167,43 @@ function executePlan(projectRoot: string, planning: InitPlanningResult, input: I
         results.created.push(action.path);
       }
     }
-    validateAppliedTree(projectRoot, planning, results);
+    validateAppliedTree(projectRoot, planning, results, Boolean(planning.initializeStore));
+    let activationIssues: InitIssue[] = [];
+    if (planning.initializeStore) {
+      activePath = '.hadara/store/project.sqlite3';
+      journal.activation = { ...planning.initializeStore, status: 'pending', report: planning.report };
+      writeJournal(projectRoot, journal);
+      const initialized = initializeProjectStore(projectRoot, planning.initializeStore);
+      committed = initialized.committed;
+      journal.activation.status = 'committed';
+      results.created.push(...changedActions.filter((action) => isSqlitePath(action.path)).map((action) => action.path));
+      activationIssues = initialized.issues;
+      writeJournal(projectRoot, journal);
+      validateAppliedTree(projectRoot, planning, results);
+      if (initialized.recoveryRequired) return appliedReport(planning.report, results, activationIssues, true);
+    }
     fs.rmSync(path.join(projectRoot, JOURNAL_RELATIVE_PATH), { force: true });
-    return {
-      ...planning.report,
-      ok: true,
-      mode: 'applied',
-      summary: {
-        planned: planning.plan.actions.length,
-        created: results.created.length,
-        updated: results.updated.length,
-        appended: results.appended.length,
-        preserved: results.preserved.length,
-        conflicts: 0,
-        applied: results.created.length + results.updated.length + results.appended.length
-      },
-      results,
-      recovery: {
-        required: false,
-        instruction: 'Transaction completed and runtime lock/journal artifacts were cleaned.'
-      },
-      issues: planning.report.issues.filter((issue) => issue.severity !== 'error')
-    };
+    if (committed) syncOperationalDirectory(path.join(projectRoot, '.hadara/local/journals'));
+    return appliedReport(planning.report, results, activationIssues, false);
   } catch (error) {
+    if (committed) return appliedReport(planning.report, results, [{ severity: 'error', code: 'INIT_COMMITTED_RECOVERY_REQUIRED', path: activePath,
+      message: `SQLite authority was committed; its configuration and actual result were preserved after a later failure: ${error instanceof Error ? error.message : String(error)}` }], true);
+    if (journal.activation) {
+      try { rollbackInitializedProjectStore(projectRoot, { operationId: journal.activation.operationId }); }
+      catch (rollbackError) {
+        results.failed.push(activePath);
+        return {
+          ...planning.report, ok: false, mode: 'error',
+          summary: { planned: planning.plan.actions.length, created: results.created.length, updated: results.updated.length,
+            appended: results.appended.length, preserved: results.preserved.length, conflicts: 0,
+            applied: results.created.length + results.updated.length + results.appended.length },
+          results,
+          recovery: { required: true, instruction: 'Static initialization files and the pending store preparation were retained. Inspect store authority and finish any required store recovery or inactive-lock review, then retry the original reviewed init operation.' },
+          issues: [...planning.report.issues, { severity: 'error', code: 'INIT_STORE_RECOVERY_REQUIRED', path: '.hadara/store',
+            message: `Initialization stopped before publication: ${error instanceof Error ? error.message : String(error)}. Store preparation could not be safely rolled back: ${rollbackError instanceof Error ? rollbackError.message : String(rollbackError)}` }]
+        };
+      }
+    }
     const rollbackIssues = rollbackJournal(projectRoot, journal);
     const failedPath = activePath;
     results.failed.push(failedPath);
@@ -243,7 +269,7 @@ function mutationForAction(
   } else if (action.kind === 'update-managed-block') {
     afterContent = replaceManagedBlock(beforeContent ?? '', extractBootstrapBlock(fileContent.get('AGENTS.md') ?? ''));
   } else if (action.kind === 'append-line') {
-    afterContent = appendIgnoreLine(beforeContent ?? '');
+    afterContent = appendIgnoreLine(beforeContent ?? '', fileContent.get('.gitignore') ?? '.hadara/local/\n');
   }
   if (afterContent === undefined) throw new Error(`No generated content for ${action.path}.`);
   return {
@@ -258,10 +284,12 @@ function mutationForAction(
 function validateAppliedTree(
   projectRoot: string,
   planning: InitPlanningResult,
-  results: { created: string[]; updated: string[]; appended: string[]; preserved: string[]; failed: string[] }
+  results: { created: string[]; updated: string[]; appended: string[]; preserved: string[]; failed: string[] },
+  beforeActivation = false
 ): void {
   const expectedWrites = planning.plan.actions
     .filter((action) => !['preserve', 'skip'].includes(action.kind))
+    .filter((action) => !beforeActivation || !isSqlitePath(action.path))
     .map((action) => action.path)
     .sort();
   const actualWrites = [...results.created, ...results.updated, ...results.appended].sort();
@@ -269,10 +297,11 @@ function validateAppliedTree(
     throw new Error('Actual writes did not match the reviewed plan.');
   }
   for (const action of planning.plan.actions) {
+    if (action.kind === 'skip' || beforeActivation && isSqlitePath(action.path)) continue;
     if (!fs.existsSync(path.join(projectRoot, action.path))) throw new Error(`Planned artifact is missing: ${action.path}.`);
   }
-  assertInitProjectConfig(JSON.parse(fs.readFileSync(path.join(projectRoot, '.hadara', 'project.json'), 'utf8')));
-  assertInitDocuments(JSON.parse(fs.readFileSync(path.join(projectRoot, '.hadara', 'documents.json'), 'utf8')));
+  const state = readValidatedInitV1State(projectRoot);
+  if (state.kind !== 'init-v1') throw new Error(state.issues.map((issue) => issue.message).join(' ') || 'Applied static authority is incomplete.');
 }
 
 function acquireInitLock(projectRoot: string): { path: string; token: string } {
@@ -324,22 +353,82 @@ function releaseInitLock(lock: { path: string; token: string }): void {
   }
 }
 
-function recoverIncompleteTransaction(projectRoot: string): InitIssue[] {
+function recoverIncompleteTransaction(projectRoot: string, requestedHash: string): { issues: InitIssue[]; report?: InitReportV1 } {
   const journalPath = path.join(projectRoot, JOURNAL_RELATIVE_PATH);
-  if (!fs.existsSync(journalPath)) return [];
+  if (!fs.existsSync(journalPath)) return { issues: [] };
   try {
     const journal = JSON.parse(fs.readFileSync(journalPath, 'utf8')) as InitJournal;
+    if (journal.activation) {
+      const activation = journal.activation;
+      if (journal.schemaVersion !== 'hadara.init.journal.v1' || journal.planHash !== requestedHash
+        || activation.operationId !== `init:${journal.planHash}` || activation.report?.planHash !== journal.planHash
+        || !['pending', 'committed'].includes(activation.status) || !Array.isArray(journal.entries)) {
+        throw new Error('The retained activation journal does not match the reviewed initialization operation.');
+      }
+      const binding = readProjectStoreBinding(projectRoot, true);
+      if (binding && binding.value.operationId !== activation.operationId) throw new Error('The project binding belongs to another operation; it was preserved.');
+      if (!binding) {
+        if (activation.status === 'committed') throw new Error('The committed initialization binding is now missing; restore it explicitly instead of creating another store.');
+        for (const entry of journal.entries) {
+          if (entry.status !== 'committed' || entry.type !== 'file'
+            || hashBuffer(fs.readFileSync(safeTarget(projectRoot, entry.path))) !== entry.expectedAfterHash) {
+            throw new Error('Static initialization files changed before storage publication; preserve the journal and review recovery.');
+          }
+        }
+      }
+      const initialized = initializeProjectStore(projectRoot, { projectId: activation.projectId, operationId: activation.operationId });
+      activation.status = 'committed';
+      const results = resultsFromPlan(activation.report);
+      try {
+        writeJournal(projectRoot, journal);
+        if (!initialized.recoveryRequired) {
+          fs.rmSync(journalPath);
+          syncOperationalDirectory(path.dirname(journalPath));
+        }
+        return { issues: [], report: appliedReport(activation.report, results, initialized.issues, initialized.recoveryRequired, true) };
+      } catch (error) {
+        return { issues: [], report: appliedReport(activation.report, results, [{ severity: 'error', code: 'INIT_COMMITTED_RECOVERY_REQUIRED',
+          message: `The initialized store is committed; its retained journal could not finish cleanup: ${error instanceof Error ? error.message : String(error)}` }], true, true) };
+      }
+    }
     const issues = rollbackJournal(projectRoot, journal);
     if (issues.length === 0) fs.rmSync(journalPath, { force: true });
-    return issues;
+    return { issues };
   } catch (error) {
-    return [{
+    return { issues: [{
       severity: 'error',
-      code: 'INIT_PARTIAL_APPLY',
+      code: error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : 'INIT_PARTIAL_APPLY',
       path: JOURNAL_RELATIVE_PATH,
       message: `Incomplete init journal could not be recovered: ${error instanceof Error ? error.message : String(error)}`
-    }];
+    }] };
   }
+}
+
+function resultsFromPlan(report: InitReportV1): NonNullable<InitReportV1['results']> {
+  const results: NonNullable<InitReportV1['results']> = { created: [], updated: [], appended: [], preserved: [], failed: [] };
+  for (const action of report.plan.actions) {
+    if (action.kind === 'preserve' || action.kind === 'skip') results.preserved.push(action.path);
+    else if (action.kind === 'append-line') results.appended.push(action.path);
+    else if (['insert-managed-block', 'update-managed-block', 'replace-hadara-managed', 'regenerate'].includes(action.kind)) results.updated.push(action.path);
+    else if (action.kind !== 'conflict') results.created.push(action.path);
+  }
+  return results;
+}
+
+function appliedReport(base: InitReportV1, results: NonNullable<InitReportV1['results']>, issues: InitIssue[], recoveryRequired: boolean, recovered = false): InitReportV1 {
+  return {
+    ...base, ok: !recoveryRequired && !issues.some((issue) => issue.severity === 'error'), mode: 'applied',
+    ...(recovered ? { recovered: true as const } : {}),
+    summary: { planned: base.plan.actions.length, created: results.created.length, updated: results.updated.length,
+      appended: results.appended.length, preserved: results.preserved.length, conflicts: 0,
+      applied: results.created.length + results.updated.length + results.appended.length },
+    results,
+    recovery: { required: recoveryRequired, instruction: recoveryRequired
+      ? 'SQLite authority is committed. Preserve the store and static configuration. Inspect store authority and finish any required store recovery or inactive-lock review, then retry the original reviewed init operation.'
+      : recovered ? 'The original initialization committed; its result was recovered without replacing the store.'
+        : 'Transaction completed and temporary init lock/journal artifacts were cleaned.' },
+    issues: [...base.issues.filter((issue) => issue.severity !== 'error'), ...issues]
+  };
 }
 
 class InitRollbackIssueError extends Error {
@@ -428,9 +517,11 @@ function writeJournal(projectRoot: string, journal: InitJournal): void {
 function atomicWrite(target: string, content: string): void {
   fs.mkdirSync(path.dirname(target), { recursive: true });
   const temporary = path.join(path.dirname(target), `.hadara-init-${process.pid}-${crypto.randomUUID()}-${path.basename(target)}`);
-  fs.writeFileSync(temporary, content, { encoding: 'utf8', flag: 'wx' });
+  const fd = fs.openSync(temporary, 'wx', 0o600);
+  try { fs.writeFileSync(fd, content, 'utf8'); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
   try {
     fs.renameSync(temporary, target);
+    syncOperationalDirectory(path.dirname(target));
   } catch (error) {
     fs.rmSync(temporary, { force: true });
     throw error;
@@ -468,10 +559,11 @@ function replaceManagedBlock(existing: string, block: string): string {
   return existing.replace(pattern, block);
 }
 
-function appendIgnoreLine(existing: string): string {
-  if (existing.split(/\r?\n/).includes('.hadara/local/')) return existing;
+function appendIgnoreLine(existing: string, desired: string): string {
+  const missing = desired.split(/\r?\n/).filter((line) => line && !existing.split(/\r?\n/).includes(line));
+  if (missing.length === 0) return existing;
   const newline = existing.includes('\r\n') ? '\r\n' : '\n';
-  return `${existing}${existing && !existing.endsWith('\n') ? newline : ''}.hadara/local/${newline}`;
+  return `${existing}${existing && !existing.endsWith('\n') ? newline : ''}${missing.join(newline)}${newline}`;
 }
 
 function cleanupCreatedParents(projectRoot: string): void {

@@ -1,3 +1,4 @@
+import { handleProjectWorkflowCommand } from './project-workflow';
 import { createTaskCloseSourceReport } from '../task/close';
 import { formatTaskCloseTransactionReport, type TaskCloseTransactionReport } from '../task/close';
 import { createLegacyFileStore } from '../storage/legacy-file-store';
@@ -28,6 +29,7 @@ interface TaskCliDiagnostics {
 }
 
 export function handleTaskCommand(input: TaskCommandInput): boolean {
+  if (handleProjectWorkflowCommand(input)) return true;
   const timer = startMonotonicTimer();
   const sub = input.args[1];
   if (getFlag(input.args, '--help') || getFlag(input.args, '-h')) {

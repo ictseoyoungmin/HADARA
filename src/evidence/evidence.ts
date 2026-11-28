@@ -1,3 +1,4 @@
+import { assertLegacyProjectAuthority } from '../services/project-store-authority';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -313,6 +314,7 @@ export function appendEvidence(projectRoot: string, record: Omit<EvidenceRecord,
 }
 
 export function appendEvidenceWithResult(projectRoot: string, record: Omit<EvidenceRecord, 'time'>): EvidenceAppendResult {
+  assertLegacyProjectAuthority(projectRoot);
   const taskDir = findTaskDir(projectRoot, record.taskId);
   if (!taskDir) {
     throw new EvidenceTaskDirectoryError('TASK_NOT_FOUND', `Task Capsule not found: ${record.taskId}`);
@@ -336,6 +338,7 @@ export function appendEvidenceTextArtifact(
   artifact: { fileName: string; content: string; artifactDirName?: string },
   options: PublicEvidenceArtifactPolicyOptions = {}
 ): EvidenceAppendResult {
+  assertLegacyProjectAuthority(projectRoot);
   if (record.recordingRequestId) throw new EvidenceRecordingAttachmentUnsupportedError();
   const taskDir = findTaskDir(projectRoot, record.taskId);
   if (!taskDir) {
@@ -494,6 +497,7 @@ function appendEvidenceRecord(input: {
   const markdownPath = path.join(input.taskDir, 'EVIDENCE.md');
 
   const locked = withEvidenceAppendLock(input.projectRoot, input.record.taskId, () => {
+    assertLegacyProjectAuthority(input.projectRoot);
     const recording = input.record.recordingRequestId
       ? { requestId: input.record.recordingRequestId, payloadDigest: recordingPayloadDigest({ ...input.record, validation }, input.visibility, summary) }
       : undefined;
@@ -618,6 +622,7 @@ function canonicalRecordingJson(value: unknown): string {
 }
 
 export function createEvidenceProjectionReport(projectRoot: string, taskId: string, execute = false): EvidenceProjectionReport {
+  assertLegacyProjectAuthority(projectRoot);
   const taskDir = findTaskDir(projectRoot, taskId);
   if (!taskDir) {
     return {

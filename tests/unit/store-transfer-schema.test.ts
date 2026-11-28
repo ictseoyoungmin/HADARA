@@ -90,7 +90,7 @@ describe('S5 public schemas and parser parity', () => {
     check(importOperationalBundleReport(f.root, { dbPath: '.hadara/store/development/restored.sqlite3', requestFile: request }));
   });
 
-  it.each([2, 3] as const)('accepts only the matching numeric schema/min-reader/min-writer triple for schema %i', (version) => {
+  it.each([2, 3, 4] as const)('accepts only the matching numeric schema/min-reader/min-writer triple for schema %i', (version) => {
     const f = fixture(projectId, false); bundle(f, false);
     const original = fs.readFileSync(path.join(f.root, publicPath, 'manifest.json'));
     for (const versions of [[version, version, version], [version, version, version === 2 ? 3 : 2], [String(version), String(version), String(version)]]) {

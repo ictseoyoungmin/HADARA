@@ -8,16 +8,16 @@ import { canonicalOperationalJson, OperationalDomainError, operationalDigest } f
 import { operationalImportRequestKey, validateOperationalImportRow, type OperationalImportReceipt } from '../storage/operational-transfer-receipt';
 import { importOperationalTransfer, OperationalImportCommitError, readOperationalTransfer, selectOperationalTransfer } from '../storage/sqlite-operational-exchange';
 import { OperationalStoreError } from '../storage/sqlite-operational-runtime';
-import { OPERATIONAL_TRANSFER_COLUMNS, OPERATIONAL_TRANSFER_LIMITS, transferCapsuleSnapshot, validateOperationalTransferData,
+import { OPERATIONAL_TRANSFER_COLUMNS, OPERATIONAL_TRANSFER_LIMITS, transferCapsuleSnapshot, transferHistoricalCapsuleSnapshot, transferTaskReferences, validateOperationalTransferData,
   type OperationalTransferSnapshot, type OperationalTransferTable, type OperationalTransferTables, type OperationalTransferObject } from '../storage/sqlite-operational-transfer';
-import type { OperationalCapsuleSnapshot, OperationalMutationContext, OperationalStoreIdentity } from '../storage/sqlite-operational-types';
+import type { HistoricalCapsuleSnapshot, OperationalCapsuleSnapshot, OperationalMutationContext, OperationalStoreIdentity } from '../storage/sqlite-operational-types';
 import { identityText } from '../storage/sqlite-operational-validation';
 import { sha256, SqliteStoreError, syncOperationalDirectory } from '../storage/sqlite-runtime';
 import { assertPrivateOperationalPathIgnored } from './operational-private-path';
-import { publicOperationalSnapshot } from './operational-read-model';
+import { publicHistoricalSnapshot, publicOperationalSnapshot } from './operational-read-model';
 import { observeOperationalRecovery, type OperationalRecoveryObservation } from './operational-recovery-policy';
 import { assertOperationalMutationContext, assertOperationalProjectIdentity, OperationalInputError, readOperationalRequest } from './operational-store-input';
-import { resolveSelectedOperationalStore } from './operational-store-selection';
+import { operationalStoreAuthority, resolveSelectedOperationalStore } from './operational-store-selection';
 import { captureValidationSubject } from './validation-subject';
 
 export interface OperationalBundleManifest {
@@ -31,7 +31,7 @@ export interface OperationalBundleManifest {
   completeness: 'report-only' | 'restorable';
   records: { path: 'records.jsonl'; sha256: string; byteLength: number; count: number; kind: 'public-projection' | 'operational-rows' };
   objects: Array<{ path: string; sha256: string; byteLength: number }>;
-  omissions: Array<{ kind: 'private-records' | 'private-objects' | 'redacted-objects' | 'authored-history' | 'execution-ledger' | 'destination-import-observations'; count: number }>;
+  omissions: Array<{ kind: 'private-records' | 'private-objects' | 'redacted-objects' | 'authored-history' | 'execution-ledger' | 'destination-import-observations' | 'legacy-raw-history'; count: number }>;
   frontier: { commitSequence: number; nextAlias: number };
   sourceLogicalDigest: string;
 }
@@ -46,7 +46,7 @@ export interface OperationalExchangeReport {
   schemaVersion: 'hadara.store.exchange.report.v1';
   command: 'store.bundle' | 'store.bundle-inspect' | 'store.import' | 'store.verify-bundle';
   ok: boolean;
-  authority: 'development-only';
+  authority: 'development-only' | 'project';
   activationChanged: false;
   domainWrites: boolean;
   readEffects: 'none' | 'sqlite-wal-coordination';
@@ -61,7 +61,7 @@ export interface OperationalExchangeReport {
   recovery?: OperationalRecoveryObservation[];
   verification?: { bundleDigest: string; taskId: string; revision: number; revisionDigest: string; proofId: string; evidenceFrontier: number;
     basisDigest: string; evidenceDigest: string; qualifyingEvidenceIds: string[]; source: ValidationSubjectSnapshot;
-    verifier: { id: 'hadara.operational-close'; version: 1 }; storeSchemaVersion: 2 | 3; applicability: 'current' | 'stale' | 'unverifiable' | 'not-evaluated' };
+    verifier: { id: 'hadara.operational-close'; version: 1 }; storeSchemaVersion: 2 | 3 | 4; applicability: 'current' | 'stale' | 'unverifiable' | 'not-evaluated' };
   issues: Array<{ severity: 'error' | 'warning'; code: string; message: string }>;
 }
 
@@ -75,14 +75,23 @@ const exact = (value: Record<string, unknown>, fields: string[]) => Object.keys(
 
 export function exportOperationalBundleReport(projectRoot: string, options: { dbPath: string; projectId: string; taskIds: string[]; output: string; includePrivate?: boolean }): OperationalExchangeReport {
   const report = base('store.bundle', options.output); report.dbPath = options.dbPath;
+  report.authority = operationalStoreAuthority(options.dbPath);
   try {
     const privateScope = options.includePrivate === true;
     const target = resolveBundlePath(projectRoot, options.output, privateScope ? 'including-private' : 'public');
     const selected = resolveSelectedOperationalStore(projectRoot, options.dbPath, { expectedProjectId: options.projectId, readOnly: true });
     report.readEffects = 'sqlite-wal-coordination';
     const full = readOperationalTransfer(selected.dbPath, selected.options);
-    const snapshot = selectOperationalTransfer(full, options.taskIds);
-    const built = buildBundle(snapshot, privateScope, full.tables.transfer_imports.length);
+    const publicHistory = !privateScope && options.taskIds.some((selector) => full.tables.legacy_capsules.some((row) => row.task_id === selector || row.alias === selector));
+    let selectedIds: Set<string> | undefined;
+    if (publicHistory) {
+      if (options.taskIds.length < 1 || options.taskIds.length > 1000) fail('STORE_BUNDLE_SCOPE_INVALID', 'Select between 1 and 1000 explicit capsule identities.');
+      const references = transferTaskReferences(full);
+      selectedIds = new Set(options.taskIds.map((selector) => references.find((item) => item.taskId === selector || item.alias === selector)?.taskId ?? fail('TASK_NOT_FOUND', 'A selected capsule does not exist in the source store.')));
+      if (selectedIds.size !== options.taskIds.length) fail('STORE_BUNDLE_SCOPE_INVALID', 'The capsule selection repeats an identity or alias.');
+    }
+    const snapshot = publicHistory ? full : selectOperationalTransfer(full, options.taskIds);
+    const built = buildBundle(snapshot, privateScope, full.tables.transfer_imports.length, selectedIds);
     report.manifest = built.manifest;
     if (privateScope) preparePrivateBundleDirectory(projectRoot, options.output, built.manifest);
     if (fs.existsSync(target)) {
@@ -131,6 +140,7 @@ export function parseOperationalImportRequest(projectRoot: string, requestFile: 
 
 export function importOperationalBundleReport(projectRoot: string, options: { dbPath: string; requestFile: string }): OperationalExchangeReport {
   const report = base('store.import', ''); report.dbPath = options.dbPath;
+  report.authority = operationalStoreAuthority(options.dbPath);
   try {
     const request = parseOperationalImportRequest(projectRoot, options.requestFile);
     report.bundlePath = request.bundlePath;
@@ -142,7 +152,12 @@ export function importOperationalBundleReport(projectRoot: string, options: { db
     if (alreadyRecorded) {
       const receipt = validateOperationalImportRow(alreadyRecorded, current.identity);
       if (receipt.requestDigest !== operationalDigest(request) || receipt.importId !== request.context.operationId || alreadyRecorded.actor_id !== request.context.actorId || alreadyRecorded.workspace_id !== request.context.workspaceId) fail('REQUEST_PAYLOAD_CONFLICT', 'This generation-scoped import request key already belongs to a different request.');
-      report.receipt = receipt; report.replayed = true; report.ok = true; return report;
+      const release = selected.options.acquireWriteAuthority?.();
+      try {
+        selected.options.assertWriteAuthority?.();
+        report.receipt = receipt; report.replayed = true;
+      } finally { release?.(); }
+      report.ok = true; return report;
     }
     const loaded = loadBundle(projectRoot, request.bundlePath, request.context.projectId, request.expectedBundleDigest);
     report.manifest = loaded.manifest; report.complete = true;
@@ -186,8 +201,10 @@ export function verifyOperationalBundleReport(projectRoot: string, options: { bu
   return report;
 }
 
-function buildBundle(snapshot: OperationalTransferSnapshot, includePrivate: boolean, importObservations: number) {
-  const taskSnapshots = snapshot.tables.tasks.map((task) => transferCapsuleSnapshot(snapshot, String(task.task_id))).sort((a, b) => a.identity.id < b.identity.id ? -1 : 1);
+function buildBundle(snapshot: OperationalTransferSnapshot, includePrivate: boolean, importObservations: number, selectedIds?: Set<string>) {
+  const references = transferTaskReferences(snapshot).filter((task) => !selectedIds || selectedIds.has(task.taskId));
+  const taskSnapshots = snapshot.tables.tasks.filter((task) => !selectedIds || selectedIds.has(String(task.task_id))).map((task) => transferCapsuleSnapshot(snapshot, String(task.task_id))).sort((a, b) => a.identity.id < b.identity.id ? -1 : 1);
+  const historical = references.filter((task) => !taskSnapshots.some((item) => item.identity.id === task.taskId)).map((task) => transferHistoricalCapsuleSnapshot(snapshot, task.taskId, true)!);
   const omissions: OperationalBundleManifest['omissions'] = [];
   if (importObservations) omissions.push({ kind: 'destination-import-observations', count: importObservations });
   let objects: OperationalTransferObject[];
@@ -198,7 +215,9 @@ function buildBundle(snapshot: OperationalTransferSnapshot, includePrivate: bool
     records = rows.map(jsonLine).join(''); count = rows.length; objects = snapshot.objects;
   } else {
     const reports = taskSnapshots.map(publicOperationalSnapshot);
-    records = reports.map((value) => jsonLine({ schemaVersion: 'hadara.store.exchange.record.v1', kind: 'capsule-report', value })).join(''); count = reports.length;
+    const historicalReports = historical.map(publicHistoricalSnapshot);
+    records = [...reports.map((value) => jsonLine({ schemaVersion: 'hadara.store.exchange.record.v1', kind: 'capsule-report', value })),
+      ...historicalReports.map((value) => jsonLine({ schemaVersion: 'hadara.store.exchange.record.v1', kind: 'historical-report', value }))].join(''); count = reports.length + historicalReports.length;
     const references = new Set(reports.flatMap((report) => report.evidence.flatMap((record) => record.artifacts.map((artifact) => artifact.sha256))));
     let redacted = 0;
     objects = snapshot.objects.filter((material) => {
@@ -213,10 +232,11 @@ function buildBundle(snapshot: OperationalTransferSnapshot, includePrivate: bool
     if (privateObjects) omissions.push({ kind: 'private-objects', count: privateObjects });
     if (redacted) omissions.push({ kind: 'redacted-objects', count: redacted });
     omissions.push({ kind: 'authored-history', count: snapshot.tables.capsule_revisions.length }, { kind: 'execution-ledger', count: snapshot.tables.operations.length });
+    if (snapshot.tables.legacy_runs.length) omissions.push({ kind: 'legacy-raw-history', count: snapshot.tables.legacy_sources.length });
   }
   const manifestWithoutDigest: Omit<OperationalBundleManifest, 'bundleDigest'> = {
     schemaVersion: 'hadara.store.exchange.v1', format: 'directory', origin: snapshot.identity, scope: 'explicit-tasks',
-    tasks: taskSnapshots.map((task) => ({ taskId: task.identity.id, alias: task.identity.alias!, revision: task.contentRevision.revision, revisionDigest: task.contentRevision.digest, evidenceFrontier: task.evidenceFrontier })),
+    tasks: references,
     visibility: includePrivate ? 'including-private' : 'public', completeness: includePrivate ? 'restorable' : 'report-only',
     records: { path: 'records.jsonl', sha256: sha256(records), byteLength: Buffer.byteLength(records), count, kind: includePrivate ? 'operational-rows' : 'public-projection' },
     objects: objects.map((material) => ({ path: objectPath(material.sha256), sha256: material.sha256, byteLength: material.byteLength })),
@@ -269,13 +289,14 @@ function loadBundle(projectRoot: string, bundlePath: string, projectId: string, 
     if (records.length !== manifest.tasks.length) fail('STORE_BUNDLE_RECORDS_INVALID', 'A public report must contain exactly its explicit capsule projections.');
     const taskIds = new Set<string>(); const refs = new Set<string>();
     for (const record of records) {
-      if (!object(record) || !exact(record, ['schemaVersion', 'kind', 'value']) || record.schemaVersion !== 'hadara.store.exchange.record.v1' || record.kind !== 'capsule-report' || !object(record.value)) fail('STORE_BUNDLE_RECORDS_INVALID', 'A public bundle may contain only typed public projections.');
-      const value = record.value as unknown as OperationalCapsuleSnapshot;
-      let sanitized: OperationalCapsuleSnapshot;
-      try { sanitized = publicOperationalSnapshot(value); } catch { fail('STORE_BUNDLE_RECORDS_INVALID', 'The public capsule projection is malformed.'); }
+      if (!object(record) || !exact(record, ['schemaVersion', 'kind', 'value']) || record.schemaVersion !== 'hadara.store.exchange.record.v1' || !['capsule-report', 'historical-report'].includes(String(record.kind)) || !object(record.value)) fail('STORE_BUNDLE_RECORDS_INVALID', 'A public bundle may contain only typed public projections.');
+      const value = record.value as unknown as OperationalCapsuleSnapshot | HistoricalCapsuleSnapshot;
+      let sanitized: OperationalCapsuleSnapshot | HistoricalCapsuleSnapshot;
+      try { sanitized = record.kind === 'historical-report' ? publicHistoricalSnapshot(value as HistoricalCapsuleSnapshot) : publicOperationalSnapshot(value as OperationalCapsuleSnapshot); } catch { fail('STORE_BUNDLE_RECORDS_INVALID', 'The public capsule projection is malformed.'); }
       if (canonicalOperationalJson(sanitized) !== canonicalOperationalJson(value)) fail('STORE_BUNDLE_PUBLIC_SCOPE_INVALID', 'A public projection contains undeclared, private or unredacted fields.');
       const task = manifest.tasks.find((item) => item.taskId === value.identity.id);
-      if (!task || taskIds.has(task.taskId) || task.alias !== value.identity.alias || task.revision !== value.contentRevision.revision || task.revisionDigest !== value.contentRevision.digest || task.evidenceFrontier !== value.evidenceFrontier) fail('STORE_BUNDLE_RECORDS_INVALID', 'Public task identity and revision closure differ from the manifest.');
+      const evidenceFrontier = record.kind === 'historical-report' ? 0 : (value as OperationalCapsuleSnapshot).evidenceFrontier;
+      if (!task || taskIds.has(task.taskId) || task.alias !== value.identity.alias || task.revision !== value.contentRevision.revision || task.revisionDigest !== value.contentRevision.digest || task.evidenceFrontier !== evidenceFrontier) fail('STORE_BUNDLE_RECORDS_INVALID', 'Public task identity and revision closure differ from the manifest.');
       taskIds.add(task.taskId); value.evidence.forEach((evidence) => evidence.artifacts.forEach((artifact) => { if (artifact.sha256) refs.add(artifact.sha256); }));
     }
     if (objects.some((material) => !refs.has(material.sha256) || redactSecrets(decode(material.bytes)) !== decode(material.bytes))) fail('STORE_BUNDLE_PUBLIC_SCOPE_INVALID', 'A public object lacks a public evidence reference or still contains recognized secrets.');
@@ -288,10 +309,7 @@ function loadBundle(projectRoot: string, bundlePath: string, projectId: string, 
   }
   const snapshot = validateOperationalTransferData({ schemaVersion: 'hadara.store.transfer.snapshot.v1', identity: manifest.origin,
     commitSequence: manifest.frontier.commitSequence, nextAlias: manifest.frontier.nextAlias, tables: raw, objects });
-  if (snapshot.logicalDigest !== manifest.sourceLogicalDigest || canonicalOperationalJson(manifest.tasks) !== canonicalOperationalJson(snapshot.tables.tasks.map((task) => {
-    const view = transferCapsuleSnapshot(snapshot, String(task.task_id));
-    return { taskId: view.identity.id, alias: view.identity.alias, revision: view.contentRevision.revision, revisionDigest: view.contentRevision.digest, evidenceFrontier: view.evidenceFrontier };
-  }).sort((a, b) => a.taskId < b.taskId ? -1 : 1))) fail('STORE_BUNDLE_CLOSURE_INVALID', 'The bundle does not reconstruct its exact selected identities, revision closure or logical digest.');
+  if (snapshot.logicalDigest !== manifest.sourceLogicalDigest || canonicalOperationalJson(manifest.tasks) !== canonicalOperationalJson(transferTaskReferences(snapshot))) fail('STORE_BUNDLE_CLOSURE_INVALID', 'The bundle does not reconstruct its exact selected identities, revision closure or logical digest.');
   return { manifest, snapshot };
 }
 
@@ -300,7 +318,7 @@ function assertManifest(value: unknown): asserts value is OperationalBundleManif
   if (!object(value) || !exact(value, fields) || value.schemaVersion !== 'hadara.store.exchange.v1' || value.format !== 'directory' || value.scope !== 'explicit-tasks'
     || !isHash(value.bundleDigest) || !isHash(value.sourceLogicalDigest) || !object(value.origin)
     || !exact(value.origin, ['projectId', 'storeId', 'generation', 'schemaVersion', 'minReaderVersion', 'minWriterVersion', 'createdAt'])
-    || !['projectId', 'storeId', 'generation'].every((key) => identityText((value.origin as Record<string, unknown>)[key])) || (value.origin.schemaVersion !== 2 && value.origin.schemaVersion !== 3)
+    || !['projectId', 'storeId', 'generation'].every((key) => identityText((value.origin as Record<string, unknown>)[key])) || typeof value.origin.schemaVersion !== 'number' || ![2, 3, 4].includes(value.origin.schemaVersion)
     || value.origin.minReaderVersion !== value.origin.schemaVersion || value.origin.minWriterVersion !== value.origin.schemaVersion
     || typeof value.origin.createdAt !== 'string' || !Number.isFinite(Date.parse(value.origin.createdAt))
     || !['public', 'including-private'].includes(String(value.visibility)) || value.completeness !== (value.visibility === 'public' ? 'report-only' : 'restorable')
@@ -311,7 +329,7 @@ function assertManifest(value: unknown): asserts value is OperationalBundleManif
     || !natural(value.records.byteLength) || value.records.byteLength > OPERATIONAL_TRANSFER_LIMITS.bytes || !natural(value.records.count) || value.records.count > OPERATIONAL_TRANSFER_LIMITS.rows
     || value.records.kind !== (value.visibility === 'public' ? 'public-projection' : 'operational-rows')
     || !Array.isArray(value.objects) || value.objects.length > OPERATIONAL_TRANSFER_LIMITS.rows || value.objects.some((item) => !object(item) || !exact(item, ['path', 'sha256', 'byteLength']) || !isHash(item.sha256) || item.path !== objectPath(item.sha256) || !natural(item.byteLength) || item.byteLength > OPERATIONAL_TRANSFER_LIMITS.objectBytes)
-    || !Array.isArray(value.omissions) || value.omissions.length > 6 || value.omissions.some((item) => !object(item) || !exact(item, ['kind', 'count']) || !['private-records', 'private-objects', 'redacted-objects', 'authored-history', 'execution-ledger', 'destination-import-observations'].includes(String(item.kind)) || !natural(item.count))
+    || !Array.isArray(value.omissions) || value.omissions.length > 7 || value.omissions.some((item) => !object(item) || !exact(item, ['kind', 'count']) || !['private-records', 'private-objects', 'redacted-objects', 'authored-history', 'execution-ledger', 'destination-import-observations', 'legacy-raw-history'].includes(String(item.kind)) || !natural(item.count))
     || !object(value.frontier) || !exact(value.frontier, ['commitSequence', 'nextAlias']) || !natural(value.frontier.commitSequence) || !natural(value.frontier.nextAlias) || value.frontier.nextAlias < 1 || value.frontier.nextAlias > 10000) fail('STORE_BUNDLE_MANIFEST_INVALID', 'The versioned bundle manifest has unsupported fields, identities, types, bounds or completeness.');
   if (new Set(value.tasks.map((task) => task.taskId)).size !== value.tasks.length || new Set(value.tasks.map((task) => task.alias)).size !== value.tasks.length
     || new Set(value.objects.map((item) => item.sha256)).size !== value.objects.length

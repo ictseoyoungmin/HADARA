@@ -6,10 +6,13 @@ import { redactSecrets } from '../core/redaction';
 import { isValidationAttemptMetadata, type ValidationAttemptMetadata, type ValidationSubjectSnapshot } from '../evidence/validation-attempt';
 import type { CapsuleLifecycleStatus } from './capsule-domain';
 import { OPERATIONAL_DOMAIN_LIMITS, canonicalOperationalJson, operationalCheckDigest, operationalDigest, operationalRevisionDigest, type OperationalCapsuleContent, type OperationalCloseEvaluation, type OperationalEvidenceRecord, type OperationalPolicyIssue } from './operational-domain';
-import { assertOperationalContent, assertOperationalEvidenceRecord, canResolveOperationalEvidence, evaluateOperationalClose, evaluateOperationalProofApplicability } from './operational-policy';
+import { assertOperationalContent, assertOperationalEvidenceRecord, canResolveOperationalEvidence, evaluateOperationalClose, evaluateOperationalProofApplicability, qualifiesCheck } from './operational-policy';
 import { OperationalSqliteReader, assertOperationalIdentity, identityFromMeta, operationalEvidencePayloadDigest, readOperationalMeta, type OperationalTaskState } from './sqlite-operational-reader';
-import { assertOperationalPath, OperationalCommitError, OperationalPublicationError, OperationalStoreError, operationalSqliteError } from './sqlite-operational-runtime';
-import { operationalImmutableTriggers, OPERATIONAL_SQLITE_SCHEMA } from './sqlite-operational-schema';
+import { acquireOperationalWriteAuthority, assertOperationalPath, assertOperationalWriteAuthority, OperationalCommitError, OperationalPublicationError, OperationalStoreError, operationalSqliteError } from './sqlite-operational-runtime';
+import { operationalImmutableTriggers, operationalSchema } from './sqlite-operational-schema';
+import { insertLegacyHistory, legacyMetadata } from './sqlite-operational-history';
+import { captureOperationalTransferSnapshot } from './sqlite-operational-transfer';
+import type { SqliteLegacyImportInput } from './sqlite-import-types';
 import type { OperationalBeginValidationCommand, OperationalBeginValidationResult, OperationalCapsuleStore, OperationalMutationCommand, OperationalMutationContext, OperationalMutationObservation, OperationalMutationReceipt, OperationalMutationResult, OperationalOpenOptions, OperationalStoreIdentity, OperationalValidationResultInput } from './sqlite-operational-types';
 import { assertExpectedRevision, assertMutationCommand, assertMutationContext, boundedText, identityText, object, only, prepareInlineObjects, requireOperationalSubject, type PreparedInlineObject } from './sqlite-operational-validation';
 import { configureSqlite, sha256, sqliteDriver, syncOperationalDirectory } from './sqlite-runtime';
@@ -24,8 +27,19 @@ export class OperationalCloseBlockedError extends OperationalStoreError {
   }
 }
 
-export function createOperationalSqliteStore(dbPath: string, input: { projectId: string }): OperationalStoreIdentity {
-  if (!input || !identityText(input.projectId) || !only(input, ['projectId'])) throw new OperationalStoreError('STORE_PROJECT_ID_INVALID', 'A bounded explicit project identity is required.');
+export interface OperationalCreatePublicationOptions { beforePublish?: (identity: OperationalStoreIdentity) => void }
+
+export function createOperationalSqliteStore(dbPath: string, input: { projectId: string; schemaVersion?: 3 | 4 }, options: OperationalCreatePublicationOptions = {}): OperationalStoreIdentity {
+  return createSqliteStore(dbPath, input, undefined, options);
+}
+
+export function createMigratedOperationalStore(dbPath: string, input: SqliteLegacyImportInput, options: OperationalCreatePublicationOptions = {}): OperationalStoreIdentity {
+  return createSqliteStore(dbPath, { projectId: input.projectId, schemaVersion: 4 }, input, options);
+}
+
+function createSqliteStore(dbPath: string, input: { projectId: string; schemaVersion?: 3 | 4 }, legacy?: SqliteLegacyImportInput, options: OperationalCreatePublicationOptions = {}): OperationalStoreIdentity {
+  if (!input || !identityText(input.projectId) || !only(input, ['projectId', 'schemaVersion']) || input.schemaVersion !== undefined && ![3, 4].includes(input.schemaVersion)) throw new OperationalStoreError('STORE_PROJECT_ID_INVALID', 'A bounded explicit project identity and supported creation schema are required.');
+  const schemaVersion = input.schemaVersion ?? 3;
   const target = path.resolve(dbPath);
   assertOperationalPath(target, true);
   if (fs.existsSync(target)) throw new OperationalStoreError('STORE_ALREADY_EXISTS', 'The development store already exists; creation never overwrites or converts it.');
@@ -35,7 +49,7 @@ export function createOperationalSqliteStore(dbPath: string, input: { projectId:
   const temporary = path.join(path.dirname(target), `.${path.basename(target)}.create-${crypto.randomUUID()}.sqlite3`);
   const descriptor = fs.openSync(temporary, 'wx', 0o600);
   fs.closeSync(descriptor);
-  const identity: OperationalStoreIdentity = { projectId: input.projectId, storeId: `store:${crypto.randomUUID()}`, generation: crypto.randomUUID(), schemaVersion: 3, minReaderVersion: 3, minWriterVersion: 3, createdAt: new Date().toISOString() };
+  const identity: OperationalStoreIdentity = { projectId: input.projectId, storeId: `store:${crypto.randomUUID()}`, generation: crypto.randomUUID(), schemaVersion, minReaderVersion: schemaVersion, minWriterVersion: schemaVersion, createdAt: new Date().toISOString() };
   let db: DatabaseSync | undefined;
   let published = false;
   try {
@@ -43,19 +57,22 @@ export function createOperationalSqliteStore(dbPath: string, input: { projectId:
     configureSqlite(db, 'import');
     db.exec('BEGIN IMMEDIATE');
     try {
-      db.exec(`PRAGMA application_id=${SQLITE_STORE_APPLICATION_ID}; PRAGMA user_version=3;`);
-      db.exec(OPERATIONAL_SQLITE_SCHEMA);
-      db.prepare('INSERT INTO store_meta VALUES (1, ?, ?, ?, 3, 3, 3, ?, ?, 0, 1)').run(identity.projectId, identity.storeId, identity.generation, 'development-only', identity.createdAt);
-      db.exec(operationalImmutableTriggers());
+      db.exec(`PRAGMA application_id=${SQLITE_STORE_APPLICATION_ID}; PRAGMA user_version=${schemaVersion};`);
+      db.exec(operationalSchema(schemaVersion));
+      db.prepare('INSERT INTO store_meta VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, 0, 1)').run(identity.projectId, identity.storeId, identity.generation, schemaVersion, schemaVersion, schemaVersion, 'development-only', identity.createdAt);
+      if (legacy) insertLegacyHistory(db, legacy);
+      db.exec(operationalImmutableTriggers(schemaVersion));
       db.exec('COMMIT');
     } catch (error) { db.exec('ROLLBACK'); throw error; }
     if (db.prepare('PRAGMA foreign_key_check').all().length > 0) throw new OperationalStoreError('STORE_CORRUPT', 'The new operational schema failed its relational integrity check.');
+    if (legacy) captureOperationalTransferSnapshot(db, identity);
     if (Number(db.prepare('PRAGMA wal_checkpoint(TRUNCATE)').get()?.busy) !== 0) throw new OperationalStoreError('STORE_BUSY', 'The new store could not complete its bootstrap checkpoint.');
     db.close(); db = undefined;
     // Windows FlushFileBuffers requires write access; this is our private new file.
     const complete = fs.openSync(temporary, fs.constants.O_RDWR | (fs.constants.O_NOFOLLOW ?? 0));
     try { fs.fsyncSync(complete); } finally { fs.closeSync(complete); }
     assertOperationalPath(target, true);
+    options.beforePublish?.(structuredClone(identity));
     try { fs.linkSync(temporary, target); }
     catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'EEXIST') throw new OperationalStoreError('STORE_ALREADY_EXISTS', 'Another creator published this target first. The existing store is preserved.');
@@ -130,12 +147,29 @@ class OperationalSqliteStore extends OperationalSqliteReader implements Operatio
         if (!evaluation.ok) throw new OperationalCloseBlockedError(evaluation.issues);
         close = { stateVersion: basis.stateVersion, evaluation };
       }
+      if (observation.expectedCloseBasisDigest !== undefined && observation.expectedCloseBasisDigest !== close.evaluation.basisDigest) throw new OperationalStoreError('CLOSE_PLAN_STALE', 'The evaluated close basis differs from the reviewed plan.');
     }
     return this.writeOperation(command.kind, command, context, (recordedAt) => {
       if (command.kind === 'capsule.create') return { task: this.createCapsule(command, context.operationId, recordedAt) };
+      if (command.kind === 'capsule.adopt-legacy') return { task: this.adoptLegacy(command, context.operationId, recordedAt) };
       const task = this.taskState(command.taskId);
       if ('expectedRevision' in command) this.expected(task, command.expectedRevision);
       switch (command.kind) {
+        case 'capsule.resolve-legacy': {
+          this.assertEditable(task);
+          if (this.identity.schemaVersion !== 4) throw new OperationalStoreError('CAPABILITY_UNAVAILABLE', 'This store has no imported history capability.');
+          const basis = this.closeInput(task, requireOperationalSubject(currentSubject));
+          const metadata = legacyMetadata(this.db, task.taskId, basis);
+          if (!metadata || command.referenceIds.some((id) => !metadata.unresolvedReferences.some((ref) => ref.id === id))) throw new OperationalStoreError('IMPORT_REFERENCE_NOT_FOUND', 'Select retained unresolved references belonging to this capsule.');
+          for (const id of command.evidenceRefs) {
+            const evidence = basis.evidence.find((record) => record.id === id);
+            const check = task.content.validationChecks.find((item) => item.id === evidence?.checkId);
+            if (!evidence || evidence.provenance !== 'executed' || !check || !qualifiesCheck(evidence, check, basis, () => undefined)) throw new OperationalStoreError('IMPORT_RESOLUTION_EVIDENCE_INVALID', 'Legacy resolution requires completed current-source execution evidence for a current declared check.');
+          }
+          const revised = this.revise(task, task.content, task.lifecycle, context.operationId, recordedAt);
+          for (const id of command.referenceIds) this.db.prepare('INSERT INTO legacy_resolutions VALUES (?, ?, ?, ?, ?, ?)').run(id, task.taskId, revised.revision, canonicalOperationalJson(command.evidenceRefs), command.reason, context.operationId);
+          return { task: revised };
+        }
         case 'capsule.update':
           this.assertEditable(task);
           return { task: this.revise(task, command.content, task.lifecycle, context.operationId, recordedAt) };
@@ -243,10 +277,15 @@ class OperationalSqliteStore extends OperationalSqliteReader implements Operatio
   private preflightReplay(payload: unknown, context: OperationalMutationContext): OperationalMutationResult | undefined {
     this.assertWritable(context);
     const digest = requestDigest(payload, context);
-    return this.readTransaction(() => {
-      this.assertWritable(context);
-      return this.replay(context, digest);
-    });
+    const release = acquireOperationalWriteAuthority(this.acquireWriteAuthority);
+    let result: OperationalMutationResult | undefined;
+    try {
+      result = this.readTransaction(() => { this.assertWritable(context); return this.replay(context, digest); });
+      return result;
+    } finally {
+      try { assertOperationalWriteAuthority(release); }
+      catch (error) { if (result) throw new OperationalCommitError(result.receipt); throw error; }
+    }
   }
 
   private writeOperation(kind: OperationalMutationReceipt['commandKind'], payload: unknown, context: OperationalMutationContext, write: (recordedAt: string) => MutationChange): OperationalMutationResult {
@@ -254,11 +293,13 @@ class OperationalSqliteStore extends OperationalSqliteReader implements Operatio
     const digest = requestDigest(payload, context);
     let begun = false;
     let committedReceipt: OperationalMutationReceipt | undefined;
+    let release: (() => void) | undefined;
     try {
+      release = acquireOperationalWriteAuthority(this.acquireWriteAuthority);
       this.db.exec('BEGIN IMMEDIATE'); begun = true;
       this.assertWritable(context);
       const replay = this.replay(context, digest);
-      if (replay) { this.db.exec('COMMIT'); begun = false; return replay; }
+      if (replay) { this.assertWritable(context); this.db.exec('COMMIT'); begun = false; committedReceipt = replay.receipt; return replay; }
       const recordedAt = new Date().toISOString();
       const change = write(recordedAt);
       const meta = readOperationalMeta(this.db);
@@ -273,17 +314,22 @@ class OperationalSqliteStore extends OperationalSqliteReader implements Operatio
       this.db.prepare('INSERT INTO operations VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(context.requestKey, context.operationId, digest, context.actorId, context.workspaceId, context.runId ?? null, meta.generation, receipt.commitSequence, operationalDigest(receipt), canonicalOperationalJson(receipt));
       this.db.prepare('INSERT INTO audit_events VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(receipt.commitSequence, context.operationId, change.task.taskId, kind, context.actorId, context.workspaceId, digest, recordedAt);
       this.db.prepare('UPDATE store_meta SET commit_sequence = ? WHERE singleton = 1').run(receipt.commitSequence);
+      this.assertWritable(context);
       this.db.exec('COMMIT'); begun = false; committedReceipt = receipt;
       return { receipt, replayed: false };
     } catch (error) {
       if (committedReceipt) throw new OperationalCommitError(committedReceipt);
       if (begun) { try { this.db.exec('ROLLBACK'); } catch { /* A failed connection must not turn an unacknowledged write into success. */ } }
       throw operationalSqliteError(error);
+    } finally {
+      try { assertOperationalWriteAuthority(release); }
+      catch (error) { if (committedReceipt) throw new OperationalCommitError(committedReceipt); throw error; }
     }
   }
 
   private assertWritable(context: OperationalMutationContext): void {
     if (this.readOnly) throw new OperationalStoreError('CAPABILITY_UNAVAILABLE', 'This connection is read-only. Open an explicitly selected writer to perform mutations.');
+    assertOperationalWriteAuthority(this.assertWriteAuthority);
     this.assertContextIdentity(context);
   }
 
@@ -305,13 +351,27 @@ class OperationalSqliteStore extends OperationalSqliteReader implements Operatio
     const meta = readOperationalMeta(this.db);
     const alias = command.alias ?? `T-${String(meta.next_alias).padStart(4, '0')}`;
     if (!/^T-\d{4}$/.test(alias)) throw new OperationalStoreError('TASK_ALIAS_EXHAUSTED', 'The supported human task alias range is exhausted.');
-    if (this.db.prepare('SELECT 1 FROM task_aliases WHERE alias = ?').get(alias)) throw new OperationalStoreError('TASK_ALIAS_CONFLICT', 'The task alias already belongs to another permanent task.');
+    if (this.db.prepare('SELECT 1 FROM task_aliases WHERE alias = ?').get(alias)
+      || this.identity.schemaVersion === 4 && this.db.prepare('SELECT 1 FROM legacy_capsules WHERE alias=?').get(alias)) throw new OperationalStoreError('TASK_ALIAS_CONFLICT', 'The task alias already belongs to another permanent task.');
     const taskId = `task:${crypto.randomUUID()}`;
     this.db.prepare('INSERT INTO tasks VALUES (?, 1, 1, 0)').run(taskId);
     this.db.prepare('INSERT INTO task_aliases VALUES (?, ?)').run(alias, taskId);
     this.validateReferences(command.content, taskId);
     this.db.prepare('INSERT INTO capsule_revisions VALUES (?, 1, ?, ?, ?, ?, ?, ?)').run(taskId, operationalRevisionDigest(command.content, 'Draft'), command.content.title, 'Draft', canonicalOperationalJson(command.content), recordedAt, operationId);
     this.db.prepare('UPDATE store_meta SET next_alias = ? WHERE singleton = 1').run(Math.max(meta.next_alias, Number(alias.slice(2)) + 1));
+    return this.taskState(taskId);
+  }
+
+  private adoptLegacy(command: Extract<OperationalMutationCommand, { kind: 'capsule.adopt-legacy' }>, operationId: string, recordedAt: string): OperationalTaskState {
+    if (this.identity.schemaVersion !== 4) throw new OperationalStoreError('CAPABILITY_UNAVAILABLE', 'This store has no imported history capability.');
+    const row = this.db.prepare('SELECT task_id, alias FROM legacy_capsules WHERE task_id=? OR alias=?').get(command.taskId, command.taskId);
+    if (!row) throw new OperationalStoreError('TASK_NOT_FOUND', 'The requested capsule has no retained imported history.');
+    if (command.expectedRevision !== 1 || this.db.prepare('SELECT 1 FROM tasks WHERE task_id=?').get(row.task_id!)) throw new OperationalStoreError('REVISION_CONFLICT', 'Adoption requires the untouched historical revision 1.');
+    const taskId = String(row.task_id);
+    this.db.prepare('INSERT INTO tasks VALUES (?, 2, 2, 0)').run(taskId);
+    this.db.prepare('INSERT INTO task_aliases VALUES (?, ?)').run(row.alias!, taskId);
+    this.validateReferences(command.content, taskId);
+    this.db.prepare('INSERT INTO capsule_revisions VALUES (?, 2, ?, ?, ?, ?, ?, ?)').run(taskId, operationalRevisionDigest(command.content, 'In Progress'), command.content.title, 'In Progress', canonicalOperationalJson(command.content), recordedAt, operationId);
     return this.taskState(taskId);
   }
 
@@ -343,7 +403,7 @@ class OperationalSqliteStore extends OperationalSqliteReader implements Operatio
     const decisions = new Set((content.decisions ?? []).map((item) => item.id));
     const risks = new Set(content.risks.map((item) => item.id));
     if ([...content.acceptance.flatMap((item) => item.decisionRefs), ...content.risks.flatMap((item) => item.decisionRefs)].some((reference) => !decisions.has(reference)) || content.acceptance.some((item) => item.riskRefs.some((reference) => !risks.has(reference)))) throw new OperationalStoreError('CONTENT_REFERENCE_NOT_FOUND', 'An authored decision or risk reference has no corresponding stable item.');
-    for (const reference of content.acceptance.flatMap((item) => item.followUpRefs)) this.taskState(reference);
+    for (const reference of content.acceptance.flatMap((item) => item.followUpRefs)) this.resolveAnyTaskId(reference);
   }
 
   private requireTaskEvidence(reference: string, taskId: string): void {

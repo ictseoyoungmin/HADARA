@@ -1,5 +1,19 @@
 # HADARA_WORKFLOW
 
+
+## Selected Storage Authority
+
+This repository retains its historical file capsules. New Init v1 projects in the
+current source build select SQLite, and other file projects migrate only by an
+explicit reviewed `store migrate`. The normal ingress is always `task status`.
+DB capsules use logical references, revision-checked `task edit`/`apply-edit` or
+`task update`, declared real validation, explicit acceptance evidence, and guarded
+`task close`. Do not author retained legacy Markdown as DB state. Missing stores
+require explicit attachment or recovery; reads do not migrate or fall back.
+See [Task Workflow Commands](TASK_WORKFLOW_COMMANDS.md#selected-sqlite-project-workflow)
+and [CLI JSON Contract](CLI_JSON_CONTRACT.md#s6-reviewed-storage-transitions).
+
+
 ## Purpose
 
 This document explains when to use HADARA CLI surfaces and when to update HADARA documents during normal project work.

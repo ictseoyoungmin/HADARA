@@ -1,3 +1,6 @@
+import { OperationalInputError } from '../services/operational-store-input';
+import { OperationalDomainError } from '../storage/operational-domain';
+import { OperationalStoreError } from '../storage/sqlite-operational-runtime';
 import { CliArgsError } from './args';
 
 export interface CliErrorReport {
@@ -44,7 +47,7 @@ export function cliErrorExitCode(args: string[], error: unknown): number {
 }
 
 export function cliErrorCode(error: unknown): string {
-  if (error instanceof CliArgsError) return error.code;
+  if (error instanceof CliArgsError || error instanceof OperationalInputError || error instanceof OperationalDomainError || error instanceof OperationalStoreError) return error.code;
   const maybeCode = typeof error === 'object' && error !== null && 'code' in error ? (error as { code?: unknown }).code : undefined;
   const message = error instanceof Error ? error.message : String(error);
   if (typeof maybeCode === 'string' && maybeCode.startsWith('WORKSPACE_')) return maybeCode;

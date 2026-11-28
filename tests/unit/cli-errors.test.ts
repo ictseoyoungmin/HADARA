@@ -2,8 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { CliArgsError } from '../../src/cli/args';
 import { cliErrorCode, cliErrorExitCode, createCliErrorReport } from '../../src/cli/errors';
 import { WorkspaceFileError } from '../../src/core/workspace';
+import { validateSchema } from '../../src/core/schema';
 
 describe('CLI JSON error envelope', () => {
+  it('publishes a registered exact failure envelope without accepting success or extra payload fields', () => {
+    const report = createCliErrorReport(['task', 'status', '--json'], new CliArgsError('CLI_OPTION_REQUIRED', 'A required option is missing.'));
+    expect(validateSchema(report.schemaVersion, report).ok).toBe(true);
+    expect(validateSchema(report.schemaVersion, { ...report, ok: true }).ok).toBe(false);
+    expect(validateSchema(report.schemaVersion, { ...report, privatePayload: 'not part of this contract' }).ok).toBe(false);
+  });
   it('maps known validation errors to stable codes', () => {
     expect(cliErrorCode(new CliArgsError('CLI_OPTION_REQUIRED', '--task is required'))).toBe('CLI_OPTION_REQUIRED');
     expect(cliErrorCode(new CliArgsError('CLI_OPTION_INVALID_VALUE', 'unsupported protocol doctor scope: profile'))).toBe('CLI_OPTION_INVALID_VALUE');

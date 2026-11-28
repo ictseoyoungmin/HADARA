@@ -319,7 +319,7 @@ export function assertOperationalCloseEvaluation(
   }
 }
 
-function qualifiesCheck(record: OperationalEvidenceRecord, check: OperationalCheckDefinition, input: OperationalCloseInput, add: (code: string, message: string, reference?: string) => void, requireCurrentSource = true): boolean {
+export function qualifiesCheck(record: OperationalEvidenceRecord, check: OperationalCheckDefinition, input: OperationalCloseInput, add: (code: string, message: string, reference?: string) => void, requireCurrentSource = true): boolean {
   const fail = (code: string, message: string) => { add(code, message, record.id); return false; };
   if (record.checkId !== check.id || record.definitionDigest !== operationalCheckDigest(check) || !record.validation
     || record.validation.argvHash !== check.argvHash || record.validation.check !== check.label) return fail('VALIDATION_CHECK_DEFINITION_MISMATCH', 'The observation is not bound to the current immutable check definition.');

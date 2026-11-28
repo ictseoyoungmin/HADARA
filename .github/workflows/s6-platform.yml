@@ -1,0 +1,102 @@
+name: S6 default authority qualification
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Native S6 default CLI (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+          - os: windows-latest
+            platform: windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Exercise native Init, authority, history and interrupted transitions
+        run: npm test -- tests/unit/init-sqlite-default.test.ts tests/unit/project-store-authority-boundaries.test.ts tests/unit/project-store-cutover.test.ts tests/unit/project-store-gate.test.ts tests/unit/project-store-recovery-boundaries.test.ts tests/unit/project-workflow.test.ts tests/unit/operational-legacy-history.test.ts --testTimeout=30000 --hookTimeout=30000
+      - name: Exercise actual default CLI, recovery and retained file rollback
+        run: node scripts/verify-s6-platform.mjs produce
+        env:
+          HADARA_S6_ARTIFACT_DIR: ${{ runner.temp }}/hadara-s6-produced
+          HADARA_S6_SCHEMA_CASES: ${{ runner.temp }}/hadara-s6-native-schema-cases.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s6-backup-${{ matrix.platform }}
+          path: ${{ runner.temp }}/hadara-s6-produced
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s6-native-contracts-${{ matrix.platform }}
+          path: ${{ runner.temp }}/hadara-s6-native-schema-cases.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  transfer:
+    name: Schema 4 closed backup ${{ matrix.source }} to ${{ matrix.destination }}
+    needs: native
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            source: windows
+            source-platform: win32
+            destination: linux
+          - os: windows-latest
+            source: linux
+            source-platform: linux
+            destination: windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/download-artifact@v4
+        with:
+          name: s6-backup-${{ matrix.source }}
+          path: ${{ runner.temp }}/hadara-s6-transferred
+      - name: Restore exact declared source and sealed backup on the other OS
+        run: node scripts/verify-s6-platform.mjs consume
+        env:
+          HADARA_S6_ARTIFACT_DIR: ${{ runner.temp }}/hadara-s6-transferred
+          HADARA_S6_SOURCE_PLATFORM: ${{ matrix.source-platform }}
+          HADARA_S6_REQUIRE_CROSS_PLATFORM: '1'
+          HADARA_S6_REPORT_PATH: ${{ runner.temp }}/hadara-s6-transfer-report.json
+          HADARA_S6_SCHEMA_CASES: ${{ runner.temp }}/hadara-s6-transfer-schema-cases.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s6-transfer-${{ matrix.source }}-to-${{ matrix.destination }}
+          path: |
+            ${{ runner.temp }}/hadara-s6-transfer-report.json
+            ${{ runner.temp }}/hadara-s6-transfer-schema-cases.json
+          if-no-files-found: error
+          retention-days: 7
+
+# This transfers sealed synthetic snapshots and declared source metadata only.
+# Live bindings, WAL/SHM files and Git worktree metadata are never copied.
+# Native Windows cannot provide directory fsync; WSL, network shares and mixed
+# live cross-environment access remain outside this qualification.

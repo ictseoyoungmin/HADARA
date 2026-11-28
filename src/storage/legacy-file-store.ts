@@ -1,3 +1,4 @@
+import { assertLegacyProjectAuthority } from '../services/project-store-authority';
 import { appendEvidenceWithResult } from '../evidence/evidence';
 import { createTaskCapsule } from '../task/task-capsule';
 import { createTaskCloseTransactionReport } from '../task/close/execute';
@@ -8,6 +9,7 @@ import { CapsuleStoreCapabilityError, type CapsuleStore, type LegacyCapsuleComma
 export function createLegacyFileStore(projectRoot: string): CapsuleStore {
   const reader = createLegacyFileReader(projectRoot);
   const mutate = ((command: LegacyCapsuleCommand) => {
+    assertLegacyProjectAuthority(projectRoot);
     switch (command.kind) {
       case 'legacy.create':
         return createTaskCapsule(projectRoot, command.title, command.options);

@@ -5,9 +5,11 @@ import { resolveHadaraPaths } from '../core/paths';
 import { createInitAdoptionReport, shouldUseAdoptionPlan } from './adoption';
 import { parseInitProfile } from './profile';
 import { createGeneratedScaffoldFiles } from './scaffold';
+import { assertLegacyProjectAuthority } from '../services/project-store-authority';
 import type { InitAction, InitAdoptionReport, InitProjectMetadata, InitProjectOptions, InitReport } from './types';
 
 export function initProject(projectRoot: string, profile = 'standard', options: InitProjectOptions = {}): InitReport | InitAdoptionReport {
+  assertLegacyProjectAuthority(projectRoot);
   const normalizedProfile = parseInitProfile(profile);
   if (options.adopt || shouldUseAdoptionPlan(projectRoot)) {
     return createInitAdoptionReport(projectRoot, {

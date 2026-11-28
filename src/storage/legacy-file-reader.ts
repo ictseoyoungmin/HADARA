@@ -1,3 +1,4 @@
+import { assertLegacyProjectAuthority } from '../services/project-store-authority';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,6 +23,7 @@ import {
 const PUBLIC_READ_FILES = ['TASK.md', 'EVIDENCE.md', 'evidence.jsonl', 'HANDOFF.md'];
 
 export function createLegacyFileReader(projectRoot: string): LegacyCapsuleReader {
+  assertLegacyProjectAuthority(projectRoot);
   return new LegacyFileReader(projectRoot);
 }
 
@@ -33,6 +35,7 @@ class LegacyFileReader implements LegacyCapsuleReader {
   readSnapshot(query: { kind: 'list' }): LegacyCapsuleListSnapshot;
   readSnapshot(query: { kind: 'task'; taskId: string; includePrivate?: boolean }): CapsuleReadSnapshot;
   readSnapshot(query: CapsuleQuery): LegacyCapsuleListSnapshot | CapsuleReadSnapshot {
+    assertLegacyProjectAuthority(this.projectRoot);
     if (query.kind === 'list') {
       return { ok: true, capsules: listTaskCapsules(this.projectRoot).map((task) => readLegacyTaskSummary(this.projectRoot, task)) };
     }

@@ -156,7 +156,7 @@
     },
     "omissions": {
       "type": "array",
-      "maxItems": 6,
+      "maxItems": 7,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -172,7 +172,8 @@
               "redacted-objects",
               "authored-history",
               "execution-ledger",
-              "destination-import-observations"
+              "destination-import-observations",
+              "legacy-raw-history"
             ]
           },
           "count": {

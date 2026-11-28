@@ -136,7 +136,7 @@ function existingReceipt(target: string, input: SqliteLegacyImportInput, payload
   } finally { reader.close(); }
 }
 
-function validateImport(input: SqliteLegacyImportInput): void {
+export function validateImport(input: SqliteLegacyImportInput): void {
   if (!input || ![input.sources, input.capsules, input.evidence, input.artifactRefs, input.unresolved, input.relations ?? []].every(Array.isArray)) throw new SqliteStoreError('STORE_IMPORT_INVALID', 'A complete typed import input is required.');
   if (![input.projectId, input.importId, input.parserVersion, input.importedAt].every((value) => typeof value === 'string' && value.trim()) || !/^sha256:[a-f0-9]{64}$/.test(input.inventoryDigest) || !Number.isFinite(Date.parse(input.importedAt))) {
     throw new SqliteStoreError('STORE_IMPORT_INVALID', 'Explicit project, import, parser, timestamp and inventory identities are required.');
