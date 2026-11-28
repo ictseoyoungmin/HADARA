@@ -27,7 +27,7 @@ Assisted mode.
 - Init v1 upgrade cannot change presets, features, document packs, project configuration, existing document-registry bytes, Task Board content, or optional user-authored documents. Malformed AGENTS managed markers and invalid canonical authority files block the whole upgrade before writes.
 - Init v1 Task Board `Result` may come only from the exact optional `TASK.md` Close Summary during a valid close. Lifecycle writers must not infer it from Notes, evidence bodies, or handoff prose, and legacy Board cells must remain byte-preserved when command-owned cells change.
 
-## S2 Staging and Accepted DB-Mode Constraints
+## S2 Staging, S3 Development Stores, and DB-Mode Constraints
 
 [D-0018](DECISIONS.md#d-0018-project-owned-capsule-store-with-on-demand-document-views) and [DB Capsule Store](design/DB_CAPSULE_STORE.md) govern the planned storage transition. Current file authority, public-artifact rules, and read-only TUI/default MCP permissions remain active until the relevant implementation and migration gates pass.
 
@@ -40,6 +40,33 @@ can contain private material and must not be shared as a public report.
 incompatible, corrupt, unsealed, or live-WAL stores before opening a write path.
 It does not turn imported history into a current close verdict or a restorable
 recovery bundle.
+
+S3 adds explicit `store create/write/read/validate` for new schema-2 stores under
+`.hadara/store/development/`. Creation checks any present static project identity,
+publishes without replacing a target, and installs a namespace-specific ignore
+policy before private data is written. A Git-indexed target is rejected even if
+its working-tree file was deleted. Mutation requests must match project/store
+identity and generation; actor/workspace IDs are provenance labels, not access
+control or a worktree attachment. S2 stores are never upgraded in place.
+
+Generic evidence input records assertions only. An executed result must connect
+to a durable intent owned by the shared validation execution service. Repeated
+pending requests do not run the child again. Close rejects unresolved failures,
+unfinished intents, stale source/check definitions, invalid decision/risk/follow-up
+references, and handoff actions that violate the shared continuation policy.
+Assertions can satisfy a native check only when its declared provenance allows
+them; their captured source describes assertion time, not earlier execution.
+
+S3 inline UTF-8 objects are bounded to 1 MiB each, 8 MiB per append, and 32
+attachments. Public bytes pass existing secret scanning. Private evidence and
+private artifact references are omitted from public snapshots independently of
+byte deduplication. Hashes and local audit identify corruption; they do not defend
+against a file owner rewriting the whole database. Native source policy v2
+excludes declared store/object/backup/export outputs; historical v1 observations
+keep their original policy. Live WAL readers can create coordination sidecars
+and explicitly report that effect while remaining domain-read-only. Operational
+backup, restore, worktree fencing, and default activation still require later
+gates.
 
 - Project-owned DB, objects, durable store/worktree bindings, and backups are ignored but persistent data. Cache cleanup must never delete them. Static project/document configuration remains tracked and cannot become a second task-state store.
 - A new writer must match tracked configuration, durable binding, DB project/store identity, generation, and supported schema. Branch checkout, missing DB, or incompatible metadata must not silently select a legacy writer or create an empty store.

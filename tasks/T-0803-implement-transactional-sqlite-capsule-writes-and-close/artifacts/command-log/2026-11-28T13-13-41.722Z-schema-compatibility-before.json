@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "hadara.local.schema-compatibility.v1",
+  "phase": "before",
+  "observedAt": "2026-11-28T13:12:23.386203+00:00",
+  "nodeVersion": "22.23.5",
+  "standardsValidator": {
+    "name": "jsonschema.Draft202012Validator",
+    "version": "4.26.0"
+  },
+  "schemaHashes": {
+    "request": "sha256:9a93a0f18adb16b0129a00ce0af5e1f6e1394576b04ba01278a5456e65771bd9",
+    "report": "sha256:5147762af9b6dfab364ef0b1c3e211b61be112410c8ae93894e059000e8e9a12"
+  },
+  "runtimeModuleHash": "sha256:4f839f0357220a8c77c4372ab89c0c0d294a1281bb17a3f62d05f9d07de0438f",
+  "cases": [
+    {
+      "length": 257,
+      "runtimeAccepted": true,
+      "writeAccepted": true,
+      "runtimeIssueCodes": [],
+      "internalRequestValidatorAccepted": true,
+      "publishedRequest": {
+        "valid": false,
+        "errors": [
+          {
+            "path": [
+              "command",
+              "content",
+              "handoff",
+              0,
+              "requiredReading",
+              0
+            ],
+            "keyword": "maxLength",
+            "limit": 256,
+            "actualLength": 257
+          }
+        ]
+      },
+      "actualWriteReport": {
+        "valid": true,
+        "errors": []
+      },
+      "actualSnapshotReport": {
+        "valid": false,
+        "errors": [
+          {
+            "path": [
+              "snapshot",
+              "content",
+              "handoff",
+              0,
+              "requiredReading",
+              0
+            ],
+            "keyword": "maxLength",
+            "limit": 256,
+            "actualLength": 257
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "length": 65536,
+      "runtimeAccepted": true,
+      "writeAccepted": true,
+      "runtimeIssueCodes": [],
+      "internalRequestValidatorAccepted": true,
+      "publishedRequest": {
+        "valid": false,
+        "errors": [
+          {
+            "path": [
+              "command",
+              "content",
+              "handoff",
+              0,
+              "requiredReading",
+              0
+            ],
+            "keyword": "maxLength",
+            "limit": 256,
+            "actualLength": 65536
+          }
+        ]
+      },
+      "actualWriteReport": {
+        "valid": true,
+        "errors": []
+      },
+      "actualSnapshotReport": {
+        "valid": false,
+        "errors": [
+          {
+            "path": [
+              "snapshot",
+              "content",
+              "handoff",
+              0,
+              "requiredReading",
+              0
+            ],
+            "keyword": "maxLength",
+            "limit": 256,
+            "actualLength": 65536
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "length": 65537,
+      "runtimeAccepted": false,
+      "writeAccepted": false,
+      "runtimeIssueCodes": [
+        "STORE_CONTENT_INVALID"
+      ],
+      "internalRequestValidatorAccepted": true,
+      "publishedRequest": {
+        "valid": false,
+        "errors": [
+          {
+            "path": [
+              "command",
+              "content",
+              "handoff",
+              0,
+              "requiredReading",
+              0
+            ],
+            "keyword": "maxLength",
+            "limit": 256,
+            "actualLength": 65537
+          }
+        ]
+      },
+      "actualWriteReport": {
+        "valid": true,
+        "errors": []
+      },
+      "actualSnapshotReport": null,
+      "ok": true
+    }
+  ],
+  "ok": false,
+  "fixtureRemoved": true
+}

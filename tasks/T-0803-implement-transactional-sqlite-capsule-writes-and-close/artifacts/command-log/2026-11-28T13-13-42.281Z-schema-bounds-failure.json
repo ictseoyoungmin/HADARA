@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "hadara.dev.s3_schema_bounds_failure.v1",
+  "recording": "Directly executed focused test observation, retained as an assertion rather than invented wrapper provenance.",
+  "command": "Node22 vitest run tests/unit/schema-bounds.test.ts",
+  "observedResult": {
+    "failed": 11,
+    "passed": 3,
+    "exitCode": 1
+  },
+  "logSha256": "sha256:fbcf71b86447f0b9e14d29677e5a7f0759f77b62288736f3ddc4d5ff2c7d3c32",
+  "finding": "The shared schema validator omitted declared maximum string length, array bounds and numeric bounds, and counted Unicode lengths as UTF-16 units. Inputs violating those registered contracts were accepted.",
+  "repair": "Shared validator owner implements declared constraints; regression tests preserve actual contracts without weakening guards."
+}

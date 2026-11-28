@@ -104,6 +104,12 @@ S2 implements only the durable ignored `.hadara/store/staging/` namespace for
 explicit sealed import files. Raw-source DB contents stay private; the bounded
 inspection report is the review surface. Stage files are not disposable cache
 and do not select an operational backend or replace existing capsules.
+S3 adds `.hadara/store/development/<name>.sqlite3` for explicit native development
+stores. Creation installs and verifies a private namespace-specific `.gitignore`;
+the DB and SQLite WAL coordination files are durable operational data. Requests
+and disposable development transcripts can use `.hadara/local/`, but this does
+not make the stores eligible for cache cleanup. No task folder or Markdown view
+is created by a native DB mutation, and no ordinary task/TUI/MCP routing changes.
 No store, binding, schema, or DB activation marker is created by S0. Store, objects,
 backups, and attachment bindings will be durable project data. Only identified
 cache/temporary subtrees are disposable: preserve private data in the current

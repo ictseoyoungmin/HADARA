@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { resolveHadaraPaths } from '../core/paths';
-import { getFlag, getStringOption } from './args';
+import { getFlag, getStringOption, optionsBeforeSeparator } from './args';
 import { cliErrorExitCode, createCliErrorReport } from './errors';
 import { renderDefaultHelp } from './help';
 
@@ -8,9 +8,10 @@ const GLOBAL_FLAGS = new Set(['--json']);
 const GLOBAL_OPTIONS_WITH_VALUES = new Set(['--project']);
 
 export function normalizeGlobalArgs(args: string[]): string[] {
+  const options = optionsBeforeSeparator(args);
   let commandIndex = -1;
-  for (let index = 0; index < args.length; index += 1) {
-    const value = args[index];
+  for (let index = 0; index < options.length; index += 1) {
+    const value = options[index];
     if (GLOBAL_FLAGS.has(value) || value === '--help' || value === '-h') continue;
     if (GLOBAL_OPTIONS_WITH_VALUES.has(value)) {
       index += 1;
@@ -21,16 +22,17 @@ export function normalizeGlobalArgs(args: string[]): string[] {
   }
 
   if (commandIndex <= 0) return args;
-  return [args[commandIndex], ...args.slice(commandIndex + 1), ...args.slice(0, commandIndex)];
+  return [options[commandIndex], ...options.slice(commandIndex + 1), ...options.slice(0, commandIndex), ...args.slice(options.length)];
 }
 
 export async function main(args = process.argv.slice(2)): Promise<void> {
   args = normalizeGlobalArgs(args);
+  const globalOptions = optionsBeforeSeparator(args);
   const command = args[0];
 
   if (command === '--version' || command === '-v') {
-    const paths = resolveHadaraPaths({ projectRoot: getStringOption(args, '--project') });
-    const jsonOutput = getFlag(args, '--json');
+    const paths = resolveHadaraPaths({ projectRoot: getStringOption(globalOptions, '--project') });
+    const jsonOutput = getFlag(globalOptions, '--json');
     const { handleVersionCommand } = await import('./version');
     if (handleVersionCommand({ args: ['version', ...args.slice(1)], projectRoot: paths.projectRoot, jsonOutput, cliEntry: process.argv[1] })) return;
   }
@@ -40,8 +42,8 @@ export async function main(args = process.argv.slice(2)): Promise<void> {
     return;
   }
 
-  const paths = resolveHadaraPaths({ projectRoot: getStringOption(args, '--project') });
-  const jsonOutput = getFlag(args, '--json');
+  const paths = resolveHadaraPaths({ projectRoot: getStringOption(globalOptions, '--project') });
+  const jsonOutput = getFlag(globalOptions, '--json');
 
   switch (command) {
     case 'help': {
@@ -172,7 +174,7 @@ export async function main(args = process.argv.slice(2)): Promise<void> {
 if (require.main === module) {
   const args = process.argv.slice(2);
   main(args).catch((error) => {
-    if (args.includes('--json')) {
+    if (optionsBeforeSeparator(args).includes('--json')) {
       console.log(JSON.stringify(createCliErrorReport(args, error), null, 2));
       process.exitCode = cliErrorExitCode(args, error);
       return;

@@ -1,10 +1,10 @@
 # DB Capsule Store
 
-Status: **Accepted for staged implementation. S1 supplies the typed legacy boundary; S2 supplies sealed SQLite import/inspection. Operational SQLite authority remains inactive.**
+Status: **Accepted for staged implementation. S1 supplies the typed legacy boundary; S2 supplies sealed SQLite import/inspection; S3 supplies explicit transactional development stores. Default SQLite authority remains inactive.**
 
 Decision: [D-0018](../DECISIONS.md#d-0018-project-owned-capsule-store-with-on-demand-document-views). Acceptance capsule: [T-0799](../../tasks/T-0799-establish-s0-baseline-and-reorganize-repository-documentation/TASK.md).
 
-This contract governs S1-S7. The [baseline](../development/BASELINE.md) describes the S0 source and release observations; [Architecture](../ARCHITECTURE.md) describes current runtime boundaries. [T-0801](../../tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation/TASK.md) owns S1, and [T-0802](../../tasks/T-0802-implement-staged-sqlite-capsule-import-and-inspection/TASK.md) owns S2 staging. Existing file-mode projects still use Task Board, capsule Markdown, task-local handoff, and append-only evidence JSONL. Only the explicitly bounded S2 import/inspection commands in section 14 are implemented DB surfaces; the broader target operations below remain gated.
+This contract governs S1-S7. The [baseline](../development/BASELINE.md) describes the S0 source and release observations; [Architecture](../ARCHITECTURE.md) describes current runtime boundaries. [T-0801](../../tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation/TASK.md) owns S1, [T-0802](../../tasks/T-0802-implement-staged-sqlite-capsule-import-and-inspection/TASK.md) owns S2 staging, and [T-0803](../../tasks/T-0803-implement-transactional-sqlite-capsule-writes-and-close/TASK.md) owns S3 development stores. Existing file-mode projects still use Task Board, capsule Markdown, task-local handoff, and append-only evidence JSONL. The implemented DB surfaces are bounded by sections 14 and 15; default activation and broader recovery/exchange operations remain gated.
 
 ## 1. Authority and Scope
 
@@ -419,7 +419,7 @@ receipt; different source/payload/project input cannot replace that history.
 The sealed DELETE mode is specific to immutable S2 staging. SQLite read-only WAL
 connections may create `-wal`/`-shm` files, so the inspector checks header/sidecars
 before opening. It never opens a live WAL store under a zero-write promise.
-Operational S3 writes will need their own WAL/read concurrency contract. Reads
+Operational S3 writes have the separate WAL/read concurrency contract in section 15. Sealed reads
 verify metadata, integrity, counts, and retained source content, and fail visibly
 instead of creating an empty or repaired store. Public inspection has a default
 20-task limit and an explicit maximum of 100; selecting a missing task fails.
@@ -440,7 +440,41 @@ an existing close proof is not consumed as another close instruction. Public
 scanner-approved capsule log artifacts are trackable by normal Git add in this
 repository and new Init scaffolds; generic logs and private state stay ignored.
 
-## 15. Program Gates and Validation
+## 15. S3 Transactional Development Store Contract
+
+[T-0803](../../tasks/T-0803-implement-transactional-sqlite-capsule-writes-and-close/TASK.md) owns S3 implementation and validation. Its development target is an explicitly created new schema-2 DB under `.hadara/store/development/<name>.sqlite3`. This namespace does not select the backend for ordinary task commands and never converts a sealed schema-1 import in place. The default file authority, S2 import bytes, static configuration, and existing capsule paths remain owned by their current services until S6.
+
+Native authored content has one typed representation: title, narrative Markdown, acceptance decisions, declared validation checks, risk dispositions, and handoff items. It does not keep a separately editable Markdown rendering of typed tables. Generic updates require an expected revision and cannot assign identity, lifecycle completion, evidence provenance, or close proofs. Immutable revisions, operation receipts, audit facts, and current pointers commit together. An identical recording request reuses its receipt; changing the canonical payload under the same key is a conflict.
+
+Request keys and operation IDs are unique within the selected store; the request
+digest includes actor/workspace/run identity rather than silently creating a
+separate per-actor namespace. Stored receipts have strict shape, digest, and
+operation/audit/reference checks before replay. Any post-commit observation
+failure preserves the committed receipt; a published store whose final cleanup
+fails retains its actual identity in the report. These facts must not be reported
+as a clean rollback.
+
+The explicit development CLI owns store creation, typed writes, bounded reads, and validation execution. It checks the requested project against any present static identity, then matches the store identity and generation supplied by the request. Missing or incompatible DBs never trigger initialization or legacy fallback. Worktree attachment and distributed leases are not enabled by this development surface.
+
+Validation execution uses the same command observation, output redaction, and source capture as the legacy recorder. A durable intent precedes the child process; the result is recorded afterward. Retrying the same intent never launches the command again. An unfinished intent remains pending/unknown until an explicit result or interruption record resolves it. The write transaction does not contain a child process, Git operation, or network request. Public JSON mutation requests cannot assign executed provenance.
+
+Small UTF-8 evidence attachments are bounded inline immutable objects in S3. Object bytes, digest/size, per-reference visibility, the evidence row, and its receipt commit in one DB transaction. Identical bytes do not merge visibility across references. Larger, external, and binary objects require the later object-transfer/recovery contract; no guessed or unfinished object is advertised as available.
+
+Close evaluates typed acceptance, declared checks, evidence resolution, source applicability, and every handoff row against a consistent snapshot. A short write transaction rechecks the revision, evidence/attempt frontier, generation, and request identity before atomically committing the final revision, proof, audit, and receipt. The proof names the final revision and excludes itself from its evidence basis. Authoring changes and later relevant observations can make a recorded proof stale without deleting historical results.
+
+Native evidence references are same-task links in S3. Decision/risk references
+must name actual authored records; follow-up references must identify another
+existing task and cannot use the current task's alias to evade that rule. A
+required check needs an observation bound to its current definition, argv and
+source, with its declared provenance. Re-closing a currently valid terminal
+capsule reuses its final revision/proof; a new request records only its operation
+and audit facts. A later delivery note alone does not invalidate the proof.
+
+The S3 read-only promise applies to domain state. Live WAL readers may need SQLite-managed coordination files; reports explicitly label this effect. They never create a missing main DB, migrate schema, repair data, or change capsule state. S2's sealed inspector retains its stronger zero-filesystem-write contract.
+
+S3 uses a versioned source-manifest policy excluding the declared durable store, object, backup, and export outputs in addition to the existing operational exclusions. Recording a result must not make its own source subject stale in a fresh project without a Git ignore file. Historical v1 observations keep their original input policy and are not reinterpreted under the new exclusions.
+
+## 16. Program Gates and Validation
 
 | Stage | Outcome | Gate |
 |---|---|---|

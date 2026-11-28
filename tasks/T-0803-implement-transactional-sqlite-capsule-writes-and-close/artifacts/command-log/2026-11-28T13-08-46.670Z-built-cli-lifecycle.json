@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "hadara.dev.s3_verification.v1",
+  "ok": true,
+  "observedAt": "2026-11-28T13:06:34.363Z",
+  "scriptDigest": "sha256:961e0393d7aaf8c00ef954edb35c2880ea8299864c0ca48caef2740601efa1b6",
+  "runtime": {
+    "node": "22.23.5",
+    "sqlite": "3.54.1",
+    "platform": "linux"
+  },
+  "checks": {
+    "noPhysicalCapsules": true,
+    "explicitTypedLifecycle": true,
+    "executedSourceBoundEvidence": true,
+    "validationReplayRunsOnce": true,
+    "staleRevisionRejected": true,
+    "finalRevisionProof": true,
+    "sourceDriftDetected": true,
+    "historicalProofPreserved": true,
+    "deliveryNoteKeepsProofCurrent": true,
+    "terminalCloseReusesProof": true,
+    "originalCloseReplay": true,
+    "sourceFilesPreserved": true,
+    "privateNamespaceIgnored": true,
+    "activationUnchanged": true
+  },
+  "final": {
+    "taskId": "task:5a209366-c408-480a-8d53-f35ec81edd8f",
+    "revision": 4,
+    "status": "Done",
+    "proofId": "proof:30b54c00-0e3d-4131-aec5-18fc72e2154c",
+    "applicability": "current",
+    "counts": {
+      "tasks": 1,
+      "revisions": 4,
+      "evidence": 2,
+      "objects": 1,
+      "attempts": 1,
+      "pendingAttempts": 0,
+      "proofs": 1,
+      "operations": 8,
+      "auditEvents": 8
+    }
+  },
+  "scope": "Actual freshly built CLI on a local development store; no default activation or power-loss/recovery qualification.",
+  "executionEvidenceId": "ev:T-0803:af52b85b94cc4ca2806d1bcf"
+}

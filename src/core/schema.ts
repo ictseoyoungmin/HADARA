@@ -24,6 +24,8 @@ import schemaVocabularySchemaJson from '../schemas/schema-vocabulary.schema.json
 import sliceReportSchemaJson from '../schemas/slice-report.schema.json';
 import storeImportLegacySchemaJson from '../schemas/store-import-legacy.schema.json';
 import storeInspectSchemaJson from '../schemas/store-inspect.schema.json';
+import storeDevelopmentSchemaJson from '../schemas/store-development.schema.json';
+import storeRequestSchemaJson from '../schemas/store-request.schema.json';
 import docsPatchPlanSchemaJson from '../schemas/docs-patch-plan.schema.json';
 import docsReadMapSchemaJson from '../schemas/docs-read-map.schema.json';
 import docsRegistryMutationSchemaJson from '../schemas/docs-registry-mutation.schema.json';
@@ -146,6 +148,8 @@ const registeredSchemas: Record<string, JsonObject> = {
   'hadara.slice.report.v1': sliceReportSchemaJson as JsonObject,
   'hadara.store.import_legacy.v1': storeImportLegacySchemaJson as JsonObject,
   'hadara.store.inspect.v1': storeInspectSchemaJson as JsonObject,
+  'hadara.store.development.v1': storeDevelopmentSchemaJson as JsonObject,
+  'hadara.store.request.v1': storeRequestSchemaJson as JsonObject,
   'hadara.docs.patchPlan.v1': docsPatchPlanSchemaJson as JsonObject,
   'hadara.docs.readMap.v1': docsReadMapSchemaJson as JsonObject,
   'hadara.docs.registryMutation.v1': docsRegistryMutationSchemaJson as JsonObject,
@@ -295,11 +299,20 @@ function validateValue(value: unknown, schema: JsonObject, rootSchema: JsonObjec
 
   if (typeof value === 'string') {
     const minLength = numberProperty(schema, 'minLength');
-    if (minLength !== undefined && value.length < minLength) {
+    const maxLength = numberProperty(schema, 'maxLength');
+    const length = Array.from(value).length;
+    if (minLength !== undefined && length < minLength) {
       issues.push({
         path: valuePath,
         code: 'SCHEMA_MIN_LENGTH',
         message: `must be at least ${minLength} character(s)`
+      });
+    }
+    if (maxLength !== undefined && length > maxLength) {
+      issues.push({
+        path: valuePath,
+        code: 'SCHEMA_MAX_LENGTH',
+        message: `must be at most ${maxLength} character(s)`
       });
     }
     const pattern = stringProperty(schema, 'pattern');
@@ -308,6 +321,25 @@ function validateValue(value: unknown, schema: JsonObject, rootSchema: JsonObjec
         path: valuePath,
         code: 'SCHEMA_PATTERN_MISMATCH',
         message: `must match pattern ${pattern}`
+      });
+    }
+  }
+
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    const minimum = numberProperty(schema, 'minimum');
+    if (minimum !== undefined && value < minimum) {
+      issues.push({
+        path: valuePath,
+        code: 'SCHEMA_MINIMUM',
+        message: `must be at least ${minimum}`
+      });
+    }
+    const maximum = numberProperty(schema, 'maximum');
+    if (maximum !== undefined && value > maximum) {
+      issues.push({
+        path: valuePath,
+        code: 'SCHEMA_MAXIMUM',
+        message: `must be at most ${maximum}`
       });
     }
   }
@@ -354,6 +386,22 @@ function validateObject(value: JsonObject, schema: JsonObject, rootSchema: JsonO
 }
 
 function validateArray(value: unknown[], schema: JsonObject, rootSchema: JsonObject, valuePath: string, issues: SchemaValidationIssue[]): void {
+  const minItems = numberProperty(schema, 'minItems');
+  if (minItems !== undefined && value.length < minItems) {
+    issues.push({
+      path: valuePath,
+      code: 'SCHEMA_MIN_ITEMS',
+      message: `must contain at least ${minItems} item(s)`
+    });
+  }
+  const maxItems = numberProperty(schema, 'maxItems');
+  if (maxItems !== undefined && value.length > maxItems) {
+    issues.push({
+      path: valuePath,
+      code: 'SCHEMA_MAX_ITEMS',
+      message: `must contain at most ${maxItems} item(s)`
+    });
+  }
   const items = objectProperty(schema, 'items');
   if (!items) return;
   value.forEach((item, index) => validateValue(item, items, rootSchema, `${valuePath}[${index}]`, issues));
@@ -432,5 +480,5 @@ function stringProperty(value: JsonObject, key: string): string | undefined {
 
 function numberProperty(value: JsonObject, key: string): number | undefined {
   const property = value[key];
-  return typeof property === 'number' ? property : undefined;
+  return typeof property === 'number' && Number.isFinite(property) ? property : undefined;
 }

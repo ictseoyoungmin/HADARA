@@ -1,7 +1,8 @@
-import { assertKnownOptions, CliArgsError, getFlag, getIntegerOption, getRequiredStringOption, getStringOption } from './args';
+import { assertKnownOptions, CliArgsError, getFlag, getIntegerOption, getRequiredStringOption, getStringOption, optionsBeforeSeparator } from './args';
 import { renderCommandHelp } from './help';
 import { executeLegacyImport, planLegacyImport } from '../storage/legacy-import';
 import { createStoreInspectReport } from '../services/store-inspect';
+import { handleDevelopmentStoreCommand } from './store-development';
 
 export interface StoreCommandInput {
   args: string[];
@@ -12,9 +13,12 @@ export interface StoreCommandInput {
 /** Staging is an explicit advanced surface; ordinary task commands stay file-backed. */
 export function handleStoreCommand(input: StoreCommandInput): boolean {
   const sub = input.args[1];
-  if (getFlag(input.args, '--help') || getFlag(input.args, '-h')) {
+  if (getFlag(optionsBeforeSeparator(input.args), '--help') || getFlag(optionsBeforeSeparator(input.args), '-h')) {
     console.log(renderCommandHelp(sub ? `store.${sub}` : 'store.import-legacy'));
     return true;
+  }
+  if (['create', 'write', 'read', 'validate'].includes(sub)) {
+    return handleDevelopmentStoreCommand(input);
   }
   if (sub !== 'import-legacy' && sub !== 'inspect') return false;
   const flags = sub === 'import-legacy' ? ['--json', '--dry-run', '--execute'] : ['--json'];

@@ -2,6 +2,20 @@
   "schemaVersion": "hadara.schema.index.v1",
   "schemas": [
     {
+      "id": "hadara.store.development.v1",
+      "path": "src/schemas/store-development.schema.json",
+      "status": "fixture",
+      "owner": "services/operational-store",
+      "notes": "Explicit S3 development lifecycle report with public nested allowlists, committed receipts, pending validation intents, and no active-backend or recovery claim."
+    },
+    {
+      "id": "hadara.store.request.v1",
+      "path": "src/schemas/store-request.schema.json",
+      "status": "fixture",
+      "owner": "storage/operational-store",
+      "notes": "Typed development-store requests bind actor, workspace, project, store, generation, request identity, and variant-specific revision preconditions; executed evidence metadata is not accepted from JSON."
+    },
+    {
       "id": "hadara.store.import_legacy.v1",
       "path": "src/schemas/store-import-legacy.schema.json",
       "status": "fixture",

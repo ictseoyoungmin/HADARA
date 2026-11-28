@@ -83,6 +83,9 @@ export type CommandWriteBoundary =
   | 'release-mutation'
   | 'local-cache'
   | 'staged-store-import'
+  | 'development-store-create'
+  | 'development-store-mutation'
+  | 'sqlite-wal-coordination'
   | 'integration-opt-in';
 
 export type CommandActor = 'agent-worker' | 'coordinator' | 'operator' | 'release-operator' | 'human-only';
@@ -174,6 +177,66 @@ function commandEntry(entry: CommandRegistryEntry): CommandRegistryEntry {
 export const HADARA_COMMAND_REGISTRY_VERSION = 1;
 
 export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
+  commandEntry({
+    id: 'store.create',
+    command: 'hadara store create --project-id <id> --db .hadara/store/development/<name>.sqlite3 [--json]',
+    summary: 'Create a new explicit SQLite development store without changing the project backend.',
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'project',
+    lifecycleStage: 'create', requiredness: 'advanced', writeBoundary: 'development-store-create',
+    readOnly: false, risk: 'medium', actor: 'operator', status: 'experimental',
+    schemaVersion: 'hadara.store.development.v1',
+    implementationFiles: ['src/cli/store-development.ts', 'src/services/operational-store.ts', 'src/storage/sqlite-operational-store.ts'],
+    testFiles: ['tests/unit/store-development-command.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example('Create a development store', 'hadara store create --project-id example --db .hadara/store/development/work.sqlite3 --json', 'For an explicit S3 lifecycle exercise; an existing target is never overwritten.')],
+    related: ['store.read', 'store.write', 'store.validate'], conflictsWith: [],
+    notes: 'Creates a private durable schema-2 store. No backend binding, migration, recovery qualification, or default task routing is changed.'
+  }),
+  commandEntry({
+    id: 'store.write',
+    command: 'hadara store write --db .hadara/store/development/<name>.sqlite3 --request-file <relative.json> [--json]',
+    summary: 'Apply a typed capsule mutation with store identity, revision checks, and idempotency receipts.',
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'task',
+    lifecycleStage: 'work', requiredness: 'advanced', writeBoundary: 'development-store-mutation',
+    readOnly: false, risk: 'medium', actor: 'agent-worker', status: 'experimental',
+    schemaVersion: 'hadara.store.development.v1',
+    implementationFiles: ['src/cli/store-development.ts', 'src/services/operational-store.ts', 'src/storage/sqlite-operational-store.ts'],
+    testFiles: ['tests/unit/store-development-command.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example('Apply an authored request', 'hadara store write --db .hadara/store/development/work.sqlite3 --request-file .hadara/local/request.json --json', 'The request binds actor/workspace, store generation, request identity and the typed command.')],
+    related: ['store.create', 'store.read', 'store.validate'], conflictsWith: [],
+    notes: 'Generic JSON cannot assign executed validation provenance or close proof fields. Close commits the guarded final revision and proof together; no Markdown is generated.'
+  }),
+  commandEntry({
+    id: 'store.read',
+    command: 'hadara store read --project-id <id> --db .hadara/store/development/<name>.sqlite3 [--task <alias-or-id>] [--limit <1-100>] [--json]',
+    summary: 'Read bounded development-store state without changing capsules or creating a missing DB.',
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'project',
+    lifecycleStage: 'inspect', requiredness: 'diagnostic', writeBoundary: 'sqlite-wal-coordination',
+    readOnly: true, risk: 'low', actor: 'agent-worker', status: 'experimental',
+    schemaVersion: 'hadara.store.development.v1',
+    implementationFiles: ['src/cli/store-development.ts', 'src/services/operational-store.ts', 'src/storage/sqlite-operational-store.ts'],
+    testFiles: ['tests/unit/store-development-command.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example('Read a DB capsule', 'hadara store read --project-id example --db .hadara/store/development/work.sqlite3 --task T-0001 --json', 'Returns the selected typed state and explicit proof applicability.')],
+    related: ['store.create', 'store.write', 'store.inspect'], conflictsWith: [],
+    notes: 'Read-only means no domain mutation. A live WAL reader may create SQLite coordination sidecars; the report labels this effect. S2 sealed inspection keeps its separate zero-write contract.'
+  }),
+  commandEntry({
+    id: 'store.validate',
+    command: 'hadara store validate --db .hadara/store/development/<name>.sqlite3 --request-file <relative.json> [--timeout-ms <ms>] [--json] -- <command...>',
+    summary: 'Record a durable validation intent, run the explicit command, then record its actual observation.',
+    canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'task',
+    lifecycleStage: 'evidence', requiredness: 'advanced', writeBoundary: 'external-subprocess',
+    readOnly: false, risk: 'high', actor: 'agent-worker', status: 'experimental',
+    schemaVersion: 'hadara.store.development.v1',
+    implementationFiles: ['src/cli/store-development.ts', 'src/services/operational-store.ts', 'src/services/validation-execution.ts'],
+    testFiles: ['tests/unit/store-development-command.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example('Execute a declared check', 'hadara store validate --db .hadara/store/development/work.sqlite3 --request-file .hadara/local/check.json --json -- npm test', 'The request names the declared check and a new execution request; retrying it never launches another process.')],
+    related: ['store.write', 'store.read', 'validation.run'], conflictsWith: [],
+    notes: 'Execution runs outside SQLite transactions. Unfinished intents remain explicit; receipts do not promise exactly-once execution or sandbox arbitrary child effects. Output and argv previews are bounded and redacted.'
+  }),
   commandEntry({
     id: 'store.import-legacy',
     command: 'hadara store import-legacy --project-id <id> --db .hadara/store/staging/<name>.sqlite3 [--execute --plan-hash <hash>] [--json]',

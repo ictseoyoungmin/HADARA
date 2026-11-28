@@ -29,7 +29,20 @@ export interface SqliteCapsuleReadCapabilities {
   reportVersions: readonly ['hadara.store.inspect.v1'];
 }
 
-export type CapsuleStoreCapabilities = LegacyCapsuleStoreCapabilities | SqliteCapsuleReadCapabilities;
+export interface OperationalCapsuleCapabilities {
+  backend: 'sqlite-operational';
+  physicalCapsules: false;
+  atomicSnapshots: true;
+  contentRevision: 'immutable-revision';
+  compareAndSwap: boolean;
+  databaseTransactions: true;
+  guardedLegacyClose: false;
+  guardedOperationalClose: boolean;
+  deliveryObservations: false;
+  reportVersions: readonly ['hadara.store.development.v1'];
+}
+
+export type CapsuleStoreCapabilities = LegacyCapsuleStoreCapabilities | SqliteCapsuleReadCapabilities | OperationalCapsuleCapabilities;
 
 export const LEGACY_CAPSULE_CAPABILITIES: LegacyCapsuleStoreCapabilities = Object.freeze({
   backend: 'legacy-files',
@@ -66,10 +79,10 @@ export interface LegacyCapsuleListSnapshot extends CapsuleListSnapshot {
   capsules: LegacyCapsuleSummaryEntry[];
 }
 
-export interface CapsuleReadSnapshot {
+export interface CapsuleReadSnapshot<TSnapshot extends CapsuleSummary = CapsuleSnapshot> {
   ok: boolean;
   taskId: string;
-  snapshot?: CapsuleSnapshot;
+  snapshot?: TSnapshot;
   /** Materialization and raw source provenance never become domain requirements. */
   legacy?: LegacyCapsuleLocation & {
     files: Record<string, string>;
@@ -82,10 +95,10 @@ export interface CapsuleReadSnapshot {
 export type CapsuleQuery = { kind: 'list' } | { kind: 'task'; taskId: string; includePrivate?: boolean };
 
 /** Synchronous to match both existing services and the qualified DatabaseSync driver. */
-export interface CapsuleReader {
+export interface CapsuleReader<TSnapshot extends CapsuleSummary = CapsuleSnapshot> {
   readonly capabilities: CapsuleStoreCapabilities;
   readSnapshot(query: { kind: 'list' }): CapsuleListSnapshot;
-  readSnapshot(query: { kind: 'task'; taskId: string; includePrivate?: boolean }): CapsuleReadSnapshot;
+  readSnapshot(query: { kind: 'task'; taskId: string; includePrivate?: boolean }): CapsuleReadSnapshot<TSnapshot>;
 }
 
 export interface LegacyCapsuleReader extends CapsuleReader {

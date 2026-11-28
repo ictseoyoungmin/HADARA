@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "hadara.dev.s3_verification.v1",
+  "ok": true,
+  "observedAt": "2026-11-28T13:06:34.363Z",
+  "scriptDigest": "sha256:961e0393d7aaf8c00ef954edb35c2880ea8299864c0ca48caef2740601efa1b6",
+  "runtime": {
+    "node": "22.23.5",
+    "sqlite": "3.54.1",
+    "platform": "linux"
+  },
+  "checks": {
+    "unchangedTrackedCapsuleFiles": 6763,
+    "unchangedStaticIdentityAndPackage": true,
+    "sealedS2BytesPreserved": true,
+    "sealedS2ReadNoSidecars": true,
+    "activationUnchanged": true
+  },
+  "baseline": {
+    "commit": "18fabc3a6f8ec5cd5d0fafdbccbe3e59c6fba64e",
+    "checkedFiles": 6767,
+    "manifestDigest": "sha256:5698fcadaad58d1e0c4a9a8d9f362bf98f2a00af11db4864e79358c9834ea2e0"
+  },
+  "scope": "Read-only comparison against the pre-S3 Git tree and retained actual S2 sealed staging store.",
+  "executionEvidenceId": "ev:T-0803:f9324a17d5564f4c9dae0769"
+}

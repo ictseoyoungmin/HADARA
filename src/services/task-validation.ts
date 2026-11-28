@@ -13,7 +13,7 @@ import { analyzeAcceptanceReadiness } from '../task/acceptance';
 import { parseTaskBoard } from '../task/task-board';
 import { findTaskCapsule, isTaskCapsuleScaffoldContent, TaskCapsule } from '../task/task-capsule';
 import { readHandoffContinuationSection } from '../task/handoff-sections';
-import { validateHandoffContinuationSemantics } from '../task/handoff-continuation';
+import { explicitSeparateCapsuleIntent, hasExplicitSameTaskCloseInstruction, validateHandoffContinuationSemantics } from '../task/handoff-continuation';
 import { isPrivateEvidenceArtifactRef } from '../evidence/private-manifest';
 
 export type TaskValidationSeverity = 'error' | 'warning';
@@ -1490,17 +1490,6 @@ function normalizeCreateTaskToken(value: string): 'yes' | 'no' | 'unknown' {
   if (/^(yes|y|true|allowed|create)$/.test(normalized)) return 'yes';
   if (/^(no|n|false|not allowed|review only|review-only)$/.test(normalized)) return 'no';
   return 'unknown';
-}
-
-function hasExplicitSameTaskCloseInstruction(step: string, taskId: string): boolean {
-  const escapedTaskId = taskId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`\\b(?:hadara\\s+)?task\\s+(?:close|finalize)\\b[^.\\n]{0,120}\\b${escapedTaskId}\\b`, 'i').test(step)
-    || /\b(?:run|review|execute|finish|complete)\b[^.\n]{0,80}\b(?:task\s+close|close\s+(?:dry-run|execute|plan|proof))\b/i.test(step);
-}
-
-function explicitSeparateCapsuleIntent(step: string): boolean {
-  return /\b(?:separate|separately|future|new|next)\b[^.\n]{0,80}\b(?:capsule|task)\b/i.test(step)
-    || /\bcreate\b[^.\n]{0,80}\b(?:capsule|task|T-\d{4})\b/i.test(step);
 }
 
 function validateHandoffCurrentStateTokens(projectRoot: string, task: TaskCapsule, issues: TaskValidationIssue[]): void {

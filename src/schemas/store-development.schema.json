@@ -1,0 +1,141 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "command",
+    "ok",
+    "authority",
+    "activationChanged",
+    "restoreQualified",
+    "domainWrites",
+    "readEffects",
+    "dbPath",
+    "issues"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.store.development.v1"
+    },
+    "command": {
+      "enum": [
+        "store.create",
+        "store.write",
+        "store.read",
+        "store.validate"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "authority": {
+      "const": "development-only"
+    },
+    "activationChanged": {
+      "const": false
+    },
+    "restoreQualified": {
+      "const": false
+    },
+    "domainWrites": {
+      "type": "boolean"
+    },
+    "readEffects": {
+      "enum": [
+        "none",
+        "sqlite-wal-coordination"
+      ]
+    },
+    "dbPath": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "store": {
+      "$ref": "#/$defs/identity"
+    },
+    "receipt": {
+      "$ref": "#/$defs/receipt"
+    },
+    "resultReceipt": {
+      "$ref": "#/$defs/receipt"
+    },
+    "replayed": {
+      "type": "boolean"
+    },
+    "inspection": {
+      "$ref": "#/$defs/inspection"
+    },
+    "snapshot": {
+      "$ref": "#/$defs/snapshot"
+    },
+    "validation": {
+      "$ref": "#/$defs/validation"
+    },
+    "issues": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "severity",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "severity": {
+            "enum": [
+              "error",
+              "warning"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 65536
+          }
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hadara.store.development.v1",
+  "x-hadara-schema-id": "hadara.store.development.v1",
+  "title": "HADARA Explicit Development Store Public Report",
+  "$defs": {
+    "acceptance": {"type": "object","additionalProperties": false,"required": ["id","criterion","origin","required","deferrable","status","rawStatus","evidenceRefs","decisionRefs","riskRefs","followUpRefs"],"properties": {"id": {"type": "string","minLength": 1,"maxLength": 256},"criterion": {"type": "string","maxLength": 65536},"origin": {"enum": ["original","planned","discovered","reviewer-feedback","generated","migration"]},"required": {"type": "boolean"},"deferrable": {"type": "boolean"},"status": {"enum": ["Met","Not Met","In Progress","Pending","TBD","Deferred","Blocked","Partial","Not Applicable","Superseded","Follow-up Created","Accepted Risk","Unknown"]},"rawStatus": {"type": "string","maxLength": 65536},"evidenceRefs": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}},"decisionRefs": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}},"riskRefs": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}},"followUpRefs": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}}}},
+    "check": {"type": "object","additionalProperties": false,"required": ["id","label","required","argvHash","requiredProvenance","evidenceRefs"],"properties": {"id": {"type": "string","minLength": 1,"maxLength": 256},"label": {"type": "string","maxLength": 65536},"required": {"type": "boolean"},"argvHash": {"type": "string","pattern": "^sha256:[a-f0-9]{64}$"},"requiredProvenance": {"enum": ["executed","asserted","either"]},"evidenceRefs": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}}}},
+    "handoff": {"type": "object","additionalProperties": false,"required": ["id","phase","action","disposition","createTaskAllowed","reason","requiredReading","resolutionRefs"],"properties": {"id": {"type": "string","minLength": 1,"maxLength": 256},"phase": {"enum": ["pre-close","post-close"]},"action": {"type": "string","maxLength": 65536},"disposition": {"enum": ["actionable","waiting-for-operator","blocked","terminal","unresolved"]},"createTaskAllowed": {"type": "boolean"},"reason": {"type": "string","maxLength": 65536},"requiredReading": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 65536}},"resolutionRefs": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}}}},
+    "risk": {"type": "object","additionalProperties": false,"required": ["id","summary","status","evidenceRefs","decisionRefs"],"properties": {"id": {"type": "string","minLength": 1,"maxLength": 256},"summary": {"type": "string","maxLength": 65536},"status": {"enum": ["open","mitigated","resolved","accepted-risk","deferred","out-of-scope","not-applicable","blocked"]},"evidenceRefs": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}},"decisionRefs": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}}}},
+    "decision": {"type": "object","additionalProperties": false,"required": ["id","summary"],"properties": {"id": {"type": "string","minLength": 1,"maxLength": 256},"summary": {"type": "string","maxLength": 65536}}},
+    "content": {"type": "object","additionalProperties": false,"required": ["title","goalMarkdown","scopeMarkdown","planMarkdown","notesMarkdown","acceptance","validationChecks","risks","handoff"],"properties": {"title": {"type": "string","maxLength": 65536},"goalMarkdown": {"type": "string","maxLength": 65536},"scopeMarkdown": {"type": "string","maxLength": 65536},"planMarkdown": {"type": "string","maxLength": 65536},"notesMarkdown": {"type": "string","maxLength": 65536},"acceptance": {"type": "array","maxItems": 1000,"items": {"$ref": "#/$defs/acceptance"}},"validationChecks": {"type": "array","maxItems": 1000,"items": {"$ref": "#/$defs/check"}},"risks": {"type": "array","maxItems": 1000,"items": {"$ref": "#/$defs/risk"}},"handoff": {"type": "array","maxItems": 1000,"items": {"$ref": "#/$defs/handoff"}},"decisions": {"type": "array","maxItems": 1000,"items": {"$ref": "#/$defs/decision"}}}},
+    "validationProvenance": {"type": "object","additionalProperties": false,"required": ["kind","executor","recorder","environment"],"properties": {"kind": {"enum": ["executed","asserted"]},"executor": {"enum": ["node-child-process","injected","direct-result"]},"recorder": {"type": "object","additionalProperties": false,"required": ["nodeVersion","platform","arch"],"properties": {"nodeVersion": {"type": "string"},"platform": {"type": "string"},"arch": {"type": "string"}}},"environment": {"const": "inherited-not-captured"}}},
+    "validationSourceBinding": {"type": "object","additionalProperties": false,"required": ["state","before","after"],"properties": {"state": {"enum": ["stable","unstable","unavailable"]},"before": {"$ref": "#/$defs/validationSubjectSnapshot"},"after": {"$ref": "#/$defs/validationSubjectSnapshot"}}},
+    "validationSubjectSnapshot": {"oneOf": [{"type": "object","additionalProperties": false,"required": ["state","kind","policy","manifestHash","fileCount","headCommit","scope"],"properties": {"state": {"const": "available"},"kind": {"const": "git-worktree-input-manifest"},"policy": {"enum": ["hadara.validation.git-inputs.v1","hadara.validation.git-inputs.v2"]},"manifestHash": {"type": "string","pattern": "^sha256:[a-f0-9]{64}$"},"fileCount": {"type": "integer","minimum": 0},"headCommit": {"type": ["string","null"]},"scope": {"type": "object","additionalProperties": false,"required": ["trackedFiles","nonIgnoredUntrackedFiles","ignoredFiles","gitMetadata","symlinksAndSubmodules","fileMode","excludedPrefixes","excludedPaths"],"properties": {"trackedFiles": {"const": true},"nonIgnoredUntrackedFiles": {"const": true},"ignoredFiles": {"const": "excluded"},"gitMetadata": {"const": "excluded"},"symlinksAndSubmodules": {"const": "unsupported"},"fileMode": {"const": "executable-bit"},"excludedPrefixes": {"type": "array","items": {"type": "string"}},"excludedPaths": {"type": "array","items": {"type": "string"}}}}}},{"type": "object","additionalProperties": false,"required": ["state","policy","reason"],"properties": {"state": {"const": "unavailable"},"policy": {"enum": ["hadara.validation.git-inputs.v1","hadara.validation.git-inputs.v2"]},"reason": {"enum": ["git-unavailable","project-root-is-not-git-root","manifest-limit","unsupported-file-type","source-unreadable","source-changed-during-capture"]}}}]},
+    "validationAttempt": {"type": "object","additionalProperties": false,"required": ["schemaVersion","id","check","checkKey","observedAt","completedAt","argvHash","provenance","execution","subject"],"properties": {"schemaVersion": {"const": "hadara.validation.attempt.v1"},"id": {"type": "string","pattern": "^va:[a-f0-9-]{36}$"},"check": {"type": "string"},"checkKey": {"type": "string","pattern": "^[a-f0-9]{16}$"},"observedAt": {"type": "string"},"completedAt": {"type": "string"},"argvHash": {"type": "string","pattern": "^sha256:[a-f0-9]{64}$"},"provenance": {"$ref": "#/$defs/validationProvenance"},"execution": {"type": "object","additionalProperties": false,"required": ["exitCode","signal","timedOut","durationMs","stdoutHash","stderrHash","commandStarted","failureKind","failureClass"],"properties": {"exitCode": {"type": ["integer","null"]},"signal": {"type": ["string","null"]},"timedOut": {"type": "boolean"},"durationMs": {"type": "number","minimum": 0},"stdoutHash": {"type": "string","pattern": "^sha256:[a-f0-9]{64}$"},"stderrHash": {"type": "string","pattern": "^sha256:[a-f0-9]{64}$"},"commandStarted": {"type": "boolean"},"failureKind": {"enum": ["none","non-zero-exit","timeout","permission-denied","command-not-found","launch-error"]},"failureClass": {"enum": ["none","assertion","timeout","environment-setup"]}}},"subject": {"$ref": "#/$defs/validationSourceBinding"}}},
+    "identity": {"type": "object","additionalProperties": false,"required": ["projectId","storeId","generation","schemaVersion","minReaderVersion","minWriterVersion","createdAt"],"properties": {"projectId": {"type": "string","minLength": 1,"maxLength": 256},"storeId": {"type": "string","minLength": 1,"maxLength": 256},"generation": {"type": "string","minLength": 1,"maxLength": 256},"schemaVersion": {"const": 2},"minReaderVersion": {"const": 2},"minWriterVersion": {"const": 2},"createdAt": {"type": "string"}}},
+    "receipt": {"type": "object","additionalProperties": false,"required": ["schemaVersion","operationId","requestKey","requestDigest","commandKind","projectId","storeId","generation","commitSequence","committedAt","taskId","alias","revision","revisionDigest"],"properties": {"schemaVersion": {"const": "hadara.store.operation.v1"},"operationId": {"type": "string","minLength": 1,"maxLength": 256},"requestKey": {"type": "string","minLength": 1,"maxLength": 256},"requestDigest": {"type": "string","pattern": "^sha256:[a-f0-9]{64}$"},"commandKind": {"enum": ["capsule.create","capsule.update","capsule.handoff","capsule.transition","capsule.reopen","evidence.append","capsule.close","validation.interrupt","validation.begin","validation.result"]},"projectId": {"type": "string","minLength": 1,"maxLength": 256},"storeId": {"type": "string","minLength": 1,"maxLength": 256},"generation": {"type": "string","minLength": 1,"maxLength": 256},"commitSequence": {"type": "integer","minimum": 1},"committedAt": {"type": "string"},"taskId": {"type": "string","minLength": 1,"maxLength": 256},"alias": {"type": "string","minLength": 1,"maxLength": 256},"revision": {"type": "integer","minimum": 1},"revisionDigest": {"type": "string","pattern": "^sha256:[a-f0-9]{64}$"},"evidenceId": {"type": "string","minLength": 1,"maxLength": 256},"evidenceSequence": {"type": "integer","minimum": 1},"attemptId": {"type": "string","minLength": 1,"maxLength": 256},"proofId": {"type": "string","minLength": 1,"maxLength": 256}}},
+    "capsuleIdentity": {"type": "object","additionalProperties": false,"required": ["id","alias","kind"],"properties": {"id": {"type": "string","minLength": 1,"maxLength": 256},"alias": {"type": "string","minLength": 1,"maxLength": 256},"kind": {"const": "permanent"}}},
+    "lifecycle": {"type": "object","additionalProperties": false,"required": ["owner","recordedStatus","rawStatus"],"properties": {"owner": {"const": "lifecycle-writer"},"recordedStatus": {"enum": ["Draft","In Progress","Blocked","Done","Partial","Superseded","Archived"]},"rawStatus": {"type": "string","maxLength": 65536}}},
+    "revision": {"type": "object","additionalProperties": false,"required": ["kind","revision","digest","scope","persisted"],"properties": {"kind": {"const": "stored-revision"},"revision": {"type": "integer","minimum": 1},"digest": {"type": "string","pattern": "^sha256:[a-f0-9]{64}$"},"scope": {"const": "capsule-revision"},"persisted": {"const": true}}},
+    "summary": {"type": "object","additionalProperties": false,"required": ["identity","title","lifecycle","contentRevision","evidenceFrontier"],"properties": {"identity": {"$ref": "#/$defs/capsuleIdentity"},"title": {"type": "string","maxLength": 65536},"lifecycle": {"$ref": "#/$defs/lifecycle"},"contentRevision": {"$ref": "#/$defs/revision"},"evidenceFrontier": {"type": "integer","minimum": 0},"proofId": {"type": "string","minLength": 1,"maxLength": 256}}},
+    "counts": {"type": "object","additionalProperties": false,"required": ["tasks","revisions","evidence","objects","attempts","pendingAttempts","proofs","operations","auditEvents"],"properties": {"tasks": {"type": "integer","minimum": 0},"revisions": {"type": "integer","minimum": 0},"evidence": {"type": "integer","minimum": 0},"objects": {"type": "integer","minimum": 0},"attempts": {"type": "integer","minimum": 0},"pendingAttempts": {"type": "integer","minimum": 0},"proofs": {"type": "integer","minimum": 0},"operations": {"type": "integer","minimum": 0},"auditEvents": {"type": "integer","minimum": 0}}},
+    "runtime": {"type": "object","additionalProperties": false,"required": ["driver","nodeVersion","sqliteVersion","platform","journalMode","foreignKeys","synchronous","busyTimeoutMs","readOnly","readEffects"],"properties": {"driver": {"const": "node:sqlite"},"nodeVersion": {"type": "string"},"sqliteVersion": {"type": "string"},"platform": {"const": "linux"},"journalMode": {"const": "wal"},"foreignKeys": {"const": true},"synchronous": {"const": "full"},"busyTimeoutMs": {"type": "integer","minimum": 0},"readOnly": {"type": "boolean"},"readEffects": {"const": "sqlite-wal-coordination"}}},
+    "inspection": {"type": "object","additionalProperties": false,"required": ["authority","identity","commitSequence","counts","taskCount","truncated","tasks","runtime"],"properties": {"authority": {"const": "development-only"},"identity": {"$ref": "#/$defs/identity"},"commitSequence": {"type": "integer","minimum": 0},"counts": {"$ref": "#/$defs/counts"},"taskCount": {"type": "integer","minimum": 0},"truncated": {"type": "boolean"},"tasks": {"type": "array","maxItems": 100,"items": {"$ref": "#/$defs/summary"}},"runtime": {"$ref": "#/$defs/runtime"}}},
+    "material": {"type": "object","additionalProperties": false,"required": ["reference","visibility","artifactType","availability"],"properties": {"reference": {"type": "string","minLength": 1,"maxLength": 256},"visibility": {"const": "public"},"artifactType": {"enum": ["test-log","command-log","diff-summary","screenshot","note","unknown"]},"sha256": {"type": "string","pattern": "^sha256:[a-f0-9]{64}$"},"byteLength": {"type": "integer","minimum": 0},"availability": {"enum": ["unchecked","present-unverified","missing","withheld","verified","corrupt"]}}},
+    "evidence": {"type": "object","additionalProperties": false,"required": ["id","taskId","sequence","payloadDigest","recordedAt","category","outcome","visibility","summary","provenance","artifacts","resolves","supersedes"],"properties": {"id": {"type": "string","minLength": 1,"maxLength": 256},"taskId": {"type": "string","minLength": 1,"maxLength": 256},"sequence": {"type": "integer","minimum": 1},"payloadDigest": {"type": "string","pattern": "^sha256:[a-f0-9]{64}$"},"recordedAt": {"type": "string"},"category": {"enum": ["validation","implementation","release","security","policy","operation","decision","handoff","audit","note","observation"]},"outcome": {"enum": ["passed","failed","blocked","unknown","recorded","not-applicable"]},"visibility": {"const": "public"},"summary": {"type": "string","maxLength": 65536},"provenance": {"enum": ["executed","asserted"]},"attemptId": {"type": "string","minLength": 1,"maxLength": 256},"checkId": {"type": "string","minLength": 1,"maxLength": 256},"definitionDigest": {"type": "string","pattern": "^sha256:[a-f0-9]{64}$"},"validation": {"$ref": "#/$defs/validationAttempt"},"artifacts": {"type": "array","maxItems": 32,"items": {"$ref": "#/$defs/material"}},"resolves": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}},"supersedes": {"type": "array","maxItems": 1000,"items": {"type": "string","minLength": 1,"maxLength": 256}}}},
+    "attempt": {"type": "object","additionalProperties": false,"required": ["id","taskId","checkId","definitionDigest","argvHash","state"],"properties": {"id": {"type": "string","minLength": 1,"maxLength": 256},"taskId": {"type": "string","minLength": 1,"maxLength": 256},"checkId": {"type": "string","minLength": 1,"maxLength": 256},"definitionDigest": {"type": "string","pattern": "^sha256:[a-f0-9]{64}$"},"argvHash": {"type": "string","pattern": "^sha256:[a-f0-9]{64}$"},"state": {"enum": ["pending","completed","interrupted"]},"evidenceId": {"type": "string","minLength": 1,"maxLength": 256},"interruptionEvidenceId": {"type": "string","minLength": 1,"maxLength": 256}}},
+    "policyIssue": {"type": "object","additionalProperties": false,"required": ["severity","code","message"],"properties": {"severity": {"enum": ["error","warning"]},"code": {"type": "string","minLength": 1,"maxLength": 256},"message": {"type": "string","maxLength": 65536},"reference": {"type": "string","minLength": 1,"maxLength": 256}}},
+    "evaluation": {"type": "object","additionalProperties": false,"required": ["ok","issues","finalRevision","finalRevisionDigest","evidenceFrontier","qualifyingEvidenceIds","relevantEvidenceIds","evidenceDigest","policyDigest","verifier","subject","basisDigest"],"properties": {"ok": {"type": "boolean"},"issues": {"type": "array","maxItems": 100000,"items": {"$ref": "#/$defs/policyIssue"}},"finalRevision": {"type": "integer","minimum": 1},"finalRevisionDigest": {"type": "string","pattern": "^sha256:[a-f0-9]{64}$"},"evidenceFrontier": {"type": "integer","minimum": 0},"qualifyingEvidenceIds": {"type": "array","maxItems": 100000,"items": {"type": "string","minLength": 1,"maxLength": 256}},"relevantEvidenceIds": {"type": "array","maxItems": 100000,"items": {"type": "string","minLength": 1,"maxLength": 256}},"evidenceDigest": {"type": "string","pattern": "^sha256:[a-f0-9]{64}$"},"policyDigest": {"type": "string","pattern": "^sha256:[a-f0-9]{64}$"},"verifier": {"type": "object","additionalProperties": false,"required": ["id","version"],"properties": {"id": {"const": "hadara.operational-close"},"version": {"const": 1}}},"subject": {"$ref": "#/$defs/validationSubjectSnapshot"},"basisDigest": {"type": "string","pattern": "^sha256:[a-f0-9]{64}$"}}},
+    "proof": {"type": "object","additionalProperties": false,"required": ["id","taskId","finalRevision","recordedAt","verdict","evaluation"],"properties": {"id": {"type": "string","minLength": 1,"maxLength": 256},"taskId": {"type": "string","minLength": 1,"maxLength": 256},"finalRevision": {"type": "integer","minimum": 1},"recordedAt": {"type": "string"},"verdict": {"const": "closed-valid"},"evaluation": {"$ref": "#/$defs/evaluation"}}},
+    "snapshot": {"type": "object","additionalProperties": false,"required": ["identity","title","lifecycle","contentRevision","evidenceFrontier","content","evidence","evidenceVisibility","attempts","proofApplicability"],"properties": {"identity": {"$ref": "#/$defs/capsuleIdentity"},"title": {"type": "string","maxLength": 65536},"lifecycle": {"$ref": "#/$defs/lifecycle"},"contentRevision": {"$ref": "#/$defs/revision"},"evidenceFrontier": {"type": "integer","minimum": 0},"content": {"$ref": "#/$defs/content"},"evidence": {"type": "array","maxItems": 100000,"items": {"$ref": "#/$defs/evidence"}},"evidenceVisibility": {"const": "public"},"attempts": {"type": "array","maxItems": 100000,"items": {"$ref": "#/$defs/attempt"}},"proof": {"$ref": "#/$defs/proof"},"proofApplicability": {"enum": ["not-evaluated","current","stale","unverifiable"]}}},
+    "execution": {"type": "object","additionalProperties": false,"required": ["exitCode","signal","timedOut","durationMs","stdoutHash","stderrHash","failureClass","capture","commandStarted","failureKind"],"properties": {"exitCode": {"type": ["number","null"]},"signal": {"type": ["string","null"]},"timedOut": {"type": "boolean"},"durationMs": {"type": "number"},"stdoutHash": {"type": "string"},"stderrHash": {"type": "string"},"commandStarted": {"type": "boolean"},"failureKind": {"enum": ["none","non-zero-exit","timeout","permission-denied","command-not-found","launch-error"]},"failureClass": {"enum": ["none","assertion","timeout","environment-setup"]},"capture": {"type": "object","additionalProperties": false,"required": ["mode","stdoutBytes","stderrBytes","stdoutPreview","stderrPreview","stdoutTruncated","stderrTruncated","previewLimitBytes","previewMode","redacted","redactionFindingCount","omittedBytes","controlSequenceFindingCount","controlCharactersStripped","fallbackUsed"],"properties": {"mode": {"enum": ["file","injected","direct"]},"stdoutBytes": {"type": "number"},"stderrBytes": {"type": "number"},"stdoutPreview": {"type": "string"},"stderrPreview": {"type": "string"},"stdoutTruncated": {"type": "boolean"},"stderrTruncated": {"type": "boolean"},"previewLimitBytes": {"type": "number"},"previewMode": {"const": "redacted"},"redacted": {"type": "boolean"},"redactionFindingCount": {"type": "number"},"omittedBytes": {"type": "number"},"controlSequenceFindingCount": {"type": "number"},"controlCharactersStripped": {"type": "boolean"},"fallbackUsed": {"type": "boolean"},"fallbackReason": {"type": "string"}}},"error": {"type": "object","additionalProperties": false,"required": ["code","message"],"properties": {"code": {"type": ["string","null"]},"message": {"type": "string","maxLength": 65536}}},"directResult": {"const": true},"directSummary": {"type": ["string","null"]}}},
+    "observationIssue": {"type": "object","additionalProperties": false,"required": ["severity","code","message"],"properties": {"severity": {"enum": ["error","warning","info"]},"code": {"type": "string","minLength": 1,"maxLength": 256},"message": {"type": "string","maxLength": 65536},"path": {"type": "string","maxLength": 65536}}},
+    "observation": {"type": "object","additionalProperties": false,"required": ["argvHash","argvPreview","argvRedacted","argvPreviewLimitBytes","argvPreviewTruncated","argvOmittedBytes","status","detail","summary","execution","validation","issues"],"properties": {"argvHash": {"type": "string"},"argvPreview": {"type": "array","items": {"type": "string"}},"argvRedacted": {"type": "boolean"},"argvPreviewLimitBytes": {"type": "number"},"argvPreviewTruncated": {"type": "boolean"},"argvOmittedBytes": {"type": "number"},"status": {"enum": ["Passed","Failed","Blocked"]},"detail": {"type": "string","maxLength": 65536},"summary": {"type": "string","maxLength": 65536},"execution": {"$ref": "#/$defs/execution"},"validation": {"$ref": "#/$defs/validationAttempt"},"issues": {"type": "array","maxItems": 1000,"items": {"$ref": "#/$defs/observationIssue"}}}},
+    "validation": {"type": "object","additionalProperties": false,"required": ["attemptId","state","commandExecuted"],"properties": {"attemptId": {"type": "string","minLength": 1,"maxLength": 256},"state": {"enum": ["pending","interrupted","completed","result-unrecorded"]},"commandExecuted": {"type": "boolean"},"status": {"enum": ["Passed","Failed","Blocked"]},"evidenceId": {"type": "string","minLength": 1,"maxLength": 256},"observation": {"$ref": "#/$defs/observation"}}}
+  }
+}
