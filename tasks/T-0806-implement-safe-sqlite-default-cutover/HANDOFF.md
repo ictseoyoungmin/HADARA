@@ -6,36 +6,42 @@
 |---|---|
 | ID | T-0806 |
 | Title | Implement safe SQLite default cutover |
-| Status | Draft |
+| Status | Done |
 | Created | 2026-11-28T15:14Z |
-| Updated | 2026-11-28T15:14Z |
-
-> Command-owned identity: do not hand-edit `ID`, `Title`, `Status`, `Created`, or `Updated`; use `task create` and `task close`.
+| Updated | 2026-11-28T16:26Z |
 
 ## Last Completed
 
 | Item | Evidence |
 |---|---|
-| Selected S6 after merged S5 and confirmed clean baseline 93da4ae. | Current session read-only Git and task selection observations. |
-| Integrated lossless historical import, reviewed cutover/recovery/rollback, ordinary DB workflow and fresh SQLite Init. | TASK.md Changes; focused evidence ledger. |
-| Qualified focused Init and authority boundaries; first 13 cutover transaction scenarios passed. | ev:T-0806:c23b0042667848f18453428f; ev:T-0806:5badebd54a6347928cac8862; ev:T-0806:45b218509bce48a282b1e36b |
+| Implemented one verified SQLite project authority, lossless schema-4 history, recoverable reviewed cutover, and fresh default Init with existing file compatibility. | ev:T-0806:c396f8283e064eae97feeb96; ev:T-0806:03528eb178e34848bd32a3aa |
+| Implemented ordinary native task/evidence/validation, shared CLI/MCP/TUI snapshots, CAS/replay and direct legacy writer guards. | ev:T-0806:c396f8283e064eae97feeb96; ev:T-0806:9d9485834f3a465689eb2a5f |
+| Passed 1759 source checks, 52 actual CLI calls and 100 independent standard JSON Schema cases. | ev:T-0806:c396f8283e064eae97feeb96; ev:T-0806:9d9485834f3a465689eb2a5f |
+| Preserved 6798 prior capsule files and sealed S2 bytes; migrated/restored a frozen 804-capsule replica with 4434 evidence rows and 115 unresolved references intact. | ev:T-0806:03528eb178e34848bd32a3aa |
+| Passed native Linux 76 checks, Windows 71 checks/5 explicit POSIX skips, both actual schema-4 backup transfer directions, S5 qualification and ordinary CI. | ev:T-0806:33e43165e89c4c568fcf6277; PR runs 46164353755/46164353766/46164353779 and push runs 46164349433/46164349401/46164349459. |
+| Bound all four final executed gates to one source manifest and retained 19 failed/blocked observations with applicable resolutions. | ev:T-0806:e5b0d30d88a447959c980a66; source sha256:6330a7ca33096f20a66371f8f7bd5e0c0495bff91eebb095871f40416b0b94eb. |
 
 ## Pre-Close Operator Action
 
 | Step | Disposition | Create Task | Reason | Required Reading |
 |---|---|---|---|---|
-| Complete integrated safe cutover and record actual final execution gates. | actionable | no | S6 is in progress; no completion claim yet. | TASK.md; docs/design/DB_CAPSULE_STORE.md |
+| No remaining scoped implementation or qualification action before normal guarded task close. | terminal | no | All acceptance and final validation gates passed; support limits are explicitly retained. | docs/TASK_WORKFLOW_COMMANDS.md |
 
 ## Post-Close Continuation
 
 | Step | Disposition | Create Task | Reason | Required Reading |
 |---|---|---|---|---|
-| Deliver the closed capsule through PR/merge and verify exact final-head and main CI under current authorization. | actionable | no | Keep delivery observations in the PR after proof-last close. | docs/TASK_WORKFLOW_COMMANDS.md |
+| Deliver this closed capsule through existing PR #10, verify exact final-head CI, merge under current authorization and verify main CI. | actionable | no | Current user authorization covers PR/merge delivery. Keep delivery observations in the PR and freeze closed capsule sources. | docs/TASK_WORKFLOW_COMMANDS.md; docs/DEVELOPMENT_SLICES.md |
+| After delivery, select S7 under the next applicable user instruction and qualify real external workflows before release promotion. | waiting-for-operator | no | Completion of S6 does not publish a package, migrate this repository or establish unexecuted support/performance claims. | docs/DEVELOPMENT_SLICES.md; docs/design/DB_CAPSULE_STORE.md |
 
 ## Carry Forward Warnings
 
 | Warning | Impact | Mitigation |
 |---|---|---|
-| Historical evidence is not native execution provenance. | Import must not manufacture current close success. | Preserve raw sources, historical proofs and unresolved blockers explicitly. |
-| Legacy binaries may ignore new markers. | Metadata cannot stop arbitrary old processes. | Qualify entrypoint, require stopped-known-writer acknowledgement and detect shadow changes. |
-| Default authority changes must be recoverable across process interruption. | Cross-file rename is not a database transaction. | Journal ownership, publish binding last and preserve committed outcomes. |
+| This repository retains its original file authority; fresh Init v1 and explicitly migrated projects use SQLite. | Source capability is not an automatic migration or a published npm release. | Select migration through a reviewed plan and known-writers-stopped acknowledgement; keep publication separately authorized. |
+| Historical evidence/proof claims are not native execution provenance. | Import cannot manufacture current close success or erase failed/unresolved records. | Preserve immutable raw history; adopt explicitly and resolve named blockers with applicable current evidence. |
+| Legacy binaries may ignore new markers. | The protocol cannot stop arbitrary old processes. | Qualify the selected writer, stop known old writers and preserve any later shadow changes for explicit reconciliation. |
+| Authority metadata spans files; a reported failure may follow a durable publication. | Blind retries or metadata-only rollback can discard intent or misstate authority. | Follow retained journal/recovery instructions and exact owner digests; preserve current DB work in a verified snapshot. |
+| Snapshots do not include checkout, dependencies or toolchain. | A copied static configuration alone cannot recreate DB authority or prove source completeness. | Restore an explicit verified snapshot or attach a registered worktree, and qualify the exact required source bytes. |
+| Windows has no directory fsync and five S6 POSIX SIGKILL cases were skipped there; WSL remains unexecuted and blocked. | These gates do not establish power-loss durability or live WSL/network/cross-environment store sharing. | Retain the Node 22.23.5 native local-filesystem qualification scope and existing S5 exclusions. |
+| Git may normalize tracked source bytes or retain independent staged changes. | Optional cleanup cannot assume indexed content equals the original archive. | Preserve/refuse differing index bytes; ordinary project proofs compare actual source bytes. |

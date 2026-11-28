@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "hadara.s6.hosted-failure-observation.v1",
+  "headCommit": "c6d114d429556dfa44f1845d6d2aadc99c5308e3",
+  "repository": "ictseoyoungmin/HADARA",
+  "workflowRun": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46163522600",
+  "jobId": 141035895960,
+  "platform": "win32",
+  "nodeVersion": "22.23.5",
+  "status": "failed",
+  "counts": {
+    "passed": 66,
+    "failed": 1,
+    "skipped": 5
+  },
+  "failedCheck": "requires an exact Git cleanup plan, removes only reviewed index entries, and retains every source byte",
+  "observedCode": "CLEANUP_INDEX_CHANGED",
+  "excerpt": "2026-11-28T16:09:34.3032176Z  FAIL  tests/unit/project-store-cutover.test.ts > reviewed project SQLite cutover and recovery > requires an exact Git cleanup plan, removes only reviewed index entries, and retains every source byte\n2026-11-28T16:09:34.3038169Z AssertionError: [{\"severity\":\"error\",\"code\":\"CLEANUP_INDEX_CHANGED\",\"message\":\"The Git index contains different or staged legacy bytes. They were preserved.\"}]: expected { …(14) } to match object { ok: true, cleanup: { …(2) } }\n2026-11-28T16:09:34.3039455Z (17 matching properties omitted from actual)\n2026-11-28T16:09:34.3039719Z \n2026-11-28T16:09:34.3039865Z - Expected\n2026-11-28T16:09:34.3040138Z + Received\n2026-11-28T16:09:34.3040284Z \n2026-11-28T16:09:34.3040390Z   {\n2026-11-28T16:09:34.3040677Z -   \"cleanup\": {\n2026-11-28T16:09:34.3041036Z -     \"mode\": \"git-index-only\",\n2026-11-28T16:09:34.3041493Z -     \"originalBytesPreserved\": true,\n2026-11-28T16:09:34.3041833Z -   },\n2026-11-28T16:09:34.3042124Z -   \"ok\": true,\n2026-11-28T16:09:34.3042418Z +   \"ok\": false,\n2026-11-28T16:09:34.3042683Z   }\n2026-11-28T16:09:34.3042811Z \n2026-11-28T16:09:34.3043240Z  ❯ tests/unit/project-store-cutover.test.ts:220:47\n2026-11-28T16:09:34.3107951Z     218|     const before = execFileSync('git', ['ls-files', '-z'], { cwd: f.ro…\n2026-11-28T16:09:34.3109182Z     219|     const plan = cleanupLegacyTracking(f.root, {});\n2026-11-28T16:09:34.3110441Z     220|     expect(plan, JSON.stringify(plan.issues)).toMatchObject({ ok: true…\n2026-11-28T16:09:34.3111299Z        |                                               ^\n2026-11-28T16:09:34.3112099Z     221|     expect(execFileSync('git', ['ls-files', '-z'], { cwd: f.root })).t…\n2026-11-28T16:09:34.3113037Z     222|     expect(cleanupLegacyTracking(f.root, { execute: true, planHash: sh…\n2026-11-28T16:09:34.3113516Z \n2026-11-28T16:09:34.3113760Z \n2026-11-28T16:09:34.3114215Z ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n2026-11-28T16:09:34.3114564Z \n2026-11-28T16:09:34.3118780Z  Test Files  1 failed | 6 passed (7)\n2026-11-28T16:09:34.3120106Z       Tests  1 failed | 66 passed | 5 skipped (72)\n2026-11-28T16:09:34.3121884Z    Start at  16:08:47\n2026-11-28T16:09:34.3123551Z    Duration  47.15s (transform 3.87s, setup 0ms, import 5.96s, tests 111.53s, environment 1ms)\n2026-11-28T16:09:34.3124456Z \n2026-11-28T16:09:34.3139050Z \n2026-11-28T16:09:34.3167748Z ##[error]AssertionError: [{\"severity\":\"error\",\"code\":\"CLEANUP_INDEX_CHANGED\",\"message\":\"The Git index contains different or staged legacy bytes. They were preserved.\"}]: expected { …(14) } to match object { ok: true, cleanup: { …(2) } }\n(17 matching properties omitted from actual)\n\n- Expected\n+ Received\n\n  {\n-   \"cleanup\": {\n-     \"mode\": \"git-index-only\",\n-     \"originalBytesPreserved\": true,\n-   },\n-   \"ok\": true,\n+   \"ok\": false,\n  }\n",
+  "otherRuns": [
+    {
+      "id": 46163577438,
+      "name": "CI",
+      "event": "pull_request",
+      "head": "c6d114d429556dfa44f1845d6d2aadc99c5308e3",
+      "conclusion": "success",
+      "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46163577438"
+    },
+    {
+      "id": 46163577475,
+      "name": "S6 default authority qualification",
+      "event": "pull_request",
+      "head": "c6d114d429556dfa44f1845d6d2aadc99c5308e3",
+      "conclusion": "failure",
+      "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46163577475"
+    },
+    {
+      "id": 46163577517,
+      "name": "S5 native storage qualification",
+      "event": "pull_request",
+      "head": "c6d114d429556dfa44f1845d6d2aadc99c5308e3",
+      "conclusion": "success",
+      "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46163577517"
+    },
+    {
+      "id": 46163522615,
+      "name": "CI",
+      "event": "push",
+      "head": "c6d114d429556dfa44f1845d6d2aadc99c5308e3",
+      "conclusion": "success",
+      "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46163522615"
+    },
+    {
+      "id": 46163522600,
+      "name": "S6 default authority qualification",
+      "event": "push",
+      "head": "c6d114d429556dfa44f1845d6d2aadc99c5308e3",
+      "conclusion": "failure",
+      "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46163522600"
+    },
+    {
+      "id": 46163522586,
+      "name": "S5 native storage qualification",
+      "event": "push",
+      "head": "c6d114d429556dfa44f1845d6d2aadc99c5308e3",
+      "conclusion": "success",
+      "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46163522586"
+    }
+  ],
+  "note": "Observed hosted run. Cross-OS consumers were skipped because the native Windows prerequisite failed. No cross-OS success is claimed."
+}

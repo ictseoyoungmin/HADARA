@@ -70,12 +70,18 @@ try {
   const plan = cli(mirror, ['store', 'migrate', '--project-id', projectId]);
   assert.equal(plan.inventoryDigest, frozen.inventoryDigest);
   assert.equal(fs.existsSync(path.join(mirror, '.hadara/store')), false);
+  const executionStartedAt = Date.now();
   const activated = cli(mirror, ['store', 'migrate', '--project-id', projectId, '--execute', '--plan-hash', plan.planHash, '--known-writers-stopped']);
   assert.equal(activated.counts.tasks, expected.capsules.length);
   assert.equal(activated.counts.unresolved, expected.unresolved.length);
   const dbPath = path.join(mirror, activated.dbPath);
   const db = new DatabaseSync(dbPath, { readOnly: true });
-  try { assert.deepEqual(validateStoredLegacyHistory(db, projectId), expected); } finally { db.close(); }
+  try {
+    const actual = validateStoredLegacyHistory(db, projectId);
+    assert.ok(Date.parse(actual.importedAt) >= executionStartedAt && Date.parse(actual.importedAt) <= Date.now(), 'Import timestamp belongs to the executed migration, not the earlier independent projection.');
+    expected.importedAt = actual.importedAt;
+    assert.deepEqual(actual, expected);
+  } finally { db.close(); }
   const read = cli(mirror, ['task', 'read', '--task', 'T-0805']);
   assert.equal(read.readModel.historical.importedHistory.historicalProof, 'not-reverified');
   const binding = JSON.parse(fs.readFileSync(path.join(mirror, '.hadara/store/binding.json'), 'utf8'));
@@ -94,7 +100,7 @@ try {
     assert.deepEqual(fs.readFileSync(path.join(mirror, binding.recovery.originalsPath, entry.object)), source.bytes);
   }
   if (process.env.HADARA_S6_SCHEMA_CASES) fs.writeFileSync(process.env.HADARA_S6_SCHEMA_CASES, JSON.stringify(observed, null, 2) + '\n');
-  console.log(JSON.stringify({ schemaVersion: 'hadara.s6.preservation-verification.v1', ok: true, baseline,
+  console.log(JSON.stringify({ schemaVersion: 'hadara.s6.preservation-verification.v1', ok: true, baseline, verifierDigest: digest(fs.readFileSync(__filename)),
     unchangedTrackedCapsuleFiles: preserved.length, trackedInventoryDigest: digest(JSON.stringify(preserved)),
     packageAndStaticRegistryPreserved: true, sealedS2Digest: expectedSealedDigest, sealedS2ReadNoSidecars: true,
     frozenInventoryDigest: frozen.inventoryDigest, frozenSourceFiles: frozen.sources.length,
