@@ -72,8 +72,14 @@ failure reports and workflow observations retained separately. The owning client
 now separates Actions ZIP JSON negotiation from release-asset octet-stream
 negotiation. The actual regression first reproduced HTTP 415, then all 34 cases
 passed (`ev:T-0809:7a7333eeec8d4d96a1b91d7e`). A repaired main qualification and
-replacement request are required before retrying; unit success does not resolve
-the original hosted failure or establish publication.
+replacement request were independently verified against the successful main
+S7 run [46188089574](https://github.com/ictseoyoungmin/HADARA/actions/runs/46188089574),
+artifact15280875914, after CI/S5/S6/S7 all passed on536bc3. All352 installed
+files and the original tarball/checksum/manifest remain identical. Actual
+replacement-request verification is `ev:T-0809:5248e4a69de44351a5f9a883`;
+the first hosted failure remains unresolved until the next real preparation
+passes. The replacement request changes only source/qualification/candidate
+identities; approved notes and public targets remain unchanged.
 
 ## Retained Alpha.1 Qualification (T-0807)
 

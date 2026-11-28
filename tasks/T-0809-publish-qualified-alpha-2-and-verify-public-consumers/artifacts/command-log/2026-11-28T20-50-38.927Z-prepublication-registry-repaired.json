@@ -1,0 +1,20 @@
+{
+  "observedAt": "2026-11-28T20:49:36.675035+00:00",
+  "registry": "https://registry.npmjs.org/",
+  "version": "0.6.0-alpha.2",
+  "distTags": {
+    "status": 200,
+    "body": {
+      "latest": "0.4.6",
+      "next": "0.5.0-rc.6"
+    },
+    "sha256": "sha256:a0bf2daae91d26b2ed841ca430ed8422bf54b20756082e91d7974b8767c452d2",
+    "byteLength": 38
+  },
+  "versionObservation": {
+    "status": 404,
+    "body": "version not found: 0.6.0-alpha.2",
+    "sha256": "sha256:0d72ccfd1d0f58f52ebbf554dafc982cf39a25ab82ab43b4ef36a7a73be5ac28",
+    "byteLength": 34
+  }
+}

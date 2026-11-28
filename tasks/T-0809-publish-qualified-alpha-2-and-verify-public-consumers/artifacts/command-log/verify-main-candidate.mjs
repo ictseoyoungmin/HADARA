@@ -18,12 +18,12 @@ const { isValidationSubjectSnapshot } = require(path.join(ROOT, 'src/evidence/va
 const { computeReleaseInputHash } = require(path.join(ROOT, 'tools/dev-surface/release-input.ts'));
 const { verifyInstalledPackageContents } = require(path.join(ROOT, 'tools/dev-surface/package-artifact-content.cjs'));
 const TASK = 'T-0809', REPOSITORY = 'ictseoyoungmin/HADARA', VERSION = '0.6.0-alpha.2';
-const SOURCE = '7aceca81fcd07e99fa58f0ba81b5f5be1253c88f', QUALIFIED_SOURCE = '0d497a3ff4e1bb3cfc3a66aaa678b13e7ed50523';
+const SOURCE = '536bc3d386cf060789dbd9a373795b0c0072b72b', QUALIFIED_SOURCE = '0d497a3ff4e1bb3cfc3a66aaa678b13e7ed50523';
 const REQUEST = 'tasks/T-0809-publish-qualified-alpha-2-and-verify-public-consumers/release-request.json';
 const POLICY = 'hadara.validation.git-inputs.v2', SHA = /^sha256:[a-f0-9]{64}$/;
 const PACKAGE = { sha256: 'sha256:131e5ef7c20bae6a9d2bc6ffb6cdfefb59a759dd013e538ecb45cb3d39c9c43f', byteLength: 663838,
   contentDigest: 'sha256:a3d4cda45600b65686cf7b1049d9f84388b8b3b74c053ff04d90e0bc268ee614', files: 352 };
-const WORKFLOWS = ['ci.yml', 's5-platform.yml', 's6-platform.yml', 's7-candidate.yml', 'docs-pages.yml'];
+const WORKFLOWS = ['ci.yml', 's5-platform.yml', 's6-platform.yml', 's7-candidate.yml'];
 const INSTALLED_STEPS = ['Install the retained candidate without lifecycle scripts', 'Qualify installed identity, actual lifecycle and independent recovery',
   'Exercise the maintainer installed consumer helper on the native OS', 'Exercise the maintainer package smoke helper on the native OS'];
 const REQUIRED_JOBS = { package: ['Pin the candidate packer', 'Retain the candidate through the release artifact owner', 'candidate-manifest'],

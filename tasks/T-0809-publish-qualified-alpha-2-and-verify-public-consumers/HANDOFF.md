@@ -18,13 +18,13 @@
 |---|---|
 | T-0808 completed the development/retained-candidate scope and closed valid; alpha.2 publication is separately authorized. | tasks/T-0808-accelerate-imported-history-reads-and-qualify-the-sqlite-prerele/QUALIFICATION.md; ev:T-0808:b4af2186f8c642e8a2cdea72 |
 | The T-0809 release scope is selected; publication and public consumer checks remain separate from candidate qualification. | TASK.md; publication and public consumer checks remain pending. |
-| Actual main request/candidate qualification passed with identical alpha.2 package bytes and reviewed release notes. | ev:T-0809:39053d92f82f4054bbe25c09; ev:T-0809:2f364f6a719e42b485b4cc33 |
+| Original and repaired main request/candidate qualification passed with identical alpha.2 package bytes and unchanged reviewed release notes. | ev:T-0809:39053d92f82f4054bbe25c09; ev:T-0809:5248e4a69de44351a5f9a883 |
 
 ## Pre-Close Operator Action
 
 | Step | Disposition | Create Task | Reason | Required Reading |
 |---|---|---|---|---|
-| Qualify repaired main and retain a fresh S7 artifact before replacing the request. | actionable | no | The first actual prepare failed with HTTP415; the owner regression is fixed and passes all 34 cases, but new source identities require real main qualification. | TASK.md; release-request.json; docs/RELEASE_READINESS.md |
+| Repaired main and its exact retained S7 artifact are qualified; preserve the original failed attempt. | terminal | no | All four main workflows and actual replacement-request verification passed. Candidate package bytes remain identical to T-0808; hosted HTTP415 requires the next real prepare outcome to resolve. | TASK.md; release-request.json; docs/RELEASE_READINESS.md |
 | Commit the reviewed request to main using the intended tree and main lease; observe the existing Actions owner and retain every attempt. | actionable | no | This commit starts the explicitly authorized external mutation. No extra PR is required by the repository runbook for an operational release request. | .github/workflows/release-prerelease.yml; docs/RELEASE_READINESS.md |
 | Verify real public npm/GitHub identities and actual installed consumer lifecycle; bind original reports, update the managed projection, finish prose and close. | actionable | no | Candidate and local package verification do not establish public registry acceptance. Partial/blocked/uncertain publication cannot satisfy all acceptance criteria. | TASK.md; tools/dev-surface/release-current-state.ts; docs/TASK_WORKFLOW_COMMANDS.md |
 

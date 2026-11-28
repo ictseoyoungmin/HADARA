@@ -7,16 +7,16 @@
     "reason": "The user explicitly authorized continuing development and prerelease publication in this session on 2026-11-29 (Asia/Seoul). This request publishes only the qualified alpha.2 bytes to npm next and a GitHub prerelease."
   },
   "qualification": {
-    "runId": 46186565071,
+    "runId": 46188089574,
     "runAttempt": 1,
-    "artifactId": 15279613290,
+    "artifactId": 15280875914,
     "workflowPath": ".github/workflows/s7-candidate.yml",
     "artifactName": "s7-candidate"
   },
   "source": {
-    "commit": "7aceca81fcd07e99fa58f0ba81b5f5be1253c88f",
-    "manifestHash": "sha256:c53113658ffafcfa8eebb59a635869efa7c98380f4b275ac5f71e3869cb38924",
-    "releaseInputHash": "sha256:00bc6c9e6bb23e71aec3a260d571fa2483483d5c2354ee8bdd4788a94a995379"
+    "commit": "536bc3d386cf060789dbd9a373795b0c0072b72b",
+    "manifestHash": "sha256:08e3d951907d450f80e4b9e4e24587be0cc5a9e43cc5bcbb609448761c165de6",
+    "releaseInputHash": "sha256:6a0a15edd6eb348cb04d4305efc7049b4d948c00bf9fe06a7ed82345b6435ef2"
   },
   "package": {
     "name": "hadara",
@@ -38,7 +38,7 @@
     },
     "candidateManifest": {
       "name": "candidate-manifest.json",
-      "sha256": "sha256:ce5e77478f4da0e92d650ea519f4622adc91e4e37664a2b25c30c4d8e99b195d",
+      "sha256": "sha256:62ef57cac0475ddd1a357fc2e26d2328e8626a4e3ce694740098bcb6568c4b09",
       "byteLength": 1313
     }
   },
