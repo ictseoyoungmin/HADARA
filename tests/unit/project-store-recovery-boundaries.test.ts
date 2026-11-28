@@ -8,6 +8,7 @@ import { applyInitPlanningResult } from '../../src/init/transaction';
 import { canonicalOperationalJson, type OperationalCapsuleContent } from '../../src/storage/operational-domain';
 import { openOperationalSqliteStore } from '../../src/storage/sqlite-operational-store';
 import { sha256 } from '../../src/storage/sqlite-runtime';
+import * as sqliteRuntime from '../../src/storage/sqlite-runtime';
 import { PROJECT_STORE_BINDING_PATH, PROJECT_STORE_PATH, PROJECT_STORE_TRANSITION_PATH, resolveProjectStoreAuthority } from '../../src/services/project-store-authority';
 import { executeProjectStoreCutover, planProjectStoreCutover, recoverProjectStore, rollbackProjectStore } from '../../src/services/project-store-cutover';
 
@@ -89,6 +90,48 @@ describe('project recovery integrity boundaries', () => {
     expect(fs.readFileSync(path.join(root, '.hadara/project.json'))).toEqual(configBefore);
     expect(fs.readFileSync(path.join(root, PROJECT_STORE_BINDING_PATH))).toEqual(bindingBefore);
     expect(fs.existsSync(path.join(root, PROJECT_STORE_PATH))).toBe(true);
+  });
+
+  it.each(['replacement', 'removal'] as const)('retains an observed rollback config %s when its publication flush fails', (kind) => {
+    const root = fixture(); const configPath = path.join(root, '.hadara/project.json');
+    const projectId = json(root, '.hadara/project.json').projectId;
+    const before = kind === 'replacement' ? fs.readFileSync(configPath) : null;
+    if (before === null) {
+      fs.unlinkSync(configPath);
+      write(root, '.hadara/docs-registry.json', JSON.stringify({ schemaVersion: 'hadara.docs.registry.v1', registryVersion: 1, projectProfile: 'basic', documents: [] }));
+    }
+    const migration = planProjectStoreCutover(root, { projectId });
+    expect(migration.ok, JSON.stringify(migration.issues)).toBe(true);
+    const migrated = executeProjectStoreCutover(root, { projectId, planHash: migration.planHash!, knownWritersStopped: true });
+    expect(migrated.ok, JSON.stringify(migrated.issues)).toBe(true);
+    nativeWork(root);
+    const plan = rollbackProjectStore(root, {}); expect(plan.ok, JSON.stringify(plan.issues)).toBe(true);
+    const bindingBefore = fs.readFileSync(path.join(root, PROJECT_STORE_BINDING_PATH));
+    const synchronize = sqliteRuntime.syncOperationalDirectory; let injected = false;
+    const failure = vi.spyOn(sqliteRuntime, 'syncOperationalDirectory').mockImplementation((directory) => {
+      const restored = before === null ? !fs.existsSync(configPath)
+        : fs.existsSync(configPath) && fs.readFileSync(configPath).equals(before);
+      if (!injected && directory === path.join(root, '.hadara') && restored) {
+        injected = true; throw new Error('Injected flush failure after rollback configuration publication.');
+      }
+      return synchronize(directory);
+    });
+    const stopped = rollbackProjectStore(root, { execute: true, planHash: plan.planHash, recoveryPoint: 'pre-cutover', knownWritersStopped: true });
+    failure.mockRestore();
+    expect(injected).toBe(true);
+    if (before === null) expect(fs.existsSync(configPath)).toBe(false);
+    else expect(fs.readFileSync(configPath)).toEqual(before);
+    expect(fs.readFileSync(path.join(root, PROJECT_STORE_BINDING_PATH))).toEqual(bindingBefore);
+    const journal = json(root, PROJECT_STORE_TRANSITION_PATH); expect(journal.phase).toBe('rollback-pending');
+    expect(stopped).toMatchObject({ ok: false, activationChanged: true, authority: 'unavailable', recovery: { required: true },
+      issues: [{ code: 'STORE_ROLLBACK_RECOVERY_REQUIRED' }], preservedBackup: journal.preservedBackup });
+    expect(journal.preservedBackup.commitSequence).toBe(1);
+    expect(() => resolveProjectStoreAuthority(root)).toThrow(expect.objectContaining({ code: 'STORE_TRANSITION_PENDING' }));
+    const resumed = recoverProjectStore(root, { execute: true, planHash: journal.planHash, knownWritersStopped: true });
+    expect(resumed, JSON.stringify(resumed.issues)).toMatchObject({ ok: true, authority: 'legacy-files', preservedBackup: journal.preservedBackup });
+    expect(resolveProjectStoreAuthority(root).backend).toBe('legacy-files');
+    if (before === null) expect(fs.existsSync(configPath)).toBe(false);
+    else expect(fs.readFileSync(configPath)).toEqual(before);
   });
 
   it.each(['history', 'native'] as const)('recovers from a verified snapshot while preserving an existing %s-corrupt database', (kind) => {

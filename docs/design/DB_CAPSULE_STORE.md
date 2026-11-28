@@ -767,7 +767,9 @@ rollback. Fresh projects recover from selected snapshots instead.
 
 Optional Git cleanup removes only reviewed index entries whose current/indexed
 bytes match the retained archive; it preserves physical originals and never
-rewrites Git history. Private data must be backed up independently of Git. No
+rewrites Git history. Git-normalized index bytes are also preserved and cleanup
+is refused until separately reconciled with the retained originals.
+Private data must be backed up independently of Git. No
 automatic cleanup of this repository is part of the feature implementation.
 
 ### Qualification and limits

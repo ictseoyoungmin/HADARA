@@ -248,7 +248,7 @@ export function cleanupLegacyTracking(projectRoot: string, options: { execute?: 
     for (const file of tracked) {
       const index = gitBytes(projectRoot, ['show', `:${file}`]);
       const expected = binding.shadow.files.find(f => f.path === file)!;
-      if (sha256(index) !== expected.sha256) fail('CLEANUP_INDEX_CHANGED', 'The Git index contains different or staged legacy bytes. They were preserved.');
+      if (sha256(index) !== expected.sha256) fail('CLEANUP_INDEX_CHANGED', 'The Git index bytes differ from the retained originals, including possible Git normalization or staged changes. Index and physical originals were preserved.');
     }
     const planHash = sha256(canonicalOperationalJson({ bindingDigest: authority.bindingDigest, originals: transition.originalsDigest, tracked }));
     report.authority = 'project'; report.projectId = authority.projectId; report.planHash = planHash;
@@ -480,7 +480,7 @@ function completeRollback(root: string, transition: Transition): ProjectStoreCut
     recovery: { required: false, instruction: 'Original file authority was restored from the explicitly selected pre-cutover point. Newer DB data remains in its verified snapshot and original database files.', backupPath: transition.preservedBackup.path, backupDigest: transition.preservedBackup.digest } };
   let changed = false;
   try {
-    restoreBefore(root, CONFIG, transition.beforeConfig, sha256(transition.configText));
+    restoreBefore(root, CONFIG, transition.beforeConfig, sha256(transition.configText), () => { changed = true; });
     changed = true;
     restoreBefore(root, GUIDE, transition.beforeGuide, sha256(transition.guideText));
     replaceExpectedFile(root, `.hadara/store/retired-binding-${transition.planHash.slice(7, 27)}.json`, Buffer.from(transition.previousBinding.base64, 'base64'), null, 0o600, true);
@@ -712,14 +712,14 @@ function replaceExpectedFile(root: string, relative: string, text: string | Buff
     onPublished?.(); syncOperationalDirectory(path.dirname(absolute));
   } finally { if (fs.existsSync(temporary)) fs.unlinkSync(temporary); }
 }
-function restoreBefore(root: string, relative: string, before: FileBefore, expected: string): void {
-  if (before) replaceExpectedFile(root, relative, before.text, expected, before.mode, true);
-  else removeIfExpected(root, relative, expected);
+function restoreBefore(root: string, relative: string, before: FileBefore, expected: string, onPublished?: () => void): void {
+  if (before) replaceExpectedFile(root, relative, before.text, expected, before.mode, true, onPublished);
+  else removeIfExpected(root, relative, expected, onPublished);
 }
-function removeIfExpected(root: string, relative: string, expected: string): void {
+function removeIfExpected(root: string, relative: string, expected: string, onPublished?: () => void): void {
   const current = currentFileDigest(root, relative); if (current === null) return;
   if (current !== expected) fail('CUTOVER_FILE_CONFLICT', 'A metadata path differs from the transaction-owned bytes and was retained.');
-  fs.unlinkSync(path.join(root, relative)); syncOperationalDirectory(path.dirname(path.join(root, relative)));
+  fs.unlinkSync(path.join(root, relative)); onPublished?.(); syncOperationalDirectory(path.dirname(path.join(root, relative)));
 }
 function writeImmutable(filename: string, bytes: Uint8Array): void {
   safe(filename);

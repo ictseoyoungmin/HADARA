@@ -213,6 +213,7 @@ describe('reviewed project SQLite cutover and recovery', () => {
 
   it('requires an exact Git cleanup plan, removes only reviewed index entries, and retains every source byte', () => {
     const f = fixture(); execFileSync('git', ['init', '--quiet'], { cwd: f.root });
+    write(f.root, '.gitattributes', '* -text\n');
     execFileSync('git', ['add', '.'], { cwd: f.root });
     migrate(f.root);
     const before = execFileSync('git', ['ls-files', '-z'], { cwd: f.root });
@@ -226,5 +227,47 @@ describe('reviewed project SQLite cutover and recovery', () => {
     const after = execFileSync('git', ['ls-files', '-z'], { cwd: f.root }).toString().split('\0');
     expect(after.some(file => file.startsWith('tasks/') || file === 'docs/TASK_BOARD.md')).toBe(false);
     expect(after).toContain('.hadara/project.json');
+  });
+
+  it('refuses Git cleanup when line-ending normalization leaves different index bytes', () => {
+    const f = fixture(); execFileSync('git', ['init', '--quiet'], { cwd: f.root });
+    execFileSync('git', ['config', 'core.autocrlf', 'true'], { cwd: f.root });
+    write(f.root, '.gitattributes', '* text=auto\n');
+    execFileSync('git', ['add', '.'], { cwd: f.root });
+    const task = 'tasks/T-0001-history/TASK.md';
+    const raw = fs.readFileSync(path.join(f.root, task));
+    const indexed = execFileSync('git', ['show', `:${task}`], { cwd: f.root });
+    expect(raw.toString()).toContain('\r\n');
+    expect(indexed).toEqual(Buffer.from(raw.toString().replace(/\r\n/g, '\n')));
+    expect(indexed).not.toEqual(raw);
+    migrate(f.root);
+    const before = fs.readFileSync(path.join(f.root, '.git/index'));
+    for (const options of [{}, { execute: true, planHash: sha256('unreviewable') }]) {
+      const result = cleanupLegacyTracking(f.root, options);
+      expect(result).toMatchObject({ ok: false, writes: [], issues: [{ code: 'CLEANUP_INDEX_CHANGED' }] });
+      expect(fs.readFileSync(path.join(f.root, '.git/index'))).toEqual(before);
+      assertOriginals(f.root, f.original);
+    }
+  });
+
+  it('refuses Git cleanup after an index-only staged edit and preserves the staged bytes', () => {
+    const f = fixture(); execFileSync('git', ['init', '--quiet'], { cwd: f.root });
+    write(f.root, '.gitattributes', '* -text\n');
+    execFileSync('git', ['add', '.'], { cwd: f.root });
+    migrate(f.root);
+    const plan = cleanupLegacyTracking(f.root, {});
+    expect(plan.ok).toBe(true);
+    const target = 'tasks/T-0001-history/PLAN.md';
+    const original = fs.readFileSync(path.join(f.root, target));
+    const staged = Buffer.from('# Separate staged edit\n');
+    write(f.root, target, staged);
+    execFileSync('git', ['add', '--', target], { cwd: f.root });
+    write(f.root, target, original);
+    const before = fs.readFileSync(path.join(f.root, '.git/index'));
+    const result = cleanupLegacyTracking(f.root, { execute: true, planHash: plan.planHash });
+    expect(result).toMatchObject({ ok: false, writes: [], issues: [{ code: 'CLEANUP_INDEX_CHANGED' }] });
+    expect(fs.readFileSync(path.join(f.root, '.git/index'))).toEqual(before);
+    expect(execFileSync('git', ['show', `:${target}`], { cwd: f.root })).toEqual(staged);
+    assertOriginals(f.root, f.original);
   });
 });
