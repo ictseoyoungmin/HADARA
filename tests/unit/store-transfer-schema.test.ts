@@ -14,7 +14,9 @@ import { inspectOperationalWorkspaceReport } from '../../src/services/operationa
 import { captureValidationSubject } from '../../src/services/validation-subject';
 import { canonicalOperationalJson, operationalDigest, OPERATIONAL_DOMAIN_LIMITS, type OperationalCapsuleContent } from '../../src/storage/operational-domain';
 import { assertOperationalImportReceipt, type OperationalImportReceipt } from '../../src/storage/operational-transfer-receipt';
+import { readOperationalTransfer } from '../../src/storage/sqlite-operational-exchange';
 import { createOperationalSqliteStore, openOperationalSqliteStore } from '../../src/storage/sqlite-operational-store';
+import { validateOperationalTransferData } from '../../src/storage/sqlite-operational-transfer';
 import type { OperationalMutationContext, OperationalStoreIdentity } from '../../src/storage/sqlite-operational-types';
 import { assertMutationContext, identityText } from '../../src/storage/sqlite-operational-validation';
 import { sha256 } from '../../src/storage/sqlite-runtime';
@@ -134,6 +136,14 @@ describe('S5 public schemas and parser parity', () => {
     }
   });
 
+  it('rejects an over-limit object inventory at both the public manifest and immutable transfer owners', () => {
+    const f = fixture(); const exported = bundle(f);
+    const manifest = { ...exported.manifest!, objects: Array(100001).fill(exported.manifest!.objects[0]) };
+    expect(validateSchema(manifest.schemaVersion, manifest).issues).toContainEqual(expect.objectContaining({ path: '$.objects' }));
+    const snapshot = readOperationalTransfer(path.join(f.root, dbPath), { expectedProjectId: projectId, readOnly: true });
+    expect(() => validateOperationalTransferData({ ...snapshot, objects: Array(100001).fill(snapshot.objects[0]) })).toThrow(expect.objectContaining({ code: 'STORE_TRANSFER_LIMIT' }));
+  });
+
   it('matches the import request path namespace, safe integer and exact context shape', () => {
     const f = fixture(projectId, false); const value = importRequest(f.identity);
     for (const bundlePath of ['.hadara/local/exchange/a', `.hadara/local/exchange/${'a'.repeat(80)}`]) {
@@ -166,6 +176,23 @@ describe('S5 public schemas and parser parity', () => {
       expect(validateSchema(receipt.schemaVersion, receipt).ok).toBe(length === 256);
       if (length === 256) expect(() => assertOperationalImportReceipt(receipt)).not.toThrow(); else expect(() => assertOperationalImportReceipt(receipt)).toThrow();
     }
+  });
+
+  it.each(['\ud800', '\udfff', 'valid-prefix\ud800', '\udfff\ud800'])('rejects malformed Unicode identities before SQLite can change their bytes: %j', (invalid) => {
+    const root = temporary(); const rejected = path.join(root, 'rejected.sqlite3');
+    expect(identityText(invalid)).toBe(false);
+    expect(() => createOperationalSqliteStore(rejected, { projectId: invalid })).toThrow(expect.objectContaining({ code: 'STORE_PROJECT_ID_INVALID' }));
+    expect(fs.existsSync(rejected)).toBe(false);
+    expect(() => assertOperationalProjectIdentity(root, invalid)).toThrow(expect.objectContaining({ code: 'STORE_PROJECT_ID_INVALID' }));
+    const filename = path.join(root, 'valid.sqlite3'); const identity = createOperationalSqliteStore(filename, { projectId });
+    const value = { ...importRequest(identity), context: context(identity, { operationId: invalid }) };
+    expect(validateSchema(value.schemaVersion, value).ok).toBe(false);
+    expect(() => parseOperationalImportRequest(root, requestFile(root, value))).toThrow(expect.objectContaining({ code: 'STORE_CONTEXT_INVALID' }));
+    const store = openOperationalSqliteStore(filename, { expectedProjectId: projectId, readOnly: false });
+    try {
+      expect(() => store.mutate({ kind: 'capsule.create', content: content() }, value.context)).toThrow(expect.objectContaining({ code: 'MUTATION_CONTEXT_INVALID' }));
+      expect(store.inspect().counts).toMatchObject({ tasks: 0, operations: 0 });
+    } finally { store.close(); }
   });
 
   it('can close, replay, and back up a project whose identity reaches the Unicode bound', () => {

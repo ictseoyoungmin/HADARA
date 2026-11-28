@@ -402,7 +402,7 @@ function writeComplete(absolute: string, bytes: Buffer): void {
   try { fs.writeFileSync(fd, bytes); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
 }
 function assertSafe(absolute: string): void { try { assertNoSymlinkComponents(absolute); } catch { fail('STORE_PATH_UNSAFE', 'Attachment paths must not traverse symbolic links.'); } }
-function text(value: unknown): value is string { return typeof value === 'string' && !!value && value.length <= 512 && Array.from(value).length <= 256 && value === value.trim() && !/[\x00-\x1f\x7f]/.test(value) && redactSecrets(value) === value; }
+function text(value: unknown): value is string { return typeof value === 'string' && !!value && value.length <= 512 && Array.from(value).length <= 256 && Buffer.from(value, 'utf8').toString('utf8') === value && value === value.trim() && !/[\x00-\x1f\x7f]/.test(value) && redactSecrets(value) === value; }
 function identityText(value: unknown): asserts value is string { if (!text(value)) fail('STORE_PROJECT_ID_INVALID', 'An explicit bounded project identity is required.'); }
 function digest(value: unknown): value is string { return typeof value === 'string' && /^sha256:[a-f0-9]{64}$/.test(value); }
 function assertDigest(value: unknown): asserts value is string { if (!digest(value)) fail('STORE_ATTACHMENT_DIGEST_INVALID', 'Use the exact attachment SHA-256 digest returned by inspection.'); }

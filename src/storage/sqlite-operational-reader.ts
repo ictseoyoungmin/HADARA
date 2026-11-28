@@ -256,7 +256,8 @@ JOIN operations o ON o.operation_id = i.operation_id LEFT JOIN validation_result
     const fields = ['schemaVersion', 'operationId', 'requestKey', 'requestDigest', 'commandKind', 'projectId', 'storeId', 'generation', 'commitSequence', 'committedAt', 'taskId', 'alias', 'revision', 'revisionDigest', 'evidenceId', 'evidenceSequence', 'attemptId', 'proofId'];
     const kinds = ['capsule.create', 'capsule.update', 'capsule.handoff', 'capsule.transition', 'capsule.reopen', 'evidence.append', 'capsule.close', 'validation.interrupt', 'validation.begin', 'validation.result'];
     const hash = (value: unknown) => typeof value === 'string' && /^sha256:[a-f0-9]{64}$/.test(value);
-    const id = (value: unknown) => typeof value === 'string' && value.length > 0 && value.length <= 512 && Array.from(value).length <= 256 && value.trim() === value && !/[\u0000-\u001f\u007f]/.test(value) && redactSecrets(value) === value;
+    const id = (value: unknown) => typeof value === 'string' && value.length > 0 && value.length <= 512 && Array.from(value).length <= 256
+      && Buffer.from(value, 'utf8').toString('utf8') === value && value.trim() === value && !/[\u0000-\u001f\u007f]/.test(value) && redactSecrets(value) === value;
     if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt) || Object.keys(receipt).some((key) => !fields.includes(key))
       || receipt.schemaVersion !== 'hadara.store.operation.v1' || !kinds.includes(receipt.commandKind)
       || !['operationId', 'requestKey', 'projectId', 'storeId', 'generation', 'taskId'].every((key) => id(receipt[key]))

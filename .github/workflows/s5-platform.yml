@@ -28,6 +28,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Observe native Git path identities
+        run: node scripts/verify-s5-paths.cjs
       # POSIX process-death cases are explicitly skipped by the recovery suite
       # on Windows. The full Linux source/maintainer suite remains in CI.
       - name: Run native attachment, recovery, policy and exchange checks

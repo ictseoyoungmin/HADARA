@@ -82,7 +82,9 @@ options remain before this boundary after normalization.
 Request files use `hadara.store.request.v1` with exactly `schemaVersion`,
 `context`, and `command`. The context contains `projectId`, `storeId`,
 `storeGeneration`, `actorId`, `workspaceId`, `operationId`, `requestKey`, and an
-optional `runId`. Store identity and generation come from the created store's
+optional `runId`. Scoped identities are nonempty, at most 256 Unicode code points,
+well-formed UTF-8, without edge whitespace or control characters; malformed
+surrogate input is rejected before SQLite binding. Store identity and generation come from the created store's
 response. Actor/workspace labels record provenance; they do not authenticate an
 actor or grant a lease. A present `.hadara/project.json` must be valid and match
 the selected project. Request files must be bounded UTF-8 JSON inside the project

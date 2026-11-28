@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "hadara.s5.platform-observation.v1",
+  "phase": "first-hosted-run",
+  "headSha": "a054fae3269061e04b9c98fe6ee0e03156359be7",
+  "runId": 46155792220,
+  "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46155792220",
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "id": 141012042888,
+      "name": "Native S5 (windows)",
+      "conclusion": "failure",
+      "html_url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46155792220/job/141012042888"
+    },
+    {
+      "id": 141012043206,
+      "name": "Native S5 (linux)",
+      "conclusion": "success",
+      "html_url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46155792220/job/141012043206"
+    },
+    {
+      "id": 141012278945,
+      "name": "Closed backup ${{ matrix.source }} to ${{ matrix.destination }}",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46155792220/job/141012278945"
+    }
+  ],
+  "observed": "Linux native succeeded. Windows native failed in Git ownership/private path or source observation; dependent cross-platform jobs did not execute. This observation is not platform qualification."
+}

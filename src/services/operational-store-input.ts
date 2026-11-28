@@ -28,7 +28,7 @@ export function assertOperationalMutationContext(value: unknown): asserts value 
     || [...required, ...(context.runId === undefined ? [] : ['runId'])].some((key) => {
       const item = context[key];
       return typeof item !== 'string' || !item || item.length > 512 || Array.from(item).length > 256
-        || item !== item.trim() || /[\x00-\x1f\x7f]/.test(item) || redactSecrets(item) !== item;
+        || Buffer.from(item, 'utf8').toString('utf8') !== item || item !== item.trim() || /[\x00-\x1f\x7f]/.test(item) || redactSecrets(item) !== item;
     })) throw new OperationalInputError('STORE_CONTEXT_INVALID', 'The request must bind complete store, actor, workspace, and operation identities.');
 }
 
@@ -78,7 +78,8 @@ export function prepareOperationalStoreDirectory(projectRoot: string, dbPath: st
 
 /** A present static identity remains binding, including after a branch checkout. */
 export function assertOperationalProjectIdentity(projectRoot: string, projectId: string): void {
-  if (typeof projectId !== 'string' || !projectId || projectId.length > 512 || Array.from(projectId).length > 256 || projectId !== projectId.trim()
+  if (typeof projectId !== 'string' || !projectId || projectId.length > 512 || Array.from(projectId).length > 256
+    || Buffer.from(projectId, 'utf8').toString('utf8') !== projectId || projectId !== projectId.trim()
     || /[\x00-\x1f\x7f]/.test(projectId) || redactSecrets(projectId) !== projectId) {
     throw new OperationalInputError('STORE_PROJECT_ID_INVALID', 'Provide an explicit nonempty project identity without control characters or secrets.');
   }

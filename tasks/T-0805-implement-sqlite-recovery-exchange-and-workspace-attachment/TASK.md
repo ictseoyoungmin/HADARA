@@ -53,7 +53,7 @@ Schema hint: use `hadara schema --json` or `hadara schema --domain <domain-id> -
 
 | Check | Gate | Status | Detail | Evidence |
 |---|---|---|---|---|
-| Source checks | Yes | Failed | exit 1 in 38297ms | ev:T-0805:f15020c0a24446d0ab54c95e |
+| Source checks | Yes | Passed | exit 0 in 62495ms | ev:T-0805:1b0aebfa5b2f4544aaa43015 |
 | S5 CLI recovery and transfer | Yes | Not Run | Actual CLI lifecycle, consistent backup/new-path restore/resume, bundle privacy/import conflicts/CI proof binding, attachment identity and stale generation, policy outcomes. | TBD |
 | Preservation and contracts | Yes | Not Run | All preexisting tracked task files, sealed S2 DB and static/package inputs retained; schema compatibility verified. | TBD |
 | Platform qualification | Yes | Not Run | Node 22/Linux and Windows native candidate checks, cross-platform closed-snapshot transfer; report any unavailable WSL-specific qualification explicitly. | TBD |
