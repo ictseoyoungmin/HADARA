@@ -695,6 +695,83 @@
       "status": "fixture",
       "owner": "tui/operational",
       "notes": "HADARA Read-only Development Store TUI Snapshot. Explicit development authority; shared bundled schemas preserve nested ownership and privacy contracts."
+    },
+    {
+      "id": "hadara.store.backup.manifest.v1",
+      "path": "src/schemas/store-backup-manifest.schema.json",
+      "status": "fixture",
+      "owner": "store/recovery-transfer",
+      "notes": "HADARA Complete Private Recovery Manifest"
+    },
+    {
+      "id": "hadara.store.backup.v1",
+      "path": "src/schemas/store-backup.schema.json",
+      "status": "fixture",
+      "owner": "store/recovery-transfer",
+      "notes": "HADARA store.backup Report"
+    },
+    {
+      "id": "hadara.store.backup_inspect.v1",
+      "path": "src/schemas/store-backup-inspect.schema.json",
+      "status": "fixture",
+      "owner": "store/recovery-transfer",
+      "notes": "HADARA store.backup-inspect Report"
+    },
+    {
+      "id": "hadara.store.exchange.report.v1",
+      "path": "src/schemas/store-exchange-report.schema.json",
+      "status": "fixture",
+      "owner": "store/recovery-transfer",
+      "notes": "HADARA Bundle Transfer and Fixed Input Verification Report"
+    },
+    {
+      "id": "hadara.store.exchange.v1",
+      "path": "src/schemas/store-exchange.schema.json",
+      "status": "fixture",
+      "owner": "store/recovery-transfer",
+      "notes": "HADARA Explicit Capsule Exchange Manifest"
+    },
+    {
+      "id": "hadara.store.import.operation.v1",
+      "path": "src/schemas/store-import-operation.schema.json",
+      "status": "fixture",
+      "owner": "store/recovery-transfer",
+      "notes": "HADARA Immutable Destination Import Receipt"
+    },
+    {
+      "id": "hadara.store.import.request.v1",
+      "path": "src/schemas/store-import-request.schema.json",
+      "status": "fixture",
+      "owner": "store/recovery-transfer",
+      "notes": "HADARA Revision and Bundle Bound Import Request"
+    },
+    {
+      "id": "hadara.store.recovery.policy.request.v1",
+      "path": "src/schemas/store-recovery-policy-request.schema.json",
+      "status": "fixture",
+      "owner": "store/recovery-transfer",
+      "notes": "HADARA Private Recovery Policy Configuration Request"
+    },
+    {
+      "id": "hadara.store.recovery_policy.v1",
+      "path": "src/schemas/store-recovery-policy.schema.json",
+      "status": "fixture",
+      "owner": "store/recovery-transfer",
+      "notes": "HADARA Explicit Automatic Recovery Policy Report"
+    },
+    {
+      "id": "hadara.store.restore.v1",
+      "path": "src/schemas/store-restore.schema.json",
+      "status": "fixture",
+      "owner": "store/recovery-transfer",
+      "notes": "HADARA store.restore Report"
+    },
+    {
+      "id": "hadara.store.workspace.v1",
+      "path": "src/schemas/store-workspace.schema.json",
+      "status": "fixture",
+      "owner": "store/recovery-transfer",
+      "notes": "HADARA Explicit Linked Worktree Attachment Report"
     }
   ]
 }

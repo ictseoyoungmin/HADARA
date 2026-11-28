@@ -91,7 +91,7 @@ function ready(f = fixture()) {
 describe('operational SQLite identities and immutable revisions', () => {
   it('creates a fresh WAL store exclusively without a capsule directory or active binding', () => {
     const f = fixture();
-    expect(f.identity).toMatchObject({ projectId: 'project:fixture', schemaVersion: 2, minReaderVersion: 2, minWriterVersion: 2 });
+    expect(f.identity).toMatchObject({ projectId: 'project:fixture', schemaVersion: 3, minReaderVersion: 3, minWriterVersion: 3 });
     expect(fs.statSync(f.dbPath).mode & 0o777).toBe(0o600);
     expect(f.store.inspect()).toMatchObject({ authority: 'development-only', commitSequence: 0, counts: { tasks: 0, operations: 0 }, runtime: { journalMode: 'wal', foreignKeys: true, synchronous: 'full', busyTimeoutMs: 5000, readEffects: 'sqlite-wal-coordination' } });
     expect(() => createOperationalSqliteStore(f.dbPath, { projectId: 'different' })).toThrow(expect.objectContaining({ code: 'STORE_ALREADY_EXISTS' }));
@@ -118,6 +118,25 @@ describe('operational SQLite identities and immutable revisions', () => {
     const independent = other.store.mutate({ kind: 'capsule.create', content: content() }, other.ctx());
     expect(independent.receipt.alias).toBe(created.receipt.alias);
     expect(independent.receipt.taskId).not.toBe(created.receipt.taskId);
+  });
+
+  it('recognizes only validated exact committed context for optional prewrite recovery guards', () => {
+    const f = fixture(); const ctx = f.ctx(); const command = { kind: 'capsule.create' as const, content: content() };
+    expect(f.store.hasCommittedRequest(ctx)).toBe(false);
+    f.store.mutate(command, ctx); const before = f.store.inspect();
+    expect(f.store.hasCommittedRequest(ctx)).toBe(true);
+    const reader = connect(f.dbPath, f.identity, true); expect(reader.hasCommittedRequest(ctx)).toBe(true);
+    for (const extra of [{ actorId: 'other' }, { workspaceId: 'other' }, { runId: undefined }, { requestKey: 'other' }, { operationId: 'other' }]) {
+      expect(f.store.hasCommittedRequest({ ...ctx, ...extra })).toBe(false);
+    }
+    expect(() => f.store.hasCommittedRequest({ ...ctx, storeGeneration: 'stale-generation' })).toThrow(expect.objectContaining({ code: 'STORE_GENERATION_MISMATCH' }));
+    expect(f.store.inspect()).toEqual(before);
+    // The preflight cannot authorize a changed payload: the writer still owns its canonical digest.
+    expect(() => f.store.mutate({ ...command, content: { ...content(), title: 'Changed payload' } }, ctx)).toThrow(expect.objectContaining({ code: 'REQUEST_PAYLOAD_CONFLICT' }));
+    const raw = new DatabaseSync(f.dbPath);
+    try { raw.exec('DROP TRIGGER operations_no_update'); raw.prepare('UPDATE operations SET receipt_digest = ? WHERE operation_id = ?').run(sha256('wrong receipt'), ctx.operationId); }
+    finally { raw.close(); }
+    expect(() => f.store.hasCommittedRequest(ctx)).toThrow(expect.objectContaining({ code: 'STORE_CORRUPT' }));
   });
 
   it('enforces immutable historical rows and query-only reads', () => {

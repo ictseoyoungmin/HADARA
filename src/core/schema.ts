@@ -1,3 +1,14 @@
+import storeBackupManifestSchemaJson from '../schemas/store-backup-manifest.schema.json';
+import storeBackupSchemaJson from '../schemas/store-backup.schema.json';
+import storeBackupInspectSchemaJson from '../schemas/store-backup-inspect.schema.json';
+import storeRestoreSchemaJson from '../schemas/store-restore.schema.json';
+import storeExchangeSchemaJson from '../schemas/store-exchange.schema.json';
+import storeImportOperationSchemaJson from '../schemas/store-import-operation.schema.json';
+import storeImportRequestSchemaJson from '../schemas/store-import-request.schema.json';
+import storeExchangeReportSchemaJson from '../schemas/store-exchange-report.schema.json';
+import storeWorkspaceSchemaJson from '../schemas/store-workspace.schema.json';
+import storeRecoveryPolicySchemaJson from '../schemas/store-recovery-policy.schema.json';
+import storeRecoveryPolicyRequestSchemaJson from '../schemas/store-recovery-policy-request.schema.json';
 import storeReadSchemaJson from '../schemas/store-read.schema.json';
 import storeDocumentSchemaJson from '../schemas/store-document.schema.json';
 import storeRenderSchemaJson from '../schemas/store-render.schema.json';
@@ -132,6 +143,17 @@ interface SchemaIndex {
 const schemaIndex = schemaIndexJson as SchemaIndex;
 
 const registeredSchemas: Record<string, JsonObject> = {
+  'hadara.store.backup.manifest.v1': storeBackupManifestSchemaJson as JsonObject,
+  'hadara.store.backup.v1': storeBackupSchemaJson as JsonObject,
+  'hadara.store.backup_inspect.v1': storeBackupInspectSchemaJson as JsonObject,
+  'hadara.store.restore.v1': storeRestoreSchemaJson as JsonObject,
+  'hadara.store.exchange.v1': storeExchangeSchemaJson as JsonObject,
+  'hadara.store.import.operation.v1': storeImportOperationSchemaJson as JsonObject,
+  'hadara.store.import.request.v1': storeImportRequestSchemaJson as JsonObject,
+  'hadara.store.exchange.report.v1': storeExchangeReportSchemaJson as JsonObject,
+  'hadara.store.workspace.v1': storeWorkspaceSchemaJson as JsonObject,
+  'hadara.store.recovery_policy.v1': storeRecoveryPolicySchemaJson as JsonObject,
+  'hadara.store.recovery.policy.request.v1': storeRecoveryPolicyRequestSchemaJson as JsonObject,
   'hadara.store.read.v1': storeReadSchemaJson as JsonObject,
   'hadara.store.document.v1': storeDocumentSchemaJson as JsonObject,
   'hadara.store.render.v1': storeRenderSchemaJson as JsonObject,

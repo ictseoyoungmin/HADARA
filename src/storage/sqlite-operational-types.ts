@@ -5,16 +5,16 @@ import type { CapsuleLifecycleStatus, CapsuleSummary, PersistedCapsuleContentRev
 import type { CapsuleListSnapshot, CapsuleReader, CapsuleReadSnapshot } from './capsule-store';
 import type { OperationalAttemptState, OperationalCapsuleContent, OperationalCloseEvaluation, OperationalEvidenceRecord, OperationalHandoffItem } from './operational-domain';
 
-export const OPERATIONAL_SQLITE_SCHEMA_VERSION = 2;
+export const OPERATIONAL_SQLITE_SCHEMA_VERSION = 3;
 export const OPERATIONAL_ATTACHMENT_LIMITS = { objectBytes: 1024 * 1024, requestBytes: 8 * 1024 * 1024, objects: 32 } as const;
 
 export interface OperationalStoreIdentity {
   projectId: string;
   storeId: string;
   generation: string;
-  schemaVersion: 2;
-  minReaderVersion: 2;
-  minWriterVersion: 2;
+  schemaVersion: 2 | 3;
+  minReaderVersion: 2 | 3;
+  minWriterVersion: 2 | 3;
   createdAt: string;
 }
 
@@ -151,7 +151,7 @@ export interface OperationalStoreInspection {
   taskCount: number;
   truncated: boolean;
   tasks: Array<CapsuleSummary & { contentRevision: PersistedCapsuleContentRevision; evidenceFrontier: number; proofId?: string }>;
-  runtime: { driver: 'node:sqlite'; nodeVersion: string; sqliteVersion: string; platform: 'linux'; journalMode: 'wal'; foreignKeys: true; synchronous: 'full'; busyTimeoutMs: number; readOnly: boolean; readEffects: 'sqlite-wal-coordination' };
+  runtime: { driver: 'node:sqlite'; nodeVersion: string; sqliteVersion: string; platform: 'linux' | 'win32'; journalMode: 'wal'; foreignKeys: true; synchronous: 'full'; busyTimeoutMs: number; readOnly: boolean; readEffects: 'sqlite-wal-coordination' };
 }
 
 export type OperationalAuthoredRevision = Pick<OperationalCapsuleSnapshot, 'identity' | 'lifecycle' | 'contentRevision' | 'content'>;
@@ -170,6 +170,8 @@ export interface OperationalOpenOptions {
 }
 
 export interface OperationalCapsuleStore extends CapsuleReader<OperationalCapsuleSnapshot> {
+  /** Read-only preflight for optional write guards; payload equality remains the writer's responsibility. */
+  hasCommittedRequest(context: OperationalMutationContext): boolean;
   readonly identity: OperationalStoreIdentity;
   inspect(options?: { taskId?: string; limit?: number }): OperationalStoreInspection;
   readAuthoredRevision(taskId: string, revision: number): OperationalAuthoredRevision;

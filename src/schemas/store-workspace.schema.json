@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hadara.store.workspace.v1",
+  "x-hadara-schema-id": "hadara.store.workspace.v1",
+  "title": "HADARA Explicit Linked Worktree Attachment Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "command",
+    "ok",
+    "authority",
+    "activationChanged",
+    "domainWrites",
+    "readEffects",
+    "attachmentWrites",
+    "attachmentStatus",
+    "issues"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.store.workspace.v1"
+    },
+    "command": {
+      "enum": [
+        "store.attach",
+        "store.attachment",
+        "store.detach"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "authority": {
+      "const": "development-only"
+    },
+    "activationChanged": {
+      "const": false
+    },
+    "domainWrites": {
+      "const": false
+    },
+    "readEffects": {
+      "enum": [
+        "none",
+        "sqlite-wal-coordination"
+      ]
+    },
+    "attachmentWrites": {
+      "type": "boolean"
+    },
+    "attachmentStatus": {
+      "enum": [
+        "not-inspected",
+        "attached",
+        "missing",
+        "invalid"
+      ]
+    },
+    "action": {
+      "enum": [
+        "created",
+        "reused",
+        "replaced",
+        "inspected",
+        "detached"
+      ]
+    },
+    "directorySync": {
+      "enum": [
+        "synced",
+        "not-supported",
+        "failed"
+      ]
+    },
+    "attachment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest",
+        "workspaceId",
+        "projectId",
+        "storeId",
+        "generation",
+        "createdAt"
+      ],
+      "properties": {
+        "path": {
+          "const": ".hadara/store/attachment.json"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 256,
+          "minLength": 1
+        },
+        "projectId": {
+          "type": "string",
+          "maxLength": 256,
+          "minLength": 1
+        },
+        "storeId": {
+          "type": "string",
+          "maxLength": 256,
+          "minLength": 1
+        },
+        "generation": {
+          "type": "string",
+          "maxLength": 256,
+          "minLength": 1
+        },
+        "createdAt": {
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1
+        }
+      }
+    },
+    "attachmentFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest",
+        "byteLength"
+      ],
+      "properties": {
+        "path": {
+          "const": ".hadara/store/attachment.json"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65536
+        }
+      }
+    },
+    "issues": {
+      "$ref": "hadara.store.development.v1#/properties/issues"
+    }
+  },
+  "oneOf": [
+    {
+      "required": [],
+      "properties": {
+        "ok": {
+          "const": false
+        }
+      }
+    },
+    {
+      "required": [
+        "attachment",
+        "action",
+        "directorySync"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "directorySync": {
+          "enum": [
+            "synced",
+            "not-supported"
+          ]
+        },
+        "command": {
+          "const": "store.attach"
+        },
+        "attachmentStatus": {
+          "const": "attached"
+        },
+        "action": {
+          "enum": [
+            "created",
+            "replaced"
+          ]
+        },
+        "attachmentWrites": {
+          "const": true
+        }
+      }
+    },
+    {
+      "required": [
+        "attachment",
+        "action",
+        "directorySync"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "directorySync": {
+          "enum": [
+            "synced",
+            "not-supported"
+          ]
+        },
+        "command": {
+          "const": "store.attach"
+        },
+        "attachmentStatus": {
+          "const": "attached"
+        },
+        "action": {
+          "const": "reused"
+        },
+        "attachmentWrites": {
+          "const": false
+        }
+      }
+    },
+    {
+      "required": [
+        "attachment",
+        "action"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "directorySync": {
+          "enum": [
+            "synced",
+            "not-supported"
+          ]
+        },
+        "command": {
+          "const": "store.attachment"
+        },
+        "attachmentStatus": {
+          "const": "attached"
+        },
+        "action": {
+          "const": "inspected"
+        },
+        "attachmentWrites": {
+          "const": false
+        }
+      }
+    },
+    {
+      "required": [
+        "action",
+        "directorySync"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "directorySync": {
+          "enum": [
+            "synced",
+            "not-supported"
+          ]
+        },
+        "command": {
+          "const": "store.detach"
+        },
+        "attachmentStatus": {
+          "const": "missing"
+        },
+        "action": {
+          "const": "detached"
+        },
+        "attachmentWrites": {
+          "const": true
+        }
+      }
+    }
+  ]
+}

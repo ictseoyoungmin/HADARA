@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { existingPathIdentity } from '../core/paths';
 import { isSafeRelativePath } from '../storage/legacy-import-capture';
 import { OperationalDomainError } from '../storage/operational-domain';
 
@@ -13,7 +14,7 @@ export function assertPrivateOperationalPathIgnored(projectRoot: string, relativ
   }
   let project: string;
   try {
-    project = fs.realpathSync(projectRoot);
+    project = existingPathIdentity(projectRoot);
     if (!fs.statSync(project).isDirectory()) throw new Error('Not a directory');
   } catch { unavailable(); }
 
@@ -41,7 +42,7 @@ export function assertPrivateOperationalPathIgnored(projectRoot: string, relativ
     if (!repository.stdout.endsWith('\n')) throw new Error('Incomplete result');
     const reported = repository.stdout.slice(0, -1);
     if (!path.isAbsolute(reported)) throw new Error('Nonabsolute worktree');
-    worktree = fs.realpathSync(reported);
+    worktree = existingPathIdentity(reported);
     if (!fs.statSync(worktree).isDirectory()) throw new Error('Not a worktree');
     const fromWorktree = path.relative(worktree, project);
     if (path.isAbsolute(fromWorktree) || fromWorktree === '..' || fromWorktree.startsWith('..' + path.sep)) throw new Error('Different worktree');

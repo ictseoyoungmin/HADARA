@@ -3,7 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { redactSecrets } from '../core/redaction';
 import { assertNoSymlinkComponents, isSafeRelativePath } from '../storage/legacy-import-capture';
-import { sha256 } from '../storage/sqlite-runtime';
+import { sha256, syncOperationalDirectory } from '../storage/sqlite-runtime';
 import { OperationalInputError, readOperationalText } from './operational-store-input';
 import { OperationalDomainError } from '../storage/operational-domain';
 import { assertPrivateOperationalPathIgnored } from './operational-private-path';
@@ -17,6 +17,7 @@ export interface OperationalDocumentOutput {
   created: boolean;
   reused: boolean;
   complete: true;
+  directorySync?: 'synced' | 'not-supported' | 'failed';
 }
 
 export class OperationalDocumentPublicationError extends OperationalInputError {
@@ -97,8 +98,8 @@ export function publishOperationalText(projectRoot: string, relative: string, co
       published = existing();
       if (!published) throw new OperationalInputError('DOCUMENT_TARGET_CONFLICT', 'The destination changed during publication. Retry with the retained input.');
     }
-    const dirFd = fs.openSync(directory, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW);
-    try { fs.fsyncSync(dirFd); } finally { fs.closeSync(dirFd); }
+    try { published.directorySync = syncOperationalDirectory(directory); }
+    catch (error) { published.directorySync = 'failed'; throw error; }
   } catch (error) { failure = error; }
   try { fs.unlinkSync(temporary); }
   catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') failure ??= error; }

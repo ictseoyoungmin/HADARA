@@ -10,7 +10,7 @@ import { createToolsListReport } from '../services/tools-list';
 import { HADARA_MCP_READ_CAPABILITIES, HADARA_MCP_STORE_READ_CAPABILITIES } from '../services/capability-registry';
 import { readOperationalReadModel, type OperationalStoreSelection } from '../services/operational-read-model';
 import { renderOperationalStoreReport } from '../services/operational-documents';
-import { assertOperationalProjectIdentity, resolveOperationalTarget } from '../services/operational-store-input';
+import { resolveSelectedOperationalStore } from '../services/operational-store-selection';
 import { McpToolDefinition, McpToolDispatchError } from './tool-dispatch';
 import { HADARA_MCP_EVIDENCE_ATTACH_SCHEMA, HADARA_MCP_STORE_TOOL_SCHEMAS, HADARA_MCP_TOOL_SCHEMAS } from './tool-schemas';
 
@@ -55,8 +55,8 @@ function assertDevelopmentStoreOptions(projectRoot: string, options: McpToolRegi
     throw new McpToolDispatchError({ severity: 'error', code: 'TOOL_WRITE_FORBIDDEN', message: 'The development-store MCP profile is read-only. Evidence attach is available only in the separately selected legacy profile.' });
   }
   try {
-    resolveOperationalTarget(projectRoot, options.developmentStore!.dbPath);
-    assertOperationalProjectIdentity(projectRoot, options.developmentStore!.projectId);
+    resolveSelectedOperationalStore(projectRoot, options.developmentStore!.dbPath,
+      { expectedProjectId: options.developmentStore!.projectId, readOnly: true });
   } catch {
     throw new McpToolDispatchError({ severity: 'error', code: 'TOOL_INPUT_INVALID', message: 'The development-store path and project identity must be valid local selections. No legacy fallback was attempted.' });
   }

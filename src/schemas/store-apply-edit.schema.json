@@ -68,6 +68,13 @@
     },
     "replayed": {
       "type": "boolean"
+    },
+    "recovery": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "$ref": "hadara.store.recovery_policy.v1#/$defs/observation"
+      }
     }
   },
   "oneOf": [

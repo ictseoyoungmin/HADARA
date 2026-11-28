@@ -139,11 +139,16 @@ SQLite import and read-only inspection. S3 adds explicit development-store
 creation, typed updates, evidence, validation execution, handoff, and transactional
 close without a physical capsule folder. S4 connects explicitly selected CLI,
 MCP, and TUI reads to one consistent snapshot, renders TASK/HANDOFF/EVIDENCE/Board
-on demand, and adds revision-guarded edit drafts. Use `hadara help command store.create`,
-`hadara help command store.edit`, and the [development-store contract](docs/CLI_JSON_CONTRACT.md)
-for these experimental surfaces. The normal task lifecycle still uses the file
-backend. Backup/restore, worktree binding, and compatible writer fencing must
-pass their gates before cutover. See the [design](docs/design/DB_CAPSULE_STORE.md)
+on demand, and adds revision-guarded edit drafts. S5 adds consistent private
+backup, restore into a new generation, bounded capsule bundles, compatible-history
+import, explicit worktree attachment and fixed-input CI proof verification.
+Optional recovery policies create daily previous-state and post-close snapshots.
+Use `hadara help command store.create`, `hadara help command store.backup`, and
+the [development-store contract](docs/CLI_JSON_CONTRACT.md) for these experimental
+surfaces. The normal task lifecycle still uses the file backend. New stores use
+schema 3; existing schema-2 stores stay readable/writable and upgrade only through
+verified restore into a new location. S6 owns default cutover and old-writer
+operational transition. See the [design](docs/design/DB_CAPSULE_STORE.md)
 and [S0–S7 execution plan](docs/DEVELOPMENT_SLICES.md).
 
 The browser dashboard was removed. A full autonomous controller, default real

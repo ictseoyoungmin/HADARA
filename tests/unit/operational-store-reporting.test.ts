@@ -107,7 +107,7 @@ describe('development-store reports after committed work', () => {
     cleanup.mockRestore();
     expect(validateSchema('hadara.store.development.v1', report).issues).toEqual([]);
     expect(report).toMatchObject({ ok: false, domainWrites: true, authority: 'development-only', activationChanged: false,
-      restoreQualified: false, store: { projectId, schemaVersion: 2 } });
+      restoreQualified: false, store: { projectId, schemaVersion: 3 } });
     expect(report.issues).toContainEqual(expect.objectContaining({ code: 'STORE_PUBLISHED_WITH_WARNING' }));
     expect(fs.existsSync(path.join(root, dbPath))).toBe(true);
     const persisted = readOperationalStoreReport(root, { dbPath, projectId });

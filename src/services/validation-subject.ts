@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { existingPathIdentity } from '../core/paths';
 import {
   VALIDATION_SOURCE_POLICY,
   validationSourceScopeForPolicy,
@@ -30,7 +31,11 @@ export function captureValidationSubject(projectRoot: string, options: { policy?
   const root = git(['rev-parse', '--show-toplevel']);
   if (root.error || root.status !== 0) return unavailable('git-unavailable');
   try {
-    if (fs.realpathSync(root.stdout.trim()) !== fs.realpathSync(projectRoot)) return unavailable('project-root-is-not-git-root');
+    // Strip only Git's line terminator; whitespace can be part of a real root name.
+    if (!root.stdout.endsWith('\n')) return unavailable('git-unavailable');
+    const reportedRoot = root.stdout.replace(/\r?\n$/, '');
+    if (!path.isAbsolute(reportedRoot) || /[\r\n]/.test(reportedRoot)) return unavailable('git-unavailable');
+    if (existingPathIdentity(reportedRoot) !== existingPathIdentity(projectRoot)) return unavailable('project-root-is-not-git-root');
     const inventory = () => {
       const result = git(['ls-files', '--cached', '--others', '--exclude-standard', '-z']);
       if (result.error || result.status !== 0) return null;

@@ -20,8 +20,12 @@ export class SqliteStoreError extends Error {
 }
 
 /** Loading file-mode services must not load an experimental or absent driver. */
-export function sqliteDriver(): typeof import('node:sqlite') {
-  if (process.platform !== 'linux') throw new SqliteStoreError('STORE_RUNTIME_UNSUPPORTED', 'S2 SQLite staging is currently qualified only on Linux.');
+export function sqliteDriver(options: { operational?: boolean } = {}): typeof import('node:sqlite') {
+  if (process.platform !== 'linux' && !(options.operational === true && process.platform === 'win32')) {
+    throw new SqliteStoreError('STORE_RUNTIME_UNSUPPORTED', options.operational
+      ? 'Native operational stores require the Linux or Windows local-filesystem profile.'
+      : 'S2 SQLite staging is currently qualified only on Linux.');
+  }
   try {
     const driver = require('node:sqlite') as typeof import('node:sqlite');
     if (typeof driver.DatabaseSync !== 'function' || typeof driver.backup !== 'function') throw new Error('Required API absent');
@@ -29,6 +33,17 @@ export function sqliteDriver(): typeof import('node:sqlite') {
   } catch {
     throw new SqliteStoreError('STORE_RUNTIME_UNSUPPORTED', 'This runtime does not provide the required node:sqlite APIs. File mode remains available.');
   }
+}
+
+/** Windows cannot flush a parent directory through Node's fs API; callers must report this limit. */
+export function syncOperationalDirectory(directory: string): 'synced' | 'not-supported' {
+  const stat = fs.lstatSync(directory);
+  if (!stat.isDirectory() || stat.isSymbolicLink()) throw new SqliteStoreError('STORE_PATH_UNSAFE', 'Directory synchronization requires a real directory.');
+  if (process.platform === 'win32') return 'not-supported';
+  if (process.platform !== 'linux') throw new SqliteStoreError('STORE_RUNTIME_UNSUPPORTED', 'Directory synchronization is unqualified on this platform.');
+  const descriptor = fs.openSync(directory, fs.constants.O_RDONLY | (fs.constants.O_DIRECTORY ?? 0) | (fs.constants.O_NOFOLLOW ?? 0));
+  try { fs.fsyncSync(descriptor); } finally { fs.closeSync(descriptor); }
+  return 'synced';
 }
 
 export function sqliteVersion(db: DatabaseSync): string {

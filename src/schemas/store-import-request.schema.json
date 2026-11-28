@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hadara.store.import.request.v1",
+  "x-hadara-schema-id": "hadara.store.import.request.v1",
+  "title": "HADARA Revision and Bundle Bound Import Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "context",
+    "bundlePath",
+    "expectedBundleDigest",
+    "expectedCommitSequence"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.store.import.request.v1"
+    },
+    "context": {
+      "$ref": "hadara.store.request.v1#/$defs/context"
+    },
+    "bundlePath": {
+      "type": "string",
+      "maxLength": 512,
+      "minLength": 1,
+      "pattern": "^\\.hadara/local/exchange/[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "expectedBundleDigest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "expectedCommitSequence": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    }
+  }
+}

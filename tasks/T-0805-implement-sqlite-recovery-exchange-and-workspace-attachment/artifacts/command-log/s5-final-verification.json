@@ -1,0 +1,544 @@
+{
+  "schemaVersion": "hadara.s5.final-verification.v1",
+  "ok": true,
+  "recordedAt": "2026-11-28T14:59:18.460805+00:00",
+  "taskId": "T-0805",
+  "sourceManifestHash": "sha256:75a4e1532d86f60ddf49bd30117a789341cae9fd86cf037d775b01711bd2afcf",
+  "sourceFileCount": 788,
+  "qualifiedSourceCommit": "a41541656db948db0e07d600d66be8fabf229623",
+  "gates": [
+    {
+      "check": "Source checks",
+      "status": "Passed",
+      "evidenceId": "ev:T-0805:efee71da91cc4478858a20ae",
+      "attemptId": "va:1203b458-713a-4880-9534-7a8108f1a2ec",
+      "argvPreview": [
+        "npm",
+        "run",
+        "check"
+      ],
+      "argvHash": "sha256:698d6dd5422de2503349def717b72b78035aad247ef33cb92b78a6b2f2ca956a",
+      "provenance": {
+        "kind": "executed",
+        "executor": "node-child-process",
+        "recorder": {
+          "nodeVersion": "v22.23.5",
+          "platform": "linux",
+          "arch": "x64"
+        },
+        "environment": "inherited-not-captured"
+      },
+      "subject": {
+        "state": "stable",
+        "before": {
+          "state": "available",
+          "kind": "git-worktree-input-manifest",
+          "policy": "hadara.validation.git-inputs.v1",
+          "manifestHash": "sha256:75a4e1532d86f60ddf49bd30117a789341cae9fd86cf037d775b01711bd2afcf",
+          "fileCount": 788,
+          "headCommit": "a41541656db948db0e07d600d66be8fabf229623",
+          "scope": {
+            "trackedFiles": true,
+            "nonIgnoredUntrackedFiles": true,
+            "ignoredFiles": "excluded",
+            "gitMetadata": "excluded",
+            "symlinksAndSubmodules": "unsupported",
+            "fileMode": "executable-bit",
+            "excludedPrefixes": [
+              "tasks/",
+              ".hadara/local/"
+            ],
+            "excludedPaths": [
+              "docs/TASK_BOARD.md",
+              "docs/DEVELOPMENT_SLICES.md",
+              "docs/VALIDATION_HISTORY.md",
+              "docs/RELEASE_READINESS.md"
+            ]
+          }
+        },
+        "after": {
+          "state": "available",
+          "kind": "git-worktree-input-manifest",
+          "policy": "hadara.validation.git-inputs.v1",
+          "manifestHash": "sha256:75a4e1532d86f60ddf49bd30117a789341cae9fd86cf037d775b01711bd2afcf",
+          "fileCount": 788,
+          "headCommit": "a41541656db948db0e07d600d66be8fabf229623",
+          "scope": {
+            "trackedFiles": true,
+            "nonIgnoredUntrackedFiles": true,
+            "ignoredFiles": "excluded",
+            "gitMetadata": "excluded",
+            "symlinksAndSubmodules": "unsupported",
+            "fileMode": "executable-bit",
+            "excludedPrefixes": [
+              "tasks/",
+              ".hadara/local/"
+            ],
+            "excludedPaths": [
+              "docs/TASK_BOARD.md",
+              "docs/DEVELOPMENT_SLICES.md",
+              "docs/VALIDATION_HISTORY.md",
+              "docs/RELEASE_READINESS.md"
+            ]
+          }
+        }
+      },
+      "execution": {
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "durationMs": 59522,
+        "stdoutHash": "sha256:7620f11ac3a12594b628982561c846c04498ea7b6a289c7d2bc7d49e8ff2d6c3",
+        "stderrHash": "sha256:54726e7baaad26840ee150b370bd7961ca36d1bf9f970c2850996fd71830c9b2",
+        "commandStarted": true
+      },
+      "summary": {
+        "productContractHarnessPassed": 1532,
+        "maintainerPassed": 145,
+        "totalPassed": 1677,
+        "build": true,
+        "toolTypecheck": true
+      },
+      "issues": []
+    },
+    {
+      "check": "S5 CLI recovery and transfer",
+      "status": "Passed",
+      "evidenceId": "ev:T-0805:723b7b56970c4a609b4ba2f7",
+      "attemptId": "va:de46ed60-33fa-4276-bf15-9f4039bbd938",
+      "argvPreview": [
+        "node",
+        "tasks/T-0805-implement-sqlite-recovery-exchange-and-workspace-attachment/artifacts/command-log/s5-cli-verifier.cjs"
+      ],
+      "argvHash": "sha256:ebdc5bfff6128f16a3aabc0fd4364a078c0ed6cdd6fd75717d813fe8c95dcd1c",
+      "provenance": {
+        "kind": "executed",
+        "executor": "node-child-process",
+        "recorder": {
+          "nodeVersion": "v22.23.5",
+          "platform": "linux",
+          "arch": "x64"
+        },
+        "environment": "inherited-not-captured"
+      },
+      "subject": {
+        "state": "stable",
+        "before": {
+          "state": "available",
+          "kind": "git-worktree-input-manifest",
+          "policy": "hadara.validation.git-inputs.v1",
+          "manifestHash": "sha256:75a4e1532d86f60ddf49bd30117a789341cae9fd86cf037d775b01711bd2afcf",
+          "fileCount": 788,
+          "headCommit": "a41541656db948db0e07d600d66be8fabf229623",
+          "scope": {
+            "trackedFiles": true,
+            "nonIgnoredUntrackedFiles": true,
+            "ignoredFiles": "excluded",
+            "gitMetadata": "excluded",
+            "symlinksAndSubmodules": "unsupported",
+            "fileMode": "executable-bit",
+            "excludedPrefixes": [
+              "tasks/",
+              ".hadara/local/"
+            ],
+            "excludedPaths": [
+              "docs/TASK_BOARD.md",
+              "docs/DEVELOPMENT_SLICES.md",
+              "docs/VALIDATION_HISTORY.md",
+              "docs/RELEASE_READINESS.md"
+            ]
+          }
+        },
+        "after": {
+          "state": "available",
+          "kind": "git-worktree-input-manifest",
+          "policy": "hadara.validation.git-inputs.v1",
+          "manifestHash": "sha256:75a4e1532d86f60ddf49bd30117a789341cae9fd86cf037d775b01711bd2afcf",
+          "fileCount": 788,
+          "headCommit": "a41541656db948db0e07d600d66be8fabf229623",
+          "scope": {
+            "trackedFiles": true,
+            "nonIgnoredUntrackedFiles": true,
+            "ignoredFiles": "excluded",
+            "gitMetadata": "excluded",
+            "symlinksAndSubmodules": "unsupported",
+            "fileMode": "executable-bit",
+            "excludedPrefixes": [
+              "tasks/",
+              ".hadara/local/"
+            ],
+            "excludedPaths": [
+              "docs/TASK_BOARD.md",
+              "docs/DEVELOPMENT_SLICES.md",
+              "docs/VALIDATION_HISTORY.md",
+              "docs/RELEASE_READINESS.md"
+            ]
+          }
+        }
+      },
+      "execution": {
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "durationMs": 11517,
+        "stdoutHash": "sha256:6747ebaf8bbf53a86cfce8c9e322e718a118993fd2893ff9d5867fde63ae6a8e",
+        "stderrHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "commandStarted": true
+      },
+      "summary": {
+        "schemaVersion": "hadara.s5.cli-verification.v1",
+        "ok": true,
+        "cliInvocations": 45,
+        "standardSchema": {
+          "validator": "Draft202012Validator",
+          "schemas": 109,
+          "samples": 70,
+          "agreement": true
+        },
+        "runtime": {
+          "nodeVersion": "22.23.5",
+          "platform": "linux"
+        },
+        "actualCommandExecutions": 2,
+        "originalProofs": 1,
+        "restoredProofs": 2,
+        "privateRedaction": true,
+        "generationFences": true,
+        "immutableBackupPreserved": true,
+        "compatibleImportReplay": true,
+        "sharedWorktreePolicy": true,
+        "noCapsuleMarkdown": true,
+        "noBackendActivation": true
+      },
+      "issues": []
+    },
+    {
+      "check": "Preservation and contracts",
+      "status": "Passed",
+      "evidenceId": "ev:T-0805:d27efb0cf8dc4c7da2248e35",
+      "attemptId": "va:559886eb-3860-4ce4-845e-dbd1c04e0334",
+      "argvPreview": [
+        "node",
+        "tasks/T-0805-implement-sqlite-recovery-exchange-and-workspace-attachment/artifacts/command-log/s5-preservation-verifier.cjs"
+      ],
+      "argvHash": "sha256:ae129e56a127217971b61e16ddf45e63a3e9f806fec318732553e338d7b0f9b4",
+      "provenance": {
+        "kind": "executed",
+        "executor": "node-child-process",
+        "recorder": {
+          "nodeVersion": "v22.23.5",
+          "platform": "linux",
+          "arch": "x64"
+        },
+        "environment": "inherited-not-captured"
+      },
+      "subject": {
+        "state": "stable",
+        "before": {
+          "state": "available",
+          "kind": "git-worktree-input-manifest",
+          "policy": "hadara.validation.git-inputs.v1",
+          "manifestHash": "sha256:75a4e1532d86f60ddf49bd30117a789341cae9fd86cf037d775b01711bd2afcf",
+          "fileCount": 788,
+          "headCommit": "a41541656db948db0e07d600d66be8fabf229623",
+          "scope": {
+            "trackedFiles": true,
+            "nonIgnoredUntrackedFiles": true,
+            "ignoredFiles": "excluded",
+            "gitMetadata": "excluded",
+            "symlinksAndSubmodules": "unsupported",
+            "fileMode": "executable-bit",
+            "excludedPrefixes": [
+              "tasks/",
+              ".hadara/local/"
+            ],
+            "excludedPaths": [
+              "docs/TASK_BOARD.md",
+              "docs/DEVELOPMENT_SLICES.md",
+              "docs/VALIDATION_HISTORY.md",
+              "docs/RELEASE_READINESS.md"
+            ]
+          }
+        },
+        "after": {
+          "state": "available",
+          "kind": "git-worktree-input-manifest",
+          "policy": "hadara.validation.git-inputs.v1",
+          "manifestHash": "sha256:75a4e1532d86f60ddf49bd30117a789341cae9fd86cf037d775b01711bd2afcf",
+          "fileCount": 788,
+          "headCommit": "a41541656db948db0e07d600d66be8fabf229623",
+          "scope": {
+            "trackedFiles": true,
+            "nonIgnoredUntrackedFiles": true,
+            "ignoredFiles": "excluded",
+            "gitMetadata": "excluded",
+            "symlinksAndSubmodules": "unsupported",
+            "fileMode": "executable-bit",
+            "excludedPrefixes": [
+              "tasks/",
+              ".hadara/local/"
+            ],
+            "excludedPaths": [
+              "docs/TASK_BOARD.md",
+              "docs/DEVELOPMENT_SLICES.md",
+              "docs/VALIDATION_HISTORY.md",
+              "docs/RELEASE_READINESS.md"
+            ]
+          }
+        }
+      },
+      "execution": {
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "durationMs": 1189,
+        "stdoutHash": "sha256:89fdcce294a8974120e1353a0606c57a66598a08e452f45db6482b5f55777182",
+        "stderrHash": "sha256:5aaf171abfeecfc2dff7b34b1acb6af4e3299ddd922128fb4a4547b32ade2ef1",
+        "commandStarted": true
+      },
+      "summary": {
+        "schemaVersion": "hadara.s5.preservation-verification.v1",
+        "ok": true,
+        "baseline": "f8f582a6fe1fdf8d596669b1b3ddada4a2174e19",
+        "unchangedTrackedCapsuleFiles": 6786,
+        "inventoryDigest": "sha256:47fc2e81918638643a03a4499424c6a117c64fdcb40a1ff030743f4633c90f16",
+        "packageAndStaticRegistryPreserved": true,
+        "sealedS2BytesPreserved": true,
+        "sealedS2ReadNoSidecars": true,
+        "sealedS2Digest": "sha256:09fffee4eb754444ccd5c84be52d590894c713b3f5b1b31de8ffe3cf70b21965",
+        "nodeVersion": "22.23.5",
+        "platform": "linux"
+      },
+      "issues": []
+    },
+    {
+      "check": "Platform qualification",
+      "status": "Passed",
+      "evidenceId": "ev:T-0805:66e12da8a5494183b71e0e96",
+      "attemptId": "va:35c20aa6-bfb7-4180-90d7-54739ad44b65",
+      "argvPreview": [
+        "node",
+        "tasks/T-0805-implement-sqlite-recovery-exchange-and-workspace-attachment/artifacts/command-log/s5-platform-verifier.cjs"
+      ],
+      "argvHash": "sha256:8f8cb9320c18562e87be30a3657e71b8a01d46a9a2c1cc5defbd0a1c9953e234",
+      "provenance": {
+        "kind": "executed",
+        "executor": "node-child-process",
+        "recorder": {
+          "nodeVersion": "v22.23.5",
+          "platform": "linux",
+          "arch": "x64"
+        },
+        "environment": "inherited-not-captured"
+      },
+      "subject": {
+        "state": "stable",
+        "before": {
+          "state": "available",
+          "kind": "git-worktree-input-manifest",
+          "policy": "hadara.validation.git-inputs.v1",
+          "manifestHash": "sha256:75a4e1532d86f60ddf49bd30117a789341cae9fd86cf037d775b01711bd2afcf",
+          "fileCount": 788,
+          "headCommit": "a41541656db948db0e07d600d66be8fabf229623",
+          "scope": {
+            "trackedFiles": true,
+            "nonIgnoredUntrackedFiles": true,
+            "ignoredFiles": "excluded",
+            "gitMetadata": "excluded",
+            "symlinksAndSubmodules": "unsupported",
+            "fileMode": "executable-bit",
+            "excludedPrefixes": [
+              "tasks/",
+              ".hadara/local/"
+            ],
+            "excludedPaths": [
+              "docs/TASK_BOARD.md",
+              "docs/DEVELOPMENT_SLICES.md",
+              "docs/VALIDATION_HISTORY.md",
+              "docs/RELEASE_READINESS.md"
+            ]
+          }
+        },
+        "after": {
+          "state": "available",
+          "kind": "git-worktree-input-manifest",
+          "policy": "hadara.validation.git-inputs.v1",
+          "manifestHash": "sha256:75a4e1532d86f60ddf49bd30117a789341cae9fd86cf037d775b01711bd2afcf",
+          "fileCount": 788,
+          "headCommit": "a41541656db948db0e07d600d66be8fabf229623",
+          "scope": {
+            "trackedFiles": true,
+            "nonIgnoredUntrackedFiles": true,
+            "ignoredFiles": "excluded",
+            "gitMetadata": "excluded",
+            "symlinksAndSubmodules": "unsupported",
+            "fileMode": "executable-bit",
+            "excludedPrefixes": [
+              "tasks/",
+              ".hadara/local/"
+            ],
+            "excludedPaths": [
+              "docs/TASK_BOARD.md",
+              "docs/DEVELOPMENT_SLICES.md",
+              "docs/VALIDATION_HISTORY.md",
+              "docs/RELEASE_READINESS.md"
+            ]
+          }
+        }
+      },
+      "execution": {
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "durationMs": 1483,
+        "stdoutHash": "sha256:0492f7359c8743a2f6993e19d43711690112a5b21688b6daa607111f04a0938f",
+        "stderrHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "commandStarted": true
+      },
+      "summary": {
+        "schemaVersion": "hadara.s5.platform-verification.v1",
+        "ok": true,
+        "repositorySourceManifestHash": "sha256:75a4e1532d86f60ddf49bd30117a789341cae9fd86cf037d775b01711bd2afcf",
+        "qualifiedHeadSha": "a41541656db948db0e07d600d66be8fabf229623",
+        "hostedRun": {
+          "id": 46157010175,
+          "headSha": "a41541656db948db0e07d600d66be8fabf229623",
+          "conclusion": "success",
+          "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46157010175"
+        },
+        "hostedJobs": [
+          {
+            "name": "Native S5 (linux)",
+            "conclusion": "success",
+            "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46157010175/job/141015777724"
+          },
+          {
+            "name": "Native S5 (windows)",
+            "conclusion": "success",
+            "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46157010175/job/141015778008"
+          },
+          {
+            "name": "Closed backup linux to windows",
+            "conclusion": "success",
+            "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46157010175/job/141016355344"
+          },
+          {
+            "name": "Closed backup windows to linux",
+            "conclusion": "success",
+            "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46157010175/job/141016355346"
+          }
+        ],
+        "local": [
+          {
+            "schemaVersion": "hadara.s5.platform.qualification.v1",
+            "mode": "produce",
+            "ok": true,
+            "runtime": {
+              "nodeVersion": "22.23.5",
+              "platform": "linux",
+              "arch": "x64"
+            },
+            "verifierDigest": "sha256:8f2b0c68d65e7809814929298ddc7ff20d0bec96770a76a03bfb6588d68ad471",
+            "sourceFilesDigest": "sha256:4d92e3f36fba1a5b2a26d2f538e58150aa5fe175f217d3e9db759fb6f9e638fa",
+            "wslQualification": "not-executed",
+            "liveCrossEnvironmentSharing": "unsupported",
+            "windowsDirectorySync": "not-supported",
+            "qualificationScope": "synthetic-native-local-filesystem-recovery",
+            "sqliteVersion": "3.54.1",
+            "backupManifestDigest": "sha256:32b5b7e4f0fa3a6da83fb16a7b51e78e207f89fe47a4c8577a19eee9c89b6c19",
+            "directorySync": "synced",
+            "sourceManifestHash": "sha256:c902fb91eb7cc0f739b542b9861c2396e5f8cebd13adbeadf0b1cb58524af6e0",
+            "closedProofId": "proof:0ffbcd5f-2764-4b85-a992-df3b04de86db",
+            "counts": {
+              "tasks": 2,
+              "revisions": 4,
+              "evidence": 2,
+              "objects": 2,
+              "attempts": 2,
+              "pendingAttempts": 1,
+              "proofs": 1,
+              "operations": 8,
+              "auditEvents": 8
+            },
+            "actualExecutions": 2,
+            "identicalValidationReplayExecuted": false
+          },
+          {
+            "schemaVersion": "hadara.s5.platform.qualification.v1",
+            "mode": "consume",
+            "ok": true,
+            "runtime": {
+              "nodeVersion": "22.23.5",
+              "platform": "linux",
+              "arch": "x64"
+            },
+            "verifierDigest": "sha256:8f2b0c68d65e7809814929298ddc7ff20d0bec96770a76a03bfb6588d68ad471",
+            "sourceFilesDigest": "sha256:4d92e3f36fba1a5b2a26d2f538e58150aa5fe175f217d3e9db759fb6f9e638fa",
+            "wslQualification": "not-executed",
+            "liveCrossEnvironmentSharing": "unsupported",
+            "windowsDirectorySync": "not-supported",
+            "qualificationScope": "synthetic-native-local-filesystem-recovery",
+            "sqliteVersion": "3.54.1",
+            "sourcePlatform": "linux",
+            "destinationPlatform": "linux",
+            "crossPlatform": false,
+            "backupManifestDigest": "sha256:32b5b7e4f0fa3a6da83fb16a7b51e78e207f89fe47a4c8577a19eee9c89b6c19",
+            "sourceManifestHash": "sha256:c902fb91eb7cc0f739b542b9861c2396e5f8cebd13adbeadf0b1cb58524af6e0",
+            "directorySync": "synced",
+            "preservedClosedProof": true,
+            "verifiedPrivateObject": {
+              "sha256": "sha256:5290875f93ca736361fb87c1b7a6ddee5124da62831b772b61536ef0b9ea8749",
+              "byteLength": 53
+            },
+            "generationChanged": true,
+            "historicalRequestReplayRejected": true,
+            "oldRecorderResultRejected": true,
+            "interruptedAttempts": 1,
+            "automaticExecutions": 0,
+            "resumedExecutions": 1,
+            "resumedProofId": "proof:f433c2fc-c051-4993-aa39-38affdacd17c",
+            "resultingProofCount": 2
+          }
+        ],
+        "wslQualification": "not-executed",
+        "windowsDirectorySync": "not-supported",
+        "liveCrossEnvironmentSharing": "unsupported"
+      },
+      "issues": []
+    }
+  ],
+  "retainedFailedEvidence": [
+    "ev:T-0805:ec5c9bf51f4d44a9ac27ae6e",
+    "ev:T-0805:f15020c0a24446d0ab54c95e",
+    "ev:T-0805:35fc179b34ba4a92a8d1bdf8"
+  ],
+  "hostedFailures": [
+    {
+      "runId": 46155792220,
+      "stage": "Windows Git ownership/path observation"
+    },
+    {
+      "runId": 46156241229,
+      "stage": "Confirmed DOS 8.3 versus expanded path identity"
+    },
+    {
+      "runId": 46156711690,
+      "stage": "Exact cross-platform verifier bytes differed due to CRLF checkout"
+    }
+  ],
+  "limits": {
+    "windowsSkippedCases": [
+      "four POSIX process-death cases",
+      "one symlink-specific exchange case",
+      "one POSIX trailing-space filename case"
+    ],
+    "windowsDirectorySync": "not-supported",
+    "wslQualification": "not-executed",
+    "sourceCompleteness": {
+      "checkout": false,
+      "dependencies": false,
+      "toolchain": false
+    },
+    "defaultBackendActivated": false
+  }
+}

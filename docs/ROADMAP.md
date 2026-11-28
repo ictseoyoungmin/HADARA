@@ -29,10 +29,10 @@ S0 fixes the current baseline and storage decision. S1 separates typed task sema
 
 After the importer, S3 implements transactional writes and close, S4 provides shared reads and on-demand document editing/output, and S5 provides backup, restore, exchange bundles, worktree attachment, and CI proof input. These tracks may overlap where their contracts are stable. A database writer alone is not a usable replacement for the current product.
 
-S3/S4 development surfaces are explicit selections and do not enable the default
+S3–S5 development surfaces are explicit selections and do not enable the default
 DB backend. S4 document export is a public inspection view; private edit drafts
 and revision-guarded imports are authoring tools. None of these outputs substitutes
-for S5's consistent backup, object closure, complete exchange or restore contract.
+for S5's separately verified consistent backup, object closure, complete exchange or restore contract. S5 uses schema 3 for new/restored stores and preserves existing schema-2 authority; S6 owns actual cutover, old-writer transition and outstanding platform gates.
 
 ### Cut over only after recovery and exchange work
 

@@ -1,0 +1,92 @@
+name: S5 native storage qualification
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Native S5 (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+          - os: windows-latest
+            platform: windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Observe native Git path identities
+        run: node scripts/verify-s5-paths.cjs
+      # POSIX process-death cases are explicitly skipped by the recovery suite
+      # on Windows. The full Linux source/maintainer suite remains in CI.
+      - name: Run native attachment, recovery, policy and exchange checks
+        run: npm test -- tests/unit/operational-path-identity.test.ts tests/unit/operational-workspace.test.ts tests/unit/operational-recovery.test.ts tests/unit/operational-recovery-policy.test.ts tests/unit/operational-exchange.test.ts --testTimeout=30000 --hookTimeout=30000
+      - name: Produce a sealed fixture from real execution and close
+        run: node scripts/verify-s5-platform.mjs produce
+        env:
+          HADARA_S5_ARTIFACT_DIR: ${{ runner.temp }}/hadara-s5-produced
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s5-backup-${{ matrix.platform }}
+          path: ${{ runner.temp }}/hadara-s5-produced
+          if-no-files-found: error
+          retention-days: 7
+
+  transfer:
+    name: Closed backup ${{ matrix.source }} to ${{ matrix.destination }}
+    needs: native
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            source: windows
+            source-platform: win32
+            destination: linux
+          - os: windows-latest
+            source: linux
+            source-platform: linux
+            destination: windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/download-artifact@v4
+        with:
+          name: s5-backup-${{ matrix.source }}
+          path: ${{ runner.temp }}/hadara-s5-transferred
+      - name: Cold inspect, restore, fence and resume on the other OS
+        run: node scripts/verify-s5-platform.mjs consume
+        env:
+          HADARA_S5_ARTIFACT_DIR: ${{ runner.temp }}/hadara-s5-transferred
+          HADARA_S5_SOURCE_PLATFORM: ${{ matrix.source-platform }}
+          HADARA_S5_REQUIRE_CROSS_PLATFORM: '1'
+          HADARA_S5_REPORT_PATH: ${{ runner.temp }}/hadara-s5-transfer-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s5-transfer-${{ matrix.source }}-to-${{ matrix.destination }}
+          path: ${{ runner.temp }}/hadara-s5-transfer-report.json
+          if-no-files-found: error
+          retention-days: 7
+
+# No WSL runner is exercised here. Windows/Linux live-file sharing and network
+# shares remain unsupported; these jobs transfer only verified closed snapshots.

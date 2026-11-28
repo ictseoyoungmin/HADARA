@@ -1,6 +1,6 @@
 import { redactSecrets } from '../core/redaction';
 import { OperationalDomainError } from '../storage/operational-domain';
-import { openOperationalSqliteStore } from '../storage/sqlite-operational-store';
+import { openSelectedOperationalStore } from './operational-store-selection';
 import { OperationalCommitError, OperationalStoreError } from '../storage/sqlite-operational-runtime';
 import type { OperationalCapsuleStore, OperationalMutationContext, OperationalMutationReceipt, OperationalStoreIdentity } from '../storage/sqlite-operational-types';
 import { sha256, SqliteStoreError } from '../storage/sqlite-runtime';
@@ -9,8 +9,8 @@ import { OPERATIONAL_DOCUMENT_MAX_BYTES, OperationalDocumentPublicationError, pr
   publishOperationalText, resolveOperationalDocumentPath, type OperationalDocumentOutput } from './operational-document-files';
 import { readOperationalReadModel, type OperationalReadOptions, type OperationalStoreSelection } from './operational-read-model';
 import { renderOperationalDocument, type OperationalDocumentView, type OperationalRenderedDocument } from './operational-render';
-import { assertOperationalMutationContext, assertOperationalProjectIdentity, OperationalInputError, readOperationalRequest,
-  readOperationalText, resolveOperationalTarget } from './operational-store-input';
+import { assertOperationalMutationContext, OperationalInputError, readOperationalRequest, readOperationalText } from './operational-store-input';
+import { observeOperationalRecovery, type OperationalRecoveryObservation } from './operational-recovery-policy';
 
 type DocumentCommand = 'store.render' | 'store.export' | 'store.edit' | 'store.apply-edit';
 export interface OperationalDocumentReport {
@@ -29,6 +29,7 @@ export interface OperationalDocumentReport {
   edit?: { path: string; sha256: string; taskId: string; baseRevision: number; inputPreserved: true };
   receipt?: OperationalMutationReceipt;
   replayed?: boolean;
+  recovery?: OperationalRecoveryObservation[];
   issues: Array<{ severity: 'error' | 'warning'; code: string; message: string }>;
 }
 
@@ -74,10 +75,8 @@ export function prepareOperationalEditReport(projectRoot: string, options: Opera
   let store: OperationalCapsuleStore | undefined;
   try {
     resolveOperationalDocumentPath(projectRoot, options.output, 'edit');
-    const target = resolveOperationalTarget(projectRoot, options.dbPath);
-    assertOperationalProjectIdentity(projectRoot, options.projectId);
     report.readEffects = 'sqlite-wal-coordination';
-    store = openOperationalSqliteStore(target, { expectedProjectId: options.projectId, readOnly: true });
+    store = openSelectedOperationalStore(projectRoot, options.dbPath, { expectedProjectId: options.projectId, readOnly: true });
     report.store = store.identity;
     const read = store.readSnapshot({ kind: 'task', taskId: options.taskId });
     if (!read.ok || !read.snapshot) throw new OperationalInputError('TASK_NOT_FOUND', 'The requested capsule is not present in this development store.');
@@ -114,17 +113,21 @@ export function applyOperationalEditReport(projectRoot: string, options: { dbPat
       || edit.base.generation !== request.context.storeGeneration) {
       throw new OperationalInputError('EDIT_STORE_MISMATCH', 'The edit base belongs to a different project, store, or generation. Both the draft and stored state were preserved.');
     }
-    const target = resolveOperationalTarget(projectRoot, options.dbPath);
-    assertOperationalProjectIdentity(projectRoot, request.context.projectId);
     report.readEffects = 'sqlite-wal-coordination';
-    store = openOperationalSqliteStore(target, { expectedProjectId: request.context.projectId, expectedStoreId: request.context.storeId,
-      expectedGeneration: request.context.storeGeneration, readOnly: false });
+    store = openSelectedOperationalStore(projectRoot, options.dbPath, { expectedProjectId: request.context.projectId, expectedStoreId: request.context.storeId,
+      expectedGeneration: request.context.storeGeneration, workspaceId: request.context.workspaceId, readOnly: false });
     report.store = store.identity;
     // Verify against immutable history so an identical retry remains valid after a successful apply.
     const base = store.readAuthoredRevision(edit.base.taskId, edit.base.revision);
     if (base.identity.id !== edit.base.taskId || base.identity.alias !== edit.base.alias
       || base.contentRevision.digest !== edit.base.revisionDigest || base.lifecycle.recordedStatus !== edit.base.lifecycle) {
       throw new OperationalInputError('EDIT_BASE_MISMATCH', 'Immutable edit metadata does not match the stored base revision. No content was imported.');
+    }
+    const recovery = store.hasCommittedRequest(request.context) ? [] : observeOperationalRecovery(projectRoot, options.dbPath, store.identity, 'before-write');
+    if (recovery.length) {
+      report.recovery = recovery;
+      report.issues.push(...recovery.flatMap(value => value.issues));
+      if (recovery.some(value => !value.ok)) return report;
     }
     const result = store.mutate({ kind: 'capsule.update', taskId: edit.base.taskId, expectedRevision: edit.base.revision, content: edit.content }, request.context);
     report.receipt = result.receipt;

@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hadara.store.exchange.report.v1",
+  "x-hadara-schema-id": "hadara.store.exchange.report.v1",
+  "title": "HADARA Bundle Transfer and Fixed Input Verification Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "command",
+    "ok",
+    "authority",
+    "activationChanged",
+    "domainWrites",
+    "readEffects",
+    "bundlePath",
+    "issues"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.store.exchange.report.v1"
+    },
+    "command": {
+      "enum": [
+        "store.bundle",
+        "store.bundle-inspect",
+        "store.import",
+        "store.verify-bundle"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "authority": {
+      "const": "development-only"
+    },
+    "activationChanged": {
+      "const": false
+    },
+    "domainWrites": {
+      "type": "boolean"
+    },
+    "readEffects": {
+      "enum": [
+        "none",
+        "sqlite-wal-coordination"
+      ]
+    },
+    "bundlePath": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "dbPath": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "manifest": {
+      "$ref": "hadara.store.exchange.v1"
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "created": {
+      "type": "boolean"
+    },
+    "directorySync": {
+      "enum": [
+        "synced",
+        "not-supported",
+        "failed"
+      ]
+    },
+    "receipt": {
+      "$ref": "hadara.store.import.operation.v1"
+    },
+    "replayed": {
+      "type": "boolean"
+    },
+    "recovery": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "$ref": "hadara.store.recovery_policy.v1#/$defs/observation"
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bundleDigest",
+        "taskId",
+        "revision",
+        "revisionDigest",
+        "proofId",
+        "evidenceFrontier",
+        "basisDigest",
+        "evidenceDigest",
+        "qualifyingEvidenceIds",
+        "source",
+        "verifier",
+        "storeSchemaVersion",
+        "applicability"
+      ],
+      "properties": {
+        "bundleDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "taskId": {
+          "type": "string",
+          "maxLength": 256,
+          "minLength": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "revisionDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "proofId": {
+          "type": "string",
+          "maxLength": 256,
+          "minLength": 1
+        },
+        "evidenceFrontier": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "basisDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "evidenceDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "qualifyingEvidenceIds": {
+          "$ref": "hadara.store.development.v1#/$defs/evaluation/properties/qualifyingEvidenceIds"
+        },
+        "source": {
+          "$ref": "hadara.store.development.v1#/$defs/validationSubjectSnapshot"
+        },
+        "verifier": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "version"
+          ],
+          "properties": {
+            "id": {
+              "const": "hadara.operational-close"
+            },
+            "version": {
+              "const": 1
+            }
+          }
+        },
+        "storeSchemaVersion": {
+          "enum": [
+            2,
+            3
+          ]
+        },
+        "applicability": {
+          "enum": [
+            "current",
+            "stale",
+            "unverifiable",
+            "not-evaluated"
+          ]
+        }
+      }
+    },
+    "issues": {
+      "$ref": "hadara.store.development.v1#/properties/issues"
+    }
+  },
+  "oneOf": [
+    {
+      "required": [],
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "command": {
+          "enum": [
+            "store.bundle",
+            "store.bundle-inspect",
+            "store.verify-bundle"
+          ]
+        },
+        "domainWrites": {
+          "const": false
+        }
+      }
+    },
+    {
+      "required": [],
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "command": {
+          "const": "store.import"
+        }
+      }
+    },
+    {
+      "required": [
+        "manifest",
+        "complete",
+        "created",
+        "directorySync"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "command": {
+          "const": "store.bundle"
+        },
+        "domainWrites": {
+          "const": false
+        },
+        "complete": {
+          "const": true
+        },
+        "directorySync": {
+          "enum": [
+            "synced",
+            "not-supported"
+          ]
+        }
+      }
+    },
+    {
+      "required": [
+        "manifest",
+        "complete"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "command": {
+          "const": "store.bundle-inspect"
+        },
+        "domainWrites": {
+          "const": false
+        },
+        "complete": {
+          "const": true
+        }
+      }
+    },
+    {
+      "required": [
+        "manifest",
+        "complete",
+        "verification"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "command": {
+          "const": "store.verify-bundle"
+        },
+        "domainWrites": {
+          "const": false
+        },
+        "complete": {
+          "const": true
+        },
+        "verification": {
+          "properties": {
+            "applicability": {
+              "const": "current"
+            }
+          }
+        }
+      }
+    },
+    {
+      "required": [
+        "receipt",
+        "replayed"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "command": {
+          "const": "store.import"
+        },
+        "domainWrites": {
+          "const": false
+        },
+        "replayed": {
+          "const": true
+        }
+      }
+    },
+    {
+      "required": [
+        "manifest",
+        "complete",
+        "receipt",
+        "replayed"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "command": {
+          "const": "store.import"
+        },
+        "domainWrites": {
+          "const": true
+        },
+        "replayed": {
+          "const": false
+        },
+        "complete": {
+          "const": true
+        }
+      }
+    }
+  ]
+}

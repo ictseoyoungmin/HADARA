@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hadara.store.backup.v1",
+  "x-hadara-schema-id": "hadara.store.backup.v1",
+  "title": "HADARA store.backup Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "command",
+    "ok",
+    "authority",
+    "activationChanged",
+    "domainWrites",
+    "readEffects",
+    "sourceDomainWrites",
+    "backupPath",
+    "issues"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.store.backup.v1"
+    },
+    "command": {
+      "const": "store.backup"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "authority": {
+      "const": "development-only"
+    },
+    "activationChanged": {
+      "const": false
+    },
+    "domainWrites": {
+      "const": false
+    },
+    "readEffects": {
+      "enum": [
+        "none",
+        "sqlite-wal-coordination"
+      ]
+    },
+    "sourceDomainWrites": {
+      "const": false
+    },
+    "backupPath": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "dbPath": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "backup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "manifest",
+        "manifestDigest",
+        "complete",
+        "directorySync"
+      ],
+      "properties": {
+        "kind": {
+          "const": "backup"
+        },
+        "manifest": {
+          "$ref": "hadara.store.backup.manifest.v1"
+        },
+        "manifestDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "complete": {
+          "const": true
+        },
+        "directorySync": {
+          "enum": [
+            "synced",
+            "not-supported",
+            "failed"
+          ]
+        }
+      }
+    },
+    "issues": {
+      "$ref": "hadara.store.development.v1#/properties/issues"
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "backup"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "backup": {
+          "properties": {
+            "directorySync": {
+              "enum": [
+                "synced",
+                "not-supported"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "ok": {
+          "const": false
+        }
+      }
+    }
+  ]
+}

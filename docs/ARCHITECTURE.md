@@ -73,7 +73,7 @@ Implemented:
 - Document registry, read maps, managed section patch plans, and protocol consistency diagnostics
 - Markdown-first task routing from Task Board, capsule, and task-local handoff sources
 - Init v1 canonical model, deterministic plan/report contract, and reviewed safe-apply transaction
-- Explicit schema-2 development SQLite stores with revision/state checks, immutable evidence, idempotent operation receipts, and guarded atomic close
+- Explicit schema-2/3 development SQLite stores with revision/state checks, immutable evidence, idempotent operation receipts, and guarded atomic close
 
 Partially implemented:
 
@@ -146,7 +146,7 @@ sources, evidence payloads, and private storage references omitted.
 
 ### S3 Transactional Development Boundary
 
-`storage/sqlite-operational-store` owns native schema-2 state in an explicitly
+`storage/sqlite-operational-store` owns native schema-2/3 state in an explicitly
 created `.hadara/store/development/<name>.sqlite3`. Requests bind project/store
 identity, generation, actor/workspace labels, operation ID, and request key.
 Current revision and per-task state version are checked in short WAL transactions;
@@ -227,3 +227,21 @@ Init v1 authority is the validated `.hadara/project.json` plus `.hadara/document
 Init v1 Task Boards use one schema-aware lifecycle boundary: `task create` projects immutable identity, compact explicit targets (default `project`), capsule path, Draft status, and `Result=-`; valid close projects Done plus only the exact optional `TASK.md` Close Summary. Legacy five-column Boards remain compatibility inputs whose Notes and extra cells are preserved, not reinterpreted as Result.
 
 Task close projects lifecycle state into Task Capsule docs, `docs/TASK_BOARD.md`, readiness evidence, and close proof only. Development Slices participates only when it explicitly links the task. Fresh Init never gains optional global prose documents through close.
+
+### S5 Recovery, Transfer and Workspace Ownership
+
+`storage/sqlite-operational-transfer` validates bounded immutable row/object
+closure and the exact supported schema. `sqlite-operational-recovery` owns
+consistent snapshot capture and verified new-path restore with generation and
+runtime fences. `sqlite-operational-exchange` owns atomic compatible-history
+imports and their separate immutable destination receipts. New/restored stores
+use schema 3; existing schema-2 stores remain explicit supported inputs.
+
+`services/operational-store-selection` resolves local targets or an explicitly
+registered `@attached` target. The workspace owner verifies Git administration,
+static identity and store generation on each open; transports cannot invent
+fallback authority. Recovery/exchange services own private namespaces, bundles
+and public JSON reports. The recovery-policy service guards public mutation
+entry points and records filesystem recovery outcomes separately from domain
+receipts and close proofs. A failed post-close backup cannot roll back or conceal
+the committed close. Default task routing and S2 inspection remain separate.

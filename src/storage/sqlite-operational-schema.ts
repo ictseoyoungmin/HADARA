@@ -3,7 +3,7 @@ import { SQLITE_STORE_APPLICATION_ID } from './sqlite-schema';
 export { SQLITE_STORE_APPLICATION_ID };
 
 /** A distinct new-store schema, never an in-place conversion of sealed S2 imports. */
-export const OPERATIONAL_SQLITE_SCHEMA = `
+export const OPERATIONAL_SQLITE_SCHEMA_V2 = `
 CREATE TABLE store_meta (
   singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
   project_id TEXT NOT NULL, store_id TEXT NOT NULL UNIQUE, generation TEXT NOT NULL,
@@ -124,8 +124,31 @@ export const OPERATIONAL_IMMUTABLE_TABLES = [
   'close_proofs', 'operations', 'audit_events'
 ] as const;
 
-export function operationalImmutableTriggers(): string {
-  return OPERATIONAL_IMMUTABLE_TABLES.map((table) => `
+/** Destination observations have their own namespace; they never consume origin domain sequences. */
+export const OPERATIONAL_TRANSFER_IMPORTS_SCHEMA = `
+CREATE TABLE transfer_imports (
+  request_key TEXT PRIMARY KEY,
+  import_id TEXT NOT NULL UNIQUE,
+  destination_generation TEXT NOT NULL,
+  bundle_digest TEXT NOT NULL,
+  request_digest TEXT NOT NULL,
+  actor_id TEXT NOT NULL,
+  workspace_id TEXT NOT NULL,
+  imported_at TEXT NOT NULL,
+  receipt_digest TEXT NOT NULL,
+  receipt_json TEXT NOT NULL CHECK (json_valid(receipt_json))
+) STRICT;
+`;
+
+export const OPERATIONAL_STORE_META_SCHEMA_V3 = OPERATIONAL_SQLITE_SCHEMA_V2.slice(0, OPERATIONAL_SQLITE_SCHEMA_V2.indexOf('CREATE TABLE tasks'))
+  .replace('schema_version = 2', 'schema_version = 3').replace('min_reader_version >= 2', 'min_reader_version >= 3').replace('min_writer_version >= 2', 'min_writer_version >= 3');
+
+export const OPERATIONAL_SQLITE_SCHEMA = OPERATIONAL_STORE_META_SCHEMA_V3
+  + OPERATIONAL_SQLITE_SCHEMA_V2.slice(OPERATIONAL_SQLITE_SCHEMA_V2.indexOf('CREATE TABLE tasks')) + OPERATIONAL_TRANSFER_IMPORTS_SCHEMA;
+
+export function operationalImmutableTriggers(version: 2 | 3 = 3): string {
+  const tables = version === 3 ? [...OPERATIONAL_IMMUTABLE_TABLES, 'transfer_imports'] : OPERATIONAL_IMMUTABLE_TABLES;
+  return tables.map((table) => `
 CREATE TRIGGER ${table}_no_update BEFORE UPDATE ON ${table}
 BEGIN SELECT RAISE(ABORT, 'Operational facts are immutable'); END;
 CREATE TRIGGER ${table}_no_delete BEFORE DELETE ON ${table}

@@ -36,11 +36,12 @@ export function openOperationalConnection(dbPath: string, options: OperationalOp
   const readOnly = options.readOnly !== false;
   let db: DatabaseSync | undefined;
   try {
-    const { DatabaseSync } = sqliteDriver();
+    const { DatabaseSync } = sqliteDriver({ operational: true });
     db = new DatabaseSync(resolved, { readOnly, enableForeignKeyConstraints: true });
     const version = configureOperationalSqlite(db, readOnly);
-    if (pragmaNumber(db, 'application_id') !== SQLITE_STORE_APPLICATION_ID || pragmaNumber(db, 'user_version') !== 2) throw new OperationalStoreError('STORE_VERSION_UNSUPPORTED', 'The database header and operational schema do not agree.');
+    if (pragmaNumber(db, 'application_id') !== SQLITE_STORE_APPLICATION_ID || ![2, 3].includes(pragmaNumber(db, 'user_version'))) throw new OperationalStoreError('STORE_VERSION_UNSUPPORTED', 'The database header and operational schema do not agree.');
     const meta = readOperationalMeta(db);
+    if (pragmaNumber(db, 'user_version') !== meta.schema_version) throw new OperationalStoreError('STORE_VERSION_UNSUPPORTED', 'The database header and operational schema do not agree.');
     assertOperationalIdentity(meta, options);
     if (db.prepare('PRAGMA quick_check').all().some((row) => Object.values(row)[0] !== 'ok') || db.prepare('PRAGMA foreign_key_check').all().length > 0) throw new OperationalStoreError('STORE_CORRUPT', 'The operational database failed structural integrity checks.');
     return { db, identity: identityFromMeta(meta), sqliteVersion: version, readOnly };
@@ -53,7 +54,7 @@ export function openOperationalConnection(dbPath: string, options: OperationalOp
 export function readOperationalMeta(db: DatabaseSync): OperationalMetaRow {
   const meta = db.prepare('SELECT * FROM store_meta WHERE singleton = 1').get() as unknown as OperationalMetaRow | undefined;
   if (!meta || meta.mode !== 'development-only') throw new OperationalStoreError('STORE_MODE_UNSUPPORTED', 'This database is not an explicitly initialized development store.');
-  if (meta.schema_version !== 2 || meta.min_reader_version !== 2 || meta.min_writer_version !== 2) throw new OperationalStoreError('STORE_VERSION_UNSUPPORTED', 'The operational reader or writer version is unsupported; no migration is attempted.');
+  if (![2, 3].includes(meta.schema_version) || meta.min_reader_version !== meta.schema_version || meta.min_writer_version !== meta.schema_version) throw new OperationalStoreError('STORE_VERSION_UNSUPPORTED', 'The operational reader or writer version is unsupported; no migration is attempted.');
   return meta;
 }
 
@@ -64,7 +65,7 @@ export function assertOperationalIdentity(meta: OperationalMetaRow, options: Ope
 }
 
 export function identityFromMeta(meta: OperationalMetaRow): OperationalStoreIdentity {
-  return { projectId: meta.project_id, storeId: meta.store_id, generation: meta.generation, schemaVersion: 2, minReaderVersion: 2, minWriterVersion: 2, createdAt: meta.created_at };
+  return { projectId: meta.project_id, storeId: meta.store_id, generation: meta.generation, schemaVersion: meta.schema_version as 2 | 3, minReaderVersion: meta.min_reader_version as 2 | 3, minWriterVersion: meta.min_writer_version as 2 | 3, createdAt: meta.created_at };
 }
 
 /** Availability is derived; immutable payload hashes bind references and expected bytes. */
@@ -184,7 +185,7 @@ export class OperationalSqliteReader {
       return { ...this.summary(task), title: redactSecrets(task.content.title), contentRevision: { kind: 'stored-revision' as const, revision: task.revision, digest: task.digest, scope: 'capsule-revision' as const, persisted: true as const }, evidenceFrontier: task.evidenceFrontier, ...(proof ? { proofId: proof.id } : {}) };
     });
     return { authority: 'development-only', identity: { ...this.identity }, commitSequence: meta.commit_sequence, counts, taskCount, truncated: taskCount > tasks.length, tasks,
-      runtime: { driver: 'node:sqlite', nodeVersion: process.versions.node, sqliteVersion: this.sqliteVersion, platform: 'linux', journalMode: 'wal', foreignKeys: true, synchronous: 'full', busyTimeoutMs: SQLITE_STORE_BUSY_TIMEOUT_MS, readOnly: this.readOnly, readEffects: 'sqlite-wal-coordination' } };
+      runtime: { driver: 'node:sqlite', nodeVersion: process.versions.node, sqliteVersion: this.sqliteVersion, platform: process.platform as 'linux' | 'win32', journalMode: 'wal', foreignKeys: true, synchronous: 'full', busyTimeoutMs: SQLITE_STORE_BUSY_TIMEOUT_MS, readOnly: this.readOnly, readEffects: 'sqlite-wal-coordination' } };
   }
 
   protected taskState(taskId: string): OperationalTaskState {
@@ -255,7 +256,8 @@ JOIN operations o ON o.operation_id = i.operation_id LEFT JOIN validation_result
     const fields = ['schemaVersion', 'operationId', 'requestKey', 'requestDigest', 'commandKind', 'projectId', 'storeId', 'generation', 'commitSequence', 'committedAt', 'taskId', 'alias', 'revision', 'revisionDigest', 'evidenceId', 'evidenceSequence', 'attemptId', 'proofId'];
     const kinds = ['capsule.create', 'capsule.update', 'capsule.handoff', 'capsule.transition', 'capsule.reopen', 'evidence.append', 'capsule.close', 'validation.interrupt', 'validation.begin', 'validation.result'];
     const hash = (value: unknown) => typeof value === 'string' && /^sha256:[a-f0-9]{64}$/.test(value);
-    const id = (value: unknown) => typeof value === 'string' && value.length > 0 && value.length <= 256 && value.trim() === value && !/[\u0000-\u001f\u007f]/.test(value) && redactSecrets(value) === value;
+    const id = (value: unknown) => typeof value === 'string' && value.length > 0 && value.length <= 512 && Array.from(value).length <= 256
+      && Buffer.from(value, 'utf8').toString('utf8') === value && value.trim() === value && !/[\u0000-\u001f\u007f]/.test(value) && redactSecrets(value) === value;
     if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt) || Object.keys(receipt).some((key) => !fields.includes(key))
       || receipt.schemaVersion !== 'hadara.store.operation.v1' || !kinds.includes(receipt.commandKind)
       || !['operationId', 'requestKey', 'projectId', 'storeId', 'generation', 'taskId'].every((key) => id(receipt[key]))
@@ -265,7 +267,9 @@ JOIN operations o ON o.operation_id = i.operation_id LEFT JOIN validation_result
       || ['evidenceId', 'attemptId', 'proofId'].some((key) => receipt[key] !== undefined && !id(receipt[key]))
       || (receipt.evidenceId === undefined) !== (receipt.evidenceSequence === undefined)
       || (receipt.evidenceSequence !== undefined && (!Number.isSafeInteger(receipt.evidenceSequence) || receipt.evidenceSequence < 1))) return fail();
-    if (receipt.projectId !== this.identity.projectId || receipt.storeId !== this.identity.storeId || receipt.generation !== this.identity.generation
+    // A restore preserves earlier receipts as immutable provenance. Replay authority is
+    // checked separately by the writer against the current store generation.
+    if (receipt.projectId !== this.identity.projectId || receipt.storeId !== this.identity.storeId
       || receipt.operationId !== row.operation_id || receipt.requestKey !== row.request_key || receipt.requestDigest !== row.request_digest
       || receipt.commitSequence !== row.commit_sequence || receipt.generation !== row.generation || operationalDigest(receipt) !== row.receipt_digest) return fail();
     const expectsEvidence = ['evidence.append', 'validation.interrupt', 'validation.result'].includes(receipt.commandKind);

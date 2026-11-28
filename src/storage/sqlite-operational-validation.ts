@@ -85,7 +85,9 @@ export function requireOperationalSubject(value: unknown): ValidationSubjectSnap
 }
 
 export function identityText(value: unknown): value is string {
-  return typeof value === 'string' && value.trim() === value && value.length > 0 && value.length <= 256 && !/[\u0000-\u001f\u007f]/.test(value) && redactSecrets(value) === value;
+  return typeof value === 'string' && value.length > 0 && value.length <= 512 && Array.from(value).length <= 256
+    && Buffer.from(value, 'utf8').toString('utf8') === value && value.trim() === value
+    && !/[\u0000-\u001f\u007f]/.test(value) && redactSecrets(value) === value;
 }
 export function boundedText(value: unknown, required = false): value is string { return typeof value === 'string' && (!required || value.trim().length > 0) && Buffer.byteLength(value) <= 65_536 && !value.includes('\0'); }
 export function object(value: unknown): value is Record<string, unknown> { return value !== null && typeof value === 'object' && !Array.isArray(value); }

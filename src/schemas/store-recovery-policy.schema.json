@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hadara.store.recovery_policy.v1",
+  "x-hadara-schema-id": "hadara.store.recovery_policy.v1",
+  "title": "HADARA Explicit Automatic Recovery Policy Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "command",
+    "ok",
+    "authority",
+    "activationChanged",
+    "domainWrites",
+    "readEffects",
+    "policyWrites",
+    "configured",
+    "issues"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.store.recovery_policy.v1"
+    },
+    "command": {
+      "const": "store.recovery-policy"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "authority": {
+      "const": "development-only"
+    },
+    "activationChanged": {
+      "const": false
+    },
+    "domainWrites": {
+      "const": false
+    },
+    "readEffects": {
+      "enum": [
+        "none",
+        "sqlite-wal-coordination"
+      ]
+    },
+    "policyWrites": {
+      "type": "boolean"
+    },
+    "configured": {
+      "type": "boolean"
+    },
+    "store": {
+      "$ref": "hadara.store.development.v1#/$defs/identity"
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "daily",
+        "postClose",
+        "retain",
+        "timeZone",
+        "digest",
+        "includePrivate",
+        "retainedBackups"
+      ],
+      "properties": {
+        "daily": {
+          "type": "boolean"
+        },
+        "postClose": {
+          "type": "boolean"
+        },
+        "retain": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "timeZone": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "includePrivate": {
+          "const": true
+        },
+        "retainedBackups": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        }
+      }
+    },
+    "issues": {
+      "$ref": "hadara.store.development.v1#/properties/issues"
+    }
+  },
+  "$defs": {
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "ok",
+        "kind",
+        "pruned",
+        "issues"
+      ],
+      "properties": {
+        "phase": {
+          "enum": [
+            "before-write",
+            "after-close"
+          ]
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "kind": {
+          "enum": [
+            "daily",
+            "post-close"
+          ]
+        },
+        "backupPath": {
+          "type": "string",
+          "maxLength": 65536
+        },
+        "manifestDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "created": {
+          "type": "boolean"
+        },
+        "reused": {
+          "type": "boolean"
+        },
+        "pruned": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "string",
+            "maxLength": 65536
+          }
+        },
+        "issues": {
+          "$ref": "hadara.store.development.v1#/properties/issues"
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "required": [],
+      "properties": {
+        "ok": {
+          "const": false
+        }
+      }
+    },
+    {
+      "required": [
+        "store"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "configured": {
+          "const": false
+        },
+        "policyWrites": {
+          "const": false
+        },
+        "policy": {
+          "const": null
+        }
+      }
+    },
+    {
+      "required": [
+        "store",
+        "policy"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "configured": {
+          "const": true
+        }
+      }
+    }
+  ]
+}

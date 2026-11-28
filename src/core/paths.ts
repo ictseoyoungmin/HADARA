@@ -22,6 +22,14 @@ export interface ResolveHadaraPathsInput {
   projectRoot?: string;
 }
 
+/** Existing-path identity; callers still own symlink and containment authorization. */
+export function existingPathIdentity(value: string): string {
+  // Windows' native resolution expands DOS 8.3 aliases and filesystem casing. The
+  // JavaScript realpath walk can preserve either spelling and disagree with Git.
+  // Do not fall back to a lexical path when the selected object cannot be observed.
+  return process.platform === 'win32' ? fs.realpathSync.native(value) : fs.realpathSync(value);
+}
+
 export function resolveHadaraPaths(input: ResolveHadaraPathsInput = {}): HadaraPaths {
   const projectRoot = normalizeHadaraPath(input.projectRoot ?? process.env.HADARA_PROJECT_ROOT ?? process.cwd());
   const portableRoot = normalizeHadaraPath(

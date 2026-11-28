@@ -121,6 +121,13 @@
         },
         "complete": {
           "const": true
+        },
+        "directorySync": {
+          "enum": [
+            "synced",
+            "not-supported",
+            "failed"
+          ]
         }
       },
       "oneOf": [
