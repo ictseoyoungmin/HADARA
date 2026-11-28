@@ -120,7 +120,7 @@ describe('task workflow command semantics docs', () => {
       expect(doc).toContain('`conditional-reference`');
       expect(doc).toContain('`historical`');
       expect(doc).toContain('`excluded`');
-      expect(doc).toContain('`.hadara/context/READ_MAP.md` is the generated document-routing fallback');
+      expect(doc).toContain('`.hadara/context/READ_MAP.md` is the compact document-routing fallback');
       expect(doc).toContain('Historical and superseded docs are never default required reading.');
     }
 

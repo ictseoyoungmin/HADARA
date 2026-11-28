@@ -799,3 +799,4 @@
 | T-0797 | Publish the retained RC6 bytes to npm next and prepare GitHub draft and public package recycle | Done | tasks/T-0797-publish-the-retained-rc6-bytes-to-npm-next-and-prepare-github-dr | |
 | T-0798 | Deploy docs site to GitHub Pages with Actions | Done | tasks/T-0798-deploy-docs-site-to-github-pages-with-actions | |
 | T-0799 | Establish S0 baseline and reorganize repository documentation | Done | tasks/T-0799-establish-s0-baseline-and-reorganize-repository-documentation | |
+| T-0800 | Align repository routing documentation contract with legacy fallback | Done | tasks/T-0800-align-repository-routing-documentation-contract-with-legacy-fall | |
