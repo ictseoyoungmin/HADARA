@@ -772,6 +772,27 @@
       "status": "fixture",
       "owner": "store/recovery-transfer",
       "notes": "HADARA Explicit Linked Worktree Attachment Report"
+    },
+    {
+      "id": "hadara.project.workflow.v1",
+      "path": "src/schemas/project-workflow.schema.json",
+      "status": "fixture",
+      "owner": "services/project-workflow",
+      "notes": "S6 explicit project authority, revision-bound workflow and recovery outcomes."
+    },
+    {
+      "id": "hadara.store.cutover.v1",
+      "path": "src/schemas/store-cutover.schema.json",
+      "status": "fixture",
+      "owner": "services/project-store-cutover",
+      "notes": "S6 explicit project authority, revision-bound workflow and recovery outcomes."
+    },
+    {
+      "id": "hadara.cli.error.v1",
+      "path": "src/schemas/cli-error.schema.json",
+      "status": "fixture",
+      "owner": "cli/errors",
+      "notes": "Existing shared early CLI failure envelope, now independently verifiable with project authority failures."
     }
   ]
 }

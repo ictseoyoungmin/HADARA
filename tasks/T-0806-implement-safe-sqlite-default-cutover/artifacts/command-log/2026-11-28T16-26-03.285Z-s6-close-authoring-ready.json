@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "hadara.task.close.summary.v1",
+  "command": "task.close",
+  "ok": false,
+  "taskId": "T-0806",
+  "mode": "dry-run",
+  "closeState": "in-progress",
+  "terminal": false,
+  "planStatus": "executable-with-deferred-checks",
+  "planHash": "sha256:eef04d3bdd8dde428e6a74d9fe58f267b905d1d071930cb35bcf829b46b5ad11",
+  "writes": {
+    "planned": 1,
+    "executed": 0,
+    "closeProofAppended": false
+  },
+  "primaryNextAction": {
+    "id": "closePlan-execute-reviewed-plan",
+    "kind": "command",
+    "required": true,
+    "command": "hadara task close --task T-0806 --execute --plan-hash sha256:eef04d3bdd8dde428e6a74d9fe58f267b905d1d071930cb35bcf829b46b5ad11 --json",
+    "summary": "Apply close-plan guarded writes. Then closePlan will re-evaluate ready, close, audit-close and may stop if blockers appear.",
+    "writeBoundary": "task-close-transaction",
+    "recommendedActorRole": "worker",
+    "requiresBeforeHash": false,
+    "stalePlanRisk": "low"
+  },
+  "issues": [
+    {
+      "severity": "info",
+      "code": "TASK_CLOSE_EVIDENCE_MISSING",
+      "message": "No command-log close evidence record was found for this task.",
+      "path": "tasks/T-0806-implement-safe-sqlite-default-cutover/evidence.jsonl"
+    },
+    {
+      "severity": "info",
+      "code": "TASK_CLOSE_PLAN_DEFERRED_CHECKS",
+      "message": "ClosePlan execute will re-evaluate ready, close, audit-close after the planned write step. Execution can stop after partial writes if those checks find blockers."
+    }
+  ],
+  "diagnostics": {
+    "generatedBy": "cli",
+    "commandPath": "task.close",
+    "durationMs": 1057,
+    "slowThresholdMs": 10000,
+    "slow": false
+  },
+  "detailCommand": "hadara task close --task T-0806 --detail full --json"
+}

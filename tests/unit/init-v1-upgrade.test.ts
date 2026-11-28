@@ -51,7 +51,7 @@ describe('Init v1 re-init and upgrade ownership', () => {
       mode: 'error',
       projectMode: 'partial',
       summary: { applied: 0 },
-      issues: []
+      issues: [expect.objectContaining({ code: 'STORE_PROJECT_CONFIG_INVALID' })]
     });
     expect(report.plan.actions).toContainEqual(expect.objectContaining({
       path: '.hadara',
@@ -104,7 +104,7 @@ describe('Init v1 re-init and upgrade ownership', () => {
       expect.objectContaining({ path: 'docs/HADARA_WORKFLOW.md', kind: 'create' }),
       expect.objectContaining({ path: '.hadara/project.json', kind: 'preserve' }),
       expect.objectContaining({ path: '.hadara/documents.json', kind: 'preserve' }),
-      expect.objectContaining({ path: 'docs/TASK_BOARD.md', kind: 'preserve' })
+      expect.objectContaining({ path: '.hadara/store/project.sqlite3', kind: 'preserve' })
     ]));
     assertSchema('hadara.init.plan.v1', planning.plan);
     assertSchema('hadara.init.report.v1', planning.report);
@@ -122,7 +122,9 @@ describe('Init v1 re-init and upgrade ownership', () => {
     expect(read(root, '.hadara/project.json')).toBe(configBefore);
     expect(read(root, '.hadara/documents.json')).toBe(registryBefore);
     expect(read(root, 'docs/PROJECT_OVERVIEW.md')).toBe(optionalBefore);
-    expect(read(root, '.gitignore')).toBe('dist/\n.hadara/local/\n');
+    expect(read(root, '.gitignore')).toBe('dist/\n.hadara/local/\n.hadara/store/\n.hadara/backups/\n.hadara/objects/\n.hadara/exports/\n');
+    expect(fs.existsSync(path.join(root, 'docs/TASK_BOARD.md'))).toBe(false);
+    expect(fs.existsSync(path.join(root, 'tasks'))).toBe(false);
 
     const current = createInitUpgradePlanningResult(root).report;
     expect(current).toMatchObject({

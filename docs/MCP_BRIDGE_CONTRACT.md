@@ -8,8 +8,13 @@ This document describes the implemented HADARA MCP server and its default and ex
 
 The implemented `hadara.evidence.attach` tool is available only when the server starts with `--enable-evidence-attach`. Its write behavior and per-call approval metadata are defined separately in `docs/MCP_EVIDENCE_ATTACH_CONTRACT.md`. The default server does not register this tool.
 
-The unselected server retains its file-backed behavior and existing v1 contracts.
-S4 adds the explicit profile below; it does not activate a project-wide DB backend.
+S6 resolves project authority for an unselected server. A valid SQLite project
+uses the DB read profile below automatically; file projects retain their existing
+v1 contracts. The resolver runs for each message/open, so missing, changed or
+restored bindings cannot redirect a running server to retained file data.
+`--db @project --project-id <id>` is an explicit equivalent. The selected DB
+profile remains read-only and rejects evidence-attach opt-in. S4's independent
+development-store profile continues to work without project activation.
 
 ### Explicit Development-Store Profile
 

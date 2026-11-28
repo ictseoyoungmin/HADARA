@@ -1,7 +1,8 @@
 import type { EvidenceCategory, EvidenceOutcome } from '../evidence/evidence';
 import type { EvidenceArtifactType } from '../evidence/normalizer';
 import type { ValidationAttemptMetadata, ValidationSubjectSnapshot } from '../evidence/validation-attempt';
-import type { CapsuleLifecycleStatus, CapsuleSummary, PersistedCapsuleContentRevision } from './capsule-domain';
+import type { CapsuleLifecycleStatus, CapsuleSnapshot, CapsuleSummary, PersistedCapsuleContentRevision } from './capsule-domain';
+import type { SqliteUnresolvedImportRef } from './sqlite-import-types';
 import type { CapsuleListSnapshot, CapsuleReader, CapsuleReadSnapshot } from './capsule-store';
 import type { OperationalAttemptState, OperationalCapsuleContent, OperationalCloseEvaluation, OperationalEvidenceRecord, OperationalHandoffItem } from './operational-domain';
 
@@ -12,9 +13,9 @@ export interface OperationalStoreIdentity {
   projectId: string;
   storeId: string;
   generation: string;
-  schemaVersion: 2 | 3;
-  minReaderVersion: 2 | 3;
-  minWriterVersion: 2 | 3;
+  schemaVersion: 2 | 3 | 4;
+  minReaderVersion: 2 | 3 | 4;
+  minWriterVersion: 2 | 3 | 4;
   createdAt: string;
 }
 
@@ -49,6 +50,8 @@ export interface OperationalAssertedEvidenceInput {
 
 export type OperationalMutationCommand =
   | { kind: 'capsule.create'; alias?: string; content: OperationalCapsuleContent }
+  | { kind: 'capsule.adopt-legacy'; taskId: string; expectedRevision: number; content: OperationalCapsuleContent }
+  | { kind: 'capsule.resolve-legacy'; taskId: string; expectedRevision: number; referenceIds: string[]; reason: string; evidenceRefs: string[] }
   | { kind: 'capsule.update'; taskId: string; expectedRevision: number; content: OperationalCapsuleContent }
   | { kind: 'capsule.handoff'; taskId: string; expectedRevision: number; items: OperationalHandoffItem[] }
   | { kind: 'capsule.transition'; taskId: string; expectedRevision: number; status: 'Draft' | 'In Progress' | 'Blocked'; reason: string }
@@ -67,6 +70,7 @@ export interface OperationalBeginValidationCommand {
 /** Observations are service-owned and excluded from user mutation JSON. */
 export interface OperationalMutationObservation {
   currentSubject?: ValidationSubjectSnapshot;
+  expectedCloseBasisDigest?: string;
 }
 
 export interface OperationalValidationResultInput {
@@ -141,16 +145,34 @@ export interface OperationalCapsuleSnapshot extends CapsuleSummary {
   attempts: OperationalAttemptState[];
   proof?: OperationalCloseProof;
   proofApplicability: 'not-evaluated' | 'current' | 'stale' | 'unverifiable';
+  importedHistory?: ImportedHistoryMetadata;
+}
+
+export interface ImportedHistoryMetadata {
+  importId: string;
+  parserVersion: string;
+  importedAt: string;
+  historicalProof: 'not-reverified';
+  unresolvedReferences: Array<SqliteUnresolvedImportRef & { id: string; resolved: boolean }>;
+}
+
+export interface HistoricalCapsuleSnapshot extends CapsuleSnapshot {
+  contentRevision: PersistedCapsuleContentRevision;
+  importedHistory: ImportedHistoryMetadata;
+}
+
+export interface OperationalCapsuleReadSnapshot extends CapsuleReadSnapshot<OperationalCapsuleSnapshot> {
+  historical?: HistoricalCapsuleSnapshot;
 }
 
 export interface OperationalStoreInspection {
-  authority: 'development-only';
+  authority: 'development-only' | 'project';
   identity: OperationalStoreIdentity;
   commitSequence: number;
   counts: { tasks: number; revisions: number; evidence: number; objects: number; attempts: number; pendingAttempts: number; proofs: number; operations: number; auditEvents: number };
   taskCount: number;
   truncated: boolean;
-  tasks: Array<CapsuleSummary & { contentRevision: PersistedCapsuleContentRevision; evidenceFrontier: number; proofId?: string }>;
+  tasks: Array<CapsuleSummary & { contentRevision: PersistedCapsuleContentRevision; evidenceFrontier: number; proofId?: string; historical?: true }>;
   runtime: { driver: 'node:sqlite'; nodeVersion: string; sqliteVersion: string; platform: 'linux' | 'win32'; journalMode: 'wal'; foreignKeys: true; synchronous: 'full'; busyTimeoutMs: number; readOnly: boolean; readEffects: 'sqlite-wal-coordination' };
 }
 
@@ -160,6 +182,7 @@ export type OperationalAuthoredRevision = Pick<OperationalCapsuleSnapshot, 'iden
 export interface OperationalStoreView {
   inspection: OperationalStoreInspection;
   snapshot?: OperationalCapsuleSnapshot;
+  historical?: HistoricalCapsuleSnapshot;
 }
 
 export interface OperationalOpenOptions {
@@ -167,6 +190,10 @@ export interface OperationalOpenOptions {
   expectedStoreId?: string;
   expectedGeneration?: string;
   readOnly?: boolean;
+  /** Service-owned binding fence; never supplied by mutation request JSON. */
+  assertWriteAuthority?: () => void;
+  /** Excludes binding publication only for the short mutation transaction. */
+  acquireWriteAuthority?: () => () => void;
 }
 
 export interface OperationalCapsuleStore extends CapsuleReader<OperationalCapsuleSnapshot> {
@@ -177,7 +204,7 @@ export interface OperationalCapsuleStore extends CapsuleReader<OperationalCapsul
   readAuthoredRevision(taskId: string, revision: number): OperationalAuthoredRevision;
   readView(options?: { taskId?: string; limit?: number; includePrivate?: boolean; currentSubject?: ValidationSubjectSnapshot }): OperationalStoreView;
   readSnapshot(query: { kind: 'list' }): CapsuleListSnapshot;
-  readSnapshot(query: { kind: 'task'; taskId: string; includePrivate?: boolean; currentSubject?: ValidationSubjectSnapshot }): CapsuleReadSnapshot<OperationalCapsuleSnapshot>;
+  readSnapshot(query: { kind: 'task'; taskId: string; includePrivate?: boolean; currentSubject?: ValidationSubjectSnapshot }): OperationalCapsuleReadSnapshot;
   mutate(command: OperationalMutationCommand, context: OperationalMutationContext, observation?: OperationalMutationObservation): OperationalMutationResult;
   beginValidation(command: OperationalBeginValidationCommand, context: OperationalMutationContext, input: { argvHash: string; timeoutMs: number; sourcePolicy: 'hadara.validation.git-inputs.v2' }): OperationalBeginValidationResult;
   recordValidation(input: OperationalValidationResultInput, context: OperationalMutationContext): OperationalMutationResult;

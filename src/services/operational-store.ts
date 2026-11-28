@@ -3,10 +3,10 @@ import { readOperationalReadModel } from './operational-read-model';
 import { VALIDATION_OPERATIONAL_SOURCE_POLICY } from '../evidence/validation-attempt';
 import { OperationalDomainError, type OperationalEvidenceRecord } from '../storage/operational-domain';
 import { createOperationalSqliteStore, OperationalCloseBlockedError } from '../storage/sqlite-operational-store';
-import { openSelectedOperationalStore } from './operational-store-selection';
+import { openSelectedOperationalStore, operationalStoreAuthority, resolveSelectedOperationalStore } from './operational-store-selection';
 import { OperationalCommitError, OperationalPublicationError, OperationalStoreError } from '../storage/sqlite-operational-runtime';
 import { SqliteStoreError } from '../storage/sqlite-runtime';
-import type { OperationalBeginValidationCommand, OperationalCapsuleSnapshot, OperationalCapsuleStore, OperationalMutationCommand, OperationalMutationContext, OperationalMutationReceipt, OperationalStoreIdentity, OperationalStoreInspection, OperationalValidationIntent } from '../storage/sqlite-operational-types';
+import type { HistoricalCapsuleSnapshot, OperationalBeginValidationCommand, OperationalCapsuleSnapshot, OperationalCapsuleStore, OperationalMutationCommand, OperationalMutationContext, OperationalMutationReceipt, OperationalStoreIdentity, OperationalStoreInspection, OperationalValidationIntent } from '../storage/sqlite-operational-types';
 import { assertOperationalMutationContext, assertOperationalProjectIdentity, OperationalInputError, prepareOperationalStoreDirectory, readOperationalRequest, resolveOperationalTarget } from './operational-store-input';
 import { argvReportFields, executeValidationObservation, ValidationExecutionInputError, type ValidationObservation } from './validation-execution';
 import { captureValidationSubject } from './validation-subject';
@@ -22,7 +22,7 @@ export interface OperationalStoreReport {
   schemaVersion: 'hadara.store.development.v1';
   command: 'store.create' | 'store.write' | 'store.read' | 'store.validate';
   ok: boolean;
-  authority: 'development-only';
+  authority: 'development-only' | 'project';
   activationChanged: false;
   restoreQualified: false;
   domainWrites: boolean;
@@ -35,6 +35,7 @@ export interface OperationalStoreReport {
   recovery?: OperationalRecoveryObservation[];
   inspection?: OperationalStoreInspection;
   snapshot?: OperationalCapsuleSnapshot;
+  historical?: HistoricalCapsuleSnapshot;
   validation?: {
     attemptId: string;
     state: 'pending' | 'interrupted' | 'completed' | 'result-unrecorded';
@@ -49,7 +50,7 @@ export interface OperationalStoreReport {
 interface StoreSelection { dbPath: string; projectId: string }
 interface StoreRequestSelection { dbPath: string; requestFile: string }
 
-const PUBLIC_MUTATIONS = new Set(['capsule.create', 'capsule.update', 'capsule.handoff', 'capsule.transition', 'capsule.reopen', 'capsule.close', 'evidence.append', 'validation.interrupt']);
+const PUBLIC_MUTATIONS = new Set(['capsule.adopt-legacy', 'capsule.resolve-legacy', 'capsule.create', 'capsule.update', 'capsule.handoff', 'capsule.transition', 'capsule.reopen', 'capsule.close', 'evidence.append', 'validation.interrupt']);
 
 export function createOperationalStoreReport(projectRoot: string, options: StoreSelection): OperationalStoreReport {
   const report = baseReport('store.create', options.dbPath);
@@ -72,6 +73,7 @@ export function readOperationalStoreReport(projectRoot: string, options: StoreSe
   if (model.store) report.store = model.store;
   if (model.inspection) report.inspection = model.inspection;
   if (model.snapshot) report.snapshot = model.snapshot;
+  if (model.historical) report.historical = model.historical;
   report.issues = model.issues;
   // S3's selected read returned a one-task inspection. Preserve that published envelope.
   if (options.taskId !== undefined && model.snapshot && model.inspection) {
@@ -84,15 +86,26 @@ export function readOperationalStoreReport(projectRoot: string, options: StoreSe
 }
 
 export function writeOperationalStoreReport(projectRoot: string, options: StoreRequestSelection): OperationalStoreReport {
+  return executeOperationalWrite(projectRoot, options.dbPath, () => loadRequest(projectRoot, options.requestFile, false));
+}
+
+/** Ordinary project commands share the same request validation, recovery and transaction owner. */
+export function writeOperationalRequestReport(projectRoot: string, options: { dbPath: string; request: unknown; expectedCloseBasisDigest?: string }): OperationalStoreReport {
+  return executeOperationalWrite(projectRoot, options.dbPath, () => validateOperationalRequest(options.request, false), options.expectedCloseBasisDigest);
+}
+
+function executeOperationalWrite(projectRoot: string, dbPath: string, requestValue: () => OperationalRequest, expectedCloseBasisDigest?: string): OperationalStoreReport {
+  const options = { dbPath };
   const report = baseReport('store.write', options.dbPath);
   let store: OperationalCapsuleStore | undefined;
   try {
-    const request = loadRequest(projectRoot, options.requestFile, false);
+    const request = requestValue();
     store = openForRequest(projectRoot, options.dbPath, request, report);
     const command = request.command as OperationalMutationCommand;
     if (!store.hasCommittedRequest(request.context) && !recoveryGuard(projectRoot, options.dbPath, store.identity, report, 'before-write')) return report;
-    const needsSubject = command.kind === 'capsule.close' || (command.kind === 'evidence.append' && command.evidence.checkId !== undefined);
-    const result = store.mutate(command, request.context, needsSubject ? { currentSubject: currentSubject(projectRoot) } : undefined);
+    const needsSubject = command.kind === 'capsule.close' || command.kind === 'capsule.resolve-legacy'
+      || (command.kind === 'evidence.append' && command.evidence.checkId !== undefined);
+    const result = store.mutate(command, request.context, needsSubject ? { currentSubject: currentSubject(projectRoot), ...(expectedCloseBasisDigest ? { expectedCloseBasisDigest } : {}) } : undefined);
     report.receipt = result.receipt;
     report.replayed = result.replayed;
     report.domainWrites = !result.replayed;
@@ -109,6 +122,14 @@ export function writeOperationalStoreReport(projectRoot: string, options: StoreR
 
 /** Child execution is authorized explicitly and never occurs within the store's transaction. */
 export function validateOperationalStoreReport(projectRoot: string, options: StoreRequestSelection & { argv: string[]; timeoutMs?: number }): OperationalStoreReport {
+  return executeOperationalValidation(projectRoot, options, () => loadRequest(projectRoot, options.requestFile, true));
+}
+
+export function validateOperationalRequestReport(projectRoot: string, options: { dbPath: string; request: unknown; argv: string[]; timeoutMs?: number }): OperationalStoreReport {
+  return executeOperationalValidation(projectRoot, options, () => validateOperationalRequest(options.request, true));
+}
+
+function executeOperationalValidation(projectRoot: string, options: { dbPath: string; argv: string[]; timeoutMs?: number }, requestValue: () => OperationalRequest): OperationalStoreReport {
   const report = baseReport('store.validate', options.dbPath);
   let store: OperationalCapsuleStore | undefined;
   try {
@@ -121,7 +142,7 @@ export function validateOperationalStoreReport(projectRoot: string, options: Sto
     if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 3_600_000) {
       throw new OperationalInputError('VALIDATION_TIMEOUT_INVALID', 'Validation timeout must be an integer from 1 to 3600000 milliseconds.');
     }
-    const request = loadRequest(projectRoot, options.requestFile, true);
+    const request = requestValue();
     store = openForRequest(projectRoot, options.dbPath, request, report);
     const argvHash = argvReportFields(options.argv, false).argvHash;
     if (!store.hasCommittedRequest(request.context) && !recoveryGuard(projectRoot, options.dbPath, store.identity, report, 'before-write')) return report;
@@ -132,6 +153,7 @@ export function validateOperationalStoreReport(projectRoot: string, options: Sto
     report.replayed = begin.replayed;
     report.domainWrites = !begin.replayed;
     report.validation = { attemptId: begin.intent.id, state: begin.intent.state, commandExecuted: false };
+    assertRequestAuthority(projectRoot, options.dbPath, request.context);
     if (!begin.shouldExecute) {
       report.resultReceipt = begin.completedReceipt;
       if (begin.intent.state === 'completed') {
@@ -152,6 +174,7 @@ export function validateOperationalStoreReport(projectRoot: string, options: Sto
     }));
     report.validation = { attemptId: begin.intent.id, state: 'result-unrecorded', commandExecuted: observed.execution.commandStarted,
       status: observed.status, observation: observed };
+    assertRequestAuthority(projectRoot, options.dbPath, request.context);
     if (!store.hasCommittedRequest(validationResultContext(request.context, begin.intent)) && !recoveryGuard(projectRoot, options.dbPath, store.identity, report, 'before-write')) return report;
     const result = store.recordValidation({
       attemptId: begin.intent.id, status: observed.status, summary: observed.summary, visibility: 'public', validation: observed.validation,
@@ -170,7 +193,7 @@ export function validateOperationalStoreReport(projectRoot: string, options: Sto
 }
 
 function baseReport(command: OperationalStoreReport['command'], dbPath: string): OperationalStoreReport {
-  return { schemaVersion: 'hadara.store.development.v1', command, ok: false, authority: 'development-only', activationChanged: false,
+  return { schemaVersion: 'hadara.store.development.v1', command, ok: false, authority: operationalStoreAuthority(dbPath), activationChanged: false,
     restoreQualified: false, domainWrites: false, readEffects: 'none', dbPath: redactSecrets(dbPath), issues: [] };
 }
 
@@ -184,7 +207,10 @@ function recoveryGuard(root: string, selector: string, identity: OperationalStor
 }
 
 function loadRequest(projectRoot: string, requestFile: string, validation: boolean): OperationalRequest {
-  const value = readOperationalRequest(projectRoot, requestFile);
+  return validateOperationalRequest(readOperationalRequest(projectRoot, requestFile), validation);
+}
+
+export function validateOperationalRequest(value: unknown, validation: boolean): OperationalRequest {
   if (!isObject(value) || Object.keys(value).some((key) => !['schemaVersion', 'context', 'command'].includes(key))
     || value.schemaVersion !== 'hadara.store.request.v1' || !isObject(value.context) || !isObject(value.command)) {
     throw new OperationalInputError('STORE_REQUEST_INVALID', 'Use a versioned store request with exactly context and command fields.');
@@ -202,6 +228,11 @@ function openForRequest(projectRoot: string, dbPath: string, request: Operationa
     expectedGeneration: request.context.storeGeneration, workspaceId: request.context.workspaceId, readOnly: false });
   report.store = store.identity;
   return store;
+}
+
+function assertRequestAuthority(projectRoot: string, dbPath: string, context: OperationalMutationContext): void {
+  resolveSelectedOperationalStore(projectRoot, dbPath, { expectedProjectId: context.projectId, expectedStoreId: context.storeId,
+    expectedGeneration: context.storeGeneration, workspaceId: context.workspaceId, readOnly: false });
 }
 
 function currentSubject(projectRoot: string) {

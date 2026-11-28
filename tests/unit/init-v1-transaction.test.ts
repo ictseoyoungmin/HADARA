@@ -22,17 +22,17 @@ afterEach(() => {
 });
 
 describe('Init v1 safe apply transaction', () => {
-  it('applies exactly the reviewed greenfield artifacts and leaves no runtime or legacy state', () => {
+  it('applies exactly the reviewed greenfield artifacts with durable SQLite authority and no capsule Markdown', () => {
     const root = tempProject();
     const planning = createInitPlanningResult(root, 'standard');
     const report = applyInitPlanningResult(root, planning, { planHash: planning.plan.planHash });
 
-    expect(report).toMatchObject({
+    expect(report, JSON.stringify(report.issues)).toMatchObject({
       schemaVersion: 'hadara.init.report.v1',
       ok: true,
       mode: 'applied',
       projectMode: 'greenfield',
-      summary: { planned: 9, created: 9, updated: 0, appended: 0, preserved: 0, conflicts: 0, applied: 9 },
+      summary: { planned: 13, created: 13, updated: 0, appended: 0, preserved: 0, conflicts: 0, applied: 13 },
       results: { failed: [] },
       recovery: { required: false }
     });
@@ -43,7 +43,8 @@ describe('Init v1 safe apply transaction', () => {
       '.hadara/local',
       '.hadara/scaffold.json',
       '.hadara/docs-registry.json',
-      'tasks/.gitkeep'
+      'tasks',
+      'docs/TASK_BOARD.md'
     ]) {
       expect(fs.existsSync(path.join(root, forbidden)), forbidden).toBe(false);
     }
@@ -93,7 +94,7 @@ describe('Init v1 safe apply transaction', () => {
     const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
     expect(agents).toContain('# User Rules\n\nKeep this exactly.');
     expect(agents.match(/hadara:managed:start bootstrap/g)).toHaveLength(1);
-    expect(fs.readFileSync(path.join(root, '.gitignore'), 'utf8')).toBe('dist\r\ncustom\r\n.hadara/local/\r\n');
+    expect(fs.readFileSync(path.join(root, '.gitignore'), 'utf8')).toBe('dist\r\ncustom\r\n.hadara/local/\r\n.hadara/store/\r\n.hadara/backups/\r\n.hadara/objects/\r\n.hadara/exports/\r\n');
     expect(fs.readFileSync(path.join(root, 'docs', 'PROJECT_OVERVIEW.md'), 'utf8')).toBe('# Existing Overview\n');
     expect(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).toBe('{"name":"brownfield"}\n');
     expect(fs.existsSync(path.join(root, '.hadara', 'local'))).toBe(false);
@@ -125,11 +126,11 @@ describe('Init v1 safe apply transaction', () => {
     expect(fs.existsSync(path.join(markerRoot, '.hadara', 'project.json'))).toBe(false);
 
     const boardRoot = tempProject();
-    fs.mkdirSync(path.join(boardRoot, 'docs'));
-    fs.writeFileSync(path.join(boardRoot, 'docs', 'TASK_BOARD.md'), '# User Board\n', 'utf8');
+    fs.mkdirSync(path.join(boardRoot, '.hadara/context'), { recursive: true });
+    fs.writeFileSync(path.join(boardRoot, '.hadara/context/READ_MAP.md'), '# User read map\n', 'utf8');
     const boardPlan = createInitPlanningResult(boardRoot, 'minimal');
     expect(boardPlan.plan.actions).toContainEqual(expect.objectContaining({
-      path: 'docs/TASK_BOARD.md',
+      path: '.hadara/context/READ_MAP.md',
       kind: 'conflict'
     }));
     const boardReport = applyInitPlanningResult(boardRoot, boardPlan, {
@@ -137,7 +138,7 @@ describe('Init v1 safe apply transaction', () => {
       adopt: true
     });
     expect(boardReport.summary.applied).toBe(0);
-    expect(fs.readFileSync(path.join(boardRoot, 'docs', 'TASK_BOARD.md'), 'utf8')).toBe('# User Board\n');
+    expect(fs.readFileSync(path.join(boardRoot, '.hadara/context/READ_MAP.md'), 'utf8')).toBe('# User read map\n');
   });
 
   it('rolls back all applied actions when a later action fails', () => {

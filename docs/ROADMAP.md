@@ -8,7 +8,12 @@ The accepted target is [D-0018](DECISIONS.md) and the [DB capsule-store design](
 
 ## Current Product and Target Product
 
-The current 0.5 implementation uses file-backed Task Capsules, append-only evidence files, Markdown task routing, and guarded close. The DB design is accepted development work; it is not a capability of the existing published package. Existing projects keep the file backend until an explicit, verified cutover.
+The published 0.5 baseline uses file-backed capsules. The current source build
+adds S3–S6 database lifecycle, document views, recovery/exchange and explicit
+project cutover; new Init v1 projects select SQLite. These source changes are not
+a claim about an existing published npm package. Existing projects retain file
+authority until an explicit verified migration. S7 still owns external dogfood,
+measured workflow costs and release promotion.
 
 Preserve these existing guarantees throughout the transition:
 
@@ -32,7 +37,7 @@ After the importer, S3 implements transactional writes and close, S4 provides sh
 S3–S5 development surfaces are explicit selections and do not enable the default
 DB backend. S4 document export is a public inspection view; private edit drafts
 and revision-guarded imports are authoring tools. None of these outputs substitutes
-for S5's separately verified consistent backup, object closure, complete exchange or restore contract. S5 uses schema 3 for new/restored stores and preserves existing schema-2 authority; S6 owns actual cutover, old-writer transition and outstanding platform gates.
+for S5's separately verified consistent backup, object closure, complete exchange or restore contract. S5 development stores use schema 3 and preserve existing schema-2 authority. S6 project stores use schema 4 to retain lossless imported history; actual cutover, old-writer transition and outstanding platform gates remain explicit.
 
 ### Cut over only after recovery and exchange work
 
@@ -41,7 +46,7 @@ S6 makes migration explicit, selects one writer authority, checks old-writer com
 ## Release Boundaries
 
 - S0 does not change the package version or publish a new artifact. A source checkout containing new documentation must not be presented as byte-identical to an earlier published package.
-- Preserve the current 0.5 file-backed behavior while the storage work is developed. `0.6.0-alpha` is the proposed entry point for the new storage contract, not an already released version.
+- Preserve existing 0.5 file projects while explicitly selected/new Init v1 projects use the implemented DB authority. `0.6.0-alpha` is the proposed entry point for the new storage contract, not an already released version.
 - Do not switch the default backend after S3 alone. Read/edit/export, backup/restore, exchange, old-writer fencing, and legacy/fresh-project migration must be ready together.
 - Code and static docs travel with Git. A clean clone without an operational store must report that state explicitly and explain how to attach or restore the project's work history.
 - Published artifacts remain immutable. Package publication, public consumer verification, source CI, and documentation-site deployment are separate observations with separate completion evidence.

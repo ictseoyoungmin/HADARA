@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "hadara.task.close.summary.v1",
+  "command": "task.close",
+  "ok": false,
+  "taskId": "T-0806",
+  "mode": "dry-run",
+  "closeState": "blocked",
+  "terminal": false,
+  "planStatus": "blocked",
+  "planHash": "sha256:ced2c63db34d479338cda30b9d96a6d5eddde396f357ae1bc3b53d753691a8b3",
+  "writes": {
+    "planned": 0,
+    "executed": 0,
+    "closeProofAppended": false
+  },
+  "primaryNextAction": {
+    "id": "closePlan-ready",
+    "kind": "review",
+    "required": true,
+    "summary": "Resolve done-level preflight blockers before close guarded writes.",
+    "writeBoundary": "read-only",
+    "recommendedActorRole": "reviewer",
+    "requiresBeforeHash": false,
+    "stalePlanRisk": "none"
+  },
+  "issues": [
+    {
+      "severity": "error",
+      "code": "TASK_VALIDATION_TASK_SOURCE_DOCUMENT_ROLE_INVALID_TOKEN",
+      "message": "## Inputs / Constraints uses invalid token \"spec\". Allowed: implementation-source, reference, constraint, decision, design, background.",
+      "path": "tasks/T-0806-implement-safe-sqlite-default-cutover/TASK.md"
+    },
+    {
+      "severity": "error",
+      "code": "TASK_VALIDATION_TASK_SOURCE_DOCUMENT_ROLE_INVALID_TOKEN",
+      "message": "## Inputs / Constraints uses invalid token \"plan\". Allowed: implementation-source, reference, constraint, decision, design, background.",
+      "path": "tasks/T-0806-implement-safe-sqlite-default-cutover/TASK.md"
+    },
+    {
+      "severity": "error",
+      "code": "TASK_VALIDATION_TASK_SOURCE_DOCUMENT_ROLE_INVALID_TOKEN",
+      "message": "## Inputs / Constraints uses invalid token \"policy\". Allowed: implementation-source, reference, constraint, decision, design, background.",
+      "path": "tasks/T-0806-implement-safe-sqlite-default-cutover/TASK.md"
+    },
+    {
+      "severity": "error",
+      "code": "TASK_VALIDATION_TASK_SOURCE_DOCUMENT_ROLE_INVALID_TOKEN",
+      "message": "## Inputs / Constraints uses invalid token \"contract\". Allowed: implementation-source, reference, constraint, decision, design, background.",
+      "path": "tasks/T-0806-implement-safe-sqlite-default-cutover/TASK.md"
+    },
+    {
+      "severity": "error",
+      "code": "TASK_VALIDATION_TASK_SOURCE_DOCUMENT_ROLE_INVALID_TOKEN",
+      "message": "## Inputs / Constraints uses invalid token \"authorization\". Allowed: implementation-source, reference, constraint, decision, design, background.",
+      "path": "tasks/T-0806-implement-safe-sqlite-default-cutover/TASK.md"
+    }
+  ],
+  "diagnostics": {
+    "generatedBy": "cli",
+    "commandPath": "task.close",
+    "durationMs": 1132,
+    "slowThresholdMs": 10000,
+    "slow": false
+  },
+  "detailCommand": "hadara task close --task T-0806 --detail full --json"
+}

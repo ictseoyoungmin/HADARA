@@ -31,9 +31,7 @@
     "ok": {
       "type": "boolean"
     },
-    "authority": {
-      "const": "development-only"
-    },
+    "authority": {"enum":["development-only","project"]},
     "activationChanged": {
       "const": false
     },

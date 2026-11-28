@@ -11,6 +11,7 @@ export interface RuntimeVersionReport {
   cwd: string;
   projectRoot: string;
   packageVersion: string;
+  storageProtocol: 1;
   git: {
     branch: string | null;
     head: string | null;
@@ -69,6 +70,7 @@ export function createRuntimeVersionReport(projectRoot: string, options: Runtime
     cwd: normalizePath(cwd),
     projectRoot: normalizePath(projectRoot),
     packageVersion: packageJson.version,
+    storageProtocol: 1,
     git,
     build: {
       distMtime: distMtime?.toISOString() ?? null,

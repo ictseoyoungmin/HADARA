@@ -40,7 +40,7 @@ describe('legacy capsule storage boundary', () => {
   it.each(['legacy', 'init-v1'] as const)('preserves exact public read/list projections for %s projects', (mode) => {
     const root = project();
     if (mode === 'init-v1') {
-      const plan = createInitPlanningResult(root, 'minimal');
+      const plan = createInitPlanningResult(root, 'minimal', { storage: 'file' });
       expect(applyInitPlanningResult(root, plan, { planHash: plan.plan.planHash }).ok).toBe(true);
     }
     const created = createTaskCreateReport(root, 'Read compatible capsule');

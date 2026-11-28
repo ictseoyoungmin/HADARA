@@ -1,3 +1,6 @@
+import { captureLegacyShadowInventory, isProjectStorePath, resolveProjectStoreAuthority, type LegacyShadowInventory } from './project-store-authority';
+import { OperationalInputError } from './operational-store-input';
+import { openSelectedOperationalStore } from './operational-store-selection';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -28,6 +31,7 @@ interface Attachment {
   workspace: GitWorkspace & { projectConfigurationDigest: string | null };
   primary: GitWorkspace & { dbPath: string; projectConfigurationDigest: string | null };
   store: OperationalStoreIdentity;
+  shadow?: Pick<LegacyShadowInventory, 'scope' | 'digest'>;
 }
 
 export interface OperationalAttachmentSummary {
@@ -44,7 +48,7 @@ export interface OperationalWorkspaceReport {
   schemaVersion: 'hadara.store.workspace.v1';
   command: 'store.attach' | 'store.attachment' | 'store.detach';
   ok: boolean;
-  authority: 'development-only';
+  authority: 'development-only' | 'project';
   activationChanged: false;
   domainWrites: false;
   attachmentWrites: boolean;
@@ -70,7 +74,7 @@ export interface ResolvedOperationalAttachment {
   summary: OperationalAttachmentSummary;
 }
 
-/** An explicit same-host Git worktree attachment never activates the project's default backend. */
+/** An attachment supplies a locator only; the static declaration chooses default authority. */
 export function attachOperationalWorkspaceReport(projectRoot: string, options: {
   primaryRoot: string; dbPath: string; projectId: string; expectedAttachmentDigest?: string;
 }): OperationalWorkspaceReport {
@@ -81,12 +85,17 @@ export function attachOperationalWorkspaceReport(projectRoot: string, options: {
     const workspace = gitWorkspace(projectRoot);
     const primary = gitWorkspace(options.primaryRoot);
     assertRelationship(workspace, primary);
-    const target = localStorePath(primary.root, options.dbPath);
-    assertPrivateOperationalPathIgnored(primary.root, ['', '-wal', '-shm', '-journal'].map(suffix => options.dbPath + suffix));
+    const primaryAuthority = options.dbPath === '@project' || isProjectStorePath(options.dbPath) ? resolveProjectStoreAuthority(primary.root) : undefined;
+    if (primaryAuthority?.backend === 'legacy-files') fail('PROJECT_STORE_NOT_ACTIVE', 'The selected primary checkout has no verified project store authority.');
+    const dbPath = options.dbPath === '@project' && primaryAuthority?.backend === 'sqlite' ? primaryAuthority.ownerDbPath : options.dbPath;
+    const target = localStorePath(primary.root, dbPath);
+    if (primaryAuthority?.backend === 'sqlite') report.authority = 'project';
+    assertPrivateOperationalPathIgnored(primary.root, ['', '-wal', '-shm', '-journal'].map(suffix => dbPath + suffix));
     const workspaceConfig = projectConfiguration(workspace.root, options.projectId);
     const primaryConfig = projectConfiguration(primary.root, options.projectId);
     report.readEffects = 'sqlite-wal-coordination';
-    const store = openOperationalSqliteStore(target, { expectedProjectId: options.projectId, readOnly: true });
+    const store = openOperationalSqliteStore(target, { expectedProjectId: options.projectId, readOnly: true,
+      ...(primaryAuthority?.backend === 'sqlite' ? { expectedStoreId: primaryAuthority.identity.storeId, expectedGeneration: primaryAuthority.identity.generation } : {}) });
     let identity: OperationalStoreIdentity;
     try { identity = { ...store.identity }; } finally { store.close(); }
     prepareDirectory(workspace.root);
@@ -103,7 +112,8 @@ export function attachOperationalWorkspaceReport(projectRoot: string, options: {
         schemaVersion: 'hadara.store.attachment.v1', workspaceId: priorValue?.workspaceId ?? `workspace:${crypto.randomUUID()}`,
         createdAt: priorValue?.createdAt ?? new Date().toISOString(), environment: environment(),
         workspace: { ...workspace, projectConfigurationDigest: workspaceConfig },
-        primary: { ...primary, dbPath: options.dbPath, projectConfigurationDigest: primaryConfig }, store: identity
+        primary: { ...primary, dbPath, projectConfigurationDigest: primaryConfig }, store: identity,
+        ...(primaryAuthority?.backend === 'sqlite' ? { shadow: attachmentShadow(workspace.root) } : {})
       };
       const bytes = Buffer.from(canonicalOperationalJson(candidate) + '\n', 'utf8');
       if (prior && prior.bytes.equals(bytes)) {
@@ -144,6 +154,7 @@ export function inspectOperationalWorkspaceReport(projectRoot: string): Operatio
     report.attachmentFile = fileSummary(stored.bytes);
     report.attachment = summary(decodeAttachment(stored.bytes), stored.digest);
     const resolved = resolveAttachedOperationalTarget(projectRoot);
+    if (isProjectStorePath(resolved.ownerDbPath)) report.authority = 'project';
     report.attachment = resolved.summary;
     report.readEffects = 'sqlite-wal-coordination';
     const store = openOperationalSqliteStore(resolved.absolutePath, { expectedProjectId: resolved.identity.projectId,
@@ -163,7 +174,7 @@ export function detachOperationalWorkspaceReport(projectRoot: string, options: {
     withAttachmentLock(root, () => {
       const current = readAttachmentFile(root)!;
       report.attachmentFile = fileSummary(current.bytes);
-      try { report.attachment = summary(decodeAttachment(current.bytes), current.digest); } catch { /* Explicit digest-guarded removal also supports a corrupt regular locator. */ }
+      try { const attachment = decodeAttachment(current.bytes); report.attachment = summary(attachment, current.digest); if (isProjectStorePath(attachment.primary.dbPath)) report.authority = 'project'; } catch { /* Explicit digest-guarded removal also supports a corrupt regular locator. */ }
       if (current.digest !== options.expectedAttachmentDigest) fail('STORE_ATTACHMENT_CONFLICT', 'The attachment changed after review. The current locator was preserved.');
       fs.unlinkSync(path.join(root, OPERATIONAL_ATTACHMENT_PATH));
       report.attachmentWrites = true; report.attachmentStatus = 'missing'; report.action = 'detached';
@@ -191,6 +202,9 @@ export function resolveAttachedOperationalTarget(projectRoot: string, projectId?
     || projectConfiguration(primary.root, attachment.store.projectId) !== attachment.primary.projectConfigurationDigest) {
     fail('STORE_BINDING_CONFLICT', 'Static project configuration changed or disappeared after attachment. Review and explicitly repair the locator.');
   }
+  if (attachment.shadow && captureLegacyShadowInventory(root, attachment.shadow.scope).digest !== attachment.shadow.digest) {
+    fail('LEGACY_SHADOW_WRITE_DETECTED', 'Retained legacy capsule files changed in this attached worktree. Preserve and inspect them; they were not imported or selected as authority.');
+  }
   assertPrivateOperationalPathIgnored(primary.root, ['', '-wal', '-shm', '-journal'].map(suffix => attachment.primary.dbPath + suffix));
   return { absolutePath: localStorePath(primary.root, attachment.primary.dbPath), workspaceId: attachment.workspaceId,
     expectedProjectId: attachment.store.projectId, expectedStoreId: attachment.store.storeId, expectedGeneration: attachment.store.generation,
@@ -200,12 +214,7 @@ export function resolveAttachedOperationalTarget(projectRoot: string, projectId?
 
 /** Every real attached open supplies all recorded identity guards to the storage owner. */
 export function openAttachedOperationalStore(projectRoot: string, options: OperationalOpenOptions & { workspaceId?: string }): OperationalCapsuleStore {
-  const selected = resolveAttachedOperationalTarget(projectRoot, options.expectedProjectId);
-  if (options.expectedStoreId !== undefined && options.expectedStoreId !== selected.identity.storeId) fail('STORE_IDENTITY_MISMATCH', 'The request identifies a different store from the workspace attachment.');
-  if (options.expectedGeneration !== undefined && options.expectedGeneration !== selected.identity.generation) fail('STORE_GENERATION_MISMATCH', 'The request identifies a different generation from the workspace attachment.');
-  if (options.readOnly === false && options.workspaceId !== selected.workspaceId) fail('STORE_WORKSPACE_MISMATCH', 'A write through this attachment must identify its recorded workspace.');
-  return openOperationalSqliteStore(selected.absolutePath, { expectedProjectId: selected.identity.projectId,
-    expectedStoreId: selected.identity.storeId, expectedGeneration: selected.identity.generation, readOnly: options.readOnly });
+  return openSelectedOperationalStore(projectRoot, '@attached', options);
 }
 
 function base(command: OperationalWorkspaceReport['command']): OperationalWorkspaceReport {
@@ -276,6 +285,13 @@ function assertRelationship(workspace: GitWorkspace, primary: GitWorkspace): voi
 }
 
 function localStorePath(root: string, relative: string): string {
+  if (isProjectStorePath(relative) || relative === '@project') {
+    const authority = resolveProjectStoreAuthority(root);
+    if (authority.backend !== 'sqlite' || (relative !== '@project' && relative !== authority.ownerDbPath) || existingPathIdentity(authority.ownerRoot) !== existingPathIdentity(root)) {
+      fail('PROJECT_STORE_NOT_ACTIVE', 'The selected primary checkout must own a verified active project binding.');
+    }
+    return authority.dbPath;
+  }
   if (typeof relative !== 'string' || !/^\.hadara\/store\/development\/[A-Za-z0-9][A-Za-z0-9._-]{0,79}\.sqlite3$/.test(relative)
     || redactSecrets(relative) !== relative) fail('STORE_TARGET_INVALID', 'Select a development store inside the explicit primary checkout.');
   const absolute = path.resolve(root, relative); assertSafe(absolute); return absolute;
@@ -329,7 +345,8 @@ function decodeAttachment(bytes: Buffer): Attachment {
 }
 
 function assertAttachment(value: unknown): asserts value is Attachment {
-  if (!exact(value, ['schemaVersion', 'workspaceId', 'createdAt', 'environment', 'workspace', 'primary', 'store'])
+  const required = ['schemaVersion', 'workspaceId', 'createdAt', 'environment', 'workspace', 'primary', 'store'];
+  if ((!exact(value, required) && !exact(value, [...required, 'shadow']))
     || value.schemaVersion !== 'hadara.store.attachment.v1' || typeof value.workspaceId !== 'string'
     || !/^workspace:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(value.workspaceId)
     || typeof value.createdAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value.createdAt)
@@ -346,8 +363,18 @@ function assertAttachment(value: unknown): asserts value is Attachment {
   }
   for (const key of ['projectId', 'storeId', 'generation', 'createdAt']) if (!text(value.store[key])) fail('STORE_ATTACHMENT_INVALID', 'The attachment store identity is invalid.');
   if (!((value.store.schemaVersion === 2 && value.store.minReaderVersion === 2 && value.store.minWriterVersion === 2)
-    || (value.store.schemaVersion === 3 && value.store.minReaderVersion === 3 && value.store.minWriterVersion === 3))
+    || (value.store.schemaVersion === 3 && value.store.minReaderVersion === 3 && value.store.minWriterVersion === 3)
+    || (value.store.schemaVersion === 4 && value.store.minReaderVersion === 4 && value.store.minWriterVersion === 4))
     || typeof value.primary.dbPath !== 'string') fail('STORE_ATTACHMENT_INVALID', 'The attachment compatibility version is unsupported.');
+  if (isProjectStorePath(value.primary.dbPath)) {
+    if (!exact(value.shadow, ['scope', 'digest']) || !['legacy-namespace', 'capsule-paths'].includes(String(value.shadow.scope))
+      || !digest(value.shadow.digest)) fail('STORE_ATTACHMENT_INVALID', 'A project store attachment requires a complete local legacy-shadow commitment. Explicitly attach again with the reviewed locator digest.');
+  } else if (value.shadow !== undefined) fail('STORE_ATTACHMENT_INVALID', 'A development attachment does not carry project authority metadata.');
+}
+
+function attachmentShadow(root: string): Pick<LegacyShadowInventory, 'scope' | 'digest'> {
+  const { scope, digest } = captureLegacyShadowInventory(root, 'capsule-paths');
+  return { scope, digest };
 }
 
 function prepareDirectory(root: string): void {
@@ -414,7 +441,7 @@ function reportError(report: OperationalWorkspaceReport, error: unknown): void {
   if (report.attachmentWrites) {
     report.issues.push({ severity: 'warning', code: 'STORE_ATTACHMENT_PUBLISHED_WITH_WARNING', message: 'The returned attachment action completed, but final synchronization or cleanup failed. The action was not rolled back.' }); return;
   }
-  const known = error instanceof OperationalDomainError || error instanceof OperationalStoreError || error instanceof SqliteStoreError;
+  const known = error instanceof OperationalDomainError || error instanceof OperationalStoreError || error instanceof SqliteStoreError || error instanceof OperationalInputError;
   const code = known ? error.code : 'STORE_ATTACHMENT_FAILED';
   report.attachmentStatus = code === 'STORE_ATTACHMENT_MISSING' ? 'missing'
     : code === 'STORE_ATTACHMENT_DURABILITY_FAILED' ? 'attached' : 'invalid';

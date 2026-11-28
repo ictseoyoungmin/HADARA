@@ -30,7 +30,10 @@
       "type": "boolean"
     },
     "authority": {
-      "const": "development-only"
+      "enum": [
+        "development-only",
+        "project"
+      ]
     },
     "activationChanged": {
       "const": false
@@ -76,6 +79,9 @@
       "items": {
         "$ref": "urn:hadara:schema:store.read.v1#/$defs/reference"
       }
+    },
+    "historical": {
+      "$ref": "hadara.store.development.v1#/$defs/historicalSnapshot"
     }
   },
   "oneOf": [

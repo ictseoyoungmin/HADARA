@@ -30,8 +30,9 @@ hadara version --json
 hadara help
 ```
 
-The walkthrough below targets the **0.5 CLI** in this checkout and the published
-RC6. To use that version explicitly:
+The file-backed walkthrough below targets the published **0.5 RC6 CLI**. The current
+source checkout also implements the S6 SQLite workflow described next. To use the
+published version explicitly:
 
 ```bash
 npm install -g hadara@0.5.0-rc.6
@@ -43,6 +44,31 @@ See the dated [baseline](docs/development/BASELINE.md) and evidence-derived
 [release readiness](docs/RELEASE_READINESS.md) for source, npm, and GitHub identity.
 A source checkout and a published package with the same version can contain
 changes from different commits.
+
+## SQLite workflow in the current source build
+
+The S3–S6 source implementation provides ordinary capsule work without physical
+capsule Markdown. New Init v1 projects select SQLite; existing projects retain
+file mode until a reviewed migration. This is a source capability, not a new npm
+publication. Use the built entrypoint from this checkout and inspect `version
+--json` for `storageProtocol:1` and its actual `cliEntry`.
+
+`task status` and `task create` remain the normal ingress. Author with `task edit`
+and revision-checked `task apply-edit`, or typed `task update`. Declare validation
+checks explicitly, run them through `validation run`, link evidence to acceptance,
+then use `task close`. TASK/HANDOFF/EVIDENCE/BOARD are requested views; deleting
+exports changes neither revision nor proof. MCP and TUI use the same selected
+public snapshot.
+
+Existing history is preserved by `store migrate` with a reviewed plan and stopped
+known writers. Original bytes, failed evidence and unresolved conditions remain
+inspectable historical records. `store recover` restores verified backups into
+new generations; reviewed rollback saves newer DB work before restoring the
+pre-cutover file point. A Git clone without the ignored DB must explicitly attach
+or restore it. See the [workflow](docs/TASK_WORKFLOW_COMMANDS.md#selected-sqlite-project-workflow),
+[command contract](docs/CLI_JSON_CONTRACT.md#s6-project-authority-and-ordinary-workflow)
+and [storage design](docs/design/DB_CAPSULE_STORE.md#implemented-s6-authority-transition)
+for the source-built commands and operating limits.
 
 ## Start a 0.5 project
 

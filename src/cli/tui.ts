@@ -1,5 +1,5 @@
 import { CliArgsError, getFlag, getIntegerOption, getStringOption } from './args';
-import { assertDevelopmentTransportOptions, getDevelopmentStoreSelection } from './development-store-selection';
+import { assertDevelopmentTransportOptions, getTransportStoreSelection } from './development-store-selection';
 import { createTuiReadModel } from '../tui/read-model';
 import { renderTuiSnapshot } from '../tui/snapshot';
 import { createTuiTerminalSession, TuiTerminalInput, TuiTerminalOutput } from '../tui/terminal';
@@ -19,13 +19,13 @@ export function handleTuiCommand(input: TuiCommandInput): boolean {
   const sub = input.args[1];
   if (sub && sub !== '--snapshot' && sub !== '--compact' && sub !== '--json' && sub !== '--cache' && sub !== '--no-cache' && !sub.startsWith('--')) return false;
 
-  const developmentStore = getDevelopmentStoreSelection(input.args);
+  const developmentStore = getTransportStoreSelection(input.projectRoot, input.args);
   if (developmentStore) {
     assertDevelopmentTransportOptions(input.args, 1,
       ['--snapshot', '--compact', '--json', '--cache', '--no-cache', '--color', '--no-color'],
       ['--project', '--db', '--project-id', '--task', '--view', '--width', '--height', '--theme']);
     if (getFlag(input.args, '--cache') && !getFlag(input.args, '--no-cache')) {
-      throw new CliArgsError('CLI_OPTION_INVALID_VALUE', 'Development-store TUI reads coherent live snapshots and does not use the legacy file cache.');
+      throw new CliArgsError('CLI_OPTION_INVALID_VALUE', 'SQLite TUI reads coherent live snapshots and does not use the legacy file cache.');
     }
   }
 
@@ -51,7 +51,9 @@ export function handleTuiCommand(input: TuiCommandInput): boolean {
       return true;
     }
     if (!terminalInput.isTTY) {
-      const issue = createTuiCliError('TUI_REQUIRES_TTY', 'TUI requires an interactive terminal. Use the same --db and --project-id with --snapshot.');
+      const issue = createTuiCliError('TUI_REQUIRES_TTY', developmentStore.dbPath === '@project'
+        ? 'TUI requires an interactive terminal. Use hadara tui --snapshot for the active project store.'
+        : 'TUI requires an interactive terminal. Use the same --db and --project-id with --snapshot.');
       output.write(input.jsonOutput ? JSON.stringify(issue, null, 2) + '\n' : '[HADARA] ' + issue.issues[0].message + '\n');
       process.exitCode = 1;
       return true;

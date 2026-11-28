@@ -6,6 +6,8 @@ import {
   INIT_ARTIFACT_MANIFEST_VERSION,
   INIT_LIFECYCLE_VERSION,
   INIT_PRESET_SPECS,
+  INIT_SQLITE_PATHS,
+  INIT_IGNORE_LINES,
   InitModelError,
   assertInitDocuments,
   assertInitProjectConfig,
@@ -14,8 +16,10 @@ import {
   createInitV1UpgradeFiles,
   classifyInitCapabilities,
   initArtifactManifest,
-  readValidatedInitV1State
+  readValidatedInitV1State,
+  type InitStorageMode
 } from './model';
+import { resolveProjectStoreAuthority } from '../services/project-store-authority';
 import { validateInitPaths } from './safety';
 import type {
   GeneratedScaffoldFile,
@@ -35,6 +39,8 @@ export interface InitPlanningResult {
   plan: InitPlanV1;
   report: InitReportV1;
   files: GeneratedScaffoldFile[];
+  storageMode: InitStorageMode;
+  initializeStore?: { projectId: string; operationId: string };
 }
 
 const IGNORED_ROOT_ENTRIES = new Set(['.git', '.DS_Store', 'node_modules']);
@@ -46,9 +52,13 @@ export function createInitPlanningResult(
     execute?: boolean;
     explicitConfiguration?: boolean;
     warnings?: Array<{ code: string; message: string }>;
+    storage?: InitStorageMode;
   } = {}
 ): InitPlanningResult {
-  const files = createInitV1ScaffoldFiles(createStableProjectId(projectRoot), preset);
+  const existingState = readValidatedInitV1State(projectRoot);
+  const storageMode: InitStorageMode = existingState.project ? existingState.project.storage ? 'sqlite' : 'file' : input.storage ?? 'sqlite';
+  const projectId = existingState.project?.projectId ?? createStableProjectId(projectRoot);
+  const files = createInitV1ScaffoldFiles(projectId, preset, storageMode);
   const fileHashes = new Map(files.map((file) => [file.path, hashText(file.content)]));
   let projectMode: InitPlanV1['projectMode'];
   let actions: InitPlanActionV1[] = [];
@@ -59,7 +69,12 @@ export function createInitPlanningResult(
   }));
   try {
     projectMode = classifyProject(projectRoot);
-    actions = planActions(projectRoot, preset, projectMode);
+    actions = planActions(projectRoot, preset, projectMode, storageMode, existingState.registryAuthority);
+    if (storageMode === 'sqlite' && (projectMode === 'greenfield' || projectMode === 'brownfield')) {
+      actions.push(...legacyCapsuleConflicts(projectRoot));
+    }
+    if (existingState.project?.storage || fs.existsSync(path.join(projectRoot, '.hadara/store/binding.json'))
+      || fs.existsSync(path.join(projectRoot, '.hadara/store/transition.json'))) resolveProjectStoreAuthority(projectRoot);
     if (input.explicitConfiguration && (projectMode === 'initialized' || projectMode === 'partial')) {
       issues.push({
         severity: 'error',
@@ -126,7 +141,9 @@ export function createInitPlanningResult(
     ...(initialized ? { reason: 'already-initialized' as const } : {}),
     issues
   };
-  return { plan, report, files };
+  return { plan, report, files, storageMode,
+    ...(storageMode === 'sqlite' && (projectMode === 'greenfield' || projectMode === 'brownfield')
+      ? { initializeStore: { projectId, operationId: `init:${planHash}` } } : {}) };
 }
 
 export function createInitUpgradePlanningResult(
@@ -137,6 +154,7 @@ export function createInitUpgradePlanningResult(
   let projectMode: InitPlanV1['projectMode'] = 'partial';
   let files: GeneratedScaffoldFile[] = [];
   let actions: InitPlanActionV1[] = [];
+  let storageMode: InitStorageMode = 'file';
   const issues: InitIssue[] = [];
   try {
     const projectPath = path.join(projectRoot, '.hadara', 'project.json');
@@ -147,7 +165,7 @@ export function createInitUpgradePlanningResult(
       );
     }
     const initState = readValidatedInitV1State(projectRoot);
-    if (initState.kind !== 'init-v1' || !initState.project || !initState.documents) {
+    if (initState.kind !== 'init-v1' || !initState.project || (!initState.documents && initState.registryAuthority !== 'legacy')) {
       const issue = initState.issues[0];
       throw new InitModelError(
         issue?.code ?? 'INIT_V1_PARTIAL_STATE',
@@ -155,17 +173,19 @@ export function createInitUpgradePlanningResult(
       );
     }
     const project = initState.project;
+    storageMode = project.storage ? 'sqlite' : 'file';
     const registry = initState.documents;
     assertInitProjectConfig(project);
-    assertInitDocuments(registry);
+    if (registry) assertInitDocuments(registry);
+    if (project.storage) resolveProjectStoreAuthority(projectRoot);
     const capabilityProfile = classifyInitCapabilities(project);
     preset = capabilityProfile === 'governed' ? 'governed' : capabilityProfile === 'standard' ? 'standard' : 'minimal';
-    files = createInitV1UpgradeFiles(
+    files = registry ? createInitV1UpgradeFiles(
       project as InitProjectConfigV1,
       registry as InitDocumentsV1
-    );
+    ) : [];
     projectMode = classifyProject(projectRoot);
-    const planned = planUpgradeActions(projectRoot, files);
+    const planned = planUpgradeActions(projectRoot, files, project.storage ? 'sqlite' : 'file', initState.registryAuthority);
     actions = planned.actions;
     issues.push(...planned.issues);
     if (input.configurationChangeRequested) {
@@ -187,7 +207,8 @@ export function createInitUpgradePlanningResult(
     preset,
     actions,
     files,
-    issues
+    issues,
+    storageMode
   });
 }
 
@@ -248,9 +269,12 @@ function classifyProject(projectRoot: string): InitPlanV1['projectMode'] {
   const hasProject = fs.existsSync(projectPath);
   const hasDocuments = fs.existsSync(documentsPath);
   if (hasProject) assertInitProjectConfig(readJson(projectPath, 'INIT_PROJECT_CONFIG_INVALID'));
-  if (hasDocuments) assertInitDocuments(readJson(documentsPath, 'INIT_DOCUMENT_REGISTRY_INVALID'));
-  if (hasProject && hasDocuments) {
-    const complete = initArtifactManifest('minimal').every((artifact) => fs.existsSync(path.join(projectRoot, artifact.path)));
+  const state = readValidatedInitV1State(projectRoot);
+  if (hasDocuments && state.registryAuthority !== 'legacy') assertInitDocuments(readJson(documentsPath, 'INIT_DOCUMENT_REGISTRY_INVALID'));
+  if (hasProject && (hasDocuments || state.registryAuthority === 'legacy' && state.kind === 'init-v1')) {
+    const complete = initArtifactManifest('minimal', state.project?.storage ? 'sqlite' : 'file', state.registryAuthority)
+      .filter((artifact) => !isInitializationOnlyPath(artifact.path))
+      .every((artifact) => fs.existsSync(path.join(projectRoot, artifact.path)));
     return complete ? 'initialized' : 'partial';
   }
   if (hasProject || hasDocuments) return 'partial';
@@ -268,6 +292,7 @@ function buildPlanningResult(input: {
   actions: InitPlanActionV1[];
   files: GeneratedScaffoldFile[];
   issues: InitIssue[];
+  storageMode: InitStorageMode;
 }): InitPlanningResult {
   const fileHashes = new Map(input.files.map((file) => [file.path, hashText(file.content)]));
   const summary = summarizeActions(input.actions);
@@ -315,17 +340,23 @@ function buildPlanningResult(input: {
     ...(noOp ? { reason: 'already-current' as const } : {}),
     issues: input.issues
   };
-  return { plan, report, files: input.files };
+  return { plan, report, files: input.files, storageMode: input.storageMode };
 }
 
 function planUpgradeActions(
   projectRoot: string,
-  files: GeneratedScaffoldFile[]
+  files: GeneratedScaffoldFile[],
+  storageMode: InitStorageMode,
+  registryAuthority: 'init-v1' | 'legacy'
 ): { actions: InitPlanActionV1[]; issues: InitIssue[] } {
   const generated = new Map(files.map((file) => [file.path, file.content]));
   const issues: InitIssue[] = [];
-  const actions = initArtifactManifest('minimal').map((artifact): InitPlanActionV1 => {
+  const actions = initArtifactManifest('minimal', storageMode, registryAuthority).filter((artifact) => !isInitializationOnlyPath(artifact.path)).map((artifact): InitPlanActionV1 => {
     const target = path.join(projectRoot, artifact.path);
+    if (isSqlitePath(artifact.path) || registryAuthority === 'legacy') return {
+      path: artifact.path, kind: fs.existsSync(target) ? 'preserve' : 'conflict', management: artifact.management,
+      reason: 'Preserve operational authority and explicitly adopted legacy files; init upgrade cannot initialize, migrate or rewrite them.'
+    };
     if (!fs.existsSync(target)) {
       return {
         path: artifact.path,
@@ -393,7 +424,7 @@ function planUpgradeActions(
     }
     if (artifact.path === '.gitignore') {
       const content = fs.readFileSync(target, 'utf8');
-      const present = content.split(/\r?\n/).includes('.hadara/local/');
+      const present = ignoreLines(storageMode).every((line) => content.split(/\r?\n/).includes(line));
       return {
         path: artifact.path,
         kind: present ? 'preserve' : 'append-line',
@@ -444,10 +475,12 @@ function classifyFailedProject(projectRoot: string): InitPlanV1['projectMode'] {
 function planActions(
   projectRoot: string,
   preset: InitPreset,
-  projectMode: InitPlanV1['projectMode']
+  projectMode: InitPlanV1['projectMode'],
+  storageMode: InitStorageMode,
+  registryAuthority: 'init-v1' | 'legacy'
 ): InitPlanActionV1[] {
   if (projectMode === 'initialized') {
-    return initArtifactManifest(preset)
+    return initArtifactManifest(preset, storageMode, registryAuthority)
       .filter((artifact) => fs.existsSync(path.join(projectRoot, artifact.path)))
       .map((artifact) => {
         const target = path.join(projectRoot, artifact.path);
@@ -457,7 +490,7 @@ function planActions(
           kind: 'preserve' as const,
           management: artifact.management,
           reason: 'The canonical Init v1 artifact already exists.',
-          beforeHash: stat.isFile() ? hashBuffer(fs.readFileSync(target)) : hashText('directory')
+          ...(!isSqlitePath(artifact.path) ? { beforeHash: stat.isFile() ? hashBuffer(fs.readFileSync(target)) : hashText('directory') } : {})
         };
       });
   }
@@ -473,13 +506,14 @@ function planActions(
           : 'The project root is unsafe for init planning.'
     }];
   }
-  return initArtifactManifest(preset).map((artifact) => planArtifact(projectRoot, artifact, projectMode));
+  return initArtifactManifest(preset, storageMode).map((artifact) => planArtifact(projectRoot, artifact, projectMode, storageMode));
 }
 
 function planArtifact(
   projectRoot: string,
   artifact: InitArtifactV1,
-  projectMode: 'greenfield' | 'brownfield'
+  projectMode: 'greenfield' | 'brownfield',
+  storageMode: InitStorageMode
 ): InitPlanActionV1 {
   const target = path.join(projectRoot, artifact.path);
   if (!fs.existsSync(target)) {
@@ -533,9 +567,9 @@ function planArtifact(
     const content = fs.readFileSync(target, 'utf8');
     return {
       path: artifact.path,
-      kind: content.split(/\r?\n/).includes('.hadara/local/') ? 'preserve' : 'append-line',
+      kind: ignoreLines(storageMode).every((line) => content.split(/\r?\n/).includes(line)) ? 'preserve' : 'append-line',
       management: artifact.management,
-      reason: content.split(/\r?\n/).includes('.hadara/local/')
+      reason: ignoreLines(storageMode).every((line) => content.split(/\r?\n/).includes(line))
         ? 'The runtime-local ignore rule already exists.'
         : 'Append only the runtime-local ignore rule.',
       beforeHash
@@ -572,6 +606,20 @@ function meaningfulRootEntries(projectRoot: string): string[] {
   }
 }
 
+function legacyCapsuleConflicts(projectRoot: string): InitPlanActionV1[] {
+  const paths: string[] = [];
+  try {
+    const tasks = path.join(projectRoot, 'tasks');
+    const stat = fs.lstatSync(tasks);
+    if (!stat.isDirectory()) paths.push('tasks');
+    else if (stat.isDirectory()) paths.push(...fs.readdirSync(tasks).filter((entry) => entry.startsWith('T-')).sort().map((entry) => `tasks/${entry}`));
+  } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
+  try { fs.lstatSync(path.join(projectRoot, 'docs/TASK_BOARD.md')); paths.push('docs/TASK_BOARD.md'); }
+  catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
+  return paths.map((relativePath) => ({ path: relativePath, kind: 'conflict', management: 'command-managed',
+    reason: 'Existing legacy capsule state requires an explicit inventory, recovery and store cutover plan; fresh init cannot select an empty database over it.' }));
+}
+
 function containsOnlyRuntimeState(hadaraRoot: string): boolean {
   try {
     return fs.readdirSync(hadaraRoot).every((entry) => entry === 'local');
@@ -601,9 +649,21 @@ function readJson(filePath: string, code: string): unknown {
 function modelIssue(error: unknown): InitIssue {
   return {
     severity: 'error',
-    code: error instanceof InitModelError ? error.code : 'INIT_CONFLICT',
+    code: error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : 'INIT_CONFLICT',
     message: error instanceof Error ? error.message : String(error)
   };
+}
+
+export function isSqlitePath(value: string): boolean {
+  return (INIT_SQLITE_PATHS as readonly string[]).includes(value);
+}
+
+function isInitializationOnlyPath(value: string): boolean {
+  return isSqlitePath(value) && !['.hadara/store/project.sqlite3', '.hadara/store/binding.json'].includes(value);
+}
+
+function ignoreLines(storage: InitStorageMode): readonly string[] {
+  return storage === 'sqlite' ? INIT_IGNORE_LINES : ['.hadara/local/'];
 }
 
 function summaryKey(kind: InitPlanActionKind): Exclude<keyof InitPlanSummaryV1, 'delete'> {

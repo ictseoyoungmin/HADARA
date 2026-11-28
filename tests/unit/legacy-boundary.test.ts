@@ -100,7 +100,7 @@ describe('legacy project mutation boundary', () => {
     expect(fs.existsSync(path.join(root, 'tasks', 'T-0001-allowed-task', 'TASK.md'))).toBe(true);
   });
 
-  it('allows task create from validated Init v1 authority without legacy scaffold metadata', () => {
+  it('routes fresh validated Init v1 authority to the project DB without legacy scaffold metadata', () => {
     const root = tempProject();
     const planning = createInitPlanningResult(root, 'minimal');
     expect(applyInitPlanningResult(root, planning, { planHash: planning.plan.planHash }).ok).toBe(true);
@@ -111,10 +111,20 @@ describe('legacy project mutation boundary', () => {
     );
 
     expect(report).toMatchObject({
-      schemaVersion: 'hadara.task.create.v1',
+      schemaVersion: 'hadara.project.workflow.v1',
       ok: true,
-      task: { id: 'T-0001', title: 'Allowed v1 task' }
+      authority: 'project',
+      operation: { receipt: { alias: 'T-0001', revision: 1 } }
     });
+    expect(fs.existsSync(path.join(root, 'tasks'))).toBe(false);
+  });
+
+  it('preserves the existing file authority create contract for an explicitly selected file Init fixture', () => {
+    const root = tempProject(); const planning = createInitPlanningResult(root, 'minimal', { storage: 'file' });
+    expect(applyInitPlanningResult(root, planning, { planHash: planning.plan.planHash }).ok).toBe(true);
+    const report = captureJson(() => handleTaskCommand({ args: ['task', 'create', 'Existing file task', '--json'], projectRoot: root, jsonOutput: true }));
+    expect(report).toMatchObject({ schemaVersion: 'hadara.task.create.v1', ok: true, task: { id: 'T-0001', title: 'Existing file task' } });
+    expect(fs.existsSync(path.join(root, 'tasks/T-0001-existing-file-task/TASK.md'))).toBe(true);
   });
 
   it('blocks partial or invalid Init v1 authority before mutation', () => {
@@ -136,6 +146,17 @@ describe('legacy project mutation boundary', () => {
       code: 'HADARA_PROTOCOL_UNSUPPORTED',
       path: '.hadara/project.json'
     }));
+    expect(fs.existsSync(path.join(root, 'tasks'))).toBe(false);
+  });
+
+  it('does not turn a declared or bound SQLite failure into the legacy mutation report', () => {
+    const root = tempProject(); fs.mkdirSync(path.join(root, '.hadara/store'), { recursive: true });
+    fs.writeFileSync(path.join(root, '.hadara/project.json'), JSON.stringify({ storage: { backend: 'sqlite' } }));
+    const run = () => handleTaskCommand({ args: ['task', 'create', 'No fallback', '--json'], projectRoot: root, jsonOutput: true });
+    expect(run).toThrow(expect.objectContaining({ code: 'STORE_PROJECT_CONFIG_INVALID' }));
+    fs.writeFileSync(path.join(root, '.hadara/project.json'), '{}\n');
+    fs.writeFileSync(path.join(root, '.hadara/store/binding.json'), '{}\n');
+    expect(run).toThrow(expect.objectContaining({ code: 'STORE_PROJECT_CONFIG_INVALID' }));
     expect(fs.existsSync(path.join(root, 'tasks'))).toBe(false);
   });
 });

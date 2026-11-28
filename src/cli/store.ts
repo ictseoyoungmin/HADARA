@@ -5,6 +5,7 @@ import { createStoreInspectReport } from '../services/store-inspect';
 import { handleDevelopmentStoreCommand } from './store-development';
 import { handleStoreDocumentCommand } from './store-documents';
 import { handleStoreTransferCommand } from './store-transfer';
+import { handleStoreCutoverCommand } from './store-cutover';
 
 export interface StoreCommandInput {
   args: string[];
@@ -22,6 +23,7 @@ export function handleStoreCommand(input: StoreCommandInput): boolean {
   if (['create', 'write', 'read', 'validate'].includes(sub)) {
     return handleDevelopmentStoreCommand(input);
   }
+  if (handleStoreCutoverCommand(input)) return true;
   if (handleStoreDocumentCommand(input)) return true;
   if (handleStoreTransferCommand(input)) return true;
   if (sub !== 'import-legacy' && sub !== 'inspect') return false;

@@ -148,7 +148,7 @@ export function inspectOperationalBackupSnapshot(directory: string, selection: S
 
 /** Restore publishes a new independent generation; it never replaces a live destination. */
 export function restoreOperationalBackupSnapshot(directory: string, destinationPath: string,
-  options: Selection & { actorId: string; workspaceId: string }): OperationalRestoreResult {
+  options: Selection & { actorId: string; workspaceId: string; beforePublish?: (identity: OperationalStoreIdentity, checkpoint: { commitSequence: number; logicalDigest: string }) => void }): OperationalRestoreResult {
   if (!identityText(options.actorId) || !identityText(options.workspaceId)) throw new OperationalStoreError('STORE_CONTEXT_INVALID', 'Restoration requires explicit bounded actor and destination workspace identities.');
   assertOperationalPath(destinationPath, true);
   if (fs.existsSync(destinationPath)) throw new OperationalStoreError('STORE_ALREADY_EXISTS', 'Restore only creates a new destination. Existing stores must be retained and their writers remain untouched.');
@@ -163,7 +163,8 @@ export function restoreOperationalBackupSnapshot(directory: string, destinationP
     const { DatabaseSync } = sqliteDriver({ operational: true });
     db = new DatabaseSync(temporary, { enableForeignKeyConstraints: true });
     configureSqlite(db, 'import');
-    const store: OperationalStoreIdentity = { ...input.manifest.origin, generation: crypto.randomUUID(), schemaVersion: 3, minReaderVersion: 3, minWriterVersion: 3 };
+    const schemaVersion = input.manifest.origin.schemaVersion === 4 ? 4 : 3;
+    const store: OperationalStoreIdentity = { ...input.manifest.origin, generation: crypto.randomUUID(), schemaVersion, minReaderVersion: schemaVersion, minWriterVersion: schemaVersion };
     // The schema was verified before this isolated copy was opened as a writer.
     // Only recovery owns generation rotation; the immutable guard is reinstated
     // inside the same transaction before any restored file can be published.
@@ -171,13 +172,13 @@ export function restoreOperationalBackupSnapshot(directory: string, destinationP
     try {
       for (const row of db.prepare("SELECT name FROM sqlite_schema WHERE type = 'trigger'").all()) db.exec(`DROP TRIGGER "${String(row.name).replaceAll('"', '""')}"`);
       db.exec('ALTER TABLE store_meta RENAME TO previous_store_meta');
-      db.exec(OPERATIONAL_STORE_META_SCHEMA_V3);
-      db.prepare('INSERT INTO store_meta VALUES (1, ?, ?, ?, 3, 3, 3, ?, ?, ?, ?)').run(store.projectId, store.storeId, store.generation,
+      db.exec(schemaVersion === 3 ? OPERATIONAL_STORE_META_SCHEMA_V3 : OPERATIONAL_STORE_META_SCHEMA_V3.replace('schema_version = 3', 'schema_version = 4').replace('min_reader_version >= 3', 'min_reader_version >= 4').replace('min_writer_version >= 3', 'min_writer_version >= 4'));
+      db.prepare('INSERT INTO store_meta VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(store.projectId, store.storeId, store.generation, schemaVersion, schemaVersion, schemaVersion,
         'development-only', store.createdAt, input.snapshot.commitSequence, input.snapshot.nextAlias);
       db.exec('DROP TABLE previous_store_meta');
       if (input.manifest.origin.schemaVersion === 2) db.exec(OPERATIONAL_TRANSFER_IMPORTS_SCHEMA);
-      db.exec(operationalImmutableTriggers(3));
-      db.exec('PRAGMA user_version=3');
+      db.exec(operationalImmutableTriggers(schemaVersion));
+      db.exec(`PRAGMA user_version=${schemaVersion}`);
       db.exec('COMMIT');
     } catch (error) { db.exec('ROLLBACK'); throw error; }
     db.close(); db = undefined;
@@ -204,6 +205,7 @@ export function restoreOperationalBackupSnapshot(directory: string, destinationP
     synchronizeFile(temporary);
     const database = fileDigest(temporary, OPERATIONAL_RECOVERY_LIMITS.databaseBytes);
     assertOperationalPath(destinationPath, true);
+    options.beforePublish?.(structuredClone(store), { commitSequence: restored.commitSequence, logicalDigest: restored.logicalDigest });
     try { fs.linkSync(temporary, destinationPath); }
     catch (error) { if ((error as NodeJS.ErrnoException).code === 'EEXIST') throw new OperationalStoreError('STORE_ALREADY_EXISTS', 'Another writer created the restore destination first. Its store was preserved.'); throw error; }
     published = { kind: 'restore', store, origin: input.manifest.origin, sourceManifestDigest: input.manifestDigest,
@@ -230,7 +232,7 @@ function inspectSealedOperationalSnapshot(filename: string, selection: Selection
   const db = new (sqliteDriver({ operational: true }).DatabaseSync)(filename, { readOnly: true, enableForeignKeyConstraints: true });
   try {
     configureSqlite(db, 'read');
-    if (pragmaNumber(db, 'application_id') !== SQLITE_STORE_APPLICATION_ID || ![2, 3].includes(pragmaNumber(db, 'user_version'))) throw new OperationalStoreError('STORE_VERSION_UNSUPPORTED', 'The recovery snapshot is not a supported operational schema.');
+    if (pragmaNumber(db, 'application_id') !== SQLITE_STORE_APPLICATION_ID || ![2, 3, 4].includes(pragmaNumber(db, 'user_version'))) throw new OperationalStoreError('STORE_VERSION_UNSUPPORTED', 'The recovery snapshot is not a supported operational schema.');
     const meta = readOperationalMeta(db); assertOperationalIdentity(meta, selection);
     if (meta.schema_version !== pragmaNumber(db, 'user_version')) throw new OperationalStoreError('STORE_VERSION_UNSUPPORTED', 'The recovery snapshot header and metadata disagree.');
     db.exec('BEGIN');

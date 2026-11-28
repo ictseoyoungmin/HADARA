@@ -18,6 +18,7 @@ import type {
 import { createGeneratedScaffoldFiles } from './scaffold';
 import { writeFilesAtomically } from './files';
 import { createScaffoldJson } from './templates';
+import { assertLegacyProjectAuthority } from '../services/project-store-authority';
 
 const HADARA_STATE_PATHS = [
   '.hadara',
@@ -67,6 +68,7 @@ export function createInitAdoptionReport(projectRoot: string, input: {
   planHash?: string;
   adoptConfirmed?: boolean;
 }): InitAdoptionReport {
+  assertLegacyProjectAuthority(projectRoot);
   const mode = input.mode ?? 'dry-run';
   const signals = collectSignals(projectRoot);
   const blockers = collectSafetyBlockers(projectRoot, signals);

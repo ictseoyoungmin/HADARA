@@ -1,8 +1,8 @@
 import crypto from 'node:crypto';
 import { redactSecrets } from '../core/redaction';
-import type { OperationalCapsuleSnapshot } from '../storage/sqlite-operational-types';
+import type { HistoricalCapsuleSnapshot, OperationalCapsuleSnapshot } from '../storage/sqlite-operational-types';
 import { OperationalInputError } from './operational-store-input';
-import { operationalCapsuleReference, operationalReadDigest, publicOperationalSnapshot, type OperationalReadModel } from './operational-read-model';
+import { operationalCapsuleReference, operationalReadDigest, publicOperationalSnapshot, publicHistoricalSnapshot, type OperationalReadModel } from './operational-read-model';
 
 export const OPERATIONAL_DOCUMENT_MAX_BYTES = 16 * 1024 * 1024;
 export const OPERATIONAL_MARKDOWN_TEMPLATE = 'hadara.markdown.v1' as const;
@@ -26,7 +26,8 @@ export type OperationalRenderedDocument = OperationalDocument;
 export function renderOperationalDocument(model: OperationalReadModel, view: OperationalDocumentView): OperationalDocument {
   if (!OPERATIONAL_DOCUMENT_VIEWS.includes(view)) throw new OperationalInputError('STORE_DOCUMENT_VIEW_INVALID', 'Select TASK, HANDOFF, EVIDENCE, or BOARD.');
   if (!model.ok || !model.store || !model.inspection) throw new OperationalInputError('STORE_DOCUMENT_READ_FAILED', 'A complete successful store snapshot is required to render a document.');
-  if (view !== 'BOARD' && !model.snapshot) throw new OperationalInputError('STORE_DOCUMENT_TASK_REQUIRED', 'Select a capsule to render TASK, HANDOFF, or EVIDENCE.');
+  if (view !== 'BOARD' && !model.snapshot && !model.historical) throw new OperationalInputError('STORE_DOCUMENT_TASK_REQUIRED', 'Select a capsule to render TASK, HANDOFF, or EVIDENCE.');
+  if (view !== 'BOARD' && !model.snapshot && model.historical) return renderHistoricalDocument(model, view, publicHistoricalSnapshot(model.historical));
   const snapshot = model.snapshot && publicOperationalSnapshot(model.snapshot);
   const publicModel = { ...model, ...(snapshot ? { snapshot } : {}) };
   const snapshotDigest = operationalReadDigest(publicModel, view === 'BOARD');
@@ -53,11 +54,35 @@ export function renderOperationalDocument(model: OperationalReadModel, view: Ope
   };
 }
 
+
+function renderHistoricalDocument(model: OperationalReadModel, view: OperationalDocumentView, snapshot: HistoricalCapsuleSnapshot): OperationalDocument {
+  const snapshotDigest = operationalReadDigest({ ...model, historical: snapshot }, false);
+  const authored = snapshot.authored;
+  const body = view === 'HANDOFF' ? markdownSection('Historical handoff', authored.handoffMarkdown)
+    : view === 'EVIDENCE' ? '## Historical public evidence\n\n' + table(['Evidence', 'Category', 'Outcome', 'Summary'],
+      snapshot.evidence.map(record => [record.id, record.category, record.outcome, record.summary]))
+    : [markdownSection('Goal', authored.goalMarkdown), markdownSection('Scope', authored.scopeMarkdown), markdownSection('Plan', authored.planMarkdown),
+      markdownSection('Acceptance', authored.acceptanceMarkdown), markdownSection('Validation', authored.validationMarkdown), markdownSection('Risks', authored.risksMarkdown)].join('\n\n');
+  const content = Buffer.from(redactSecrets(`# ${view} — ${inline(snapshot.identity.alias)} · ${inline(snapshot.title)}\n\n`
+    + '> Generated historical view. Import preserves the original facts; it does not establish a new closed-valid proof.\n'
+    + '> Public evidence only. Raw source locators and private evidence remain in the retained inventory.\n\n'
+    + table(['Field', 'Value'], [['Project', model.store!.projectId], ['Store', model.store!.storeId], ['Generation', model.store!.generation],
+      ['Capsule', operationalCapsuleReference(snapshot.identity.id, snapshot.contentRevision.revision)], ['Snapshot', snapshotDigest],
+      ['Recorded lifecycle', snapshot.lifecycle.rawStatus], ['Historical proof', 'Not reverified'],
+      ['Unresolved references', String(snapshot.importedHistory.unresolvedReferences.filter(ref => !ref.resolved).length)]])
+    + '\n\n' + body + '\n').replace(/\r\n?/g, '\n'), 'utf8').toString('utf8');
+  const byteLength = Buffer.byteLength(content, 'utf8');
+  if (byteLength > OPERATIONAL_DOCUMENT_MAX_BYTES) throw new OperationalInputError('DOCUMENT_TOO_LARGE', 'The document exceeds the 16 MiB UTF-8 output limit.');
+  return { schemaVersion: 'hadara.store.document.v1', templateVersion: OPERATIONAL_MARKDOWN_TEMPLATE, view, content,
+    sha256: `sha256:${crypto.createHash('sha256').update(content, 'utf8').digest('hex')}`, byteLength, snapshotDigest,
+    taskId: snapshot.identity.id, revision: snapshot.contentRevision.revision };
+}
+
 function renderBoard(model: OperationalReadModel): string {
   const inspection = model.inspection!;
   return `## Capsules\n\n${table(['Alias', 'Title', 'Recorded lifecycle', 'Revision', 'Reference', 'Evidence frontier', 'Recorded proof'],
     inspection.tasks.map((task) => [task.identity.alias, task.title, task.lifecycle.recordedStatus ?? 'Unknown', String(task.contentRevision.revision),
-      operationalCapsuleReference(task.identity.id, task.contentRevision.revision), String(task.evidenceFrontier), task.proofId ?? 'None']))}\n\n`
+      operationalCapsuleReference(task.identity.id, task.contentRevision.revision), String(task.evidenceFrontier), task.proofId ?? (task.historical ? 'Historical; not reverified' : 'None')]))}\n\n`
     + `Showing ${inspection.tasks.length} of ${inspection.taskCount} capsules. ${inspection.truncated ? 'This Board is truncated; request a larger limit or select a capsule explicitly.' : 'This Board includes all capsules in the selected store.'}\n\n`
     + 'A recorded proof ID is historical metadata. Select a capsule to assess current source applicability.\n';
 }

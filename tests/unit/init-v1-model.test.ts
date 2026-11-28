@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { assertSchema } from '../../src/core/schema';
+import { readDocsRegistryStorage } from '../../src/services/docs-registry';
 import {
   INIT_PRESET_SPECS,
   assertInitDocuments,
@@ -10,6 +11,7 @@ import {
   assertTargetRef,
   createInitDocuments,
   createInitProjectConfig,
+  createLegacySqliteProjectConfig,
   createInitV1ScaffoldFiles,
   initArtifactManifest,
   readValidatedInitV1State,
@@ -40,7 +42,7 @@ describe('Init v1 core model', () => {
       })
     });
 
-    const manifests = (['minimal', 'standard', 'governed'] as const).map(initArtifactManifest);
+    const manifests = (['minimal', 'standard', 'governed'] as const).map((preset) => initArtifactManifest(preset));
     const corePaths = manifests.map((manifest) => manifest.filter((artifact) => artifact.presets.length === 3).map((artifact) => artifact.path));
     expect(corePaths[1]).toEqual(corePaths[0]);
     expect(corePaths[2]).toEqual(corePaths[0]);
@@ -253,5 +255,45 @@ describe('Init v1 core model', () => {
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
+  });
+
+  it('declares SQLite statically without runtime identities and keeps document views optional', () => {
+    const config = createInitProjectConfig('database-project', 'standard', 'sqlite');
+    expect(config.storage).toEqual({ schemaVersion: 'hadara.project.storage.v1', backend: 'sqlite', minReaderProtocol: 1, minWriterProtocol: 1 });
+    assertSchema('hadara.project.v1', config);
+    expect(() => assertInitProjectConfig({ ...config, storage: { ...config.storage, generation: 'local' } })).toThrow();
+    expect(() => assertInitProjectConfig({ ...createInitProjectConfig('file-project', 'standard'), documentRegistry: 'legacy' })).toThrow();
+    expect(() => assertInitProjectConfig({ ...config, storage: { ...config.storage, minWriterProtocol: 0 } })).toThrow();
+    const files = createInitV1ScaffoldFiles(config.projectId, 'standard', 'sqlite');
+    expect(files.map((file) => file.path)).not.toContain('docs/TASK_BOARD.md');
+    expect(initArtifactManifest('standard', 'sqlite').map((entry) => entry.path)).not.toContain('tasks');
+    expect(createInitDocuments('standard', 'sqlite').documents.some((entry) => entry.path === 'docs/TASK_BOARD.md')).toBe(false);
+    expect(files.find((file) => file.path === 'AGENTS.md')?.content).toContain('capsule:<id>@<revision>');
+  });
+
+  it('selects the explicit retained legacy registry without rewriting or translating its metadata', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hadara-init-legacy-adoption-'));
+    fs.mkdirSync(path.join(root, '.hadara'));
+    const registry = JSON.stringify({ schemaVersion: 'hadara.docs.registry.v1', registryVersion: 1, projectProfile: 'hadara-dev',
+      documents: [{ path: 'docs/DESIGN.md', title: 'Design', kind: 'architecture', status: 'active', readWhen: ['never-default'],
+        requiredReading: false, readTier: 'conditional-reference', authority: 'normative', closeSourceRole: 'task-dependent',
+        ownerNotes: { preserve: 'unknown fields remain exact' } }] }, null, 3) + '\n';
+    const registryPath = path.join(root, '.hadara/docs-registry.json');
+    fs.writeFileSync(registryPath, registry);
+    try {
+      const config = createLegacySqliteProjectConfig(root, 'explicit-project');
+      expect(config).toMatchObject({ projectId: 'explicit-project', presetOrigin: 'governed', documentRegistry: 'legacy', storage: { backend: 'sqlite' } });
+      assertSchema('hadara.project.v1', config);
+      expect(fs.existsSync(path.join(root, '.hadara/project.json'))).toBe(false);
+      fs.writeFileSync(path.join(root, '.hadara/project.json'), JSON.stringify(config));
+      expect(readValidatedInitV1State(root)).toMatchObject({ kind: 'init-v1', registryAuthority: 'legacy', documents: null, issues: [] });
+      expect(readDocsRegistryStorage(root)).toMatchObject({ registryPath: '.hadara/docs-registry.json', registry: JSON.parse(registry), issues: [] });
+      expect(fs.readFileSync(registryPath, 'utf8')).toBe(registry);
+      expect(fs.existsSync(path.join(root, '.hadara/documents.json'))).toBe(false);
+      fs.rmSync(registryPath);
+      fs.writeFileSync(path.join(root, '.hadara/documents.json'), JSON.stringify(createInitDocuments('standard')));
+      expect(readValidatedInitV1State(root)).toMatchObject({ kind: 'partial', registryAuthority: 'legacy', issues: [expect.objectContaining({ path: '.hadara/docs-registry.json' })] });
+      expect(readDocsRegistryStorage(root)).toMatchObject({ registryPath: '.hadara/docs-registry.json', registry: null, issues: [expect.objectContaining({ path: '.hadara/docs-registry.json' })] });
+    } finally { fs.rmSync(root, { recursive: true, force: true }); }
   });
 });

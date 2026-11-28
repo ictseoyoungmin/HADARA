@@ -18,6 +18,40 @@ The authoritative command inventory is `src/services/capability-registry.ts`. `d
 
 `hadara docs required-reading --json` exposes the same semantic model with additive entry-level `tier` metadata while preserving the existing `documents` and `excluded` arrays.
 
+## Selected SQLite Project Workflow
+
+New Init v1 projects in this source build select SQLite. Existing file projects
+remain file-backed until an explicit reviewed `store migrate`. The generic task
+loop still begins with `task status` and ends with guarded `task close`; the
+selected authority determines authoring and JSON contracts.
+
+For SQLite projects, `task create` produces a logical capsule without `tasks/` or
+Board files. Use `task read`, `task edit` / `task apply-edit`, or typed
+`task update --expected-revision <n> --content-file <json>` to author goal,
+acceptance, check definitions, risks and handoff. Render/export TASK, HANDOFF,
+EVIDENCE or BOARD only when needed. Never edit a retained historical Markdown
+file as current capsule state. DB lifecycle metadata, execution facts and proof
+are writer-owned; document deletion changes none of them.
+
+Declare an exact check before `validation run`. If a supplied command has no
+matching definition, inspect its returned authoring guidance and explicitly
+apply the definition before execution. Evidence and acceptance remain separate:
+a passing check supplies evidence, then the author explicitly marks the relevant
+criterion Met with that evidence. Named validation and close retries preserve
+the original request key and expected revision. Close dry runs bind the full
+readiness basis; a changed input requires a fresh plan.
+
+Normal DB commands return `hadara.project.workflow.v1`; the full request and
+transition examples are in [CLI JSON Contract](CLI_JSON_CONTRACT.md#s6-project-authority-and-ordinary-workflow).
+Historical capsules require explicit native adoption and evidence-bound blocker
+resolution. MCP and TUI read the same selected snapshot without legacy fallback.
+A missing store requires explicit attachment/recovery; inspecting status never
+initializes or migrates it.
+
+The file-editing examples and file lifecycle token ownership below apply to
+unmigrated file projects, including this repository's preserved development
+capsules. SQLite projects use the typed operations above.
+
 ## Standard Task Loop
 
 From 0.5 onward, agents should use the status-first close loop for ordinary implementation capsules:

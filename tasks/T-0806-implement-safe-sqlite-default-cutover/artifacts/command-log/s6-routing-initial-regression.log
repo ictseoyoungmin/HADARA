@@ -1,0 +1,54 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> hadara@0.5.0-rc.6 test:focused
+> vitest run tests/unit/operational-transports.test.ts tests/unit/operational-read-model.test.ts tests/unit/operational-documents.test.ts tests/unit/operational-store-reporting.test.ts tests/unit/store-development-command.test.ts tests/unit/mcp-server.test.ts tests/unit/mcp-tools.test.ts tests/unit/operational-recovery-policy.test.ts
+
+
+ RUN  v4.1.8 /workspace/scratch/77589161f67f/HADARA
+
+(node:68) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:55) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/unit/store-development-command.test.ts (9 tests | 1 failed) 1738ms
+     × fails closed for missing stores, static project mismatch, symlinks and malformed request envelopes 43ms
+(node:54) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:53) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/store-development-command.test.ts > explicit S3 development-store command boundary > fails closed for missing stores, static project mismatch, symlinks and malformed request envelopes
+AssertionError: {"schemaVersion":"hadara.store.development.v1","command":"store.create","ok":false,"authority":"project","activationChanged":false,"restoreQualified":false,"domainWrites":false,"readEffects":"none","dbPath":".hadara/store/project.sqlite3","issues":[{"severity":"error","code":"STORE_TARGET_INVALID","message":"Use .hadara/store/development/<name>.sqlite3 inside this project."}]}: expected { ok: false, …(2) } to match object { ok: true }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
++   "ok": false,
+  }
+
+ ❯ command tests/unit/store-development-command.test.ts:32:91
+     30|     expect(handleStoreCommand({ args: ['store', ...args, '--json'], pr…
+     31|     const report = JSON.parse(output.mock.calls.at(-1)![0] as string) …
+     32|     expect(validateSchema('hadara.store.development.v1', report), JSON…
+       |                                                                                           ^
+     33|     return report;
+     34|   } finally { output.mockRestore(); process.exitCode = 0; }
+ ❯ tests/unit/store-development-command.test.ts:274:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 78 passed (79)
+   Start at  00:35:15
+   Duration  6.70s (transform 15.47s, setup 0ms, import 20.26s, tests 10.47s, environment 1ms)
+

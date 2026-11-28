@@ -1,0 +1,21 @@
+Observed intermediate implementation failure, retained without replacing its result.
+
+Command: npm run test:focused -- tests/unit/operational-legacy-history.test.ts
+Runtime: Node 22.23.5 / Linux
+Exit code: 1
+Vitest result: 1 failed test file; 4 failed tests; 135 ms test execution.
+
+All four scenarios failed while opening the newly created schema-4 store:
+OperationalStoreError: Only supported operational schemas are accepted. Sealed S2 stores are never converted or opened as writers.
+  assertOperationalHeader, src/storage/sqlite-operational-runtime.ts:67
+  openOperationalConnection, src/storage/sqlite-operational-reader.ts:36
+  OperationalSqliteReader, src/storage/sqlite-operational-reader.ts:87
+
+Affected scenarios:
+1. Preserve original bytes, IDs, sidecars, failed/invalid rows and blockers without a fabricated native proof.
+2. Back up and restore full history in schema 4 without original capsule files.
+3. Explicit revision-2 adoption, retained blockers and current-evidence resolution.
+4. Explicit legacy provenance transfer scope and raw-byte tamper rejection.
+
+Cause: the existing operational on-disk header guard still accepted only schemas 2 and 3 while the new bootstrap and typed transfer validator already supported 4.
+Owner correction: extend only the supported operational header version set to 2/3/4; schema-1 staging remains rejected by the operational writer. Follow-up executed validation must confirm the correction and any further implementation defects.

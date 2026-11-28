@@ -7,7 +7,8 @@ import type { CapsuleListSnapshot, CapsuleReadSnapshot, OperationalCapsuleCapabi
 import { canonicalOperationalJson, operationalDigest, operationalRevisionDigest, type OperationalAttemptState, type OperationalCapsuleContent, type OperationalCloseInput, type OperationalEvidenceRecord } from './operational-domain';
 import { assertOperationalCloseEvaluation, assertOperationalContent, assertOperationalEvidenceRecord, evaluateOperationalProofApplicability } from './operational-policy';
 import { assertOperationalHeader, configureOperationalSqlite, OperationalStoreError, operationalSqliteError } from './sqlite-operational-runtime';
-import type { OperationalAuthoredRevision, OperationalCapsuleSnapshot, OperationalCloseProof, OperationalMutationReceipt, OperationalOpenOptions, OperationalStoreIdentity, OperationalStoreInspection, OperationalStoreView, OperationalValidationIntent } from './sqlite-operational-types';
+import type { OperationalAuthoredRevision, OperationalCapsuleReadSnapshot, OperationalCapsuleSnapshot, OperationalCloseProof, OperationalMutationReceipt, OperationalOpenOptions, OperationalStoreIdentity, OperationalStoreInspection, OperationalStoreView, OperationalValidationIntent } from './sqlite-operational-types';
+import { legacyMetadata, readHistoricalCapsule, validateStoredLegacyHistory } from './sqlite-operational-history';
 import { pragmaNumber, sha256, sqliteDriver } from './sqlite-runtime';
 import { SQLITE_STORE_APPLICATION_ID, SQLITE_STORE_BUSY_TIMEOUT_MS } from './sqlite-schema';
 
@@ -39,11 +40,12 @@ export function openOperationalConnection(dbPath: string, options: OperationalOp
     const { DatabaseSync } = sqliteDriver({ operational: true });
     db = new DatabaseSync(resolved, { readOnly, enableForeignKeyConstraints: true });
     const version = configureOperationalSqlite(db, readOnly);
-    if (pragmaNumber(db, 'application_id') !== SQLITE_STORE_APPLICATION_ID || ![2, 3].includes(pragmaNumber(db, 'user_version'))) throw new OperationalStoreError('STORE_VERSION_UNSUPPORTED', 'The database header and operational schema do not agree.');
+    if (pragmaNumber(db, 'application_id') !== SQLITE_STORE_APPLICATION_ID || ![2, 3, 4].includes(pragmaNumber(db, 'user_version'))) throw new OperationalStoreError('STORE_VERSION_UNSUPPORTED', 'The database header and operational schema do not agree.');
     const meta = readOperationalMeta(db);
     if (pragmaNumber(db, 'user_version') !== meta.schema_version) throw new OperationalStoreError('STORE_VERSION_UNSUPPORTED', 'The database header and operational schema do not agree.');
     assertOperationalIdentity(meta, options);
     if (db.prepare('PRAGMA quick_check').all().some((row) => Object.values(row)[0] !== 'ok') || db.prepare('PRAGMA foreign_key_check').all().length > 0) throw new OperationalStoreError('STORE_CORRUPT', 'The operational database failed structural integrity checks.');
+    if (meta.schema_version === 4) validateStoredLegacyHistory(db, meta.project_id);
     return { db, identity: identityFromMeta(meta), sqliteVersion: version, readOnly };
   } catch (error) {
     db?.close();
@@ -54,7 +56,7 @@ export function openOperationalConnection(dbPath: string, options: OperationalOp
 export function readOperationalMeta(db: DatabaseSync): OperationalMetaRow {
   const meta = db.prepare('SELECT * FROM store_meta WHERE singleton = 1').get() as unknown as OperationalMetaRow | undefined;
   if (!meta || meta.mode !== 'development-only') throw new OperationalStoreError('STORE_MODE_UNSUPPORTED', 'This database is not an explicitly initialized development store.');
-  if (![2, 3].includes(meta.schema_version) || meta.min_reader_version !== meta.schema_version || meta.min_writer_version !== meta.schema_version) throw new OperationalStoreError('STORE_VERSION_UNSUPPORTED', 'The operational reader or writer version is unsupported; no migration is attempted.');
+  if (![2, 3, 4].includes(meta.schema_version) || meta.min_reader_version !== meta.schema_version || meta.min_writer_version !== meta.schema_version) throw new OperationalStoreError('STORE_VERSION_UNSUPPORTED', 'The operational reader or writer version is unsupported; no migration is attempted.');
   return meta;
 }
 
@@ -65,7 +67,7 @@ export function assertOperationalIdentity(meta: OperationalMetaRow, options: Ope
 }
 
 export function identityFromMeta(meta: OperationalMetaRow): OperationalStoreIdentity {
-  return { projectId: meta.project_id, storeId: meta.store_id, generation: meta.generation, schemaVersion: meta.schema_version as 2 | 3, minReaderVersion: meta.min_reader_version as 2 | 3, minWriterVersion: meta.min_writer_version as 2 | 3, createdAt: meta.created_at };
+  return { projectId: meta.project_id, storeId: meta.store_id, generation: meta.generation, schemaVersion: meta.schema_version as 2 | 3 | 4, minReaderVersion: meta.min_reader_version as 2 | 3 | 4, minWriterVersion: meta.min_writer_version as 2 | 3 | 4, createdAt: meta.created_at };
 }
 
 /** Availability is derived; immutable payload hashes bind references and expected bytes. */
@@ -78,6 +80,8 @@ export class OperationalSqliteReader {
   readonly capabilities: OperationalCapsuleCapabilities;
   protected readonly db: DatabaseSync;
   protected readonly readOnly: boolean;
+  protected readonly assertWriteAuthority?: () => void;
+  protected readonly acquireWriteAuthority?: () => () => void;
   private readonly sqliteVersion: string;
   private closed = false;
 
@@ -86,6 +90,8 @@ export class OperationalSqliteReader {
     this.db = connection.db;
     this.identity = Object.freeze(connection.identity);
     this.readOnly = connection.readOnly;
+    this.assertWriteAuthority = options.assertWriteAuthority;
+    this.acquireWriteAuthority = options.acquireWriteAuthority;
     this.sqliteVersion = connection.sqliteVersion;
     this.capabilities = Object.freeze({
       backend: 'sqlite-operational', physicalCapsules: false, atomicSnapshots: true,
@@ -102,10 +108,10 @@ export class OperationalSqliteReader {
   }
 
   readSnapshot(query: { kind: 'list' }): CapsuleListSnapshot;
-  readSnapshot(query: { kind: 'task'; taskId: string; includePrivate?: boolean; currentSubject?: ValidationSubjectSnapshot }): CapsuleReadSnapshot<OperationalCapsuleSnapshot>;
-  readSnapshot(query: { kind: 'list' } | { kind: 'task'; taskId: string; includePrivate?: boolean; currentSubject?: ValidationSubjectSnapshot }): CapsuleListSnapshot | CapsuleReadSnapshot<OperationalCapsuleSnapshot> {
+  readSnapshot(query: { kind: 'task'; taskId: string; includePrivate?: boolean; currentSubject?: ValidationSubjectSnapshot }): OperationalCapsuleReadSnapshot;
+  readSnapshot(query: { kind: 'list' } | { kind: 'task'; taskId: string; includePrivate?: boolean; currentSubject?: ValidationSubjectSnapshot }): CapsuleListSnapshot | OperationalCapsuleReadSnapshot {
     return this.readTransaction(() => query.kind === 'list'
-      ? { ok: true, capsules: this.taskIds().map((taskId) => ({ snapshot: this.summary(this.taskState(taskId)) })) }
+      ? { ok: true, capsules: this.allSummaries().map((snapshot) => ({ snapshot })) }
       : this.taskSnapshot(query));
   }
 
@@ -135,8 +141,8 @@ export class OperationalSqliteReader {
       const inspection = this.inspection({ limit: options.limit });
       if (options.taskId === undefined) return { inspection };
       const read = this.taskSnapshot({ ...options, taskId: options.taskId });
-      if (!read.ok || !read.snapshot) throw new OperationalStoreError('TASK_NOT_FOUND', 'The requested task is not present in this development store.');
-      return { inspection, snapshot: read.snapshot };
+      if (!read.snapshot && !read.historical) throw new OperationalStoreError('TASK_NOT_FOUND', 'The requested task is not present in this development store.');
+      return { inspection, ...(read.snapshot ? { snapshot: read.snapshot } : {}), ...(read.historical ? { historical: read.historical } : {}) };
     });
   }
 
@@ -144,10 +150,17 @@ export class OperationalSqliteReader {
     return this.readTransaction(() => this.inspection(options));
   }
 
-  private taskSnapshot(query: { taskId: string; includePrivate?: boolean; currentSubject?: ValidationSubjectSnapshot }): CapsuleReadSnapshot<OperationalCapsuleSnapshot> {
+  private taskSnapshot(query: { taskId: string; includePrivate?: boolean; currentSubject?: ValidationSubjectSnapshot }): OperationalCapsuleReadSnapshot {
     let task: OperationalTaskState;
     try { task = this.taskState(query.taskId); } catch (error) {
-      if (error instanceof OperationalStoreError && error.code === 'TASK_NOT_FOUND') return { ok: false, taskId: query.taskId, issues: [{ severity: 'error', code: error.code, message: error.message }] };
+      if (error instanceof OperationalStoreError && error.code === 'TASK_NOT_FOUND') {
+        const historical = this.identity.schemaVersion === 4 ? readHistoricalCapsule(this.db, query.taskId, query.includePrivate) : undefined;
+        if (historical) {
+          const unresolved = historical.importedHistory.unresolvedReferences.filter((ref) => !ref.resolved).length;
+          return { ok: unresolved === 0, taskId: historical.identity.id, historical, issues: unresolved ? [{ severity: 'error', code: 'IMPORT_NEEDS_RESOLUTION', message: `${unresolved} retained import references require explicit resolution after adoption.` }] : [] };
+        }
+        return { ok: false, taskId: query.taskId, issues: [{ severity: 'error', code: error.code, message: error.message }] };
+      }
       throw error;
     }
     const evidence = this.evidenceForTask(task.taskId);
@@ -157,33 +170,44 @@ export class OperationalSqliteReader {
       ? evaluateOperationalProofApplicability(proof.evaluation, this.closeInput(task, query.currentSubject, evidence, attempts))
       : task.revision === proof.finalRevision ? 'not-evaluated' : 'stale';
     const visible = evidence.filter((record) => query.includePrivate === true || record.visibility !== 'private').map((record) => ({ ...record, artifacts: record.artifacts.filter((artifact) => query.includePrivate === true || artifact.visibility !== 'private') }));
+    const importedHistory = this.identity.schemaVersion === 4 ? legacyMetadata(this.db, task.taskId, query.currentSubject ? this.closeInput(task, query.currentSubject, evidence, attempts) : undefined) : undefined;
+    const historical = this.identity.schemaVersion === 4 ? readHistoricalCapsule(this.db, task.taskId, query.includePrivate) : undefined;
     return {
       ok: true, taskId: task.taskId,
       snapshot: {
         ...this.summary(task), contentRevision: { kind: 'stored-revision', revision: task.revision, digest: task.digest, scope: 'capsule-revision', persisted: true },
         content: task.content, evidenceFrontier: task.evidenceFrontier, evidence: visible,
         evidenceVisibility: query.includePrivate === true ? 'including-private' : 'public', attempts,
-        ...(proof ? { proof } : {}), proofApplicability
-      }, issues: []
+        ...(proof ? { proof } : {}), proofApplicability, ...(importedHistory ? { importedHistory } : {})
+      }, ...(historical ? { historical } : {}), issues: []
     };
   }
 
   private inspection(options: { taskId?: string; limit?: number }): OperationalStoreInspection {
     const meta = readOperationalMeta(this.db);
     const limit = Math.min(100, Math.max(0, Math.floor(options.limit ?? 100)));
-    const ids = options.taskId === undefined ? this.taskIds(limit) : [this.taskState(options.taskId).taskId];
+    const ids = options.taskId === undefined ? this.allSummaries().map((task) => task.identity.id) : [this.resolveAnyTaskId(options.taskId)];
     const count = (table: string) => Number(this.db.prepare(`SELECT COUNT(*) AS value FROM ${table}`).get()?.value);
     const counts = {
       tasks: count('tasks'), revisions: count('capsule_revisions'), evidence: count('evidence_records'), objects: count('evidence_objects'),
       attempts: count('validation_intents'), pendingAttempts: Number(this.db.prepare('SELECT COUNT(*) AS value FROM validation_intents i LEFT JOIN validation_results r ON r.attempt_id = i.attempt_id LEFT JOIN validation_interruptions x ON x.attempt_id = i.attempt_id WHERE r.attempt_id IS NULL AND x.attempt_id IS NULL').get()?.value),
       proofs: count('close_proofs'), operations: count('operations'), auditEvents: count('audit_events')
     };
+    const historical = this.identity.schemaVersion === 4 ? this.db.prepare('SELECT task_id, alias FROM legacy_capsules WHERE task_id NOT IN (SELECT task_id FROM tasks)').all() : [];
+    counts.tasks += historical.length;
+    if (this.identity.schemaVersion === 4) { counts.revisions += count('legacy_capsules'); counts.evidence += count('legacy_evidence'); }
     const taskCount = options.taskId === undefined ? counts.tasks : ids.length;
     const tasks = ids.slice(0, limit).map((taskId) => {
+      if (this.identity.schemaVersion === 4 && !this.db.prepare('SELECT 1 FROM tasks WHERE task_id=?').get(taskId)) {
+        const capsule = readHistoricalCapsule(this.db, taskId)!;
+        return { identity: capsule.identity, title: redactSecrets(capsule.title), lifecycle: { ...capsule.lifecycle, rawStatus: redactSecrets(capsule.lifecycle.rawStatus) },
+          contentRevision: capsule.contentRevision, evidenceFrontier: 0, historical: true as const };
+      }
       const task = this.taskState(taskId);
       const proof = this.latestProof(taskId);
       return { ...this.summary(task), title: redactSecrets(task.content.title), contentRevision: { kind: 'stored-revision' as const, revision: task.revision, digest: task.digest, scope: 'capsule-revision' as const, persisted: true as const }, evidenceFrontier: task.evidenceFrontier, ...(proof ? { proofId: proof.id } : {}) };
     });
+    tasks.sort((a, b) => a.identity.alias.localeCompare(b.identity.alias));
     return { authority: 'development-only', identity: { ...this.identity }, commitSequence: meta.commit_sequence, counts, taskCount, truncated: taskCount > tasks.length, tasks,
       runtime: { driver: 'node:sqlite', nodeVersion: process.versions.node, sqliteVersion: this.sqliteVersion, platform: process.platform as 'linux' | 'win32', journalMode: 'wal', foreignKeys: true, synchronous: 'full', busyTimeoutMs: SQLITE_STORE_BUSY_TIMEOUT_MS, readOnly: this.readOnly, readEffects: 'sqlite-wal-coordination' } };
   }
@@ -254,7 +278,7 @@ JOIN operations o ON o.operation_id = i.operation_id LEFT JOIN validation_result
     const receipt = JSON.parse(String(row.receipt_json));
     const fail = () => { throw new OperationalStoreError('STORE_CORRUPT', 'The immutable operation receipt does not agree with its identity, digest or committed facts.'); };
     const fields = ['schemaVersion', 'operationId', 'requestKey', 'requestDigest', 'commandKind', 'projectId', 'storeId', 'generation', 'commitSequence', 'committedAt', 'taskId', 'alias', 'revision', 'revisionDigest', 'evidenceId', 'evidenceSequence', 'attemptId', 'proofId'];
-    const kinds = ['capsule.create', 'capsule.update', 'capsule.handoff', 'capsule.transition', 'capsule.reopen', 'evidence.append', 'capsule.close', 'validation.interrupt', 'validation.begin', 'validation.result'];
+    const kinds = ['capsule.create', 'capsule.adopt-legacy', 'capsule.resolve-legacy', 'capsule.update', 'capsule.handoff', 'capsule.transition', 'capsule.reopen', 'evidence.append', 'capsule.close', 'validation.interrupt', 'validation.begin', 'validation.result'];
     const hash = (value: unknown) => typeof value === 'string' && /^sha256:[a-f0-9]{64}$/.test(value);
     const id = (value: unknown) => typeof value === 'string' && value.length > 0 && value.length <= 512 && Array.from(value).length <= 256
       && Buffer.from(value, 'utf8').toString('utf8') === value && value.trim() === value && !/[\u0000-\u001f\u007f]/.test(value) && redactSecrets(value) === value;
@@ -302,7 +326,27 @@ JOIN operations o ON o.operation_id = i.operation_id LEFT JOIN validation_result
 
   protected closeInput(task: OperationalTaskState, currentSubject: ValidationSubjectSnapshot, evidence = this.evidenceForTask(task.taskId), attempts = this.attemptsForTask(task.taskId)): OperationalCloseInput {
     const ids = this.db.prepare('SELECT t.task_id, a.alias FROM tasks t JOIN task_aliases a ON a.task_id = t.task_id').all();
-    return { projectId: this.identity.projectId, taskId: task.taskId, currentRevision: task.revision, lifecycle: task.lifecycle, content: task.content, evidenceFrontier: task.evidenceFrontier, evidence, attempts, currentSubject, knownTaskIds: ids.flatMap((row) => [String(row.task_id), String(row.alias)]), currentTaskAliases: [task.alias] };
+    if (this.identity.schemaVersion === 4) ids.push(...this.db.prepare('SELECT task_id, alias FROM legacy_capsules').all());
+    const input: OperationalCloseInput = { projectId: this.identity.projectId, taskId: task.taskId, currentRevision: task.revision, lifecycle: task.lifecycle, content: task.content, evidenceFrontier: task.evidenceFrontier, evidence, attempts, currentSubject, knownTaskIds: [...new Set(ids.flatMap((row) => [String(row.task_id), String(row.alias)]))], currentTaskAliases: [task.alias] };
+    if (this.identity.schemaVersion === 4) input.unresolvedReferences = legacyMetadata(this.db, task.taskId, input)?.unresolvedReferences.filter((ref) => !ref.resolved).length ?? 0;
+    return input;
+  }
+
+  protected resolveAnyTaskId(selector: string): string {
+    const native = this.db.prepare('SELECT task_id FROM task_aliases WHERE task_id=? OR alias=?').get(selector, selector);
+    if (native) return String(native.task_id);
+    const historical = this.identity.schemaVersion === 4 ? this.db.prepare('SELECT task_id FROM legacy_capsules WHERE task_id=? OR alias=?').get(selector, selector) : undefined;
+    if (historical) return String(historical.task_id);
+    throw new OperationalStoreError('TASK_NOT_FOUND', 'The requested task is not present in this store.');
+  }
+
+  private allSummaries(): CapsuleSummary[] {
+    const summaries = this.taskIds().map((id) => this.summary(this.taskState(id)));
+    if (this.identity.schemaVersion === 4) for (const row of this.db.prepare('SELECT task_id, alias, record_json FROM legacy_capsules WHERE task_id NOT IN (SELECT task_id FROM tasks)').all()) {
+      const capsule = JSON.parse(String(row.record_json)).snapshot as CapsuleSummary;
+      summaries.push({ identity: { id: String(row.task_id), alias: String(row.alias), kind: 'permanent' }, title: capsule.title, lifecycle: capsule.lifecycle });
+    }
+    return summaries.sort((a, b) => a.identity.alias.localeCompare(b.identity.alias));
   }
 
   protected summary(task: OperationalTaskState): CapsuleSummary {

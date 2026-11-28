@@ -1,5 +1,12 @@
 # Getting started with the 0.5 CLI
 
+The file-backed examples below describe the published 0.5 workflow. In the S6
+source build, new Init v1 projects use SQLite and ordinary task commands return
+logical capsule views. Follow [Selected SQLite Project Workflow](TASK_WORKFLOW_COMMANDS.md#selected-sqlite-project-workflow)
+for revision-checked authoring, declared execution, document output and recovery.
+Existing file projects keep the flow below until explicit migration.
+
+
 This walkthrough targets `0.5.0-rc.6` and the current source command surface.
 The stable 0.4 channel has its own historical initialization behavior; do not
 assume a JSON init command applies changes in the 0.5 workflow.

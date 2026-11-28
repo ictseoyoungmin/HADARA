@@ -1,3 +1,4 @@
+import { handleProjectWorkflowCommand } from './project-workflow';
 import { createValidationRunReport, createValidationRunV1CompatReport } from '../services/validation-run';
 import { CliArgsError, getFlag, getIntegerOption, getRequiredStringOption, getStringOption, optionsBeforeSeparator } from './args';
 import { renderCommandHelp } from './help';
@@ -10,6 +11,7 @@ export interface ValidationCommandInput {
 }
 
 export function handleValidationCommand(input: ValidationCommandInput): boolean {
+  if (handleProjectWorkflowCommand(input)) return true;
   const sub = input.args[1];
   if (sub !== 'run') return false;
   if (getFlag(optionsBeforeSeparator(input.args), '--help') || getFlag(optionsBeforeSeparator(input.args), '-h')) {

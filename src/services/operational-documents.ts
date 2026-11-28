@@ -1,6 +1,6 @@
 import { redactSecrets } from '../core/redaction';
 import { OperationalDomainError } from '../storage/operational-domain';
-import { openSelectedOperationalStore } from './operational-store-selection';
+import { openSelectedOperationalStore, operationalStoreAuthority } from './operational-store-selection';
 import { OperationalCommitError, OperationalStoreError } from '../storage/sqlite-operational-runtime';
 import type { OperationalCapsuleStore, OperationalMutationContext, OperationalMutationReceipt, OperationalStoreIdentity } from '../storage/sqlite-operational-types';
 import { sha256, SqliteStoreError } from '../storage/sqlite-runtime';
@@ -17,7 +17,7 @@ export interface OperationalDocumentReport {
   schemaVersion: 'hadara.store.render.v1' | 'hadara.store.export.v1' | 'hadara.store.edit.v1' | 'hadara.store.apply_edit.v1';
   command: DocumentCommand;
   ok: boolean;
-  authority: 'development-only';
+  authority: 'development-only' | 'project';
   activationChanged: false;
   restoreQualified: false;
   domainWrites: boolean;
@@ -79,6 +79,7 @@ export function prepareOperationalEditReport(projectRoot: string, options: Opera
     store = openSelectedOperationalStore(projectRoot, options.dbPath, { expectedProjectId: options.projectId, readOnly: true });
     report.store = store.identity;
     const read = store.readSnapshot({ kind: 'task', taskId: options.taskId });
+    if (!read.snapshot && read.historical) throw new OperationalInputError('CAPSULE_NATIVE_REQUIRED', 'Historical content remains immutable. Explicitly adopt authored native content before preparing an edit draft.');
     if (!read.ok || !read.snapshot) throw new OperationalInputError('TASK_NOT_FOUND', 'The requested capsule is not present in this development store.');
     // Use original authored content. Redaction is a display policy, never an authoring mutation.
     const text = encodeOperationalEdit(store.identity, read.snapshot);
@@ -94,10 +95,19 @@ export function prepareOperationalEditReport(projectRoot: string, options: Opera
 
 /** Import permitted authored fields through the existing transactional CAS/idempotency owner. */
 export function applyOperationalEditReport(projectRoot: string, options: { dbPath: string; requestFile: string }): OperationalDocumentReport {
+  return applyOperationalEditValue(projectRoot, options.dbPath, () => readOperationalRequest(projectRoot, options.requestFile));
+}
+
+export function applyOperationalEditRequestReport(projectRoot: string, options: { dbPath: string; request: unknown }): OperationalDocumentReport {
+  return applyOperationalEditValue(projectRoot, options.dbPath, () => options.request);
+}
+
+function applyOperationalEditValue(projectRoot: string, dbPath: string, requestValue: () => unknown): OperationalDocumentReport {
+  const options = { dbPath };
   const report = baseReport('store.apply-edit', options.dbPath);
   let store: OperationalCapsuleStore | undefined;
   try {
-    const value = readOperationalRequest(projectRoot, options.requestFile);
+    const value = requestValue();
     if (!isObject(value) || Object.keys(value).some((key) => !['schemaVersion', 'context', 'editFile'].includes(key))
       || value.schemaVersion !== 'hadara.store.edit.request.v1' || typeof value.editFile !== 'string') {
       throw new OperationalInputError('EDIT_REQUEST_INVALID', 'Use a versioned edit request containing exactly schemaVersion, context, and editFile.');
@@ -142,7 +152,7 @@ export function applyOperationalEditReport(projectRoot: string, options: { dbPat
 function baseReport(command: DocumentCommand, dbPath: string): OperationalDocumentReport {
   const versions = { 'store.render': 'hadara.store.render.v1', 'store.export': 'hadara.store.export.v1',
     'store.edit': 'hadara.store.edit.v1', 'store.apply-edit': 'hadara.store.apply_edit.v1' } as const;
-  return { schemaVersion: versions[command], command, ok: false, authority: 'development-only', activationChanged: false,
+  return { schemaVersion: versions[command], command, ok: false, authority: operationalStoreAuthority(dbPath), activationChanged: false,
     restoreQualified: false, domainWrites: false, readEffects: 'none', dbPath: typeof dbPath === 'string' ? redactSecrets(dbPath) : '', issues: [] };
 }
 

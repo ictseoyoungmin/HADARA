@@ -25,6 +25,116 @@ Failure output has two layers:
 
 ## Command-Specific Failures
 
+### S6 Project Authority and Ordinary Workflow
+
+The source build selects SQLite for new Init v1 projects and for existing projects
+that explicitly execute `store migrate`. Existing file projects keep their
+contracts below. This source capability is not a publication or version claim
+for an older npm artifact with the same package version. Check `hadara version
+--json`, `storageProtocol:1`, and the actual `cliEntry` before changing authority.
+
+A tracked `.hadara/project.json` storage declaration and ignored durable
+`.hadara/store/binding.json` jointly select one project/store/generation/workspace.
+`@project` resolves that authority; exact primary/instance paths undergo the same
+checks. `@attached` revalidates a registered linked checkout against its primary.
+Development stores remain explicit independent selections. Missing, conflicting,
+unsupported or corrupt authority is an error; normal reads do not migrate,
+create an empty replacement, or use retained Markdown as fallback.
+
+Ordinary DB commands return `hadara.project.workflow.v1`, `authority:project`,
+`domainWrites`, `readEffects`, explicit issues and next actions. A read includes
+`readModel` (`hadara.store.read.v1`); a mutation includes `operation`
+(`hadara.store.development.v1`) and its immutable receipt; document work includes
+`document` with the corresponding S4 schema. Inspect nested receipts even when
+`ok:false`: a later projection or cleanup failure cannot undo an earlier commit.
+Successful reads may coordinate SQLite WAL files but do not change domain state.
+
+| Ordinary DB command | Contract |
+|---|---|
+| `task create <title>` | Creates one native revision with a permanent ID and local alias; no capsule files. |
+| `task list`, `task status [--task <id>]`, `task read --task <id>` | One coherent bounded public read; status without a task exposes selection, not an inferred hidden active capsule. |
+| `task update --task <id> --expected-revision <n> --content-file <json>` | Explicit `OperationalCapsuleContent` authored fields, using the public store request content definition. |
+| `task handoff --task <id> --expected-revision <n> --content-file <json>` | Explicit array of handoff items; every row uses the shared disposition policy. |
+| `task transition --task <id> --expected-revision <n> --status <token> --reason <text>` | Supported native Draft/In Progress/Blocked transition; cannot manufacture Done. |
+| `task reopen --task <id> --expected-revision <n> --reason <text>` | Explicitly resumes completed work while retaining prior proofs. |
+| `task edit --task <id> --output .hadara/local/edits/<name>.md` | Private draft bound to project/store/generation/task/base revision and digest. |
+| `task apply-edit --edit-file <path> [--request-key <key>]` | Authored-field import through the revision and request owner; original draft remains intact. |
+| `task render --view TASK\|HANDOFF\|EVIDENCE\|BOARD [--task <id>]` | In-memory public document from the shared read model. |
+| `task export --view <view> [--task <id>] --output <path>` | Explicit public export; deleting it does not alter a revision or proof. |
+| `validation run --task <id> --check <declared-id-or-label> -- <argv...>` | Persists intent before real execution; exact check definition/argv/source/provenance must agree. |
+| `evidence add-command --task <id> ...` | Explicit asserted evidence; never substitutes for an executed-only check. |
+| `task close --task <id> [--dry-run]` | Shared readiness and current-source assessment; ordinary close commits final revision/proof/receipt/audit atomically. |
+
+Revision-bearing mutations accept `--request-key` and `--actor-id` where the
+command advertises them. Named validation/close retries require the original
+`--expected-revision` as well as the same key, avoiding ambiguity after later
+edits. A retry returns its original receipt and never launches the child again.
+`task close --execute --plan-hash <hash>` supports explicitly reviewed close;
+any changed revision, evidence frontier, intent, source or evaluation basis
+invalidates that plan. A passed check does not automatically mark acceptance Met.
+Legacy file-only finalize/projection commands refuse DB authority rather than
+editing historical originals. `evidence project` renders in memory; writing an
+explicit export requires both `--execute` and `--output`.
+
+Historical reads expose a separate `historical` snapshot with
+`importedHistory.historicalProof:not-reverified`. Adoption is explicit:
+`task adopt-legacy --task <id> --expected-revision 1 --content-file <json>` creates
+native revision 2 with the original permanent identity and alias. Historical
+source/evidence bytes remain immutable. `task resolve-legacy --task <id>
+--expected-revision <n> --content-file <json>` takes exactly `referenceIds`,
+`evidenceRefs`, and `reason`; it records named resolutions only against applicable
+current execution evidence. Missing references, failed/invalid historical rows,
+and original proof claims never become success just because migration completed.
+
+### S6 Reviewed Storage Transitions
+
+`store migrate`, `store recover`, `store rollback`, `store cleanup-legacy`, and
+`store authority` return `hadara.store.cutover.v1`. Transition commands default to
+zero-write plans; `store authority` is read-only inspection. Plans bind source
+inventory, static configuration, qualified implementation and selected recovery
+input. `ok:true` on a plan authorizes no implicit execution.
+
+```bash
+hadara store migrate --project-id <permanent-id> --json
+hadara store migrate --project-id <permanent-id> --execute --plan-hash <hash> --known-writers-stopped --json
+hadara store authority --json
+hadara store recover --json
+hadara store recover --execute --plan-hash <hash> --known-writers-stopped --json
+hadara store recover --backup .hadara/backups/<selected> --json
+hadara store recover --backup .hadara/backups/<selected> --execute --plan-hash <hash> --known-writers-stopped --json
+hadara store rollback --json
+hadara store rollback --execute --plan-hash <hash> --recovery-point pre-cutover --known-writers-stopped --json
+```
+
+An existing static project ID is retained; `--project-id` is needed when adopting
+older registry-only projects. The selected legacy registry remains byte-preserved
+and is declared explicitly instead of converting it into a fresh documents file.
+
+Migration archives original bytes, imports schema-4 history, creates a consistent
+private backup, and actually restores that backup into a verification copy before
+publishing the binding. Interrupted work leaves an explicit transition journal.
+`recovery.required` distinguishes an incomplete/partially applied transition from
+a successful active authority. Once binding publication committed, errors preserve
+the observed store identity and outcome. Verified identical replay has
+`replayed:true`, `activationChanged:false`, `domainWrites:false`, and no new writes.
+
+Native commits/imports and authority changes share a short process-owned gate;
+validation child execution holds no gate. A crash can leave a transition lock and
+an authority gate. Inspect their exact digests; recovery accepts `--lock-digest`
+and `--gate-lock-digest` only for demonstrably inactive owners in the same
+environment. Active, malformed or uncertain ownership is preserved. A changed
+executing writer requires a newly reviewed recovery plan. Unsupported WSL cannot
+resume an unfinished activation merely by presenting an older plan.
+
+Backup recovery creates a new isolated instance/generation and retains the prior
+binding and source DB. Existing static source bytes are preserved, so an otherwise
+identical source remains eligible for its historical proof. Rollback after native
+writes first preserves the exact latest verified snapshot, then restores the
+explicit pre-cutover file point. Merely editing the backend field is not rollback.
+Optional `store cleanup-legacy --execute --plan-hash <hash>` changes only reviewed
+Git index entries; all physical originals remain, and no history rewrite or
+automatic cleanup of user files is performed.
+
 ### S2 Staged Store Reports
 
 `hadara store import-legacy --project-id <id> --db .hadara/store/staging/<name>.sqlite3 --json`

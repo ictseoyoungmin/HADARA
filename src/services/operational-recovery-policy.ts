@@ -12,7 +12,7 @@ import { assertPrivateOperationalPathIgnored } from './operational-private-path'
 import { createOperationalBackupReport } from './operational-recovery';
 import { publishOperationalText } from './operational-document-files';
 import { OperationalInputError, readOperationalRequest, readOperationalText } from './operational-store-input';
-import { openSelectedOperationalStore, resolveSelectedOperationalStore } from './operational-store-selection';
+import { openSelectedOperationalStore, operationalStoreAuthority, resolveSelectedOperationalStore } from './operational-store-selection';
 
 interface PolicyOptions { daily: boolean; postClose: boolean; retain: number; timeZone: string }
 interface BackupEntry { key: string; kind: 'daily' | 'post-close'; path: string; manifestDigest: string; createdAt: string }
@@ -37,7 +37,7 @@ export interface OperationalRecoveryPolicyReport {
   schemaVersion: 'hadara.store.recovery_policy.v1';
   command: 'store.recovery-policy';
   ok: boolean;
-  authority: 'development-only';
+  authority: 'development-only' | 'project';
   activationChanged: false;
   domainWrites: false;
   policyWrites: boolean;
@@ -61,7 +61,7 @@ export function operationalRecoveryPolicyReport(projectRoot: string, input: {
   dbPath: string; projectId: string; requestFile?: string;
 }): OperationalRecoveryPolicyReport {
   const report: OperationalRecoveryPolicyReport = { schemaVersion: 'hadara.store.recovery_policy.v1', command: 'store.recovery-policy',
-    ok: false, authority: 'development-only', activationChanged: false, domainWrites: false, policyWrites: false,
+    ok: false, authority: operationalStoreAuthority(input.dbPath), activationChanged: false, domainWrites: false, policyWrites: false,
     readEffects: 'none', configured: false, issues: [] };
   try {
     const selected = resolveSelectedOperationalStore(projectRoot, input.dbPath, { expectedProjectId: input.projectId, readOnly: true });

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hadara.cli.error.v1",
+  "x-hadara-schema-id": "hadara.cli.error.v1",
+  "title": "HADARA Shared CLI Failure",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "command",
+    "ok",
+    "input",
+    "issues"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.cli.error.v1"
+    },
+    "command": {
+      "const": "cli.error"
+    },
+    "ok": {
+      "const": false
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "subcommand": {
+          "type": "string"
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "severity",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "severity": {
+            "const": "error"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

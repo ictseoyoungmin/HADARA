@@ -1,0 +1,15 @@
+S6 Init initial verification observations
+
+This is an observation summary reconstructed from actual tool results in the implementation session. Raw stdout/stderr for these early invocations was not saved. This file is not an executed validation receipt.
+
+Runtime: Node v22.23.5, Linux. Command prefix: npm run test:focused --.
+
+1. tests/unit/init-v1-model.test.ts: 7 passed, 1 failed. The strict unknown-field assertion expected the existing unexpected-fields diagnostic; the new oneOf schema returned a generic mismatch first. The model now checks exact project keys before invoking the common schema validator. Subsequent focused model run passed 8/8.
+
+2. tests/unit/init-v1-planner.test.ts tests/unit/init-v1-transaction.test.ts tests/unit/init-v1-upgrade.test.ts: 14 passed, 8 failed. Fresh initialization failed at the helper phase and rolled static writes back. A narrow reviewed-greenfield rerun confirmed the actual cause: Cannot find module '../cli/main', require stack src/services/project-store-cutover.ts. Qualification used require.resolve without a source TypeScript suffix. The owner fixed compiled/source CLI entry selection with an explicit executing-source guard; no missing installed entry is accepted.
+
+3. Init model/planner/transaction/upgrade plus tests/unit/init-sqlite-default.test.ts: 37 passed, 2 failed. One existing expectation required no issues after a selected registry was deleted; the resolver now correctly returns STORE_PROJECT_CONFIG_INVALID and the expected diagnostic was updated. The new post-binding recovery test incorrectly accessed historical .authored.title on a native snapshot; it was corrected to .content.title. The committed result, unchanged store identity, and recovery assertions had already succeeded in that run.
+
+4. A later invocation did not execute tests because concurrent store schema JSON edits were temporarily malformed. The separate root/migration evidence records that parser failure. The schemas were repaired by their owner before subsequent Init runs.
+
+After these corrections, the same seven focused files (Init model/planner/transaction/upgrade/SQLite default, legacy init, docs registry) passed 107/107, then 109/109 after adding pending-publication recovery and explicit legacy-layout adoption coverage. The final executed validation evidence is recorded separately by the HADARA validation runner; this summary does not substitute for it.

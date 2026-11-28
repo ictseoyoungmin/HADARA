@@ -85,6 +85,9 @@ export type CommandWriteBoundary =
   | 'staged-store-import'
   | 'development-store-create'
   | 'development-store-mutation'
+  | 'project-store-transition'
+  | 'project-store-mutation'
+  | 'git-index-cleanup'
   | 'document-export'
   | 'private-edit-document'
   | 'private-recovery-artifact'
@@ -183,7 +186,171 @@ export const HADARA_COMMAND_REGISTRY_VERSION = 1;
 
 export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
   commandEntry({
-    id: "store.backup", command: "hadara store backup --db <development-db|@attached> --project-id <id> --output .hadara/backups/<name> --include-private [--json]",
+    id: 'store.authority', command: 'hadara store authority [--json]',
+    summary: 'Inspect static selection, durable binding, transition and lock state without repairing storage.', canonical: true, appearsInDefaultHelp: false,
+    family: 'advanced', scope: 'project', lifecycleStage: 'none', requiredness: 'advanced',
+    writeBoundary: 'read-only', readOnly: true, risk: 'low', actor: 'operator', status: 'experimental',
+    schemaVersion: 'hadara.store.cutover.v1',
+    implementationFiles: ['src/cli/store-cutover.ts', 'src/services/project-store-authority.ts', 'src/services/project-store-cutover.ts'],
+    testFiles: ['tests/unit/project-store-cutover.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example('Inspect store.authority', 'hadara store authority --json', 'Review the selected authority and exact plan before any transition.')],
+    related: ['store.authority', 'store.recover', 'task.status'], conflictsWith: [],
+    notes: 'Transitions require explicit stopped-writer acknowledgement; reads never migrate, recreate a missing store, or fall back to files.'
+  }),
+  commandEntry({
+    id: 'store.migrate', command: 'hadara store migrate [--project-id <id>] [--execute --plan-hash <hash> --known-writers-stopped] [--json]',
+    summary: 'Review and activate lossless historical SQLite import with verified originals and recovery snapshot.', canonical: true, appearsInDefaultHelp: false,
+    family: 'advanced', scope: 'project', lifecycleStage: 'none', requiredness: 'advanced',
+    writeBoundary: 'project-store-transition', readOnly: false, risk: 'medium', actor: 'operator', status: 'experimental',
+    schemaVersion: 'hadara.store.cutover.v1',
+    implementationFiles: ['src/cli/store-cutover.ts', 'src/services/project-store-authority.ts', 'src/services/project-store-cutover.ts'],
+    testFiles: ['tests/unit/project-store-cutover.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example('Inspect store.migrate', 'hadara store migrate --json', 'Review the selected authority and exact plan before any transition.')],
+    related: ['store.authority', 'store.recover', 'task.status'], conflictsWith: [],
+    notes: 'Transitions require explicit stopped-writer acknowledgement; reads never migrate, recreate a missing store, or fall back to files.'
+  }),
+  commandEntry({
+    id: 'store.recover', command: 'hadara store recover [--backup <private-snapshot>] [--execute --plan-hash <hash> --known-writers-stopped] [--lock-digest <hash>] [--gate-lock-digest <hash>] [--json]',
+    summary: 'Review and resume a retained transition or restore an explicit snapshot into a new authority generation.', canonical: true, appearsInDefaultHelp: false,
+    family: 'advanced', scope: 'project', lifecycleStage: 'none', requiredness: 'advanced',
+    writeBoundary: 'project-store-transition', readOnly: false, risk: 'medium', actor: 'operator', status: 'experimental',
+    schemaVersion: 'hadara.store.cutover.v1',
+    implementationFiles: ['src/cli/store-cutover.ts', 'src/services/project-store-authority.ts', 'src/services/project-store-cutover.ts'],
+    testFiles: ['tests/unit/project-store-cutover.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example('Inspect store.recover', 'hadara store recover --json', 'Review the selected authority and exact plan before any transition.')],
+    related: ['store.authority', 'store.recover', 'task.status'], conflictsWith: [],
+    notes: 'Transitions require explicit stopped-writer acknowledgement; reads never migrate, recreate a missing store, or fall back to files.'
+  }),
+  commandEntry({
+    id: 'store.rollback', command: 'hadara store rollback [--execute --plan-hash <hash> --recovery-point pre-cutover --known-writers-stopped] [--json]',
+    summary: 'Preserve latest DB state in a verified backup before explicitly restoring original file authority.', canonical: true, appearsInDefaultHelp: false,
+    family: 'advanced', scope: 'project', lifecycleStage: 'none', requiredness: 'advanced',
+    writeBoundary: 'project-store-transition', readOnly: false, risk: 'medium', actor: 'operator', status: 'experimental',
+    schemaVersion: 'hadara.store.cutover.v1',
+    implementationFiles: ['src/cli/store-cutover.ts', 'src/services/project-store-authority.ts', 'src/services/project-store-cutover.ts'],
+    testFiles: ['tests/unit/project-store-cutover.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example('Inspect store.rollback', 'hadara store rollback --json', 'Review the selected authority and exact plan before any transition.')],
+    related: ['store.authority', 'store.recover', 'task.status'], conflictsWith: [],
+    notes: 'Transitions require explicit stopped-writer acknowledgement; reads never migrate, recreate a missing store, or fall back to files.'
+  }),
+  commandEntry({
+    id: 'store.cleanup-legacy', command: 'hadara store cleanup-legacy [--execute --plan-hash <hash>] [--json]',
+    summary: 'Optionally remove reviewed historical Git index entries while preserving every original file.', canonical: true, appearsInDefaultHelp: false,
+    family: 'advanced', scope: 'project', lifecycleStage: 'none', requiredness: 'advanced',
+    writeBoundary: 'git-index-cleanup', readOnly: false, risk: 'medium', actor: 'operator', status: 'experimental',
+    schemaVersion: 'hadara.store.cutover.v1',
+    implementationFiles: ['src/cli/store-cutover.ts', 'src/services/project-store-authority.ts', 'src/services/project-store-cutover.ts'],
+    testFiles: ['tests/unit/project-store-cutover.test.ts'],
+    docs: ['docs/design/DB_CAPSULE_STORE.md', 'docs/CLI_JSON_CONTRACT.md'],
+    examples: [example('Inspect store.cleanup-legacy', 'hadara store cleanup-legacy --json', 'Review the selected authority and exact plan before any transition.')],
+    related: ['store.authority', 'store.recover', 'task.status'], conflictsWith: [],
+    notes: 'Transitions require explicit stopped-writer acknowledgement; reads never migrate, recreate a missing store, or fall back to files.'
+  }),
+  commandEntry({
+    id: 'task.read', command: 'hadara task read --task <task-id> [--json]', summary: 'Read one logical capsule and its current proof applicability.',
+    canonical: true, appearsInDefaultHelp: false, family: 'capsule-lifecycle', scope: 'capsule', lifecycleStage: 'inspect',
+    requiredness: 'conditional', writeBoundary: 'read-only', readOnly: true, risk: 'low', actor: 'agent-worker', status: 'experimental',
+    schemaVersion: 'hadara.project.workflow.v1', implementationFiles: ['src/cli/project-workflow.ts', 'src/services/project-workflow.ts'],
+    testFiles: ['tests/unit/project-workflow.test.ts'], docs: TASK_DOCS,
+    examples: [example('Inspect command options', 'hadara task read --help', 'Use the selected project SQLite authority and logical task identity.')],
+    related: ['task.status', 'task.close'], conflictsWith: [], notes: 'SQLite project workflow; file-authority projects keep their existing command contracts.'
+  }),
+  commandEntry({
+    id: 'task.update', command: 'hadara task update --task <task-id> --expected-revision <n> --content-file <json> [--request-key <key>] [--json]', summary: 'Apply explicitly authored capsule content at its reviewed revision.',
+    canonical: true, appearsInDefaultHelp: false, family: 'capsule-lifecycle', scope: 'capsule', lifecycleStage: 'work',
+    requiredness: 'conditional', writeBoundary: 'project-store-mutation', readOnly: false, risk: 'medium', actor: 'agent-worker', status: 'experimental',
+    schemaVersion: 'hadara.project.workflow.v1', implementationFiles: ['src/cli/project-workflow.ts', 'src/services/project-workflow.ts'],
+    testFiles: ['tests/unit/project-workflow.test.ts'], docs: TASK_DOCS,
+    examples: [example('Inspect command options', 'hadara task update --help', 'Use the selected project SQLite authority and logical task identity.')],
+    related: ['task.status', 'task.close'], conflictsWith: [], notes: 'SQLite project workflow; file-authority projects keep their existing command contracts.'
+  }),
+  commandEntry({
+    id: 'task.handoff', command: 'hadara task handoff --task <task-id> --expected-revision <n> --content-file <json> [--request-key <key>] [--json]', summary: 'Replace explicitly authored handoff items with revision conflict protection.',
+    canonical: true, appearsInDefaultHelp: false, family: 'capsule-lifecycle', scope: 'capsule', lifecycleStage: 'work',
+    requiredness: 'conditional', writeBoundary: 'project-store-mutation', readOnly: false, risk: 'medium', actor: 'agent-worker', status: 'experimental',
+    schemaVersion: 'hadara.project.workflow.v1', implementationFiles: ['src/cli/project-workflow.ts', 'src/services/project-workflow.ts'],
+    testFiles: ['tests/unit/project-workflow.test.ts'], docs: TASK_DOCS,
+    examples: [example('Inspect command options', 'hadara task handoff --help', 'Use the selected project SQLite authority and logical task identity.')],
+    related: ['task.status', 'task.close'], conflictsWith: [], notes: 'SQLite project workflow; file-authority projects keep their existing command contracts.'
+  }),
+  commandEntry({
+    id: 'task.transition', command: 'hadara task transition --task <task-id> --expected-revision <n> --status <Draft|In Progress|Blocked> --reason <text> [--json]', summary: 'Record a supported lifecycle transition without authoring a completion proof.',
+    canonical: true, appearsInDefaultHelp: false, family: 'capsule-lifecycle', scope: 'capsule', lifecycleStage: 'work',
+    requiredness: 'conditional', writeBoundary: 'project-store-mutation', readOnly: false, risk: 'medium', actor: 'agent-worker', status: 'experimental',
+    schemaVersion: 'hadara.project.workflow.v1', implementationFiles: ['src/cli/project-workflow.ts', 'src/services/project-workflow.ts'],
+    testFiles: ['tests/unit/project-workflow.test.ts'], docs: TASK_DOCS,
+    examples: [example('Inspect command options', 'hadara task transition --help', 'Use the selected project SQLite authority and logical task identity.')],
+    related: ['task.status', 'task.close'], conflictsWith: [], notes: 'SQLite project workflow; file-authority projects keep their existing command contracts.'
+  }),
+  commandEntry({
+    id: 'task.reopen', command: 'hadara task reopen --task <task-id> --expected-revision <n> --reason <text> [--json]', summary: 'Explicitly reopen a completed capsule and retain its earlier proof as history.',
+    canonical: true, appearsInDefaultHelp: false, family: 'capsule-lifecycle', scope: 'capsule', lifecycleStage: 'work',
+    requiredness: 'conditional', writeBoundary: 'project-store-mutation', readOnly: false, risk: 'medium', actor: 'agent-worker', status: 'experimental',
+    schemaVersion: 'hadara.project.workflow.v1', implementationFiles: ['src/cli/project-workflow.ts', 'src/services/project-workflow.ts'],
+    testFiles: ['tests/unit/project-workflow.test.ts'], docs: TASK_DOCS,
+    examples: [example('Inspect command options', 'hadara task reopen --help', 'Use the selected project SQLite authority and logical task identity.')],
+    related: ['task.status', 'task.close'], conflictsWith: [], notes: 'SQLite project workflow; file-authority projects keep their existing command contracts.'
+  }),
+  commandEntry({
+    id: 'task.edit', command: 'hadara task edit --task <task-id> --output <private-draft.md> [--json]', summary: 'Export a revision-bound private authored-content draft.',
+    canonical: true, appearsInDefaultHelp: false, family: 'capsule-lifecycle', scope: 'capsule', lifecycleStage: 'work',
+    requiredness: 'conditional', writeBoundary: 'private-edit-document', readOnly: false, risk: 'medium', actor: 'agent-worker', status: 'experimental',
+    schemaVersion: 'hadara.project.workflow.v1', implementationFiles: ['src/cli/project-workflow.ts', 'src/services/project-workflow.ts'],
+    testFiles: ['tests/unit/project-workflow.test.ts'], docs: TASK_DOCS,
+    examples: [example('Inspect command options', 'hadara task edit --help', 'Use the selected project SQLite authority and logical task identity.')],
+    related: ['task.status', 'task.close'], conflictsWith: [], notes: 'SQLite project workflow; file-authority projects keep their existing command contracts.'
+  }),
+  commandEntry({
+    id: 'task.apply-edit', command: 'hadara task apply-edit --edit-file <private-draft.md> [--request-key <key>] [--json]', summary: 'Apply an edited draft through its immutable base revision and authored field allowlist.',
+    canonical: true, appearsInDefaultHelp: false, family: 'capsule-lifecycle', scope: 'capsule', lifecycleStage: 'work',
+    requiredness: 'conditional', writeBoundary: 'project-store-mutation', readOnly: false, risk: 'medium', actor: 'agent-worker', status: 'experimental',
+    schemaVersion: 'hadara.project.workflow.v1', implementationFiles: ['src/cli/project-workflow.ts', 'src/services/project-workflow.ts'],
+    testFiles: ['tests/unit/project-workflow.test.ts'], docs: TASK_DOCS,
+    examples: [example('Inspect command options', 'hadara task apply-edit --help', 'Use the selected project SQLite authority and logical task identity.')],
+    related: ['task.status', 'task.close'], conflictsWith: [], notes: 'SQLite project workflow; file-authority projects keep their existing command contracts.'
+  }),
+  commandEntry({
+    id: 'task.export', command: 'hadara task export [--task <task-id>] --view <TASK|HANDOFF|EVIDENCE|BOARD> --output <path> [--json]', summary: 'Write an explicitly requested public document without changing capsule revision or proof.',
+    canonical: true, appearsInDefaultHelp: false, family: 'capsule-lifecycle', scope: 'capsule', lifecycleStage: 'work',
+    requiredness: 'conditional', writeBoundary: 'document-export', readOnly: false, risk: 'medium', actor: 'agent-worker', status: 'experimental',
+    schemaVersion: 'hadara.project.workflow.v1', implementationFiles: ['src/cli/project-workflow.ts', 'src/services/project-workflow.ts'],
+    testFiles: ['tests/unit/project-workflow.test.ts'], docs: TASK_DOCS,
+    examples: [example('Inspect command options', 'hadara task export --help', 'Use the selected project SQLite authority and logical task identity.')],
+    related: ['task.status', 'task.close'], conflictsWith: [], notes: 'SQLite project workflow; file-authority projects keep their existing command contracts.'
+  }),
+  commandEntry({
+    id: 'task.render', command: 'hadara task render [--task <task-id>] --view <TASK|HANDOFF|EVIDENCE|BOARD> [--json]', summary: 'Return a public document generated from the shared coherent DB read model.',
+    canonical: true, appearsInDefaultHelp: false, family: 'capsule-lifecycle', scope: 'capsule', lifecycleStage: 'inspect',
+    requiredness: 'conditional', writeBoundary: 'read-only', readOnly: true, risk: 'low', actor: 'agent-worker', status: 'experimental',
+    schemaVersion: 'hadara.project.workflow.v1', implementationFiles: ['src/cli/project-workflow.ts', 'src/services/project-workflow.ts'],
+    testFiles: ['tests/unit/project-workflow.test.ts'], docs: TASK_DOCS,
+    examples: [example('Inspect command options', 'hadara task render --help', 'Use the selected project SQLite authority and logical task identity.')],
+    related: ['task.status', 'task.close'], conflictsWith: [], notes: 'SQLite project workflow; file-authority projects keep their existing command contracts.'
+  }),
+  commandEntry({
+    id: 'task.adopt-legacy', command: 'hadara task adopt-legacy --task <task-id> --expected-revision 1 --content-file <json> [--json]', summary: 'Explicitly create a native authored revision from preserved historical capsule identity.',
+    canonical: true, appearsInDefaultHelp: false, family: 'capsule-lifecycle', scope: 'capsule', lifecycleStage: 'work',
+    requiredness: 'conditional', writeBoundary: 'project-store-mutation', readOnly: false, risk: 'medium', actor: 'agent-worker', status: 'experimental',
+    schemaVersion: 'hadara.project.workflow.v1', implementationFiles: ['src/cli/project-workflow.ts', 'src/services/project-workflow.ts'],
+    testFiles: ['tests/unit/project-workflow.test.ts'], docs: TASK_DOCS,
+    examples: [example('Inspect command options', 'hadara task adopt-legacy --help', 'Use the selected project SQLite authority and logical task identity.')],
+    related: ['task.status', 'task.close'], conflictsWith: [], notes: 'SQLite project workflow; file-authority projects keep their existing command contracts.'
+  }),
+  commandEntry({
+    id: 'task.resolve-legacy', command: 'hadara task resolve-legacy --task <task-id> --expected-revision <n> --content-file <json> [--json]', summary: 'Resolve named historical blockers with applicable current execution evidence.',
+    canonical: true, appearsInDefaultHelp: false, family: 'capsule-lifecycle', scope: 'capsule', lifecycleStage: 'work',
+    requiredness: 'conditional', writeBoundary: 'project-store-mutation', readOnly: false, risk: 'medium', actor: 'agent-worker', status: 'experimental',
+    schemaVersion: 'hadara.project.workflow.v1', implementationFiles: ['src/cli/project-workflow.ts', 'src/services/project-workflow.ts'],
+    testFiles: ['tests/unit/project-workflow.test.ts'], docs: TASK_DOCS,
+    examples: [example('Inspect command options', 'hadara task resolve-legacy --help', 'Use the selected project SQLite authority and logical task identity.')],
+    related: ['task.status', 'task.close'], conflictsWith: [], notes: 'SQLite project workflow; file-authority projects keep their existing command contracts.'
+  }),
+  commandEntry({
+    id: "store.backup", command: "hadara store backup --db <development-db|@project|@attached> --project-id <id> --output .hadara/backups/<name> --include-private [--json]",
     summary: "Capture and verify a complete private SQLite recovery snapshot.",
     canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'project', lifecycleStage: 'none',
     requiredness: 'advanced', writeBoundary: "private-recovery-artifact", readOnly: false, risk: 'medium', actor: 'operator', status: 'experimental',
@@ -222,7 +389,7 @@ export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
     notes: "No in-place overwrite or activation. Existing schema-2 snapshots upgrade only in an isolated new copy. Pending intents are interrupted; inherited runtime authority is not resumed."
   }),
   commandEntry({
-    id: "store.bundle", command: "hadara store bundle --db <development-db|@attached> --project-id <id> --task <alias-or-id> [--task <alias-or-id> ...] --output <bundle-directory> [--include-private] [--json]",
+    id: "store.bundle", command: "hadara store bundle --db <development-db|@project|@attached> --project-id <id> --task <alias-or-id> [--task <alias-or-id> ...] --output <bundle-directory> [--include-private] [--json]",
     summary: "Export explicitly selected capsules with a fixed transport digest.",
     canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'project', lifecycleStage: 'none',
     requiredness: 'advanced', writeBoundary: "document-export", readOnly: false, risk: 'medium', actor: 'operator', status: 'experimental',
@@ -248,7 +415,7 @@ export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
     notes: "Reports report-only versus restorable completeness; undeclared paths, links, hash changes and malformed immutable history are rejected."
   }),
   commandEntry({
-    id: "store.import", command: "hadara store import --db <development-db|@attached> --request-file <relative.json> [--json]",
+    id: "store.import", command: "hadara store import --db <development-db|@project|@attached> --request-file <relative.json> [--json]",
     summary: "Atomically import compatible same-lineage capsule history into schema 3.",
     canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'project', lifecycleStage: 'none',
     requiredness: 'advanced', writeBoundary: "development-store-mutation", readOnly: false, risk: 'medium', actor: 'operator', status: 'experimental',
@@ -313,7 +480,7 @@ export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
     notes: "Only the matching local attachment is removed; the shared store and other worktree locators retain their identities."
   }),
   commandEntry({
-    id: "store.recovery-policy", command: "hadara store recovery-policy --db <development-db|@attached> --project-id <id> [--request-file <relative.json>] [--json]",
+    id: "store.recovery-policy", command: "hadara store recovery-policy --db <development-db|@project|@attached> --project-id <id> [--request-file <relative.json>] [--json]",
     summary: "Inspect or explicitly configure automatic private recovery points and retention.",
     canonical: true, appearsInDefaultHelp: false, family: 'advanced', scope: 'project', lifecycleStage: 'none',
     requiredness: 'advanced', writeBoundary: "recovery-policy", readOnly: false, risk: 'medium', actor: 'operator', status: 'experimental',
@@ -697,7 +864,7 @@ export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
   {
     id: 'init',
     command: 'hadara init [--project <path>] [--preset minimal|standard|governed] [--adopt --execute --plan-hash <hash>] [--json]',
-    summary: 'Bootstrap HADARA protocol files or produce a zero-write brownfield adoption plan.',
+    summary: 'Initialize a SQLite project with verified recovery data or review brownfield adoption; existing file projects retain their selected backend.',
     canonical: true,
     appearsInDefaultHelp: true,
     family: 'start',
@@ -784,7 +951,7 @@ export const HADARA_COMMAND_REGISTRY: CommandRegistryEntry[] = [
   {
     id: 'task.create',
     command: 'hadara task create <title> [--target <namespace:id>]... [--from <template-id>] [--json]',
-    summary: 'Create a Task Capsule under `tasks/`.',
+    summary: 'Create a Task Capsule in the selected project authority; file projects retain their existing capsule layout.',
     canonical: true,
     appearsInDefaultHelp: true,
     family: 'capsule-lifecycle',

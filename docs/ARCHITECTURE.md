@@ -12,7 +12,7 @@ It is not positioned as a full agent controller, provider runtime, cloud queue, 
 flowchart TD
   A["Human operators and coding agents"] --> B["CLI · TUI · MCP"]
   B --> C["Task · Evidence · Docs · Policy services"]
-  C --> D["Project files and portable store"]
+  C --> D["Selected capsule store and static files"]
   C --> E["Harness and release gates"]
   E --> F["Bounded deterministic provider fixtures"]
 ```
@@ -21,7 +21,7 @@ MCP remains read-only by default, with the separately gated evidence-attach exce
 
 ## Current Runtime
 
-S0 accepted the storage contract in [D-0018](DECISIONS.md#d-0018-project-owned-capsule-store-with-on-demand-document-views). S1 introduces a typed legacy storage boundary and corrects validation-attempt identity, source applicability and task-scoped document routing. File authority remains active. The dated S0 source/release observations are recorded in the [development baseline](development/BASELINE.md); [T-0801](../tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation/TASK.md) records S1 evidence.
+S0 accepted the storage contract in [D-0018](DECISIONS.md#d-0018-project-owned-capsule-store-with-on-demand-document-views). S1 introduces a typed legacy storage boundary and corrects validation-attempt identity, source applicability and task-scoped document routing. Existing file projects retain their authority until explicit migration. The dated S0 source/release observations are recorded in the [development baseline](development/BASELINE.md); [T-0801](../tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation/TASK.md) records S1 evidence.
 
 S2 adds a versioned SQLite staging schema, full legacy source capture, stable task
 identity, explicit unresolved references, and bounded import/inspection commands.
@@ -40,6 +40,23 @@ transactionally coherent snapshot. Deterministic document views and private edit
 drafts remain projections; only explicit apply imports authored fields through
 the S3 mutation owner. [T-0804](../tasks/T-0804-implement-shared-sqlite-reads-and-revision-guarded-documents/TASK.md)
 owns its implementation and evidence.
+
+S5 supplies consistent private snapshots, generation-fenced restore, explicit
+exchange, linked workspaces and fixed CI proof input. S6 connects those owners to
+ordinary project commands and new Init v1 projects. `project-store-authority`
+validates the static declaration, selected registry, binding, checkout/environment,
+store identity and retained legacy shadow. `project-store-cutover` owns reviewed
+migration, backup verification, binding publication, recovery and rollback.
+Native transaction commit and authority publication share `project-store-gate`;
+child execution remains outside that gate.
+
+Schema 4 adds immutable historical import tables alongside native revisions.
+Imported bytes and historical proofs stay distinguishable from current native
+execution. Explicit adoption/resolution keeps permanent task identity while
+requiring new applicable evidence. Schemas 2/3 remain readable under their
+existing development-store contracts; sealed schema-1 staging is never upgraded
+in place. The repository's historical development capsules remain in their
+original file authority; feature implementation does not silently migrate them.
 
 Implemented:
 
@@ -71,9 +88,9 @@ Implemented:
 - Release artifact, package smoke, clean-checkout smoke, release gate, dry-run, and approval-gated publish planning surfaces
 - Context graph, code index, exact source slices, bounded routing models, and local caches; public work selection starts with `task status`
 - Document registry, read maps, managed section patch plans, and protocol consistency diagnostics
-- Markdown-first task routing from Task Board, capsule, and task-local handoff sources
+- Backend-selected task routing: logical DB snapshots or preserved file-mode Task Board/capsule/handoff sources
 - Init v1 canonical model, deterministic plan/report contract, and reviewed safe-apply transaction
-- Explicit schema-2/3 development SQLite stores with revision/state checks, immutable evidence, idempotent operation receipts, and guarded atomic close
+- Explicit schema-2/3 development stores and schema-4 project stores with revision/state checks, historical preservation, immutable evidence, idempotent receipts and guarded atomic close
 
 Partially implemented:
 
@@ -90,7 +107,7 @@ Not implemented:
 - Tool runtime execution engine
 - Broad write-capable MCP tools
 - Private evidence encryption
-- Live schema upgrades, default DB transport routing/backend cutover, and DB-mode exchange/restore commands
+- In-place live schema upgrades, broad divergent merge, WSL qualification and live cross-environment/shared-network stores
 
 ## Portable/Project Store Boundary
 
@@ -106,7 +123,7 @@ default location is inside ignored `.hadara/local/`. They are not cache.
 
 `docs/`, `tasks/`, static `.hadara/` protocol metadata, and intentional agent context files belong to the project repository. Removed global state checkpoints are historical records, not current store paths.
 
-`docs/TASK_BOARD.md`, Task Capsules, and task-local `HANDOFF.md` own inspectable task and project intent. Default task selection reads those Markdown sources and command read models; removed global continuation checkpoints are historical inputs only.
+For unmigrated file projects, `docs/TASK_BOARD.md`, Task Capsules and task-local `HANDOFF.md` remain canonical. SQLite projects instead own capsule/evidence/revision/proof data in their ignored durable DB and generate those document views explicitly. Static configuration and human-authored source/design documents stay in Git. A clean clone with a SQLite declaration but no binding/store fails visibly until explicit restore or workspace attachment.
 
 Evidence records in `evidence.jsonl` are append-only canonical evidence; generated `EVIDENCE.md` is a human summary. Physical capsule paths are still part of current lifecycle/read contracts. Existing `tasks/` and artifact paths therefore remain in place through S0 and until a later validated migration.
 

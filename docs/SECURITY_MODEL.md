@@ -154,3 +154,37 @@ or mixed-environment access is not qualified by the ordinary Linux matrix.
 - `sudo`
 - disk formatting commands
 - direct secret dumps
+
+## S6 Project Authority and Recovery
+
+The source build's fresh Init v1 projects select SQLite; existing file projects
+require explicit reviewed migration. Static configuration, chosen document
+registry, durable binding, root/environment, workspace and store generation must
+agree. Missing/corrupt/newer state never authorizes empty-store creation or
+legacy fallback. Exact primary paths use the same boundary as `@project`.
+
+Native commit and authority publication share a process-owned gate; real child
+execution holds none. An interrupted owner is never auto-stolen. Explicit
+recovery binds the inspected inactive gate/transition lock digests in the same
+environment. Recovery journals validate every replay-owned path, text/binary
+before-image hash, mode, identity and phase. Partial/committed errors retain actual
+outcomes; cleanup failure cannot be represented as an uncommitted operation.
+
+Migration archives raw history privately, verifies a complete snapshot by actual
+restore, rechecks original hashes and publishes binding last. Old published
+binaries can ignore these guards, so known writers must be stopped and later
+legacy shadow changes remain visible. Ordinary source files under `tasks/` in a
+fresh project are not mistaken for historical capsules.
+
+Restoration uses a selected verified snapshot and a new generation/instance;
+previous DB and binding bytes remain available. Rollback first binds the exact
+latest backup digest/frontier and requires an explicit pre-cutover recovery point.
+It preserves newer work independently of the old file authority. Historical
+proof/evidence never becomes current native success; explicit adoption and
+applicable execution-bound resolution own that transition. Default MCP/TUI stay
+read-only, and DB mode does not enable the legacy evidence-attach exception.
+
+Private store, original archive and snapshots are durable user data even though
+Git ignores them. Optional Git index cleanup does not delete originals. Native
+Windows directory synchronization is limited; WSL default activation/replay and
+live mixed-environment/network databases remain unqualified.

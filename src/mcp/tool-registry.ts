@@ -1,3 +1,9 @@
+import { resolveProjectStoreAuthority } from '../services/project-store-authority';
+import { OperationalInputError } from '../services/operational-store-input';
+import { OperationalDomainError } from '../storage/operational-domain';
+import { OperationalStoreError } from '../storage/sqlite-operational-runtime';
+import { SqliteStoreError } from '../storage/sqlite-runtime';
+import { redactSecrets } from '../core/redaction';
 import { createEvidenceCollectReport } from '../cli/evidence-json';
 import { writeAuditEvent } from '../core/audit';
 import { resolveHadaraPaths } from '../core/paths';
@@ -19,7 +25,19 @@ export interface McpToolRegistryOptions {
   developmentStore?: OperationalStoreSelection;
 }
 
+export function resolveMcpStoreSelection(projectRoot: string, options: McpToolRegistryOptions): OperationalStoreSelection | undefined {
+  if (options.developmentStore !== undefined) return options.developmentStore;
+  try {
+    const authority = resolveProjectStoreAuthority(projectRoot);
+    return authority.backend === 'sqlite' ? { dbPath: '@project', projectId: authority.projectId } : undefined;
+  } catch (error) {
+    throw new McpToolDispatchError({ severity: 'error', code: 'TOOL_INPUT_INVALID',
+      message: selectionErrorMessage(error, 'Project authority could not be verified. No legacy fallback was attempted.') });
+  }
+}
+
 export function createMcpToolRegistry(projectRoot: string, options: McpToolRegistryOptions = {}): McpToolDefinition[] {
+  options = { ...options, developmentStore: resolveMcpStoreSelection(projectRoot, options) };
   if (options.developmentStore !== undefined) {
     assertDevelopmentStoreOptions(projectRoot, options);
     return HADARA_MCP_STORE_TOOL_SCHEMAS.map((metadata) => ({
@@ -49,17 +67,22 @@ function assertDevelopmentStoreOptions(projectRoot: string, options: McpToolRegi
     || Object.keys(selected).some((key) => key !== 'dbPath' && key !== 'projectId')
     || typeof (selected as OperationalStoreSelection).dbPath !== 'string'
     || typeof (selected as OperationalStoreSelection).projectId !== 'string') {
-    throw new McpToolDispatchError({ severity: 'error', code: 'TOOL_INPUT_INVALID', message: 'A development-store selection requires both dbPath and projectId.' });
+    throw new McpToolDispatchError({ severity: 'error', code: 'TOOL_INPUT_INVALID', message: 'A SQLite selection requires both dbPath and projectId.' });
   }
   if (options.enableEvidenceAttach) {
-    throw new McpToolDispatchError({ severity: 'error', code: 'TOOL_WRITE_FORBIDDEN', message: 'The development-store MCP profile is read-only. Evidence attach is available only in the separately selected legacy profile.' });
+    throw new McpToolDispatchError({ severity: 'error', code: 'TOOL_WRITE_FORBIDDEN', message: 'The SQLite MCP profile is read-only. Evidence attach is available only in the separately selected legacy profile.' });
   }
   try {
     resolveSelectedOperationalStore(projectRoot, options.developmentStore!.dbPath,
       { expectedProjectId: options.developmentStore!.projectId, readOnly: true });
-  } catch {
-    throw new McpToolDispatchError({ severity: 'error', code: 'TOOL_INPUT_INVALID', message: 'The development-store path and project identity must be valid local selections. No legacy fallback was attempted.' });
+  } catch (error) {
+    throw new McpToolDispatchError({ severity: 'error', code: 'TOOL_INPUT_INVALID', message: selectionErrorMessage(error, 'The store path and project identity must be valid selections. No legacy fallback was attempted.') });
   }
+}
+
+function selectionErrorMessage(error: unknown, fallback: string): string {
+  return error instanceof OperationalInputError || error instanceof OperationalDomainError || error instanceof OperationalStoreError || error instanceof SqliteStoreError
+    ? redactSecrets(`${error.code}: ${error.message}`).slice(0, 2048) : fallback;
 }
 
 function handleDevelopmentStoreTool(projectRoot: string, name: string, args: Record<string, unknown>, selection: OperationalStoreSelection): unknown {
@@ -80,7 +103,7 @@ function handleDevelopmentStoreTool(projectRoot: string, name: string, args: Rec
       ].map(({ surface }) => ({ ...surface, enabledByDefault: true, availability: 'default' })) } };
     }
     default:
-      throw new McpToolDispatchError({ severity: 'error', code: 'TOOL_NOT_FOUND', message: 'This tool is unavailable in the selected development-store profile.' });
+      throw new McpToolDispatchError({ severity: 'error', code: 'TOOL_NOT_FOUND', message: 'This tool is unavailable in the selected SQLite profile.' });
   }
 }
 

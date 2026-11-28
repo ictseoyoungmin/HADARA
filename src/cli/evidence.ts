@@ -1,3 +1,4 @@
+import { handleProjectWorkflowCommand } from './project-workflow';
 import {
   createEvidenceProjectionReport,
   EvidenceCategory,
@@ -28,6 +29,7 @@ export interface EvidenceCommandInput {
 }
 
 export function handleEvidenceCommand(input: EvidenceCommandInput): boolean {
+  if (handleProjectWorkflowCommand(input)) return true;
   const sub = input.args[1];
 
   if (hasHelpFlag(input.args)) {

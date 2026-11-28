@@ -1,3 +1,4 @@
+import { assertLegacyProjectAuthority } from '../../services/project-store-authority';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -72,8 +73,10 @@ export function createTaskCloseTransactionReport(
   taskId: string,
   options: TaskCloseTransactionOptions = {}
 ): TaskCloseTransactionReport {
+  assertLegacyProjectAuthority(projectRoot);
   const actor = options.actor ?? defaultTaskLifecycleActor();
   const run = (): TaskCloseTransactionReport => {
+    assertLegacyProjectAuthority(projectRoot);
     if (options.dryRun) {
       return fromClosePlanReport(projectRoot, taskId, createTaskClosePlanReport(projectRoot, taskId, { actor }), {
         mode: 'dry-run',

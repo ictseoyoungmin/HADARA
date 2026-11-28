@@ -26,6 +26,8 @@ export function assertMutationCommand(value: unknown): asserts value is Operatio
   if (!object(value) || typeof value.kind !== 'string') throw new OperationalStoreError('STORE_COMMAND_INVALID', 'A typed operational command is required.');
   const keys: Record<string, string[]> = {
     'capsule.create': ['kind', 'alias', 'content'],
+    'capsule.adopt-legacy': ['kind', 'taskId', 'expectedRevision', 'content'],
+    'capsule.resolve-legacy': ['kind', 'taskId', 'expectedRevision', 'referenceIds', 'reason', 'evidenceRefs'],
     'capsule.update': ['kind', 'taskId', 'expectedRevision', 'content'],
     'capsule.handoff': ['kind', 'taskId', 'expectedRevision', 'items'],
     'capsule.transition': ['kind', 'taskId', 'expectedRevision', 'status', 'reason'],
@@ -39,7 +41,9 @@ export function assertMutationCommand(value: unknown): asserts value is Operatio
   if (value.kind !== 'capsule.create' && !identityText(value.taskId)) throw new OperationalStoreError('STORE_COMMAND_INVALID', 'The command requires an existing task identity or alias.');
   if (allowed.includes('expectedRevision')) assertExpectedRevision(value.expectedRevision);
   if (allowed.includes('reason') && !boundedText(value.reason, true)) throw new OperationalStoreError('STORE_COMMAND_INVALID', 'The transition requires a bounded explicit reason.');
-  if (value.kind === 'capsule.create' || value.kind === 'capsule.update') assertOperationalContent(value.content);
+  if (value.kind === 'capsule.create' || value.kind === 'capsule.update' || value.kind === 'capsule.adopt-legacy') assertOperationalContent(value.content);
+  if (value.kind === 'capsule.resolve-legacy' && (!Array.isArray(value.referenceIds) || !value.referenceIds.length || !references(value.referenceIds)
+    || !Array.isArray(value.evidenceRefs) || !value.evidenceRefs.length || !references(value.evidenceRefs))) throw new OperationalStoreError('STORE_COMMAND_INVALID', 'Legacy resolution requires explicit unresolved identities and current evidence references.');
   if (value.kind === 'capsule.create' && value.alias !== undefined && (typeof value.alias !== 'string' || !/^T-\d{4}$/.test(value.alias))) throw new OperationalStoreError('TASK_ALIAS_INVALID', 'Task aliases use the T-0000 form.');
   if (value.kind === 'capsule.transition' && !['Draft', 'In Progress', 'Blocked'].includes(String(value.status))) throw new OperationalStoreError('LIFECYCLE_TRANSITION_INVALID', 'Completion is owned by guarded close; this transition only selects Draft, In Progress or Blocked.');
   if (value.kind === 'capsule.handoff' && !Array.isArray(value.items)) throw new OperationalStoreError('STORE_COMMAND_INVALID', 'Handoff replacement requires typed items.');

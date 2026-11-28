@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Readable, Writable } from 'node:stream';
 import { dispatchMcpToolCall, McpToolDispatchError } from './tool-dispatch';
-import { createMcpToolRegistry } from './tool-registry';
+import { createMcpToolRegistry, resolveMcpStoreSelection } from './tool-registry';
 import type { OperationalStoreSelection } from '../services/operational-read-model';
+import { operationalStoreAuthority } from '../services/operational-store-selection';
 
 type JsonRpcId = string | number | null;
 
@@ -71,8 +72,10 @@ export function startMcpStdioServer(options: McpServerOptions = {}, input: Reada
 function handleMcpRequest(request: JsonRpcRequest, options: McpServerOptions): JsonRpcSuccess | JsonRpcError {
   const projectRoot = options.projectRoot ?? process.cwd();
   let tools;
+  let developmentStore: OperationalStoreSelection | undefined;
   try {
-    tools = createMcpToolRegistry(projectRoot, { enableEvidenceAttach: options.enableEvidenceAttach, developmentStore: options.developmentStore });
+    developmentStore = resolveMcpStoreSelection(projectRoot, options);
+    tools = createMcpToolRegistry(projectRoot, { enableEvidenceAttach: options.enableEvidenceAttach, developmentStore });
   } catch (configurationError) {
     if (configurationError instanceof McpToolDispatchError) {
       return error(request.id ?? null, configurationError.jsonRpcCode, configurationError.message, { issue: configurationError.issue });
@@ -99,13 +102,13 @@ function handleMcpRequest(request: JsonRpcRequest, options: McpServerOptions): J
             'hadara/evidenceAttach': writeEnabled,
             'hadara/shellExecution': false,
             'hadara/providerCalls': false,
-            ...(options.developmentStore ? { 'hadara/storage': 'sqlite-development', 'hadara/authority': 'development-only', 'hadara/readEffects': 'sqlite-wal-coordination' } : {})
+            ...(developmentStore ? { 'hadara/storage': operationalStoreAuthority(developmentStore.dbPath) === 'project' ? 'sqlite-project' : 'sqlite-development', 'hadara/authority': operationalStoreAuthority(developmentStore.dbPath), 'hadara/readEffects': 'sqlite-wal-coordination' } : {})
           }
         },
         instructions: writeEnabled
           ? 'HADARA MCP evidence attach is enabled only for this server process. Evidence writes require per-call approval metadata, are audited privately, and never execute shell commands or call providers.'
-          : options.developmentStore
-            ? 'HADARA MCP reads the explicitly selected development store. Only public read/render tools are available; live SQLite reads may use WAL coordination sidecars. No legacy fallback or domain writes are enabled.'
+          : developmentStore
+            ? 'HADARA MCP reads the selected SQLite authority. Only public read/render tools are available; live SQLite reads may use WAL coordination sidecars. No legacy fallback or domain writes are enabled.'
             : 'HADARA MCP is running in default read-only mode. Evidence attach, shell execution, and provider calls are disabled for this server process.'
       });
 

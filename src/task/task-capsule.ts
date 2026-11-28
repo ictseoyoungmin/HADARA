@@ -1,3 +1,4 @@
+import { assertLegacyProjectAuthority } from '../services/project-store-authority';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ensureDir, slugify, writeFileIfMissing } from '../core/fs';
@@ -132,6 +133,7 @@ export class TaskBoardManagedSectionError extends Error {
 }
 
 export function createTaskCapsule(projectRoot: string, title: string, options: CreateTaskCapsuleOptions = {}): TaskCapsule {
+  assertLegacyProjectAuthority(projectRoot);
   if (options.lock !== false) {
     return withTaskCreateProjectLock(projectRoot, () => createTaskCapsule(projectRoot, title, { ...options, lock: false }), { timeoutMs: options.lockTimeoutMs });
   }
@@ -154,6 +156,7 @@ export function createTaskCapsule(projectRoot: string, title: string, options: C
     }
 
     options.onBeforeCreateAttempt?.({ id, dir, attempt });
+    assertLegacyProjectAuthority(projectRoot);
     try {
       fs.mkdirSync(dir);
     } catch (error) {
@@ -341,6 +344,7 @@ function sleepSync(ms: number): void {
 }
 
 export function listTaskCapsules(projectRoot: string): TaskCapsule[] {
+  assertLegacyProjectAuthority(projectRoot);
   const tasksDir = path.join(projectRoot, 'tasks');
   if (!fs.existsSync(tasksDir)) return [];
 
@@ -366,6 +370,7 @@ export function listTaskCapsules(projectRoot: string): TaskCapsule[] {
 }
 
 export function findTaskCapsule(projectRoot: string, taskId: string): TaskCapsule | undefined {
+  assertLegacyProjectAuthority(projectRoot);
   if (!/^T-\d{4}$/.test(taskId)) return undefined;
   const tasksDir = path.join(projectRoot, 'tasks');
   if (!fs.existsSync(tasksDir)) return undefined;

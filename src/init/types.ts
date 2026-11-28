@@ -184,6 +184,16 @@ export interface InitProjectConfigV1 {
   presetOrigin: InitPreset;
   features: InitFeature[];
   documentPacks: InitDocumentPack[];
+  storage?: InitProjectStorageV1;
+  /** Explicit, lossless selection used only by reviewed legacy adoption. */
+  documentRegistry?: 'legacy';
+}
+
+export interface InitProjectStorageV1 {
+  schemaVersion: 'hadara.project.storage.v1';
+  backend: 'sqlite';
+  minReaderProtocol: number;
+  minWriterProtocol: number;
 }
 
 export interface InitDocumentV1 {
@@ -277,4 +287,6 @@ export interface InitReportV1 {
     instruction: string;
   };
   issues: InitIssue[];
+  /** The returned committed initialization was recovered from its durable journal. */
+  recovered?: true;
 }

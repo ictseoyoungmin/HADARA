@@ -29,6 +29,29 @@
       "minItems": 1,
       "uniqueItems": true,
       "items": { "enum": ["core", "project", "governance"] }
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "backend", "minReaderProtocol", "minWriterProtocol"],
+      "properties": {
+        "schemaVersion": { "const": "hadara.project.storage.v1" },
+        "backend": { "const": "sqlite" },
+        "minReaderProtocol": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "minWriterProtocol": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+      }
+    },
+    "documentRegistry": { "const": "legacy" }
+  },
+  "oneOf": [
+    { "type": "object", "required": ["storage"] },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {}, "projectId": {}, "lifecycleVersion": {},
+        "presetOrigin": {}, "features": {}, "documentPacks": {}
+      }
     }
-  }
+  ]
 }
