@@ -1,0 +1,280 @@
+{
+  "schemaVersion": "hadara.s5.platform-qualified-observation.v1",
+  "repository": "ictseoyoungmin/HADARA",
+  "headSha": "a41541656db948db0e07d600d66be8fabf229623",
+  "repositorySourceManifestHash": "sha256:75a4e1532d86f60ddf49bd30117a789341cae9fd86cf037d775b01711bd2afcf",
+  "run": {
+    "id": 46157010175,
+    "headSha": "a41541656db948db0e07d600d66be8fabf229623",
+    "conclusion": "success",
+    "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46157010175"
+  },
+  "jobs": [
+    {
+      "id": 141015777724,
+      "name": "Native S5 (linux)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46157010175/job/141015777724",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Observe native Git path identities",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run native attachment, recovery, policy and exchange checks",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Produce a sealed fixture from real execution and close",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 141015778008,
+      "name": "Native S5 (windows)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46157010175/job/141015778008",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Observe native Git path identities",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run native attachment, recovery, policy and exchange checks",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Produce a sealed fixture from real execution and close",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 141016355344,
+      "name": "Closed backup linux to windows",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46157010175/job/141016355344",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Cold inspect, restore, fence and resume on the other OS",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 141016355346,
+      "name": "Closed backup windows to linux",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/ictseoyoungmin/HADARA/actions/runs/46157010175/job/141016355346",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Cold inspect, restore, fence and resume on the other OS",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}
