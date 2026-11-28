@@ -9,6 +9,7 @@ import { applyInitPlanningResult } from '../../src/init/transaction';
 import { handleDocsCommand } from '../../src/cli/docs';
 import {
   DOCS_REGISTRY_PATH,
+  DocumentRegistryEntry,
   DocumentRegistryFile,
   createDocsDoctorReport,
   createDocsExplainReport,
@@ -832,7 +833,7 @@ describe('Phase 7.3 docs registry', () => {
     initProject(root, 'standard', { silent: true });
     const taskDir = path.join(root, 'tasks', 'T-0001-docs-read-map-and-drift');
     fs.mkdirSync(taskDir, { recursive: true });
-    fs.writeFileSync(path.join(taskDir, 'TASK.md'), '# T-0001 Docs Read Map and Drift\n');
+    fs.writeFileSync(path.join(taskDir, 'TASK.md'), '# T-0001 Docs Read Map and Drift\n\n## Source Documents\n\n| Path | Role |\n|---|---|\n| docs/specs/read-map-drift.md | implementation-source |\n');
     fs.writeFileSync(path.join(taskDir, 'HANDOFF.md'), '# Handoff\n');
     fs.writeFileSync(path.join(taskDir, 'EVIDENCE.md'), '# Evidence\n');
     fs.writeFileSync(path.join(taskDir, 'CONTEXT.md'), '# Legacy Context\n');
@@ -913,6 +914,141 @@ describe('Phase 7.3 docs registry', () => {
     expect(report.driftWarnings).toContainEqual(expect.objectContaining({ code: 'SPEC_UNREGISTERED', path: 'docs/specs/0.4.0/nested/unregistered.md' }));
     expect(report.doNotReadByDefault.map((entry) => entry.path)).not.toContain('docs/specs/temp_plan/ignored.md');
     assertSchema('hadara.docs.readMap.v1', report);
+  });
+
+  describe('explicit task document applicability', () => {
+    function fixture(sourceRows = '', heading = 'Inputs / Constraints'): string {
+      const root = tempProject();
+      initProject(root, 'standard', { silent: true });
+      for (const [id, title] of [['T-0798', 'Deploy docs site to GitHub Pages'], ['T-0801', 'DB Capsule Store']]) {
+        const taskDir = path.join(root, 'tasks', `${id}-fixture`);
+        fs.mkdirSync(taskDir, { recursive: true });
+        fs.writeFileSync(path.join(taskDir, 'TASK.md'), `# ${id} ${title}\n\n## ${heading}\n\n| Source | Role | State | Notes |\n|---|---|---|---|\n${id === 'T-0801' ? sourceRows : ''}`);
+      }
+      return root;
+    }
+
+    function addDocument(root: string, documentPath: string, overrides: Partial<DocumentRegistryEntry> = {}): void {
+      fs.mkdirSync(path.dirname(path.join(root, documentPath)), { recursive: true });
+      fs.writeFileSync(path.join(root, documentPath), '# Reference\n');
+      const registry = readRegistry(root);
+      registry.documents.push({
+        path: documentPath, title: 'DB Capsule Store', owner: 'project', kind: 'spec',
+        status: 'active', scope: 'project', profiles: ['standard'],
+        readWhen: ['only-when-linked'], requiredReading: false, updateOwner: 'human',
+        updatedByCommands: [], managedSections: [], closeSourceRole: 'task-dependent',
+        supersedes: [], ...overrides
+      });
+      writeRegistry(root, registry);
+    }
+
+    function snapshot(root: string): unknown {
+      return fs.readdirSync(root, { recursive: true }).map(String).sort().map((name) => {
+        const target = path.join(root, name);
+        const stat = fs.statSync(target);
+        return { name, mtimeMs: stat.mtimeMs, content: stat.isFile() ? fs.readFileSync(target).toString('base64') : null };
+      });
+    }
+
+    it('does not route a globally active spec to unrelated Pages work or infer applicability from matching titles', () => {
+      const root = fixture();
+      addDocument(root, 'docs/design/DB_CAPSULE_STORE.md', { readTier: 'active-spec', authority: 'normative' });
+      addDocument(root, 'docs/specs/db-capsule-store.md');
+
+      for (const taskId of ['T-0798', 'T-0801']) {
+        const report = createDocsReadMapReport(root, taskId);
+        expect(report.readFirst.map((entry) => entry.path)).not.toContain('docs/design/DB_CAPSULE_STORE.md');
+        expect(report.readIfNeeded.find((entry) => entry.path === 'docs/design/DB_CAPSULE_STORE.md')).toMatchObject({
+          readTier: 'conditional-reference', authority: 'normative'
+        });
+        expect(report.readIfNeeded.find((entry) => entry.path === 'docs/specs/db-capsule-store.md')).toMatchObject({
+          readTier: 'conditional-reference', authority: 'reference-only'
+        });
+        expect(report.readIfNeeded.find((entry) => entry.path === 'docs/design/DB_CAPSULE_STORE.md')?.reason).toContain(taskId);
+        expect(report.readIfNeeded.find((entry) => entry.path === 'docs/design/DB_CAPSULE_STORE.md')?.reason).not.toContain('Matches the active task');
+      }
+    });
+
+    it.each(['Inputs / Constraints', 'Source Documents'])('routes exact source paths from %s without mutating any files', (heading) => {
+      const root = fixture('| [DB design](../../docs/design/DB%20Capsule.md#authority); `docs/specs/import.md` | design | active | Review the source contract. |\n', heading);
+      addDocument(root, 'docs/design/DB Capsule.md', { readTier: 'active-spec', authority: 'normative' });
+      addDocument(root, 'docs/specs/import.md', { authority: 'approved' });
+      addDocument(root, 'docs/specs/import.md.backup');
+      const before = snapshot(root);
+
+      const report = createDocsReadMapReport(root, 'T-0801');
+
+      expect(report.readFirst.find((entry) => entry.path === 'docs/design/DB Capsule.md')).toMatchObject({
+        readTier: 'active-spec', authority: 'normative'
+      });
+      expect(report.readFirst.find((entry) => entry.path === 'docs/specs/import.md')).toMatchObject({ authority: 'approved' });
+      expect(report.readFirst.find((entry) => entry.path === 'docs/design/DB Capsule.md')?.reason).toContain(`tasks/T-0801-fixture/TASK.md ## ${heading}`);
+      expect(report.readFirst.map((entry) => entry.path)).not.toContain('docs/specs/import.md.backup');
+      expect(snapshot(root)).toEqual(before);
+      assertSchema('hadara.docs.readMap.v1', report);
+    });
+
+    it('uses an explicit task mapping and does not apply its task-start policy to another task', () => {
+      const root = fixture();
+      addDocument(root, 'docs/specs/mapped.md', {
+        activeForTasks: ['T-0801'], readWhen: ['task-start'], requiredReading: true, authority: 'normative'
+      });
+
+      const matched = createDocsReadMapReport(root, 'T-0801');
+      const unrelated = createDocsReadMapReport(root, 'T-0798');
+
+      expect(matched.readFirst.find((entry) => entry.path === 'docs/specs/mapped.md')).toMatchObject({
+        authority: 'normative', reason: expect.stringContaining('activeForTasks')
+      });
+      expect(matched.readFirst.find((entry) => entry.path === 'docs/specs/mapped.md')?.reason).toContain('T-0801');
+      expect(unrelated.readFirst.map((entry) => entry.path)).not.toContain('docs/specs/mapped.md');
+      expect(unrelated.readIfNeeded.find((entry) => entry.path === 'docs/specs/mapped.md')?.reason).toContain('T-0798');
+    });
+
+    it.each(['historical', 'superseded', 'archived'] as const)('retains explicitly linked %s evidence as historical reading without reactivating it', (status) => {
+      const historicalPath = 'tasks/T-0002-prior-proof/EVIDENCE.md';
+      const root = fixture(`| ${historicalPath} | reference | active | Required evidence provenance. |\n`);
+      addDocument(root, historicalPath, {
+        status, kind: 'task-capsule', readTier: 'active-spec', readWhen: ['never-default'],
+        requiredReading: true, authority: 'historical'
+      });
+
+      const linked = createDocsReadMapReport(root, 'T-0801');
+      const unrelated = createDocsReadMapReport(root, 'T-0798');
+
+      expect(linked.readFirst.map((entry) => entry.path)).not.toContain(historicalPath);
+      expect(linked.readIfNeeded.find((entry) => entry.path === historicalPath)).toMatchObject({ status, authority: 'historical' });
+      expect(linked.readIfNeeded.find((entry) => entry.path === historicalPath)?.readTier).not.toBe('active-spec');
+      expect(linked.readIfNeeded.find((entry) => entry.path === historicalPath)?.reason).toContain('historical');
+      expect(unrelated.doNotReadByDefault.map((entry) => entry.path)).toContain(historicalPath);
+    });
+
+    it('keeps completed specifications as references even when explicitly mapped to the selected task', () => {
+      const root = fixture();
+      addDocument(root, 'docs/specs/completed.md', {
+        status: 'reference', readTier: 'implemented-reference', authority: 'historical', activeForTasks: ['T-0801']
+      });
+
+      const report = createDocsReadMapReport(root, 'T-0801');
+
+      expect(report.readFirst.map((entry) => entry.path)).not.toContain('docs/specs/completed.md');
+      expect(report.readIfNeeded.find((entry) => entry.path === 'docs/specs/completed.md')).toMatchObject({
+        readTier: 'implemented-reference', authority: 'historical', reason: expect.stringContaining('activeForTasks')
+      });
+    });
+
+    it('lets explicit-only policies constrain required reading while preserving unconditional required documents', () => {
+      const root = fixture();
+      addDocument(root, 'docs/specs/linked-only.md', { requiredReading: true });
+      addDocument(root, 'docs/specs/never-default.md', { readWhen: ['never-default'], requiredReading: true });
+      addDocument(root, 'docs/specs/required.md', { readTier: 'active-spec', readWhen: ['task-start'], requiredReading: true });
+
+      const report = createDocsReadMapReport(root, 'T-0798');
+
+      expect(report.readIfNeeded.map((entry) => entry.path)).toContain('docs/specs/linked-only.md');
+      expect(report.doNotReadByDefault.map((entry) => entry.path)).toContain('docs/specs/never-default.md');
+      expect(report.readFirst.map((entry) => entry.path)).toContain('docs/specs/required.md');
+    });
   });
 
   it('reports a docs inbox for registry attention items', () => {

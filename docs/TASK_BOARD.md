@@ -800,3 +800,4 @@
 | T-0798 | Deploy docs site to GitHub Pages with Actions | Done | tasks/T-0798-deploy-docs-site-to-github-pages-with-actions | |
 | T-0799 | Establish S0 baseline and reorganize repository documentation | Done | tasks/T-0799-establish-s0-baseline-and-reorganize-repository-documentation | |
 | T-0800 | Align repository routing documentation contract with legacy fallback | Done | tasks/T-0800-align-repository-routing-documentation-contract-with-legacy-fall | |
+| T-0801 | Establish typed capsule storage boundary and reliable validation attempts | Done | tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation | |

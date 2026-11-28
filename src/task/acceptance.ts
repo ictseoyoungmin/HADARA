@@ -64,7 +64,11 @@ export interface AcceptanceReadinessAnalysis {
 }
 
 export function analyzeAcceptanceReadiness(content: string): AcceptanceReadinessAnalysis {
-  const rows = parseAcceptanceRows(content);
+  return analyzeAcceptanceRows(parseAcceptanceRows(content));
+}
+
+/** Shared policy for parsed legacy tables and path-free typed capsule content. */
+export function analyzeAcceptanceRows(rows: AcceptanceRow[]): AcceptanceReadinessAnalysis {
   const blockers = rows.flatMap(blockersForAcceptanceRow);
   return {
     rows,

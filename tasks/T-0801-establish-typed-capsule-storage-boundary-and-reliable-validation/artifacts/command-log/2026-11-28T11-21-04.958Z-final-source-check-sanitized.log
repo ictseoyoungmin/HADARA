@@ -1,0 +1,53 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> hadara@0.5.0-rc.6 check
+> npm run build && npm run typecheck:tools && npm run test:all
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> hadara@0.5.0-rc.6 build
+> tsc -p tsconfig.json
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> hadara@0.5.0-rc.6 typecheck:tools
+> tsc -p tsconfig.tools.json
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> hadara@0.5.0-rc.6 test:all
+> npm test && npm run test:hadara-dev
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> hadara@0.5.0-rc.6 test
+> vitest run
+
+
+ RUN  v4.1.8 <project-root>
+
+[HADARA] task close T-0001: ready start - Done-level readiness passed.
+[HADARA] task close T-0001: ready satisfied ok=true - Done-level readiness passed.
+[HADARA] task close T-0001: close satisfied ok=true - Current close evidence is valid.
+[HADARA] task close T-0001: audit-close start - Close audit passed.
+[HADARA] task close T-0001: audit-close satisfied ok=true - Close audit passed.
+
+ Test Files  133 passed (133)
+      Tests  1108 passed (1108)
+   Start at  20:19:30
+   Duration  14.39s (transform 16.14s, setup 0ms, import 50.67s, tests 27.85s, environment 24ms)
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> hadara@0.5.0-rc.6 test:hadara-dev
+> vitest run --config vitest.dev.config.ts
+
+
+ RUN  v4.1.8 <project-root>
+
+
+ Test Files  18 passed (18)
+      Tests  145 passed (145)
+   Start at  20:19:45
+   Duration  16.89s (transform 11.90s, setup 0ms, import 18.31s, tests 19.49s, environment 2ms)
+

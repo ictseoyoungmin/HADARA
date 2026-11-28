@@ -1,14 +1,13 @@
 import path from 'node:path';
 import type { TaskCapsule } from './task-capsule';
 import {
-  createTaskCapsule,
   TaskBoardManagedSectionError,
   TaskCapsuleCreateCollisionError,
   TaskCapsuleCreateLockError,
-  withTaskCreateProjectLock,
   type CreateTaskCapsuleOptions
 } from './task-capsule';
 import { getTaskTemplate, supportedTaskTemplateIds, templateSummary, type TaskTemplateSummary } from './task-templates';
+import { createLegacyFileStore } from '../storage/legacy-file-store';
 
 export interface TaskCreateReport {
   schemaVersion: 'hadara.task.create.v1';
@@ -65,17 +64,17 @@ export function createTaskCreateReport(projectRoot: string, title: string, optio
   let task: TaskCapsule;
   const issues: TaskCreateReport['issues'] = [];
   try {
-    task = withTaskCreateProjectLock(projectRoot, () => {
-      const created = createTaskCapsule(projectRoot, title, {
+    task = createLegacyFileStore(projectRoot).mutate({
+      kind: 'legacy.create',
+      title,
+      options: {
         templateId: template?.id,
         maxCreateRetries: options.maxCreateRetries,
         onBeforeCreateAttempt: options.onBeforeCreateAttempt,
         lockTimeoutMs: options.lockTimeoutMs,
-        targets: options.targets,
-        lock: false
-      });
-      return created;
-    }, { timeoutMs: options.lockTimeoutMs });
+        targets: options.targets
+      }
+    });
   } catch (error) {
     if (error instanceof TaskCapsuleCreateCollisionError || error instanceof TaskCapsuleCreateLockError || error instanceof TaskBoardManagedSectionError) {
       return {

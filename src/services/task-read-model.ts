@@ -1,15 +1,8 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { PersistedEvidenceRecord } from '../evidence/evidence';
-import { findTaskCapsule, listTaskCapsules, TaskCapsule } from '../task/task-capsule';
-import { EvidenceListIssue, parseEvidenceIndexFile } from './evidence-list';
-
-const TASK_CAPSULE_FILES = [
-  'TASK.md',
-  'EVIDENCE.md',
-  'evidence.jsonl',
-  'HANDOFF.md'
-];
+import type { PersistedEvidenceRecord } from '../evidence/evidence';
+import type { TaskCapsule } from '../task/task-capsule';
+import type { EvidenceListIssue } from './evidence-list';
+import type { CapsuleSummaryEntry } from '../storage/capsule-store';
+import { createLegacyFileReader, readLegacyTaskSummary } from '../storage/legacy-file-reader';
 
 export interface TaskJsonSummary {
   id: string;
@@ -43,7 +36,7 @@ export interface TaskReadOptions {
 }
 
 export function createTaskListReport(projectRoot: string): TaskListReport {
-  const tasks = listTaskCapsules(projectRoot).map((task) => summarizeTask(projectRoot, task));
+  const tasks = createLegacyFileReader(projectRoot).readSnapshot({ kind: 'list' }).capsules.map(projectSummary);
   return {
     schemaVersion: 'hadara.task.list.v1',
     command: 'task.list',
@@ -54,42 +47,26 @@ export function createTaskListReport(projectRoot: string): TaskListReport {
 }
 
 export function createTaskReadReport(projectRoot: string, taskId: string, options: TaskReadOptions = {}): TaskReadReport {
-  const task = findTaskCapsule(projectRoot, taskId);
-  if (!task) {
+  const result = createLegacyFileReader(projectRoot).readSnapshot({ kind: 'task', taskId, includePrivate: options.includePrivate });
+  if (!result.snapshot || !result.legacy) {
     return {
       schemaVersion: 'hadara.task.read.v1',
       command: 'task.read',
       ok: false,
       taskId,
-      issues: [
-        {
-          severity: 'error',
-          code: 'TASK_NOT_FOUND',
-          message: `Task Capsule not found: ${taskId}`
-        }
-      ]
+      issues: result.issues
     };
   }
 
-  const files = Object.fromEntries(
-    TASK_CAPSULE_FILES.map((fileName) => {
-      const filePath = path.join(task.dir, fileName);
-      return [fileName, fs.existsSync(filePath) ? fs.readFileSync(filePath, 'utf8') : ''];
-    })
-  );
-  const evidenceParse = parseEvidenceIndexFile(path.join(task.dir, 'evidence.jsonl'), task.id);
-  const includePrivate = options.includePrivate === true;
-  const evidenceRecords = evidenceParse.records.filter((record) => includePrivate || record.visibility !== 'private');
-  files['evidence.jsonl'] = formatEvidenceIndexFile(evidenceRecords);
   return {
     schemaVersion: 'hadara.task.read.v1',
     command: 'task.read',
-    ok: !evidenceParse.issues.some((issue) => issue.severity === 'error'),
-    taskId: task.id,
-    task: summarizeTask(projectRoot, task),
-    files,
-    evidenceIndex: evidenceRecords,
-    issues: evidenceParse.issues
+    ok: result.ok,
+    taskId: result.taskId,
+    task: projectSummary({ snapshot: result.snapshot, legacy: result.legacy }),
+    files: result.legacy.files,
+    evidenceIndex: result.legacy.evidenceIndex,
+    issues: result.issues
   };
 }
 
@@ -97,31 +74,16 @@ export function formatTaskListReport(report: TaskListReport): string {
   return report.tasks.map((task) => `${task.id}\t${task.title}\t${task.capsule}`).join('\n');
 }
 
-function formatEvidenceIndexFile(records: PersistedEvidenceRecord[]): string {
-  if (records.length === 0) return '';
-  return `${records.map((record) => JSON.stringify(record)).join('\n')}\n`;
-}
-
 export function summarizeTask(projectRoot: string, task: TaskCapsule): TaskJsonSummary {
+  return projectSummary(readLegacyTaskSummary(projectRoot, task));
+}
+
+function projectSummary(entry: CapsuleSummaryEntry): TaskJsonSummary {
   return {
-    id: task.id,
-    title: task.title,
-    status: readTaskStatus(task),
-    slug: task.slug,
-    capsule: toPortablePath(path.relative(projectRoot, task.dir))
+    id: entry.snapshot.identity.alias,
+    title: entry.snapshot.title,
+    status: entry.snapshot.lifecycle.rawStatus,
+    slug: entry.legacy.slug,
+    capsule: entry.legacy.capsule
   };
-}
-
-function readTaskStatus(task: TaskCapsule): string {
-  const taskPath = path.join(task.dir, 'TASK.md');
-  if (!fs.existsSync(taskPath)) return 'Unknown';
-  const content = fs.readFileSync(taskPath, 'utf8');
-  const tableStatus = content.match(/^\|\s*Status\s*\|\s*([^|]+?)\s*\|$/m)?.[1]?.trim();
-  if (tableStatus) return tableStatus;
-  const match = content.match(/^## Status\s*\n+([\s\S]*?)(?:\n## |\s*$)/m);
-  return match?.[1]?.trim().split(/\r?\n/)[0]?.trim() || 'Unknown';
-}
-
-function toPortablePath(value: string): string {
-  return value.split(path.sep).join('/');
 }

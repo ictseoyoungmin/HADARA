@@ -1,10 +1,10 @@
 # DB Capsule Store
 
-Status: **Accepted for staged implementation; not implemented or active in S0.**
+Status: **Accepted for staged implementation. S1 introduces the typed legacy boundary; SQLite authority remains inactive.**
 
 Decision: [D-0018](../DECISIONS.md#d-0018-project-owned-capsule-store-with-on-demand-document-views). Acceptance capsule: [T-0799](../../tasks/T-0799-establish-s0-baseline-and-reorganize-repository-documentation/TASK.md).
 
-This contract governs S1-S7. The [baseline](../development/BASELINE.md) describes the existing source and release observations; [Architecture](../ARCHITECTURE.md) describes current runtime boundaries. Existing file-mode projects still use Task Board, capsule Markdown, task-local handoff, and append-only evidence JSONL. S0 does not move these files, install a DB driver, change the package version, or expose the proposed commands below.
+This contract governs S1-S7. The [baseline](../development/BASELINE.md) describes the S0 source and release observations; [Architecture](../ARCHITECTURE.md) describes current runtime boundaries. [T-0801](../../tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation/TASK.md) owns the bounded S1 implementation and the refinements found while using S0. Existing file-mode projects still use Task Board, capsule Markdown, task-local handoff, and append-only evidence JSONL. S1 does not migrate these files, activate a DB driver, change the package version, or expose the proposed DB commands below.
 
 ## 1. Authority and Scope
 
@@ -80,9 +80,26 @@ acceptance must keep its required/deferrable and referenced-decision conditions.
 An actionable handoff with `Create Task=no` remains non-creating after import;
 disposition alone cannot grant task-creation permission.
 
+### 3.1 Authored and Derived Ownership
+
+The domain distinguishes facts by their owner so one decision need not be copied into several editable summaries.
+
+| Fact | Owner and update rule |
+|---|---|
+| Goal, scope, criteria, design decisions, risk acceptance | Human or explicitly authorized author; revision-bound content |
+| Acceptance fulfillment | Explicit decision with evidence references; passing a command alone cannot mark all criteria Met |
+| Check definition and gate flag | Author-defined; a new definition changes what later attempts can satisfy |
+| Attempt result, timestamps, output digests, execution provenance | Recorder; immutable after recording |
+| Lifecycle transition, close time and proof | Guarded close transaction; generic text edits cannot manufacture completion |
+| Handoff actions and risk/follow-up IDs | Authored once, then referenced by stable ID and disposition |
+| Recaps, last-completed labels, Board rows and document views | Derived from the selected revision and recorded transitions |
+| Commit, PR, merge, deployment and backup observations | Separate delivery/operation records with their own subject and status |
+
+The legacy adapter preserves the existing Markdown workflow, including its required close-time prose. Those parser requirements are compatibility behavior, not a requirement for the future DB model to pre-author a successful lifecycle event. Unknown raw sections and legacy precedence remain inspectable.
+
 ## 4. Storage and Transport Boundary
 
-The minimal service contract is:
+The target transactional service contract is:
 
 ```ts
 // Target interface; not an existing public API.
@@ -113,6 +130,8 @@ CLI/TUI/MCP consume the same snapshot. Domain capsule types have no mandatory `d
 
 S1 freezes versioned reports and capability negotiation. Do not fill old path fields with invented paths. Content-only adapters may render in memory; consumers requiring files need explicit export or receive `CAPABILITY_UNAVAILABLE`. TUI/default MCP read-only boundaries and the existing evidence-attach permission gate remain unchanged.
 
+S1 uses a synchronous internal seam because the existing file services are synchronous. Its read-only adapter is separate from mutation delegation, so reading a task does not initialize writers or import close orchestration. The asynchronous target above is not an already-published API or a promise of DB transactions in the legacy implementation. A content digest identifies the observed legacy content; it is not a durable monotonic revision, an atomic multi-file snapshot, or compare-and-swap protection.
+
 ## 5. Writes, Idempotency, and Objects
 
 A content mutation performs the following in one short DB transaction:
@@ -128,6 +147,33 @@ Use bounded busy handling. Serialized SQL writes do not replace revision checks.
 Write attachment bytes to staging, validate hash/size/policy, complete their content-addressed location, then commit evidence references. A DB reference must not advertise an unfinished object as available. Crashes can leave orphans; recovery distinguishes those from missing referenced bytes. Object GC protects current references and retained backup/bundle pins.
 
 The same hash may have public and private references. Export policy evaluates the selected reference; a public reference never promotes a private one. Hashes and local append-only APIs provide identity/integrity checks, not tamper-proof attestation against the file owner.
+
+### 5.1 Check, Attempt, and Recording Request
+
+These identities have different purposes:
+
+| Identity | Meaning | Retry behavior |
+|---|---|---|
+| Check key and definition digest | The requirement and exact command being evaluated | Repeated execution can belong to the same check |
+| Attempt ID | One actual execution or one explicitly asserted observation | Every new observation has a new ID, even if argv, exit code and output match |
+| Recording request ID and canonical payload digest | Delivery of that completed observation to the store | Same request and payload returns the receipt; a different payload conflicts |
+| Object digest | Immutable bytes referenced by evidence | Bytes may deduplicate without merging observations |
+
+A failing attempt, a passing repair, and another failing attempt must remain three observations. A later passing attempt may resolve earlier failed attempts for the same check; replaying an old success cannot resolve a new failure. `executed`, `asserted`, and historical/imported provenance participate in the new recording contract and cannot be exchanged by request-key reuse. Existing legacy idempotency keys keep their original compatibility meaning; they do not retroactively acquire the new payload guarantee.
+
+Process execution stays outside a store transaction. The DB stage records execution intent and later result, with interrupted/unknown states after an unreconciled crash. It must not claim exactly-once process execution. S1 fixes observation identity and result recording; it does not provide a durable process launcher or recover results that disappeared before recording.
+
+The S1 strict recording request is bounded to result records without attachments. Combining it with an artifact source is explicitly rejected; existing public/private artifact append and legacy idempotency remain available under their original contract. This avoids pretending that a result receipt already provides an atomic attachment publication transaction.
+
+### 5.2 Validation Subject and Provenance
+
+A result names what was checked, how it was observed, and the limits of reproducing it. Supported target subjects include an immutable Git commit/tree, a manifest-bound source snapshot, an artifact digest, and explicit unbound historical evidence. A commit label alone cannot describe a dirty worktree. A snapshot binds a canonically computed input set and digests, check-definition revision, recorder/executor information, and an allowlisted environment profile; never persist the full process environment.
+
+S1 fingerprints Git-tracked and nonignored untracked source inputs before and after a wrapper-executed command. The record retains the aggregate manifest digest, input count and capture policy, not every source file or a copy of its bytes. Operational exclusions are declared: task/evidence outputs, local state and generated workflow projections do not make a check stale merely because the check records its result. Relevant shared source and human design remain inputs. Ignored dependencies, tool installations, external services and arbitrary environment state are outside that source manifest. Git-unavailable, unsupported-input and changed-during-execution states must be visible rather than filled with a guessed commit.
+
+Matching before/after digests is bounded evidence, not a filesystem lock or proof that an edit could not occur and be reverted while a command ran. Retaining a digest also does not retain the source bytes. An ignored local script can be an execution input without being reproducible from this manifest; attach its sanitized source or state that limitation. Direct-result mode records an assertion and cannot borrow wrapper-executed provenance: its snapshot describes the workspace at assertion-recording time, not the unknown workspace of the external execution. Old records remain unbound when their original source or executor is unknown.
+
+New stable bound passes are evaluated against the current declared source set when used for readiness. Blocking candidates are declared required checks and explicit acceptance/validation evidence references; an unreferenced diagnostic pass does not become a required gate merely by existing. A mismatch requires a new applicable check; it does not alter the recorded historical outcome. Internal close-plan simulation evaluates source currentness against the real project input root, not the temporary directory holding simulated capsule changes. An initially unavailable or historical unbound subject remains a visible compatibility limitation; a formerly bound subject that can no longer be checked cannot silently downgrade to that exception.
 
 ## 6. Close Proof Contract
 
@@ -145,6 +191,23 @@ Read a consistent basis, evaluate readiness and proof inputs outside the write t
 
 `Done` is lifecycle history; `closed-valid` is a proof verdict for a specific subject and basis. Later content/evidence/subject changes can make current applicability stale without deleting historical proof. Dirty-worktree checks use explicit before/after fingerprints and state their limitations; they do not claim to exclude arbitrary external edits. Current-workspace matching is separate from what an immutable proof actually validated.
 
+### 6.1 Proof, Delivery, and Evidence Availability
+
+Keep three questions separate: what verdict was recorded; whether its subject/basis still applies; and whether the required evidence bytes can be inspected now. Availability states include available, missing, corrupt, redacted and unchecked. A recorded pass does not mean an unavailable attachment is healthy. GC must pin objects required by retained proofs and recovery bundles, not only objects referenced by the newest task revision.
+
+| Later change | Effect on an existing proof or attempt |
+|---|---|
+| Criteria, gate definition, substantive handoff or bound policy changes | Relevant proof basis requires reevaluation |
+| Source included in a bound check changes | Historical result remains; current subject match becomes stale |
+| Generated view is removed or regenerated | No domain revision or proof change |
+| Commit/PR/merge observation is appended after a code-completion close | Separate delivery fact; does not rewrite the closed capsule merely to update a URL |
+| Required evidence object is lost or redacted | Historical verdict remains; availability/reviewability becomes incomplete |
+| Deployment was itself an acceptance criterion | Successful code validation cannot substitute for that deployment result |
+
+Delivery observations reference the task/revision, immutable source or artifact, external locator, observed status/time and provenance. They use the existing operation/evidence model, not a second mutable handoff or a mandatory new capsule for each push. S1 defines this separation; persistent DB delivery observation/query behavior is a later-stage capability.
+
+Current file-mode close proofs retain their existing capsule/readiness/policy basis. S1 adds applicability checks for new validation evidence; it does not relabel old close proofs as proof of an entire Git tree, backfill missing provenance, or claim atomic DB close.
+
 ## 7. Read, Export, and Edit
 
 Preserve `task status` as the normal ingress and `task close` as the ordinary guarded close path. Proposed `task read/edit/update/export` and `store` surfaces are not current commands and must wait for implementation and report contracts.
@@ -160,6 +223,10 @@ Preserve `task status` as the normal ingress and `task close` as the ordinary gu
 Render from one snapshot; identical content, template version, and visibility policy produce identical UTF-8/LF bytes. Put packaging time in separate metadata. Include project/task/revision, schema/template version, and snapshot provenance. Write exports to staging and publish a completed file/archive or versioned directory without partially overwriting a prior export.
 
 `task edit` materializes a temporary view with stable item/section IDs and a base revision. On save, parse only permitted content, validate, and CAS the new revision. A conflict preserves both versions; unknown user sections are retained or explicitly reported. Normal exported files are not watched or automatically written back.
+
+Task applicability is an explicit relation, separate from document status and authority. An active spec applies when the selected task links its source path or the registry names that task in `activeForTasks`; title-word similarity is not evidence of applicability. `only-when-linked` cannot become required reading solely because the raw tier says `active-spec`. Historical, archived, superseded, completed-reference and `never-default` material never reenters default reading through an incidental match. An explicitly linked historical source remains available with its historical authority. Selection reasons identify the actual link or mapping and do not promote a normative document into implementation evidence.
+
+Shared snapshot semantics do not require identical oversized CLI, MCP and TUI payloads. Normal ingress returns current task, blockers, next action and relevant references; explicit detail expansion supplies history and diagnostics. Historical warnings remain visible without duplicating them across every default section. A referenced historical problem that affects current acceptance is relevant and must still surface. Output-size/latency budgets are measured later; the S0 full diagnostic report is not evidence of a measured default-response budget.
 
 ## 8. Workspaces and Writer Compatibility
 
@@ -188,6 +255,8 @@ Do not create fake evidence rows to satisfy FK closure. Private-inclusive recove
 
 CI consumes a bundle or performs its own checks against a fixed code/release subject. Bind commit/input digest, task/revision, evidence-set digest, bundle digest, and verifier/schema identity; a mutable artifact URL is insufficient. A small review manifest may be committed by explicit project choice. Do not auto-commit every event, all generated Markdown, or the DB. Publication remains subject to existing external-action permissions.
 
+A review package should state the task/revision, substantive change and acceptance decision, evidence IDs and recorded outcomes, source/artifact subject, verifier identity and current availability. Enumerate omissions/redactions so the reviewer can distinguish a useful report from a restorable store. Delivery observations may be appended after close without changing the reviewed content revision. S1 continues to use the existing capsule and PR evidence surfaces; DB review-package commands wait for S5.
+
 ## 10. Backup and Restore
 
 Use SQLite Online Backup or `VACUUM INTO`; do not copy only an open main DB file. Coordinate object retention before/during backup so GC cannot delete snapshot-reachable objects before their pins are established.
@@ -201,6 +270,8 @@ Use SQLite Online Backup or `VACUUM INTO`; do not copy only an open main DB file
 Require a recoverable backup before schema migration or cutover. The target operating policy also supports manual backups, previous-state backup before the first write of a new operating day, and a post-close backup, with bounded retention. Do not hold a domain write transaction while copying backup material. A post-close backup failure is a separate retryable fact; it does not undo a committed close or require duplicate close evidence.
 
 Local backup protects some corruption/recovery cases; a copy on the same disk does not protect device loss. Report backup age/recovery point. `STORE_MISSING`, `STORE_CORRUPT`, `STORE_VERSION_UNSUPPORTED`, and `STORE_PROJECT_MISMATCH` are distinct. Reads never create, migrate, repair, or promote a fallback. Last-valid snapshot inspection is explicitly read-only and time/revision-labelled.
+
+A Git clone does not restore ignored operational DB history. A DB/object backup also does not necessarily contain the source checkout, ignored execution scripts, dependencies or toolchain needed to rerun a check. Recovery and review manifests state these separate completeness limits; source digest equality alone is not reproducible-build evidence.
 
 Whole-store restore stops or isolates destination writers, protects the prior store, rebinds workspaces, changes store generation, invalidates active leases, and marks inherited runs interrupted/paused. Preserve permanent task/evidence IDs and origin provenance. Reacquiring work needs fresh fencing. A source still active elsewhere remains an independent store, not an automatically synchronized peer.
 
@@ -246,6 +317,12 @@ Verify actual `sqlite_version()`, needed `DatabaseSync`/backup/read-only/prepare
 
 The existing Ubuntu/Node 22 CI and the one reviewed host are not this matrix's completion evidence. FULL durability still depends on working storage/OS behavior and does not replace backup. No encryption or new security boundary is implied by SQLite adoption.
 
+### 12.1 S1 Runtime Observation
+
+On 2026-11-28, a temporary local Linux x64 probe under Node 22.23.5 observed SQLite 3.54.1. Prepared statements, foreign-key rejection, read-only reads/write rejection, online backup and reading/integrity-checking the completed backup passed. Effective settings were `foreign_keys=1`, `journal_mode=wal`, `synchronous=2` (FULL), and `busy_timeout=1000`. The runtime emitted its experimental SQLite warning. The probe source and JSON observation are retained in T-0801 evidence.
+
+This qualifies API availability on the observed runtime only. It does not complete contention, crash recovery, device durability, Windows/WSL/macOS, HADARA schema/import or lifecycle tests. No operational project DB is created and no runtime requirement or package dependency changes in S1. S2 must pin/recheck its actual engine and support matrix; the broader platform gate remains open.
+
 ## 13. Bounded S1 Starting Contract
 
 S1's deliverable is the storage seam and typed domain over the existing file backend, not a live database migration. Keep its implementation in one substantive capsule unless code boundaries justify separate review units.
@@ -259,7 +336,21 @@ S1's deliverable is the storage seam and typed domain over the existing file bac
 
 S1 acceptance: existing supported read/close outcomes remain equivalent; read paths do not write; typed domain has no mandatory capsule directory; errors and provenance remain visible; evidence and alias fixtures survive unchanged. No new DB-mode CLI promise, automatic rewrite, or repository data removal is needed to finish S1.
 
-Likely seams are `src/storage/capsule-store.ts`, `legacy-file-store.ts`, and typed capsule validation/rendering modules. Later SQLite and bundle code should reuse that seam. Task read/selection, evidence/normalization, close, context extractors, Init templates, and dev release tooling are consumers, not independent storage authorities.
+Known defects are exceptions to behavioral parity: observation loss through outcome-based deduplication, assertions automatically resolving executed failures, stale bound passes satisfying current readiness, and unrelated specs entering task-default reading are corrected rather than frozen as compatibility. Original records and IDs remain intact.
+
+The seams are `src/storage/capsule-store.ts`, the legacy reader/writer adapters, and typed capsule-domain modules. Later SQLite and bundle code should reuse that boundary. Task read/selection, evidence/normalization, close, context extractors, Init templates, and dev release tooling are consumers, not independent storage authorities.
+
+The existing Markdown acceptance entry parses rows and delegates to `analyzeAcceptanceRows(AcceptanceRow[])`. Typed snapshots use that same policy function, preserving required/deferrable, decision, risk and follow-up conditions without a second validation policy or a mandatory filename.
+
+| S1 capability | Actual boundary |
+|---|---|
+| Typed task read/list | `CapsuleReader` supplies snapshots; current v1 reports preserve physical paths through a legacy envelope |
+| Create/evidence/close mutations | `CapsuleStore` delegates to current guarded legacy owners; existing low-level parser/close filesystem code remains |
+| Identity and content revision | Existing task alias plus an observed authored-content digest; no new permanent ID assignment or persisted numeric revision |
+| Snapshot/write guarantees | Read-only reads; no claim of atomic multi-file snapshots, CAS, DB transactions or fencing |
+| Evidence material | Typed references and explicit availability; existence alone is present-unverified, not verified content |
+| Proof and delivery | Historical proof applicability is explicitly not evaluated by the read adapter; delivery observations are typed but unavailable in this backend |
+| Transport | Existing public reports remain; no DB-mode command or broader MCP/TUI permission is introduced |
 
 ## 14. Program Gates and Validation
 

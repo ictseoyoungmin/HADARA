@@ -524,8 +524,10 @@ describe('validation run', () => {
       },
       taskValidationRow: { mode: 'updated', updated: true }
     });
-    expect(passed.attempt.previousFailedOrBlockedEvidenceIds).toEqual([blocked.evidence?.id]);
-    expect(passed.evidence?.tags).toContain(`resolves:${blocked.evidence?.id}`);
+    expect(passed.attempt.provenance?.kind).toBe('asserted');
+    expect(blocked.attempt.provenance?.kind).toBe('executed');
+    expect(passed.attempt.previousFailedOrBlockedEvidenceIds).toEqual([]);
+    expect(passed.evidence?.tags).not.toContain(`resolves:${blocked.evidence?.id}`);
     expect(fs.readFileSync(path.join(task.dir, 'TASK.md'), 'utf8')).toContain(
       `| Focused tests | Yes | Passed | ${passed.detail} | ${passed.evidence?.id} |`
     );

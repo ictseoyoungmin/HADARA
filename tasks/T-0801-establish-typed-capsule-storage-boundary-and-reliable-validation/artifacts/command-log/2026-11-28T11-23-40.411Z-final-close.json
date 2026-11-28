@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "hadara.task.close.summary.v1",
+  "command": "task.close",
+  "ok": false,
+  "taskId": "T-0801",
+  "mode": "dry-run",
+  "closeState": "blocked",
+  "terminal": false,
+  "planStatus": "blocked",
+  "planHash": "sha256:8fb2223da84dcb23d7c253495c5a3951bdab6abc5d380c66effbb66b4a98856a",
+  "writes": {
+    "planned": 0,
+    "executed": 0,
+    "closeProofAppended": false
+  },
+  "primaryNextAction": {
+    "id": "closePlan-guarded-writes",
+    "kind": "review",
+    "required": true,
+    "summary": "Resolve close-plan guarded write blockers before running readiness or proof append.",
+    "writeBoundary": "read-only",
+    "recommendedActorRole": "worker",
+    "requiresBeforeHash": false,
+    "stalePlanRisk": "none"
+  },
+  "issues": [
+    {
+      "severity": "error",
+      "code": "HANDOFF_CONTINUATION_SEMANTIC_CONFLICT",
+      "message": "HANDOFF.md Next Recommended Step uses Disposition \"actionable\" with Create Task disabled. Use Create Task=yes for actionable work, or Disposition=waiting-for-operator for review-only follow-up.",
+      "path": "HANDOFF.md"
+    }
+  ],
+  "diagnostics": {
+    "generatedBy": "cli",
+    "commandPath": "task.close",
+    "durationMs": 63,
+    "slowThresholdMs": 10000,
+    "slow": false
+  },
+  "detailCommand": "hadara task close --task T-0801 --detail full --json"
+}

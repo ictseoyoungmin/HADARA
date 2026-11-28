@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "hadara.s1.preservationReview.v1",
+  "preservation": {
+    "schemaVersion": "hadara.s1.preservationObservation.v1",
+    "baselineCommit": "b0f347fa8594c2585499498a101ac39ecf35bae4",
+    "checks": {
+      "baselineTaskFilesUnchanged": 6741,
+      "slotRegistryUnchanged": true,
+      "slotRegistrySha256": "f275b853c927e283c717f16f4164f5f61380f447417c95c1fedd2494725ee244",
+      "historicalArchivesUnchanged": true,
+      "docsAppUnchangedSinceS0": true,
+      "packageAndLockfileUnchanged": true,
+      "diffWhitespaceCheck": "passed",
+      "operationalDbActivated": false
+    },
+    "limits": [
+      "This comparison preserves tracked baseline bytes; it is not a DB migration or restore test."
+    ]
+  },
+  "priorClosePreviews": {
+    "T-0799": {
+      "schemaVersion": "hadara.task.close.summary.v1",
+      "command": "task.close",
+      "ok": true,
+      "taskId": "T-0799",
+      "mode": "dry-run",
+      "closeState": "closed-valid",
+      "terminal": true,
+      "planStatus": "satisfied",
+      "planHash": "sha256:ff9859c6df304a70d733bff49db16932f891b31c51106e706f16dab1dd22704d",
+      "writes": {
+        "planned": 0,
+        "executed": 0,
+        "closeProofAppended": false
+      },
+      "issues": [],
+      "diagnostics": {
+        "generatedBy": "cli",
+        "commandPath": "task.close",
+        "durationMs": 215,
+        "slowThresholdMs": 10000,
+        "slow": false
+      },
+      "detailCommand": "hadara task close --task T-0799 --detail full --json"
+    },
+    "T-0800": {
+      "schemaVersion": "hadara.task.close.summary.v1",
+      "command": "task.close",
+      "ok": true,
+      "taskId": "T-0800",
+      "mode": "dry-run",
+      "closeState": "closed-valid",
+      "terminal": true,
+      "planStatus": "satisfied",
+      "planHash": "sha256:7b7b9b326924f6ab3a05d53dab08485383de7d3e68e7a802dab8448a81f8cdbb",
+      "writes": {
+        "planned": 0,
+        "executed": 0,
+        "closeProofAppended": false
+      },
+      "issues": [],
+      "diagnostics": {
+        "generatedBy": "cli",
+        "commandPath": "task.close",
+        "durationMs": 365,
+        "slowThresholdMs": 10000,
+        "slow": false
+      },
+      "detailCommand": "hadara task close --task T-0800 --detail full --json"
+    }
+  },
+  "observationKind": "direct read-only comparisons and built-CLI dry-run observations",
+  "limitations": [
+    "Prior close verdicts retain their historical scope; they are not upgraded to full-source attestations."
+  ]
+}

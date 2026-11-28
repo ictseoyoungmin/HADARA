@@ -138,6 +138,8 @@ export type TaskCloseNextAction = TaskLifecycleNextAction;
 
 export interface TaskCloseOptions {
   actor?: HadaraActorContext;
+  /** @internal Virtual bookkeeping previews only; actual close always checks its own project root. */
+  validationSourceRoot?: string;
 }
 
 export type CloseSourceUnitKind = 'file' | 'registry' | 'derived-projection';
@@ -172,7 +174,10 @@ export function createTaskCloseReport(projectRoot: string, taskId: string, mode:
     return buildMissingTaskReport(projectRoot, taskId, mode, issues, actor);
   }
 
-  const validation = createTaskValidationReport(projectRoot, taskId, { level: 'done' });
+  const validation = createTaskValidationReport(projectRoot, taskId, {
+    level: 'done',
+    validationSourceRoot: mode === 'dry-run' ? options.validationSourceRoot ?? projectRoot : projectRoot
+  });
   const evidenceLint = createEvidenceLintReport(projectRoot, taskId);
   const protocolDoctor = createTaskProtocolConsistencyReport(projectRoot, taskId);
   const validationReportHash = hashValidationInputs(validation, evidenceLint, protocolDoctor);

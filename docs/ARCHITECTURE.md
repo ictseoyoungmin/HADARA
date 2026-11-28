@@ -21,7 +21,7 @@ MCP remains read-only by default, with the separately gated evidence-attach exce
 
 ## Current Runtime
 
-S0 accepts a future storage contract in [D-0018](DECISIONS.md#d-0018-project-owned-capsule-store-with-on-demand-document-views). It does not activate SQLite, move capsules, or change the current CLI. The dated source/release observations are recorded in the [development baseline](development/BASELINE.md).
+S0 accepted the storage contract in [D-0018](DECISIONS.md#d-0018-project-owned-capsule-store-with-on-demand-document-views). S1 introduces a typed legacy storage boundary and corrects validation-attempt identity, source applicability and task-scoped document routing. File authority remains active. The dated S0 source/release observations are recorded in the [development baseline](development/BASELINE.md); [T-0801](../tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation/TASK.md) records S1 evidence.
 
 Implemented:
 
@@ -91,13 +91,23 @@ default location is inside ignored `.hadara/local/`. They are not cache.
 
 Evidence records in `evidence.jsonl` are append-only canonical evidence; generated `EVIDENCE.md` is a human summary. Physical capsule paths are still part of current lifecycle/read contracts. Existing `tasks/` and artifact paths therefore remain in place through S0 and until a later validated migration.
 
-### Accepted DB Target — Not Active in S0
+### Typed Legacy Boundary
+
+The S1 capsule domain has no required directory or file path. The legacy read adapter supplies typed observations plus a separate compatibility envelope for existing `task.read.v1` and `task.list.v1` consumers. Mutations delegate to the existing create, evidence and guarded-close owners; their locks, policy checks and public reports remain in force. Read-only consumers do not import mutation orchestration. A legacy content digest is an observation, not a persistent revision counter, atomic multi-file snapshot or CAS guarantee.
+
+Validation distinguishes a check, an individual attempt and the request recording that attempt. New executions always produce distinct attempts. New result-recording requests compare canonical payloads on replay. Executed and asserted provenance stay distinct; new executed checks record bounded before/after source digests and readiness checks their current applicability. These fingerprints exclude declared operational outputs and do not cover ignored dependencies or the full environment. Historical unbound evidence is preserved with its original limitations.
+
+Document routing preserves declared authority and uses explicit task links or registry task mappings for task applicability. Globally active specs and title-word overlap cannot override `only-when-linked`; historical and completed references remain conditional.
+
+### Accepted DB Target — Not Active in S1
 
 [DB Capsule Store](design/DB_CAPSULE_STORE.md) defines the accepted S1-S7 contract. A migrated project will use typed services over one SQLite store, with immutable capsule revisions and evidence, short atomic domain writes, and explicit Markdown views. Static project configuration, registered human documentation, and source code stay in Git.
 
 The future project store, objects, worktree bindings, and backups are durable ignored data. Only identified cache subtrees are disposable; preserve existing private portable data and pending recovery journals under `.hadara/local/`. Missing stores do not mean empty projects. Backup/restore, complete exchange bundles, private export filtering, qualified runtime support, and legacy-writer fencing are prerequisites to changing authority.
 
 The current file backend remains valid for unmigrated projects. There is no canonical file/DB dual-write mode, no automatic branch-dependent fallback to an old writer, and no automatic multi-host merge. CLI/TUI/MCP will share the same snapshot model; storing capsules in a DB does not expand TUI or MCP mutation permissions.
+
+The target model separates authored content/acceptance from derived recaps and machine-owned lifecycle transitions. It also separates the recorded proof verdict, current subject applicability, evidence availability and later delivery observations. Adding a PR or merge observation need not rewrite closed substantive handoff content; deployment must still finish before close when it is itself an acceptance condition. These DB revision/observation semantics are specified for later stages, not claimed as existing atomic file behavior.
 
 ### TUI Boundary
 

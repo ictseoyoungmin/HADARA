@@ -1,0 +1,176 @@
+{
+  "schemaVersion": "hadara.s1.validationReviewMaterial.v1",
+  "taskId": "T-0801",
+  "recordedEvidenceId": "ev:T-0801:493200947498493c9dae8731",
+  "checks": {
+    "productAndContractTests": 1108,
+    "productTestFiles": 133,
+    "maintainerTests": 145,
+    "maintainerTestFiles": 18,
+    "build": "passed",
+    "toolsTypecheck": "passed"
+  },
+  "environmentNotes": [
+    "Docker unavailable; used isolated supported Node 22.23.5 on Linux x64.",
+    "Inherited execution environment retained; only UNDICI-EHPA warning text suppressed for strict stderr contracts.",
+    "Inherited npm http-proxy configuration warnings remained visible."
+  ],
+  "transformations": [
+    "Workspace absolute prefix replaced with <project-root>.",
+    "ANSI control sequences removed from displayed strings.",
+    "Original execution output hashes in the source report refer to original captured bytes; this review projection and sanitized log have their own evidence artifact hashes."
+  ],
+  "sourceReport": {
+    "schemaVersion": "hadara.validation.run.v2",
+    "command": "validation.run",
+    "ok": true,
+    "taskId": "T-0801",
+    "check": "Source and contracts",
+    "cwd": "<project-root>",
+    "argvHash": "sha256:f1c11e3b06f05dcda29b4da1e340cf8bed90b0015c7e1b19b047b07be2525b2c",
+    "argvPreview": [
+      "bash",
+      "-o",
+      "pipefail",
+      "-c",
+      "npm run check 2>&1 | tee .hadara/local/s1/final-source-check.log"
+    ],
+    "argvRedacted": false,
+    "argvPreviewLimitBytes": 16384,
+    "argvPreviewTruncated": false,
+    "argvOmittedBytes": 0,
+    "execution": {
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 45040,
+      "stdoutHash": "sha256:c49ff11370a4d2b8d23eeddca4cbd2a358a7148c29fdbd508d081d5111301dce",
+      "stderrHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "commandStarted": true,
+      "failureKind": "none",
+      "failureClass": "none",
+      "capture": {
+        "mode": "file",
+        "stdoutBytes": 2157,
+        "stderrBytes": 0,
+        "stdoutPreview": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> hadara@0.5.0-rc.6 check\n> npm run build && npm run typecheck:tools && npm run test:all\n\nnpm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> hadara@0.5.0-rc.6 build\n> tsc -p tsconfig.json\n\nnpm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> hadara@0.5.0-rc.6 typecheck:tools\n> tsc -p tsconfig.tools.json\n\nnpm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> hadara@0.5.0-rc.6 test:all\n> npm test && npm run test:hadara-dev\n\nnpm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> hadara@0.5.0-rc.6 test\n> vitest run\n\n\n RUN  v4.1.8 <project-root>\n\n[HADARA] task close T-0001: ready start - Done-level readiness passed.\n[HADARA] task close T-0001: ready satisfied ok=true - Done-level readiness passed.\n[HADARA] task close T-0001: close satisfied ok=true - Current close evidence is valid.\n[HADARA] task close T-0001: audit-close start - Close audit passed.\n[HADARA] task close T-0001: audit-close satisfied ok=true - Close audit passed.\n\n Test Files  133 passed (133)\n      Tests  1108 passed (1108)\n   Start at  20:19:30\n   Duration  14.39s (transform 16.14s, setup 0ms, import 50.67s, tests 27.85s, environment 24ms)\n\nnpm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> hadara@0.5.0-rc.6 test:hadara-dev\n> vitest run --config vitest.dev.config.ts\n\n\n RUN  v4.1.8 <project-root>\n\n\n Test Files  18 passed (18)\n      Tests  145 passed (145)\n   Start at  20:19:45\n   Duration  16.89s (transform 11.90s, setup 0ms, import 18.31s, tests 19.49s, environment 2ms)\n\n",
+        "stderrPreview": "",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "previewLimitBytes": 16384,
+        "previewMode": "redacted",
+        "redacted": false,
+        "redactionFindingCount": 0,
+        "omittedBytes": 0,
+        "controlSequenceFindingCount": 0,
+        "controlCharactersStripped": false,
+        "fallbackUsed": false
+      }
+    },
+    "status": "Passed",
+    "detail": "exit 0 in 45040ms",
+    "result": "Passed",
+    "attempt": {
+      "id": "va:6003371b-e7dd-46fe-8d6b-2a3d37892461",
+      "recordingRequestId": "validation-record:51a94838-6252-4f20-b223-eced6cd7507f",
+      "provenance": {
+        "kind": "executed",
+        "executor": "node-child-process",
+        "recorder": {
+          "nodeVersion": "v22.23.5",
+          "platform": "linux",
+          "arch": "x64"
+        },
+        "environment": "inherited-not-captured"
+      },
+      "subject": {
+        "state": "stable",
+        "before": {
+          "state": "available",
+          "kind": "git-worktree-input-manifest",
+          "policy": "hadara.validation.git-inputs.v1",
+          "manifestHash": "sha256:21a325667bd4f5c8f6231066a1b0adb497d55dcbead85519db6fab3729a1d3f6",
+          "fileCount": 689,
+          "headCommit": "b0f347fa8594c2585499498a101ac39ecf35bae4",
+          "scope": {
+            "trackedFiles": true,
+            "nonIgnoredUntrackedFiles": true,
+            "ignoredFiles": "excluded",
+            "gitMetadata": "excluded",
+            "symlinksAndSubmodules": "unsupported",
+            "fileMode": "executable-bit",
+            "excludedPrefixes": [
+              "tasks/",
+              ".hadara/local/"
+            ],
+            "excludedPaths": [
+              "docs/TASK_BOARD.md",
+              "docs/DEVELOPMENT_SLICES.md",
+              "docs/VALIDATION_HISTORY.md",
+              "docs/RELEASE_READINESS.md"
+            ]
+          }
+        },
+        "after": {
+          "state": "available",
+          "kind": "git-worktree-input-manifest",
+          "policy": "hadara.validation.git-inputs.v1",
+          "manifestHash": "sha256:21a325667bd4f5c8f6231066a1b0adb497d55dcbead85519db6fab3729a1d3f6",
+          "fileCount": 689,
+          "headCommit": "b0f347fa8594c2585499498a101ac39ecf35bae4",
+          "scope": {
+            "trackedFiles": true,
+            "nonIgnoredUntrackedFiles": true,
+            "ignoredFiles": "excluded",
+            "gitMetadata": "excluded",
+            "symlinksAndSubmodules": "unsupported",
+            "fileMode": "executable-bit",
+            "excludedPrefixes": [
+              "tasks/",
+              ".hadara/local/"
+            ],
+            "excludedPaths": [
+              "docs/TASK_BOARD.md",
+              "docs/DEVELOPMENT_SLICES.md",
+              "docs/VALIDATION_HISTORY.md",
+              "docs/RELEASE_READINESS.md"
+            ]
+          }
+        }
+      },
+      "checkKey": "cede63981a7cb7b0",
+      "previousFailedOrBlockedEvidenceIds": [],
+      "autoResolvedEvidenceIds": []
+    },
+    "evidence": {
+      "id": "ev:T-0801:493200947498493c9dae8731",
+      "result": "passed",
+      "kind": "command-log",
+      "tags": [
+        "resolves:ev:T-0801:fbf034b1d57e4987a65144ed",
+        "validation-check:cede63981a7cb7b0"
+      ],
+      "markdownPath": "<project-root>/tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation/EVIDENCE.md",
+      "jsonlAppended": true,
+      "markdownAppended": true,
+      "appendLock": {
+        "path": ".hadara/local/locks/evidence/T-0801.lock",
+        "waitedMs": 0,
+        "contended": false,
+        "timeoutMs": 5000
+      }
+    },
+    "taskValidationRow": {
+      "mode": "updated",
+      "updated": true,
+      "appended": false,
+      "path": "tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation/TASK.md"
+    },
+    "acceptanceRows": {
+      "updated": false,
+      "reason": "Acceptance rows are not updated unless an explicit validation-to-acceptance mapping exists."
+    },
+    "issues": [],
+    "nextActions": []
+  }
+}

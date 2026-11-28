@@ -5,7 +5,7 @@ import type { InitProfile } from '../cli/init';
 import { assertInitDocuments, classifyInitCapabilities, createReadMap, readValidatedInitV1State } from '../init/model';
 import type { InitDocumentV1, InitDocumentsV1 } from '../init/types';
 import { managedSectionBlock } from './managed-sections';
-import { readMarkdownSection } from './markdown-table';
+import { parseMarkdownRows, readMarkdownSection } from './markdown-table';
 
 export type DocumentStatus = 'canonical' | 'active' | 'reference' | 'historical' | 'superseded' | 'archived';
 export type DocumentKind =
@@ -1246,10 +1246,24 @@ export function createDocsReadMapReport(projectRoot: string, taskId: string): Do
   }
 
   for (const doc of state.registry.documents) {
-    const entry = createReadMapEntry(doc, normalizedTaskId, task.title);
+    const linkedSource = task.sourceDocuments.get(doc.path);
+    const applicabilityReason = linkedSource
+      ? `Explicit source reference for ${normalizedTaskId} in ${linkedSource}.`
+      : doc.activeForTasks?.includes(normalizedTaskId)
+        ? `Registry activeForTasks explicitly includes ${normalizedTaskId}.`
+        : null;
+    const entry = createReadMapEntry(doc, normalizedTaskId, applicabilityReason);
     if (entry.readTier === 'historical' || entry.readTier === 'excluded') {
-      doNotReadByDefault.push(entry);
-    } else if (entry.readTier === 'active-spec' || doc.requiredReading || doc.readWhen.includes('session-start') || doc.readWhen.includes('task-start')) {
+      // Explicit task references can require historical evidence without making
+      // that evidence a current specification or default project reading.
+      (applicabilityReason ? readIfNeeded : doNotReadByDefault).push(entry);
+    } else if (entry.readTier === 'implemented-reference') {
+      readIfNeeded.push(entry);
+    } else if (applicabilityReason) {
+      readFirst.push(entry);
+    } else if (doc.readWhen.includes('only-when-linked') || doc.activeForTasks?.length) {
+      readIfNeeded.push(entry);
+    } else if (doc.requiredReading || doc.readWhen.includes('session-start') || doc.readWhen.includes('task-start')) {
       readFirst.push(entry);
     } else {
       readIfNeeded.push(entry);
@@ -1697,12 +1711,9 @@ function guidanceReason(doc: DocumentRegistryEntry): string {
   return `${doc.kind} document should be read ${doc.readWhen.join(', ')}.`;
 }
 
-function createReadMapEntry(doc: DocumentRegistryEntry, taskId: string, taskTitle: string | null): DocsReadMapEntry {
+function createReadMapEntry(doc: DocumentRegistryEntry, taskId: string, applicabilityReason: string | null): DocsReadMapEntry {
   const raw = doc as DocumentRegistryEntry & { documentKind?: string; authority?: DocsAuthority; readTier?: DocsReadTier; editPolicy?: DocsEditPolicy };
-  const taskScoped = matchesActiveSpec(doc, taskId, taskTitle);
-  const readTier = taskScoped && raw.readTier !== 'historical' && raw.readTier !== 'excluded'
-    ? 'active-spec'
-    : raw.readTier && VALID_READ_TIERS.includes(raw.readTier) ? raw.readTier : inferReadTier(doc, taskId, taskTitle);
+  const readTier = inferReadTier(doc, applicabilityReason !== null);
   return {
     path: doc.path,
     title: doc.title,
@@ -1713,14 +1724,18 @@ function createReadMapEntry(doc: DocumentRegistryEntry, taskId: string, taskTitl
     authority: raw.authority && VALID_AUTHORITIES.includes(raw.authority) ? raw.authority : inferAuthority(doc, readTier),
     editPolicy: raw.editPolicy && VALID_EDIT_POLICIES.includes(raw.editPolicy) ? raw.editPolicy : inferEditPolicy(doc),
     source: 'registry',
-    reason: reasonForReadTier(doc, readTier)
+    reason: reasonForReadTier(doc, readTier, taskId, applicabilityReason)
   };
 }
 
-function inferReadTier(doc: DocumentRegistryEntry, taskId: string, taskTitle: string | null): DocsReadTier {
+function inferReadTier(doc: DocumentRegistryEntry, taskApplicable: boolean): DocsReadTier {
   if (doc.status === 'archived' || doc.readWhen.includes('never-default')) return 'excluded';
   if (doc.status === 'historical' || doc.status === 'superseded') return 'historical';
-  if (matchesActiveSpec(doc, taskId, taskTitle)) return 'active-spec';
+  if (doc.readTier === 'historical' || doc.readTier === 'excluded' || doc.readTier === 'implemented-reference') return doc.readTier;
+  if (taskApplicable && doc.status === 'active' && (doc.kind === 'spec' || doc.kind === 'implementation-guide')) return 'active-spec';
+  if (doc.readTier === 'active-spec') return 'conditional-reference';
+  if (doc.readTier && VALID_READ_TIERS.includes(doc.readTier)) return doc.readTier;
+  if (doc.readWhen.includes('only-when-linked') || doc.activeForTasks?.length) return 'conditional-reference';
   if (doc.kind === 'project-context' || doc.kind === 'task-board') return 'current-state';
   if (doc.kind === 'workflow-guide' || doc.kind === 'protocol') return 'workflow-reference';
   if (doc.kind === 'spec' && doc.status === 'reference') return 'conditional-reference';
@@ -1738,20 +1753,6 @@ function inferEditPolicy(doc: DocumentRegistryEntry): DocsEditPolicy {
   if (doc.updateOwner === 'hadara-init' || doc.updateOwner === 'hadara-task' || doc.updateOwner === 'hadara-docs') return 'cli-owned';
   if (doc.updateOwner === 'human') return 'agent-editable-with-review';
   return 'agent-assisted';
-}
-
-function matchesActiveSpec(doc: DocumentRegistryEntry, taskId: string, taskTitle: string | null): boolean {
-  const raw = doc as DocumentRegistryEntry & { activeForTasks?: string[] };
-  if (raw.activeForTasks?.includes(taskId)) return true;
-  if (doc.kind !== 'spec' && doc.kind !== 'implementation-guide') return false;
-  if (doc.status !== 'active') return false;
-  const taskTokens = tokens(`${taskId} ${taskTitle ?? ''}`);
-  if (taskTokens.size === 0) return false;
-  let overlap = 0;
-  for (const token of tokens(`${doc.path} ${doc.title}`)) {
-    if (taskTokens.has(token)) overlap += 1;
-  }
-  return overlap >= 2;
 }
 
 function createDriftWarning(doc: DocumentRegistryEntry): DocsDriftWarning | null {
@@ -1777,32 +1778,74 @@ function createDriftWarning(doc: DocumentRegistryEntry): DocsDriftWarning | null
   return null;
 }
 
-function reasonForReadTier(doc: DocumentRegistryEntry, readTier: DocsReadTier): string {
-  if (readTier === 'active-spec') return 'Matches the active task or registered activeForTasks metadata.';
+function reasonForReadTier(doc: DocumentRegistryEntry, readTier: DocsReadTier, taskId: string, applicabilityReason: string | null): string {
+  if (applicabilityReason) {
+    if (readTier === 'historical' || readTier === 'excluded' || readTier === 'implemented-reference') {
+      return `${applicabilityReason} Retained as historical or explicitly restricted reference; not reactivated as current authority.`;
+    }
+    return applicabilityReason;
+  }
+  if (readTier === 'historical') return 'Historical or superseded document; no explicit task reference.';
+  if (readTier === 'excluded') return 'Excluded from default reading; no explicit task reference.';
+  if (readTier === 'implemented-reference') return 'Completed implementation reference; not an active task specification.';
+  if (doc.readWhen.includes('only-when-linked') || doc.activeForTasks?.length) {
+    return `No explicit source reference or matching activeForTasks entry for ${taskId}; project activity and title overlap do not establish task applicability.`;
+  }
+  if (doc.requiredReading) return 'Required reading declared by the project registry.';
+  if (doc.readWhen.includes('session-start') || doc.readWhen.includes('task-start')) return guidanceReason(doc);
+  if (doc.readTier === 'active-spec') return `Project-active specification without explicit applicability to ${taskId}; read only if needed.`;
   if (readTier === 'current-state') return 'Current project state document.';
   if (readTier === 'workflow-reference') return 'Workflow or protocol reference.';
-  if (readTier === 'historical') return 'Historical or superseded document.';
-  if (readTier === 'excluded') return 'Excluded from default reading.';
-  if (doc.readWhen.includes('only-when-linked')) return 'Read only when linked by the task or read-map.';
   return `Read tier derived from ${doc.readWhen.join(', ')}.`;
 }
 
-function findTask(projectRoot: string, taskId: string): { capsulePath: string | null; title: string | null } {
-  if (!taskId) return { capsulePath: null, title: null };
+function findTask(projectRoot: string, taskId: string): { capsulePath: string | null; title: string | null; sourceDocuments: Map<string, string> } {
+  const missing = { capsulePath: null, title: null, sourceDocuments: new Map<string, string>() };
+  if (!taskId) return missing;
   const tasksDir = path.join(projectRoot, 'tasks');
-  if (!fs.existsSync(tasksDir)) return { capsulePath: null, title: null };
+  if (!fs.existsSync(tasksDir)) return missing;
   const name = fs.readdirSync(tasksDir).find((entryName) => entryName.startsWith(`${taskId}-`) && fs.statSync(path.join(tasksDir, entryName)).isDirectory());
-  if (!name) return { capsulePath: null, title: null };
+  if (!name) return missing;
   const capsulePath = `tasks/${name}`;
   const taskPath = path.join(projectRoot, capsulePath, 'TASK.md');
   const taskText = fs.existsSync(taskPath) ? fs.readFileSync(taskPath, 'utf8') : '';
   const titleMatch = taskText.match(/^#\s+(.+)$/m);
-  return { capsulePath, title: titleMatch ? titleMatch[1].replace(new RegExp(`^${taskId}\\s+`), '') : null };
+  return {
+    capsulePath,
+    title: titleMatch ? titleMatch[1].replace(new RegExp(`^${taskId}\\s+`), '') : null,
+    sourceDocuments: readTaskSourceDocuments(taskText, capsulePath)
+  };
 }
 
-function tokens(value: string): Set<string> {
-  const stop = new Set(['and', 'the', 'for', 'with', 'task', 'docs', 'doc', 'map', 't']);
-  return new Set(value.toLowerCase().split(/[^a-z0-9]+/).filter((token) => token.length > 2 && !stop.has(token)));
+function readTaskSourceDocuments(content: string, capsulePath: string): Map<string, string> {
+  const references = new Map<string, string>();
+  for (const heading of ['## Inputs / Constraints', '## Source Documents']) {
+    const [header, ...rows] = parseMarkdownRows(readMarkdownSection(content, heading));
+    const sourceColumn = header?.findIndex((cell) => ['Source', 'Path / Source', 'Path'].includes(cell)) ?? -1;
+    if (sourceColumn < 0) continue;
+    for (const [index, row] of rows.entries()) {
+      const cell = (row[sourceColumn] ?? '').replace(/\[[^\]]*\]\(([^)]+)\)/g, '$1');
+      for (const reference of cell.split(/[;,]/)) {
+        const documentPath = normalizeTaskSourcePath(reference, capsulePath);
+        if (documentPath && !references.has(documentPath)) {
+          references.set(documentPath, `${capsulePath}/TASK.md ${heading}, source row ${index + 1}`);
+        }
+      }
+    }
+  }
+  return references;
+}
+
+function normalizeTaskSourcePath(reference: string, capsulePath: string): string | null {
+  let value = reference.trim().replace(/^`+|`+$/g, '').replace(/^<|>$/g, '').split('#')[0];
+  try {
+    value = decodeURIComponent(value).replace(/\\/g, '/');
+  } catch {
+    return null;
+  }
+  if (!value || value.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(value)) return null;
+  const normalized = path.posix.normalize(value.startsWith('../') || value.startsWith('./') ? path.posix.join(capsulePath, value) : value);
+  return normalized === '..' || normalized.startsWith('../') ? null : normalized;
 }
 
 function sortReadMapEntries(entries: DocsReadMapEntry[]): DocsReadMapEntry[] {

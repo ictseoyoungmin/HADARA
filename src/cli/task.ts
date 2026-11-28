@@ -1,5 +1,6 @@
 import { createTaskCloseSourceReport } from '../task/close';
-import { createTaskCloseTransactionReport, formatTaskCloseTransactionReport, type TaskCloseTransactionReport } from '../task/close';
+import { formatTaskCloseTransactionReport, type TaskCloseTransactionReport } from '../task/close';
+import { createLegacyFileStore } from '../storage/legacy-file-store';
 import { createTaskCreateReport, formatTaskCreateReport } from '../task/task-create';
 import { startMonotonicTimer, type MonotonicTimer } from '../core/timing';
 import { getActorContextOption } from './actor';
@@ -70,12 +71,12 @@ export function handleTaskCommand(input: TaskCommandInput): boolean {
     const detail = getStringOption(input.args, '--detail');
     if (detail && detail !== 'full') throw new CliArgsError('CLI_OPTION_INVALID_VALUE', 'task close --detail must be full');
     const fullDetail = detail === 'full';
-    const report = createTaskCloseTransactionReport(input.projectRoot, id, {
+    const report = createLegacyFileStore(input.projectRoot).mutate({ kind: 'legacy.close', taskId: id, options: {
       dryRun: getFlag(input.args, '--dry-run'),
       planHash: getStringOption(input.args, '--plan-hash'),
       actor: getActorContextOption(input.args),
       onProgress: fullDetail && !getFlag(input.args, '--dry-run') ? createTaskLifecycleProgressWriter(id, 'task close') : undefined
-    });
+    } });
     attachCliDiagnostics(report, timer, 'task.close');
     if (input.jsonOutput) {
       console.log(JSON.stringify(fullDetail ? report : createTaskCloseSummaryReport(report), null, 2));
