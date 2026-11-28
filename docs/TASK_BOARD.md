@@ -806,3 +806,4 @@
 | T-0804 | Implement shared SQLite reads and revision-guarded documents | Done | tasks/T-0804-implement-shared-sqlite-reads-and-revision-guarded-documents | |
 | T-0805 | Implement SQLite recovery, exchange and workspace attachment | Done | tasks/T-0805-implement-sqlite-recovery-exchange-and-workspace-attachment | |
 | T-0806 | Implement safe SQLite default cutover | Done | tasks/T-0806-implement-safe-sqlite-default-cutover | |
+| T-0807 | Qualify external SQLite workflows and release candidate | Draft | tasks/T-0807-qualify-external-sqlite-workflows-and-release-candidate | |

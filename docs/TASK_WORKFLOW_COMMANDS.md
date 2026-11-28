@@ -25,6 +25,11 @@ remain file-backed until an explicit reviewed `store migrate`. The generic task
 loop still begins with `task status` and ends with guarded `task close`; the
 selected authority determines authoring and JSON contracts.
 
+SQLite `task status` is compact by default in the 0.6 alpha candidate. Its summary
+uses the same verified snapshot and current-source proof check as `--detail full`.
+Use the informational `detailCommand` when authored content, evidence or handoff is
+needed; no physical capsule file is required. An empty project offers creation.
+
 For SQLite projects, `task create` produces a logical capsule without `tasks/` or
 Board files. Use `task read`, `task edit` / `task apply-edit`, or typed
 `task update --expected-revision <n> --content-file <json>` to author goal,

@@ -1,0 +1,365 @@
+{
+  "schemaVersion": "hadara.packageRecycle.v1",
+  "command": "package.recycle",
+  "ok": true,
+  "mode": "execute",
+  "readOnly": false,
+  "package": {
+    "specifier": "hadara@0.5.0-rc.6",
+    "name": "hadara",
+    "source": "registry",
+    "expectedVersion": "0.5.0-rc.6",
+    "observedVersion": "0.5.0-rc.6",
+    "latestVersion": "0.4.6",
+    "distTags": {
+      "latest": "0.4.6",
+      "next": "0.5.0-rc.6"
+    },
+    "registryUrl": "https://registry.npmjs.org/",
+    "registryTarballUrl": "https://registry.npmjs.org/hadara/-/hadara-0.5.0-rc.6.tgz",
+    "registryIntegrity": "sha512-ZLsyGfDSqMwR4/avwj0nTzXL+c4L7Hj9t7fAt5/3/aVGXqqevwZkbuCDZM3NxNq2oc5qla2I49m7jI6SP2Y9zw==",
+    "registryShasum": "945b8d16b1d120f2809b961f3f5215492c0058b7",
+    "tarballSha256": "sha256:f078d6edc4529943dd0842b787a6dc98fb04e4bdbefbd7e138dbcfe6c4202e1f",
+    "tarballByteLength": 437608,
+    "installedContentVerified": true,
+    "installedContentDigest": "sha256:ff8b539e9c9c7f3f95eb97a34c5f511c7717e53850336df0b175ccbcc788590e",
+    "installedFileCount": 265,
+    "installedOriginVerified": true,
+    "installedVersion": "0.5.0-rc.6"
+  },
+  "networkPolicy": {
+    "mode": "environment-inherited",
+    "enforced": false,
+    "notes": [
+      "Installed-package recycle uses npm registry/network access only in explicit --execute mode."
+    ]
+  },
+  "timeoutPolicy": {
+    "scope": "per-step",
+    "defaultTimeoutSeconds": 300,
+    "effectiveTimeoutSeconds": 300,
+    "timeoutStepIds": [],
+    "notes": [
+      "Timeouts are applied per subprocess step, not as one opaque installed-package recycle timeout.",
+      "When a timeout occurs, timeoutStepIds identifies the slow step such as npm-view-version, npm-dist-tags, install-package, installed-version, command-surface, init-project, status-ingress, task-close, context-graph, or context-slice."
+    ]
+  },
+  "execution": {
+    "npmViewExecuted": true,
+    "npmDistTagExecuted": true,
+    "registryIdentityExecuted": true,
+    "npmPackExecuted": true,
+    "packageInstallExecuted": true,
+    "installedVersionExecuted": true,
+    "commandSurfaceExecuted": true,
+    "lifecycleHelpExecuted": true,
+    "initExecuted": true,
+    "taskStatusExecuted": true,
+    "terminalLifecycleExecuted": true,
+    "contextSmokeExecuted": true,
+    "releaseMutationExecuted": false,
+    "publishExecuted": false
+  },
+  "workspace": {
+    "kind": "disposable",
+    "displayPath": "<system-temp>/hadara-package-recycle-*",
+    "pathRedacted": true,
+    "retention": "kept-temporary"
+  },
+  "rootRoles": {
+    "sourceRoot": {
+      "role": "sourceRoot",
+      "displayPath": ".",
+      "pathRedacted": true,
+      "fromOption": "--source-root"
+    },
+    "evidenceRoot": {
+      "role": "evidenceRoot",
+      "displayPath": ".",
+      "pathRedacted": true,
+      "fromOption": "--project"
+    },
+    "smokeProjectRoot": {
+      "role": "smokeProjectRoot",
+      "displayPath": "<system-temp>/hadara-package-recycle-*/consumer-project",
+      "pathRedacted": true,
+      "fromOption": "default-disposable"
+    }
+  },
+  "steps": [
+    {
+      "id": "plan-workspace",
+      "label": "Prepare disposable consumer workspace",
+      "status": "passed",
+      "summary": "Disposable consumer workspace was prepared outside the project source."
+    },
+    {
+      "id": "registry-identity",
+      "label": "Observe effective package registry",
+      "command": "npm config get registry",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 202,
+      "summary": "Package registry is https://registry.npmjs.org/."
+    },
+    {
+      "id": "npm-view-version",
+      "label": "Verify registry package version and integrity",
+      "command": "npm view hadara@0.5.0-rc.6 version dist --json",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 4505,
+      "summary": "Registry resolved package version 0.5.0-rc.6."
+    },
+    {
+      "id": "npm-dist-tags",
+      "label": "Verify registry dist-tags",
+      "command": "npm dist-tag ls hadara",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 5710,
+      "summary": "Registry latest dist-tag points to 0.4.6."
+    },
+    {
+      "id": "registry-artifact",
+      "label": "Verify exact public package bytes",
+      "command": "npm pack <resolved-package-version> --json --pack-destination <temporary>",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 4871,
+      "summary": "Retained public package bytes match the registry SHA-512 integrity and SHA-1 digest."
+    },
+    {
+      "id": "install-package",
+      "label": "Install selected package into isolated prefix",
+      "command": "npm install -g --prefix <redacted-prefix> hadara@0.5.0-rc.6",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 881,
+      "summary": "The exact registry-resolved version was installed into an isolated temporary prefix."
+    },
+    {
+      "id": "installed-content",
+      "label": "Compare installed files with retained artifact",
+      "status": "passed",
+      "summary": "265 installed package files match the retained tarball byte for byte."
+    },
+    {
+      "id": "installed-version",
+      "label": "Verify installed CLI version",
+      "command": "hadara version --json",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 108,
+      "summary": "Installed CLI reports packageVersion 0.5.0-rc.6."
+    },
+    {
+      "id": "command-surface",
+      "label": "Read installed CLI command surface",
+      "command": "hadara commands --json",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 102,
+      "summary": "Installed command surface exposed 57 command ids."
+    },
+    {
+      "id": "help-lifecycle",
+      "label": "Verify lifecycle help from installed CLI",
+      "command": "hadara help lifecycle --json",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 109,
+      "summary": "Verify lifecycle help from installed CLI returned an ok JSON report."
+    },
+    {
+      "id": "init-project",
+      "label": "Initialize disposable project with installed CLI",
+      "command": "hadara init --json",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 126,
+      "summary": "Initialize disposable project with installed CLI dry-run plan was applied with its reviewed plan hash."
+    },
+    {
+      "id": "task-create",
+      "label": "Create disposable task with installed CLI",
+      "command": "hadara task create <title> --json",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 125,
+      "summary": "Disposable task T-0001 was created."
+    },
+    {
+      "id": "task-status",
+      "label": "Verify task status read model",
+      "command": "hadara task status --task <task-id> --json",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 128,
+      "summary": "Verify task status read model returned an ok JSON report."
+    },
+    {
+      "id": "status-ingress",
+      "label": "Verify task status selection ingress",
+      "command": "hadara task status --json",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 134,
+      "summary": "Verify task status selection ingress returned an ok JSON report."
+    },
+    {
+      "id": "terminal-lifecycle",
+      "label": "Verify terminal close lifecycle with stale and fresh plan semantics",
+      "command": "hadara package recycle --terminal-lifecycle",
+      "status": "passed",
+      "summary": "Executed validation, initial close, stale-plan fencing, backend-specific terminal idempotency, public audit, and fresh routing passed."
+    },
+    {
+      "id": "context-slice",
+      "label": "Verify context slice raw adapter",
+      "command": "hadara context slice --path docs/HADARA_WORKFLOW.md --from 1 --to 20 --json",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 111,
+      "summary": "Verify context slice raw adapter returned an ok JSON report."
+    },
+    {
+      "id": "cleanup",
+      "label": "Cleanup disposable workspace",
+      "status": "passed",
+      "summary": "Disposable workspace was kept because --keep-temp was set."
+    }
+  ],
+  "artifacts": [
+    {
+      "kind": "summary",
+      "visibility": "temporary",
+      "pathRedacted": true,
+      "rawContentIncluded": false
+    },
+    {
+      "kind": "install-tree",
+      "visibility": "temporary",
+      "relativePath": "prefix",
+      "pathRedacted": true,
+      "rawContentIncluded": false
+    }
+  ],
+  "privacy": {
+    "rawLogsIncluded": false,
+    "rawPackageContentsIncluded": false,
+    "privatePathsIncluded": false,
+    "environmentSecretsIncluded": false,
+    "privateStorePathsIncluded": false
+  },
+  "terminalLifecycle": {
+    "schemaVersion": "hadara.publicLifecycleAcceptance.v1",
+    "ok": true,
+    "taskId": "T-0001",
+    "packageVersion": "0.5.0-rc.6",
+    "storageBackend": "files",
+    "idempotencyScope": "zero-write",
+    "validation": {
+      "executed": true,
+      "executions": 1,
+      "evidenceId": "ev:T-0001:0bf3249c6be6472e8682b391"
+    },
+    "initialDryRun": {
+      "command": "hadara task close --dry-run",
+      "exitCode": 6,
+      "elapsedMs": 182,
+      "reportSchemaVersion": "hadara.task.close.v3",
+      "planHash": "sha256:c75f1062a05ceff6f45377e5b039861eb40343feab21ff1631d4071bda583c59",
+      "ok": false,
+      "closeState": "in-progress",
+      "terminal": false,
+      "writesExecuted": 0,
+      "closeProofAppended": false,
+      "idempotentNoop": false,
+      "reason": "TASK_CLOSE_EVIDENCE_MISSING"
+    },
+    "initialExecute": {
+      "command": "hadara task close --execute <initial-plan>",
+      "exitCode": 0,
+      "elapsedMs": 258,
+      "reportSchemaVersion": "hadara.task.close.v3",
+      "planHash": "sha256:c75f1062a05ceff6f45377e5b039861eb40343feab21ff1631d4071bda583c59",
+      "ok": true,
+      "closeState": "closed-valid",
+      "terminal": true,
+      "writesExecuted": 2,
+      "closeProofAppended": true,
+      "idempotentNoop": false,
+      "reason": null
+    },
+    "stalePlanProbe": {
+      "command": "hadara task close --execute <stale-initial-plan>",
+      "exitCode": 6,
+      "elapsedMs": 290,
+      "reportSchemaVersion": "hadara.task.close.v3",
+      "planHash": "sha256:c75f1062a05ceff6f45377e5b039861eb40343feab21ff1631d4071bda583c59",
+      "ok": false,
+      "closeState": "blocked",
+      "terminal": false,
+      "writesExecuted": 0,
+      "closeProofAppended": false,
+      "idempotentNoop": false,
+      "reason": "TASK_CLOSE_PLAN_PLAN_HASH_MISMATCH",
+      "expectedRefusal": true
+    },
+    "freshTerminalDryRun": {
+      "command": "hadara task close --dry-run <post-close>",
+      "exitCode": 0,
+      "elapsedMs": 271,
+      "reportSchemaVersion": "hadara.task.close.v3",
+      "planHash": "sha256:991eac3623ef1398474bf6e853c121b459915b7354cb32aa272c92eeb9463d21",
+      "ok": true,
+      "closeState": "closed-valid",
+      "terminal": true,
+      "writesExecuted": 0,
+      "closeProofAppended": false,
+      "idempotentNoop": true,
+      "reason": null
+    },
+    "freshTerminalExecute": {
+      "command": "hadara task close --execute <fresh-terminal-plan>",
+      "exitCode": 0,
+      "elapsedMs": 214,
+      "reportSchemaVersion": "hadara.task.close.v3",
+      "planHash": "sha256:991eac3623ef1398474bf6e853c121b459915b7354cb32aa272c92eeb9463d21",
+      "ok": true,
+      "closeState": "closed-valid",
+      "terminal": true,
+      "writesExecuted": 0,
+      "closeProofAppended": false,
+      "idempotentNoop": true,
+      "reason": null
+    },
+    "audit": {
+      "command": "hadara task status --task <task-id> --detail full",
+      "exitCode": 0,
+      "elapsedMs": 178,
+      "ok": true,
+      "verdict": "closed-valid"
+    },
+    "freshStatus": {
+      "command": "hadara task status",
+      "exitCode": 0,
+      "elapsedMs": 134,
+      "ok": true,
+      "phase": "idle",
+      "recommendations": 0,
+      "noStaleContinuation": true
+    },
+    "assertions": {
+      "initialClose": true,
+      "stalePlanFencing": true,
+      "freshPlanIdempotency": true,
+      "finalAudit": true,
+      "freshRouting": true,
+      "executedValidation": true
+    },
+    "issues": []
+  },
+  "issues": []
+}

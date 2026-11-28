@@ -4,6 +4,8 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createDoctorReport, formatDoctorReport } from '../../src/cli/doctor';
 import { resolveHadaraPaths } from '../../src/core/paths';
+import { createInitPlanningResult } from '../../src/init/planner';
+import { applyInitPlanningResult } from '../../src/init/transaction';
 
 const roots: string[] = [];
 
@@ -18,6 +20,37 @@ afterEach(() => {
 });
 
 describe('CLI doctor report', () => {
+  it('checks actual SQLite authority without requiring task directories or repairing a missing DB', () => {
+    const root = tempProject();
+    const plan = createInitPlanningResult(root, 'standard');
+    expect(applyInitPlanningResult(root, plan, { planHash: plan.plan.planHash }).ok).toBe(true);
+    const paths = resolveHadaraPaths({ projectRoot: root });
+    const healthy = createDoctorReport(paths);
+    expect(healthy.ok).toBe(true);
+    expect(healthy.checks).toContainEqual(expect.objectContaining({ id: 'project-store', status: 'ok' }));
+    expect(healthy.checks.some(check => check.id === 'tasks')).toBe(false);
+    expect(fs.existsSync(paths.projectTasksDir)).toBe(false);
+    const database = path.join(root, '.hadara/store/project.sqlite3');
+    fs.renameSync(database, `${database}.preserved`);
+    const missing = createDoctorReport(paths);
+    expect(missing.ok).toBe(false);
+    expect(missing.checks).toContainEqual(expect.objectContaining({ id: 'project-store', status: 'missing', detail: expect.stringContaining('STORE_MISSING') }));
+    expect(fs.existsSync(database)).toBe(false);
+    expect(fs.existsSync(paths.projectTasksDir)).toBe(false);
+    expect(formatDoctorReport(missing)).toContain('STORE_MISSING');
+  });
+
+  it('does not allow retained task files to hide a broken SQLite binding', () => {
+    const root = tempProject();
+    const plan = createInitPlanningResult(root, 'standard');
+    expect(applyInitPlanningResult(root, plan, { planHash: plan.plan.planHash }).ok).toBe(true);
+    fs.mkdirSync(path.join(root, 'tasks/T-9000-shadow'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'tasks/T-9000-shadow/TASK.md'), 'A shadow capsule is not active authority.');
+    const report = createDoctorReport(resolveHadaraPaths({ projectRoot: root }));
+    expect(report.ok).toBe(false);
+    expect(report.checks).toContainEqual(expect.objectContaining({ id: 'project-store', status: 'drift', detail: expect.stringContaining('LEGACY_SHADOW_WRITE_DETECTED') }));
+  });
+
   it('returns a stable JSON report for an initialized project shape', () => {
     const root = tempProject();
     fs.mkdirSync(path.join(root, 'docs'), { recursive: true });

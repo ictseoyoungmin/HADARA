@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import packageJson from '../../package.json';
 import { HadaraPaths } from '../core/paths';
+import { redactSecrets } from '../core/redaction';
+import { resolveProjectStoreAuthority } from '../services/project-store-authority';
 import { readSlicesState, slicesProjectionDrift, SLICES_PROJECTION_PATH } from '../services/slices-state';
 
 export type DoctorCheckStatus = 'ok' | 'missing' | 'drift';
@@ -47,7 +49,7 @@ export function createDoctorReport(paths: HadaraPaths, nodeVersion = process.ver
   const projectContextPath = resolveProjectContextPath(paths);
   const checks: DoctorCheck[] = [
     pathCheck('docs', paths.projectDocsDir),
-    pathCheck('tasks', paths.projectTasksDir),
+    taskAuthorityCheck(paths),
     pathCheck('project-context', projectContextPath)
   ];
   // FD-012 ownership-contract check: the generated slices projection must
@@ -103,6 +105,18 @@ function resolveProjectContextPath(paths: HadaraPaths): string {
   return contextPath;
 }
 
+function taskAuthorityCheck(paths: HadaraPaths): DoctorCheck {
+  try {
+    const authority = resolveProjectStoreAuthority(paths.projectRoot);
+    return authority.backend === 'legacy-files' ? pathCheck('tasks', paths.projectTasksDir)
+      : { id: 'project-store', status: 'ok', detail: 'The selected SQLite project identity, binding, retained originals and database are valid; physical capsule files are not required.' };
+  } catch (error) {
+    const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : 'STORE_INSPECTION_FAILED';
+    return { id: 'project-store', status: code === 'STORE_MISSING' ? 'missing' : 'drift',
+      detail: redactSecrets(`${code}: ${error instanceof Error ? error.message : 'Inspect the selected store authority and explicit recovery options.'}`).slice(0, 2048) };
+  }
+}
+
 export function formatDoctorReport(report: DoctorReport): string {
   return [
     '[HADARA] Doctor',
@@ -117,7 +131,7 @@ export function formatDoctorReport(report: DoctorReport): string {
     `  package:    ${report.installation.packageVersion}${report.installation.packageRoot ? ` at ${report.installation.packageRoot}` : ' (package root unknown)'}`,
     `  registry:   ${report.installation.registry}`,
     `  install:    ${report.installation.installCommand}`,
-    ...report.checks.map((check) => `${formatCheckLabel(check.id)}${check.status}`)
+    ...report.checks.map((check) => `${formatCheckLabel(check.id)}${check.status}${check.detail ? ` — ${check.detail}` : ''}`)
   ].join('\n');
 }
 

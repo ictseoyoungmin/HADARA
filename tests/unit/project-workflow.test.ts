@@ -13,6 +13,8 @@ import { handleTuiCommand } from '../../src/cli/tui';
 import { handleMcpJsonRpcMessage } from '../../src/mcp/server';
 import { createTaskCapsule, listTaskCapsules } from '../../src/task/task-capsule';
 import { appendEvidenceWithResult, createEvidenceProjectionReport } from '../../src/evidence/evidence';
+import { privatizeUnpublishedEvidence } from '../../src/evidence/unpublished-privacy';
+import { createEvidenceMigrationPreviewReport } from '../../src/services/evidence-migration';
 import { createTaskCloseTransactionReport } from '../../src/task/close/execute';
 import { createLegacyFileReader } from '../../src/storage/legacy-file-reader';
 import { canonicalOperationalJson, type OperationalCapsuleContent } from '../../src/storage/operational-domain';
@@ -104,6 +106,38 @@ function stageNewGeneration(f: ReturnType<typeof fixture>) {
 }
 
 describe('ordinary project DB workflow', () => {
+  it('routes an empty project to creation and keeps fast status on the verified full snapshot', () => {
+    const f = fixture();
+    const empty = cli(f.root, ['task', 'status']);
+    expect(empty).toMatchObject({ ok: true, phase: 'create-task', detail: 'fast', summary: { taskCount: 0, tasks: [], truncated: false } });
+    expect(empty.nextActions[0].command).toContain('task create');
+    const created = cli(f.root, ['task', 'create', 'Compact selection', '--request-key', 'compact-create']);
+    expect(created.nextActions[0].command).toContain('task edit --task T-0001');
+    expect(cli(f.root, ['task', 'create', 'Compact selection', '--request-key', 'compact-create']).nextActions[0].command).toContain('task status');
+    const fast = cli(f.root, ['task', 'status', '--task', 'T-0001']);
+    const full = cli(f.root, ['task', 'status', '--task', 'T-0001', '--detail', 'full']);
+    expect(fast.readModel).toBeUndefined();
+    expect(full.summary).toBeUndefined();
+    expect(fast).toMatchObject({ phase: full.phase, reference: full.reference, domainWrites: false,
+      summary: { selection: 'task', snapshotDigest: full.readModel.snapshotDigest, tasks: [{ alias: 'T-0001', revision: 1, evidenceCount: 0, proofApplicability: 'not-evaluated' }] } });
+    expect(fast.detailCommand).toBe('hadara task read --task T-0001 --json');
+    expect(JSON.stringify(fast).length).toBeLessThan(JSON.stringify(full).length);
+    const missing = cli(f.root, ['task', 'status', '--task', 'T-9999']);
+    expect(missing.ok).toBe(false);
+    expect(missing.phase).toBeUndefined();
+    expect(missing.nextActions).toEqual([]);
+  });
+
+  it('reports a compact bounded Board and preserves current proof checks in both detail modes', () => {
+    const f = fixture();
+    cli(f.root, ['task', 'create', 'First task']); cli(f.root, ['task', 'create', 'Second task']);
+    const board = cli(f.root, ['task', 'status', '--limit', '1']);
+    expect(board.summary).toMatchObject({ selection: 'board', taskCount: 2, truncated: true, tasks: [{ alias: 'T-0001' }] });
+    expect(board.summary.tasks).toHaveLength(1);
+    const created = cli(f.root, ['task', 'status', '--task', 'T-0001', '--detail', 'fast']);
+    expect(created.summary.tasks[0].proofApplicability).toBe('not-evaluated');
+  });
+
   it('creates, authors, executes once across retries and closes through normal commands without task files', () => {
     const f = fixture();
     const created = cli(f.root, ['task', 'create', 'Ordinary DB task', '--request-key', 'create-one']);
@@ -136,7 +170,12 @@ describe('ordinary project DB workflow', () => {
     expect(closed, JSON.stringify(closed)).toMatchObject({ ok: true, close: { closeState: 'closed-valid' }, operation: { receipt: { revision: 4 } } });
     const replay = cli(f.root, closeArgs);
     expect(replay.operation).toMatchObject({ replayed: true, receipt: closed.operation.receipt });
-    expect(cli(f.root, ['task', 'status', '--task', taskId])).toMatchObject({ ok: true, phase: 'closed-valid', reference: `capsule:${taskId}@4` });
+    expect(cli(f.root, ['task', 'status', '--task', taskId])).toMatchObject({ ok: true, phase: 'closed-valid', reference: `capsule:${taskId}@4`, nextActions: [] });
+    const fullStatus = cli(f.root, ['task', 'status', '--task', taskId, '--detail', 'full']);
+    expect(fullStatus.readModel.snapshot.proofApplicability).toBe('current');
+    fs.appendFileSync(path.join(f.root, 'source.txt'), 'A new source change invalidates current proof.\n');
+    expect(cli(f.root, ['task', 'status', '--task', taskId])).toMatchObject({ phase: 'closed-stale', summary: { tasks: [{ proofApplicability: 'stale' }] } });
+    expect(cli(f.root, ['task', 'status', '--task', taskId, '--detail', 'full']).phase).toBe('closed-stale');
     expect(native(f.root, f.projectId, taskId).inspection!.counts.proofs).toBe(1);
     for (const relative of ['tasks', 'docs/TASK_BOARD.md']) expect(fs.existsSync(path.join(f.root, relative))).toBe(false);
   });
@@ -202,7 +241,10 @@ describe('ordinary project DB workflow', () => {
     for (const operation of [
       () => createTaskCapsule(f.root, 'Wrong owner'), () => listTaskCapsules(f.root), () => createLegacyFileReader(f.root),
       () => appendEvidenceWithResult(f.root, { taskId: 'T-0001', kind: 'command-log', result: 'passed', summary: 'Wrong owner' }),
-      () => createEvidenceProjectionReport(f.root, 'T-0001', true), () => createTaskCloseTransactionReport(f.root, 'T-0001')
+      () => createEvidenceProjectionReport(f.root, 'T-0001', true),
+      () => createEvidenceMigrationPreviewReport({ projectRoot: f.root, taskId: 'T-0001', execute: true, beforeHash: `sha256:${'0'.repeat(64)}` }),
+      () => privatizeUnpublishedEvidence(f.root, { taskId: 'T-0001', evidenceId: `ev:T-0001:${'0'.repeat(24)}`, planHash: `sha256:${'0'.repeat(64)}` }),
+      () => createTaskCloseTransactionReport(f.root, 'T-0001')
     ]) expect(operation).toThrow(expect.objectContaining({ code: 'CAPABILITY_UNAVAILABLE' }));
     expect(fs.existsSync(path.join(f.root, '.hadara/local/locks'))).toBe(false);
     fs.mkdirSync(path.join(f.root, 'tasks/T-9999-old-writer'), { recursive: true });

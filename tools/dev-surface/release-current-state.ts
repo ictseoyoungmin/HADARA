@@ -86,7 +86,7 @@ export function createReleaseCurrentStateReport(
   };
   if (!publication) issues.push({ severity: 'warning', code: 'RELEASE_CURRENT_PUBLICATION_OBSERVATION_MISSING', message: 'No byte-bound operator publication report was found.' });
   if (!verification) issues.push({ severity: 'warning', code: 'RELEASE_CURRENT_GITHUB_OBSERVATION_MISSING', message: 'No byte-bound public GitHub verification report was found.' });
-  if (!lifecycle) issues.push({ severity: 'warning', code: 'RELEASE_CURRENT_TERMINAL_LIFECYCLE_PENDING', message: 'No byte-bound command-generated public terminal lifecycle acceptance matches the published version.' });
+  if (!lifecycle) issues.push({ severity: 'warning', code: 'RELEASE_CURRENT_TERMINAL_LIFECYCLE_PENDING', message: 'No byte-bound installed-package lifecycle acceptance verifies the published version from the official npm registry.' });
   if (publication && !completeNewLineage) issues.push({ severity: 'warning', code: 'RELEASE_CURRENT_PUBLICATION_LINEAGE_INCOMPLETE', message: 'Publication report lacks the complete new lineage tuple; it cannot establish stable compatibility.' });
   if (publication && publicationReleaseInputHash && currentReleaseInputHash && publicationReleaseInputHash !== currentReleaseInputHash) issues.push({ severity: 'warning', code: 'RELEASE_CURRENT_RELEASE_INPUT_MISMATCH', message: 'Current releaseInputHash differs from the published artifact releaseInputHash.' });
   const rendered = before ? renderReleaseCurrentState(before, facts, issues) : before;
@@ -184,7 +184,8 @@ function readBoundTypedArtifacts(projectRoot: string, issues: ReleaseCurrentStat
 function isSupportedTypedReport(schemaVersion: string, report: Record<string, any>): boolean {
   if (schemaVersion === 'hadara.releaseOperatorPublication.v1') return validateSchema(schemaVersion, report).ok;
   if (schemaVersion === 'hadara.publicLifecycleAcceptance.v1') return validateSchema(schemaVersion, report).ok && report.ok === true;
-  if (schemaVersion === 'hadara.packageRecycle.v1') return validateSchema(schemaVersion, report).ok && report.ok === true && report.terminalLifecycle?.schemaVersion === 'hadara.publicLifecycleAcceptance.v1' && report.terminalLifecycle?.ok === true;
+  if (schemaVersion === 'hadara.packageRecycle.v1') return validateSchema(schemaVersion, report).ok && report.ok === true
+    && validateSchema('hadara.publicLifecycleAcceptance.v1', report.terminalLifecycle).ok && report.terminalLifecycle?.ok === true;
   if (schemaVersion === 'hadara.releasePublicVerification.v1') return validateSchema(schemaVersion, report).ok;
   return false;
 }
@@ -202,11 +203,34 @@ function latestForVersion(items: BoundTypedArtifact[], schemaVersion: string, ve
 
 function latestLifecycle(items: BoundTypedArtifact[], publishedVersion: unknown): BoundTypedArtifact | undefined {
   const version = stringValue(publishedVersion);
-  return items.filter((item) => {
-    if (item.schemaVersion === 'hadara.publicLifecycleAcceptance.v1') return item.report.packageVersion === version && item.report.ok === true;
-    if (item.schemaVersion === 'hadara.packageRecycle.v1') return item.report.package?.observedVersion === version && item.report.terminalLifecycle?.ok === true;
-    return false;
-  }).sort((a, b) => a.evidenceTime.localeCompare(b.evidenceTime)).at(-1);
+  if (!version) return undefined;
+  return items.filter(item => item.schemaVersion === 'hadara.packageRecycle.v1' && verifiedPublicLifecycle(item.report, version))
+    .sort((a, b) => a.evidenceTime.localeCompare(b.evidenceTime)).at(-1);
+}
+
+/** A version string identifies neither the registry origin nor the installed bytes. */
+function verifiedPublicLifecycle(report: Record<string, any>, version: string): boolean {
+  const info = report.package;
+  const execution = report.execution;
+  const lifecycle = report.terminalLifecycle;
+  const hash = (value: unknown) => typeof value === 'string' && /^sha256:[a-f0-9]{64}$/.test(value);
+  if (report.ok !== true || report.mode !== 'execute' || report.readOnly !== false
+    || info?.name !== 'hadara' || info.source !== 'registry'
+    || info.registryUrl !== 'https://registry.npmjs.org/'
+    || info.registryTarballUrl !== `https://registry.npmjs.org/hadara/-/hadara-${version}.tgz`
+    || typeof info.registryIntegrity !== 'string' || !/^sha512-[A-Za-z0-9+/]{86}==$/.test(info.registryIntegrity)
+    || typeof info.registryShasum !== 'string' || !/^[a-f0-9]{40}$/.test(info.registryShasum)
+    || !hash(info.tarballSha256) || !Number.isSafeInteger(info.tarballByteLength) || info.tarballByteLength < 1
+    || info.installedOriginVerified !== true || info.installedContentVerified !== true || !hash(info.installedContentDigest)
+    || !Number.isSafeInteger(info.installedFileCount) || info.installedFileCount < 1
+    || info.observedVersion !== version || info.installedVersion !== version
+    || (info.expectedVersion !== null && info.expectedVersion !== version)
+    || lifecycle?.ok !== true || lifecycle.packageVersion !== version
+    || lifecycle.issues.length !== 0 || !Object.values(lifecycle.assertions).every(value => value === true)) return false;
+  return ['registryIdentityExecuted', 'npmViewExecuted', 'npmDistTagExecuted', 'npmPackExecuted', 'packageInstallExecuted',
+    'installedVersionExecuted', 'commandSurfaceExecuted', 'lifecycleHelpExecuted', 'initExecuted', 'taskStatusExecuted',
+    'terminalLifecycleExecuted', 'contextSmokeExecuted'].every(name => execution?.[name] === true)
+    && execution.releaseMutationExecuted === false && execution.publishExecuted === false;
 }
 
 function publicPrereleaseTag(verification: BoundTypedArtifact | undefined): string {

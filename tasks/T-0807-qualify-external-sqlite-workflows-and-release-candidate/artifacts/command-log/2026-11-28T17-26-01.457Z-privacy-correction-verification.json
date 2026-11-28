@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "hadara.s7.privacy-correction-verification.v1",
+  "ok": true,
+  "preflight": {
+    "shallowHistoryRefused": true,
+    "completeHistoryFetched": true
+  },
+  "receipt": {
+    "schemaVersion": "hadara.unpublishedEvidencePrivacy.receipt.v1",
+    "taskId": "T-0807",
+    "evidenceId": "ev:T-0807:5680135dee2843529f2d92b3",
+    "planHash": "sha256:585a0510a539ead8643f717fbb016d84b74ca3d919e91db51f19d74f269527b6",
+    "correctionEvidenceId": "ev:T-0807:8490aafec8144cbca21323e5",
+    "originalLedgerDigest": "sha256:9348d9060cee4dfd89db779f1891a94019d8c76fde97757222052586b7a9a184",
+    "originalRecordDigest": "sha256:84c5eebed894bf07ab84e4d9776bb9b5ef21ac6051f975a01a7668c2dbb4c610",
+    "originalArtifactDigest": "sha256:3a2d60b618df00cc25238b3f9aec74402576b27ba801e73da87953ba5c1b42a3",
+    "publishedLedgerDigest": "sha256:f46b46029e2cb25053fadca27690f00437fe70833a8758e246f0ae75cc9ccc5a",
+    "publicProjectionDigest": "sha256:06b7c34910f2a6bc2a8a97219e7edd4caa76f9334b7d877af8599a367538183b",
+    "originalOutcome": "passed",
+    "reason": "private-subject-not-approved-for-publication",
+    "completedAt": "2026-11-28T17:24:40.557Z",
+    "directorySync": "synced"
+  },
+  "originalRows": 24,
+  "unchangedOriginalRows": 23,
+  "correctedRows": 1,
+  "auditRowsAdded": 1,
+  "exactPrivatePreimagesVerified": true,
+  "eventIdentityTimeOutcomePreserved": true,
+  "originalPublicPayloadRemoved": true,
+  "lifecycleDocsUnchanged": true,
+  "pendingMarkerCleared": true,
+  "sameRequestReplayUnchanged": true,
+  "changedPublishableFilesInspected": 80,
+  "privateIdentityMatches": 0
+}

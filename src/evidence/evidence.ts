@@ -13,6 +13,7 @@ import { normalizeEvidenceRecordsInMemoryOrder } from './normalizer';
 import { resolveNegativeEvidence } from './semantics';
 import { readTaskEvidenceDocs } from './task-docs';
 import { isValidationAttemptMetadata, type EvidenceRecordingReceipt, type ValidationAttemptMetadata } from './validation-attempt';
+import { assertNoPendingUnpublishedPrivacy } from './unpublished-privacy-state';
 
 export interface EvidenceRecord {
   time: string;
@@ -413,7 +414,7 @@ export function persistedEvidenceIdempotencyKey(record: PersistedEvidenceRecord)
   return tag ? tag.replace(/^idempotency:/, '') : undefined;
 }
 
-function withEvidenceAppendLock<T>(projectRoot: string, taskId: string, fn: () => T): { value: T; appendLock: EvidenceAppendLockDiagnostics } {
+export function withEvidenceAppendLock<T>(projectRoot: string, taskId: string, fn: () => T): { value: T; appendLock: EvidenceAppendLockDiagnostics } {
   const lockRoot = path.join(projectRoot, '.hadara', 'local', 'locks', 'evidence');
   ensureDir(lockRoot);
   const lockDir = path.join(lockRoot, `${safeFilePart(taskId)}.lock`);
@@ -498,6 +499,7 @@ function appendEvidenceRecord(input: {
 
   const locked = withEvidenceAppendLock(input.projectRoot, input.record.taskId, () => {
     assertLegacyProjectAuthority(input.projectRoot);
+    assertNoPendingUnpublishedPrivacy(input.projectRoot, input.record.taskId);
     const recording = input.record.recordingRequestId
       ? { requestId: input.record.recordingRequestId, payloadDigest: recordingPayloadDigest({ ...input.record, validation }, input.visibility, summary) }
       : undefined;
@@ -622,6 +624,15 @@ function canonicalRecordingJson(value: unknown): string {
 }
 
 export function createEvidenceProjectionReport(projectRoot: string, taskId: string, execute = false): EvidenceProjectionReport {
+  if (execute) assertLegacyProjectAuthority(projectRoot);
+  if (execute) return withEvidenceAppendLock(projectRoot, taskId, () => {
+    assertNoPendingUnpublishedPrivacy(projectRoot, taskId);
+    return createEvidenceProjectionReportUnlocked(projectRoot, taskId, true);
+  }).value;
+  return createEvidenceProjectionReportUnlocked(projectRoot, taskId, false);
+}
+
+function createEvidenceProjectionReportUnlocked(projectRoot: string, taskId: string, execute: boolean): EvidenceProjectionReport {
   assertLegacyProjectAuthority(projectRoot);
   const taskDir = findTaskDir(projectRoot, taskId);
   if (!taskDir) {
@@ -669,7 +680,7 @@ function projectEvidenceMarkdown(taskDir: string, taskId: string, execute: boole
   };
 }
 
-function renderEvidenceProjection(
+export function renderEvidenceProjection(
   records: PersistedEvidenceRecord[],
   taskDocs: { acceptance?: string; risks?: string; handoff?: string } = {}
 ): string {
@@ -768,7 +779,7 @@ function hashText(content: string): string {
   return `sha256:${crypto.createHash('sha256').update(content, 'utf8').digest('hex')}`;
 }
 
-function createEvidenceV2Record(input: {
+export function createEvidenceV2Record(input: {
   time: string;
   taskId: string;
   kind: EvidenceRecord['kind'];
@@ -830,7 +841,7 @@ function createEvidenceV2Id(taskId: string): string {
   return `ev:${taskId}:${random}`;
 }
 
-function createEvidenceV2Fingerprint(record: Omit<EvidenceV2IndexRecord, 'id' | 'fingerprint' | 'idSource' | 'idStability'>): string {
+export function createEvidenceV2Fingerprint(record: Omit<EvidenceV2IndexRecord, 'id' | 'fingerprint' | 'idSource' | 'idStability'>): string {
   const hash = crypto
     .createHash('sha256')
     .update(

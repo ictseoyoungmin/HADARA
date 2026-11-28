@@ -144,6 +144,22 @@ HADARA services and cannot constrain arbitrary external SQLite writers. Native
 Windows reports its lack of directory-fsync support honestly; WSL/live network
 or mixed-environment access is not qualified by the ordinary Linux matrix.
 
+## Unpublished File Evidence Privacy Correction
+
+The repository-only [privacy correction owner](../tools/PRIVATIZE_UNPUBLISHED_EVIDENCE.md)
+can replace one mistakenly public attachment binding in an open, unindexed file
+capsule. It requires reviewed before hashes and complete available local Git
+history checks for that task identity. The operator must also know the material
+has not been shared elsewhere. Committed capsules, close evidence, DB events and
+execution/recording metadata are outside this correction boundary.
+
+Exact original ledger, projection and payload bytes remain in ignored private
+recovery state. The original event identity, time and outcome remain unchanged;
+the public ledger receives a generic private binding and an explicit correction
+audit. Interrupted publication blocks ordinary evidence appends and close until
+the matching reviewed operation resumes. The pending marker and recovery journal
+are durable data and must not be deleted to bypass that gate.
+
 ## Blocked by Default
 
 - `rm -rf /`

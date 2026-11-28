@@ -2,9 +2,11 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { redactSecrets } from '../core/redaction';
-import { EvidenceIndexRecord, EvidenceV2IndexRecord } from '../evidence/evidence';
+import { EvidenceIndexRecord, EvidenceV2IndexRecord, withEvidenceAppendLock } from '../evidence/evidence';
+import { assertNoPendingUnpublishedPrivacy } from '../evidence/unpublished-privacy-state';
 import { createLegacyEvidenceFingerprint, deriveEvidenceCategoryFromV1 } from '../evidence/normalizer';
 import { listTaskCapsules } from '../task/task-capsule';
+import { assertLegacyProjectAuthority } from './project-store-authority';
 
 export interface EvidenceMigrationIssue {
   severity: 'warning' | 'error';
@@ -63,13 +65,25 @@ export interface EvidenceMigrationPreviewReport {
   issues: EvidenceMigrationIssue[];
 }
 
-export function createEvidenceMigrationPreviewReport(input: {
+interface EvidenceMigrationInput {
   projectRoot: string;
   taskId: string;
   toVersion?: string;
   execute?: boolean;
   beforeHash?: string;
-}): EvidenceMigrationPreviewReport {
+}
+
+export function createEvidenceMigrationPreviewReport(input: EvidenceMigrationInput): EvidenceMigrationPreviewReport {
+  if (input.execute) assertLegacyProjectAuthority(input.projectRoot);
+  if (input.execute) return withEvidenceAppendLock(input.projectRoot, input.taskId, () => {
+    assertLegacyProjectAuthority(input.projectRoot);
+    assertNoPendingUnpublishedPrivacy(input.projectRoot, input.taskId);
+    return createEvidenceMigrationPreviewReportUnlocked(input);
+  }).value;
+  return createEvidenceMigrationPreviewReportUnlocked(input);
+}
+
+function createEvidenceMigrationPreviewReportUnlocked(input: EvidenceMigrationInput): EvidenceMigrationPreviewReport {
   const mode = input.execute ? 'execute' : 'dry-run';
   const unsupportedTarget = input.toVersion && input.toVersion !== 'v2' && input.toVersion !== 'hadara.evidence.v2';
   const task = listTaskCapsules(input.projectRoot).find((candidate) => candidate.id === input.taskId);

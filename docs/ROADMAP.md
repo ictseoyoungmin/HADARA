@@ -9,11 +9,12 @@ The accepted target is [D-0018](DECISIONS.md) and the [DB capsule-store design](
 ## Current Product and Target Product
 
 The published 0.5 baseline uses file-backed capsules. The current source build
-adds S3–S6 database lifecycle, document views, recovery/exchange and explicit
+adds S3–S7 database lifecycle, document views, recovery/exchange and explicit
 project cutover; new Init v1 projects select SQLite. These source changes are not
 a claim about an existing published npm package. Existing projects retain file
-authority until an explicit verified migration. S7 still owns external dogfood,
-measured workflow costs and release promotion.
+authority until an explicit verified migration. S7 owns external dogfood,
+measured workflow costs and candidate qualification; publication and promotion
+require their own explicitly authorized release step.
 
 Preserve these existing guarantees throughout the transition:
 
@@ -46,11 +47,11 @@ S6 makes migration explicit, selects one writer authority, checks old-writer com
 ## Release Boundaries
 
 - S0 does not change the package version or publish a new artifact. A source checkout containing new documentation must not be presented as byte-identical to an earlier published package.
-- Preserve existing 0.5 file projects while explicitly selected/new Init v1 projects use the implemented DB authority. `0.6.0-alpha` is the proposed entry point for the new storage contract, not an already released version.
+- Preserve existing 0.5 file projects while explicitly selected/new Init v1 projects use the implemented DB authority. `0.6.0-alpha.1` is the selected source candidate for the new storage contract, not an already released version. Alpha and RC publication use `next`; stable versions use `latest`.
 - Do not switch the default backend after S3 alone. Read/edit/export, backup/restore, exchange, old-writer fencing, and legacy/fresh-project migration must be ready together.
 - Code and static docs travel with Git. A clean clone without an operational store must report that state explicitly and explain how to attach or restore the project's work history.
 - Published artifacts remain immutable. Package publication, public consumer verification, source CI, and documentation-site deployment are separate observations with separate completion evidence.
-- Keep the outstanding RC6 public installed-package recycle visible in the baseline until a real consumer run resolves it. A successful hosted documentation workflow does not resolve that release follow-up.
+- The dated RC6 public installed-package follow-up is resolved by T-0807's actual registry-bound consumer run, as recorded in [Release Readiness](RELEASE_READINESS.md#release-follow-ups). Candidate verification remains separate from that immutable public artifact.
 
 ## Product Completion Criteria
 

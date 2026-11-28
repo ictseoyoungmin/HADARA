@@ -215,7 +215,7 @@ export class OperationalSqliteReader {
   protected taskState(taskId: string): OperationalTaskState {
     const row = this.db.prepare(`SELECT t.task_id, t.current_revision, t.state_version, t.evidence_frontier, a.alias, r.digest, r.lifecycle, r.content_json, r.title
 FROM tasks t JOIN task_aliases a ON a.task_id = t.task_id JOIN capsule_revisions r ON r.task_id = t.task_id AND r.revision = t.current_revision
-WHERE t.task_id = ? OR a.alias = ?`).get(taskId, taskId);
+WHERE t.task_id IN (SELECT task_id FROM task_aliases WHERE task_id = ? OR alias = ?)`).get(taskId, taskId);
     if (!row) throw new OperationalStoreError('TASK_NOT_FOUND', 'The requested task is not present in this development store.');
     const content: unknown = JSON.parse(String(row.content_json));
     assertOperationalContent(content);

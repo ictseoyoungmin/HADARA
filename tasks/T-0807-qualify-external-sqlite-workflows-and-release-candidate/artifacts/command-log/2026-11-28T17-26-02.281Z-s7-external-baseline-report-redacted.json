@@ -1,0 +1,149 @@
+{
+  "schemaVersion": "hadara.s7.external-workflows.v1",
+  "ok": true,
+  "verifierDigest": "sha256:4885c2bd99da2389f0fe9f91ce60f1ab04b2e97b94c26bd5a19efefe9cedc9b7",
+  "runtime": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "x64",
+    "python": "Python 3.12.14"
+  },
+  "candidate": {
+    "packageVersion": "0.5.0-rc.6",
+    "cliDigest": "sha256:a11559a23ee5f1692a391899be6add204b491a629f1439276acf9d2777a4abff",
+    "tarballDigest": null,
+    "scope": "preliminary-installed-build"
+  },
+  "projects": [
+    {
+      "project": "private-1",
+      "sourceSelection": "complete-committed-source-snapshot",
+      "sourceFiles": 480,
+      "sourceInventoryDigest": "sha256:253b9445549b8fe758371ab33603fbb1e809c509d70fd4dd88f066e631faa403",
+      "archiveDigest": "sha256:713ddcf7d4185365f6ccd41ba18b4bfb1c2ef68dd993c3f8a6c3f866ca6a0cb8",
+      "originalSourceDigest": "sha256:cdfec5a32451a381661c61120fa3989b6ce5d983c2f2645ff3a7e508c43fbf57",
+      "fixedSourceDigest": "sha256:318b2f43fa33de978cb3e5f93600781e834d35a8ba0929e9f1956cd13da66821",
+      "patchDigest": "sha256:7ef9c10c689a21069b9661c14023eab7954300f942ecc70f9174fe410ec8068d",
+      "regressionDigest": "sha256:16865f08c332730fb9d7323010d6486fc9fddcda85af78956a1c0870fea01fd7",
+      "regressionTests": 2,
+      "existingFocusedTests": 5,
+      "regressionFailedBeforeFix": true,
+      "failedEvidenceRetainedAndResolved": true,
+      "passingCheckAutoAuthoredAcceptance": false,
+      "validationRetryExecuted": false,
+      "physicalCapsuleMarkdownFiles": 0,
+      "ordinaryTrackedMarkdownChurn": 0,
+      "machineOwnedMetadataEdits": 0,
+      "authoredDraftApplications": 3,
+      "explicitHandoffWrites": 2,
+      "authoringDefinitionLookups": 2,
+      "unexpectedManualRepairs": 0,
+      "plannedRecoveryExecutions": 1,
+      "initialEmptyStatus": {
+        "phase": "select-task",
+        "nextActions": [
+          {
+            "command": "hadara task status --task <task-id> --json",
+            "message": "Select a capsule from the bounded Board; truncation is reported explicitly."
+          }
+        ]
+      },
+      "sourceManifestHash": "sha256:371f90e59471b8eb43588094d8474d1c868e3ba55ee96193698898c0cbd02465",
+      "firstClosedRevision": 5,
+      "firstCloseProofId": "proof:652e3c59-0852-4d3d-a202-03065488eba5",
+      "restoredGenerationChanged": true,
+      "restoredSnapshotMatches": true,
+      "inheritedRetryRejected": true,
+      "reopenedRevision": 6,
+      "reclosedRevision": 9,
+      "retainedProofs": 2,
+      "finalProofApplicability": "current",
+      "backupManifestDigest": "sha256:d20d22a88fd299f64bbd9aca362474b59d8623beb7bb1b1bab9e856124ca720a",
+      "cliInvocations": 38,
+      "statusReadBytes": [
+        2605,
+        12361,
+        28305,
+        436
+      ],
+      "originalPreserved": true,
+      "visibility": "private"
+    },
+    {
+      "project": "refas",
+      "origin": "https://github.com/ictseoyoungmin/refas",
+      "originalCommit": "285413169bf8fd5aeb666061ff6a113ef364f6f3",
+      "sourceSelection": "bounded-committed-source-selection",
+      "selectedPaths": [
+        "AGENTS.md",
+        "LICENSE",
+        "package.json",
+        "skills/refas/scripts/produce.py",
+        "skills/refas/scripts/production",
+        "tests/test_production_project.py",
+        "docs/github-governance.md",
+        "docs/development/refas-2-skill-map.md"
+      ],
+      "sourceFiles": 15,
+      "sourceInventoryDigest": "sha256:ba9d8c9105ef5fa492dcaf0b09b78e9ea790e75dc09c998cb7f8654f4f6774f2",
+      "archiveDigest": "sha256:8d390781ab480f9b339890cea55958c2a1d79fed0df69edddcd625cd27c7ae25",
+      "localBaselineCommit": "b0532f6fec4197c3e7caaf534214a70241ef66a7",
+      "sourcePath": "skills/refas/scripts/production/project.py",
+      "originalSourceDigest": "sha256:7d16ca5f051d3523226aed6fa2a2b0980a6edaea8f752a5b6fbe5741e8c17b0f",
+      "fixedSourceDigest": "sha256:f24562e37483088ab430143e3e748f0a4d66b442dcb0cb9758c8e9b0a48503fc",
+      "patchDigest": "sha256:1a2ce8d07e535f8a841fdb1af38ad3edc27af094bdf1d8408c2a180ece28d79a",
+      "regressionDigest": "sha256:d0824b961be5848c3625c3b2c4d796dbb0111c7b258b03dd1efa8f8cc5a7872c",
+      "regressionTests": 3,
+      "existingFocusedTests": 34,
+      "regressionFailedBeforeFix": true,
+      "failedEvidenceRetainedAndResolved": true,
+      "passingCheckAutoAuthoredAcceptance": false,
+      "validationRetryExecuted": false,
+      "physicalCapsuleMarkdownFiles": 0,
+      "ordinaryTrackedMarkdownChurn": 0,
+      "machineOwnedMetadataEdits": 0,
+      "authoredDraftApplications": 3,
+      "explicitHandoffWrites": 2,
+      "authoringDefinitionLookups": 2,
+      "unexpectedManualRepairs": 0,
+      "plannedRecoveryExecutions": 1,
+      "initialEmptyStatus": {
+        "phase": "select-task",
+        "nextActions": [
+          {
+            "command": "hadara task status --task <task-id> --json",
+            "message": "Select a capsule from the bounded Board; truncation is reported explicitly."
+          }
+        ]
+      },
+      "sourceManifestHash": "sha256:131c5d7939a082ceab7de51889a8ece311c7dc50db750dbf8806b08f1be4eadb",
+      "firstClosedRevision": 5,
+      "firstCloseProofId": "proof:84cfb9e9-2b90-4f95-9050-3dc64322126d",
+      "restoredGenerationChanged": true,
+      "restoredSnapshotMatches": true,
+      "inheritedRetryRejected": true,
+      "reopenedRevision": 6,
+      "reclosedRevision": 9,
+      "retainedProofs": 2,
+      "finalProofApplicability": "current",
+      "backupManifestDigest": "sha256:51250cbb6de972365ca3361ae44f1f4332cb553245ac1961820c47c5c2d7b4cc",
+      "cliInvocations": 38,
+      "statusReadBytes": [
+        2605,
+        12402,
+        28341,
+        436
+      ],
+      "originalPreserved": true,
+      "visibility": "public"
+    }
+  ],
+  "failures": [],
+  "cliInvocations": 76,
+  "commandIndexDigest": "sha256:7ac2e90a92c7a1897d44fe0356cfe2bb2f7be58527d83e39e9cc07e9fc642cc8",
+  "privacy": {
+    "privateCaseIdentityOmitted": true,
+    "rawInputsRetainedPrivately": true,
+    "redactionScope": "Private origin, commit, file paths and code are omitted; measured hashes/counts/observations remain."
+  }
+}

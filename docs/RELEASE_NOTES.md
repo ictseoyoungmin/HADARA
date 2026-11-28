@@ -4,7 +4,34 @@
 
 Use [Release Readiness](RELEASE_READINESS.md) for the command-owned release projection and maintainer runbook, and [Development Baseline](development/BASELINE.md) for dated external observations and unresolved verification. Version numbers alone do not establish artifact identity or prove that the current checkout matches a published package.
 
-The S0 documentation reorganization does not publish a new version, migrate any project to DB storage, or modify an existing release artifact. Planned DB behavior is described in [D-0018](DECISIONS.md) and the [DB capsule-store design](design/DB_CAPSULE_STORE.md).
+The S0 documentation reorganization did not publish a new version, migrate any project to DB storage, or modify an existing release artifact. The subsequent storage implementation follows [D-0018](DECISIONS.md) and the [DB capsule-store design](design/DB_CAPSULE_STORE.md).
+
+## 0.6.0-alpha.1 Candidate — Unpublished
+
+The source candidate connects the S1–S6 storage owners to ordinary task work and
+the S7 installed-package qualification. New Init v1 projects select SQLite;
+existing file projects retain their backend until a reviewed migration. The
+candidate does not change the bytes or npm tags of the published RC6 package.
+
+- Create, author, validate, hand off, close and resume without physical capsule
+  Markdown. Explicit authored acceptance remains separate from passing checks.
+- Read one verified snapshot through CLI, MCP and TUI; request Markdown views or
+  revision-bound edit drafts when needed. Compact status preserves the full
+  source/proof checks, and indexed alias lookup avoids repeated task-table scans.
+- Preserve imported history, failed evidence and unresolved references. Private
+  backup, recovery to a new generation, selected exchange and registered worktree
+  attachment retain their explicit integrity and environment boundaries.
+- Bind installed qualification to every file in the retained tarball, exercise
+  native Linux/Windows helpers, and preserve early failures as structured reports.
+  Doctor validates selected SQLite authority without requiring a tasks directory.
+
+[T-0807](../tasks/T-0807-qualify-external-sqlite-workflows-and-release-candidate/TASK.md)
+owns the actual external-workflow, measurement, artifact and platform evidence.
+The selected runtime is Node 22.23.5; WSL, macOS, live network stores and mixed
+Windows/WSL access are not certified by the Linux/Windows checks. Automatic
+four-digit task aliases provide T-0001–T-9999; the 10,000-capsule read fixture also
+uses the explicit T-0000 slot. Qualification does not authorize npm publication
+or stable promotion.
 
 ## 0.5.0-rc.6
 
@@ -34,7 +61,12 @@ RC6 strengthens lifecycle evidence, terminal close behavior, and exact-artifact 
 
 [T-0797](../tasks/T-0797-publish-the-retained-rc6-bytes-to-npm-next-and-prepare-github-dr/TASK.md) records publication to npm `next` and public GitHub prerelease promotion using the retained artifact. The package remains on the prerelease channel; S0 does not promote the stable tag.
 
-**RC6 public installed-package recycle remains a separate, unverified follow-up in the inspected evidence.** Source tests, an available registry package, a public GitHub release, and successful documentation deployment do not prove the installed consumer lifecycle. Record that result through a new bounded follow-up when the actual consumer run is performed.
+The S0 inspection left public installed-package recycle unverified. T-0807 later
+completed the actual RC6 consumer run with official registry integrity, 265
+installed files matched to the tarball, actual validation, stale-plan refusal,
+terminal retry and resumed selection. Its
+[byte-bound report](../tasks/T-0807-qualify-external-sqlite-workflows-and-release-candidate/artifacts/command-log/2026-11-28T17-03-39.780Z-public-rc6-success.json)
+resolves that follow-up without rewriting the earlier publication or capsule.
 
 ## Earlier Releases
 

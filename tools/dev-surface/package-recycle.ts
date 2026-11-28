@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -6,6 +7,8 @@ import { HadaraPaths } from '../../src/core/paths';
 import { assertSchema } from '../../src/core/schema';
 import { startMonotonicTimer } from '../../src/core/timing';
 import { attachReducedSmokeEvidence } from './smoke-evidence';
+import { preparePackageCommand } from './package-command';
+import { verifyInstalledPackageContents } from './package-artifact-content.cjs';
 import {
   PublicLifecycleAcceptanceReport,
   runTerminalLifecycleAcceptance
@@ -42,6 +45,18 @@ export interface PackageRecycleReport {
     observedVersion: string | null;
     latestVersion: string | null;
     distTags: Record<string, string>;
+    source?: 'registry' | 'tarball';
+    tarballSha256?: string;
+    tarballByteLength?: number;
+    installedVersion?: string;
+    installedOriginVerified?: boolean;
+    registryUrl?: string;
+    registryTarballUrl?: string;
+    registryIntegrity?: string;
+    registryShasum?: string;
+    installedContentVerified?: boolean;
+    installedContentDigest?: string;
+    installedFileCount?: number;
   };
   networkPolicy: {
     mode: 'environment-inherited';
@@ -58,6 +73,8 @@ export interface PackageRecycleReport {
   execution: {
     npmViewExecuted: boolean;
     npmDistTagExecuted: boolean;
+    registryIdentityExecuted?: boolean;
+    npmPackExecuted?: boolean;
     packageInstallExecuted: boolean;
     installedVersionExecuted: boolean;
     commandSurfaceExecuted: boolean;
@@ -215,72 +232,136 @@ export function createPackageRecycleExecuteReport(options: PackageRecycleOptions
   const terminalLifecycleResult: { value?: PublicLifecycleAcceptanceReport } = {};
   const runner = options.runner ?? runCommand;
   const timeoutMs = (options.timeoutSeconds ?? DEFAULT_PACKAGE_RECYCLE_TIMEOUT_SECONDS) * 1000;
+  let installSpecifier = packageInfo.specifier;
+  let packageBytes: Buffer | undefined;
 
   try {
     if (issues.some((issue) => issue.severity === 'error') || !workspaceSetup.ok) {
       steps.push(...createSkippedExecutionSteps());
     } else {
-      execution.npmViewExecuted = true;
-      const npmView = runner(npmCommand(), ['view', packageInfo.specifier, 'version', '--json'], {
-        cwd: workspaceSetup.path,
-        timeoutMs
-      });
-      const viewStep = commandStep('npm-view-version', 'Verify registry package version', `npm view ${packageInfo.specifier} version --json`, npmView);
-      const observedVersion = parseJsonString(npmView.stdout);
-      packageInfo.observedVersion = observedVersion;
-      if (npmView.status !== 0 || !observedVersion) {
-        failStep(viewStep, npmView.timedOut ? 'Registry version lookup timed out.' : 'Registry version lookup failed or returned no version.');
-        issues.push({
-          severity: 'error',
-          code: npmView.timedOut ? 'PACKAGE_RECYCLE_NPM_VIEW_TIMEOUT' : 'PACKAGE_RECYCLE_NPM_VIEW_FAILED',
-          message: npmView.timedOut ? 'npm view timed out during installed-package recycle.' : 'npm view failed or did not return a package version.',
-          stepId: viewStep.id
-        });
-      } else if (packageInfo.expectedVersion && packageInfo.expectedVersion !== observedVersion) {
-        failStep(viewStep, `Registry version ${observedVersion} did not match expected ${packageInfo.expectedVersion}.`);
-        issues.push({
-          severity: 'error',
-          code: 'PACKAGE_RECYCLE_VERSION_MISMATCH',
-          message: 'Registry package version did not match the expected version.',
-          stepId: viewStep.id
-        });
+      if (packageInfo.source === 'tarball') {
+        try {
+          const bytes = fs.readFileSync(path.resolve(sourceRoot, options.packageSpecifier!));
+          if (bytes.length === 0) throw new Error('Empty package artifact.');
+          packageBytes = bytes;
+          packageInfo.tarballSha256 = `sha256:${crypto.createHash('sha256').update(bytes).digest('hex')}`;
+          packageInfo.tarballByteLength = bytes.length;
+          installSpecifier = path.join(workspaceSetup.path, 'retained-candidate.tgz');
+          fs.writeFileSync(installSpecifier, bytes, { flag: 'wx' });
+          steps.push({ id: 'retained-tarball', label: 'Bind retained package bytes', status: 'passed', summary: 'The exact retained tarball was hashed and copied into the isolated workspace before installation.' });
+        } catch {
+          issues.push({ severity: 'error', code: 'PACKAGE_RECYCLE_TARBALL_UNREADABLE', message: 'The selected retained tarball could not be read and copied safely.', stepId: 'retained-tarball' });
+          steps.push({ id: 'retained-tarball', label: 'Bind retained package bytes', status: 'failed', summary: 'The retained tarball could not be prepared.' });
+        }
+        steps.push(skippedStep('npm-view-version', 'Verify registry package version', 'npm view', 'Retained local bytes are a separate candidate subject; no registry version lookup was requested.'),
+          skippedStep('npm-dist-tags', 'Verify registry dist-tags', 'npm dist-tag ls', 'Local candidate qualification does not observe public dist-tags.'));
       } else {
-        viewStep.summary = `Registry resolved package version ${observedVersion}.`;
-      }
-      steps.push(viewStep);
+        execution.registryIdentityExecuted = true;
+        const registry = runner(npmCommand(), ['config', 'get', 'registry'], { cwd: workspaceSetup.path, timeoutMs });
+        const registryUrl = safeRegistryUrl(registry.stdout.trim());
+        const registryStep = commandStep('registry-identity', 'Observe effective package registry', 'npm config get registry', registry);
+        if (registry.status !== 0 || !registryUrl) {
+          failStep(registryStep, 'The effective package registry could not be identified without credentials or query parameters.');
+          issues.push({ severity: 'error', code: 'PACKAGE_RECYCLE_REGISTRY_IDENTITY_FAILED', message: 'Effective registry identity is required before public consumer qualification.', stepId: registryStep.id });
+        } else {
+          packageInfo.registryUrl = registryUrl;
+          registryStep.summary = `Package registry is ${registryUrl}.`;
+        }
+        steps.push(registryStep);
+        execution.npmViewExecuted = true;
+        const npmView = runner(npmCommand(), ['view', packageInfo.specifier, 'version', 'dist', '--json', ...(registryUrl ? ['--registry', registryUrl] : [])], {
+          cwd: workspaceSetup.path,
+          timeoutMs
+        });
+        const viewStep = commandStep('npm-view-version', 'Verify registry package version and integrity', `npm view ${packageInfo.specifier} version dist --json`, npmView);
+        const metadata = parseJsonObject(npmView.stdout);
+        const observedVersion = typeof metadata?.version === 'string' ? metadata.version : null;
+        const dist = metadata?.dist as Record<string, unknown> | undefined;
+        const tarballUrl = typeof dist?.tarball === 'string' ? safeRegistryUrl(dist.tarball) : null;
+        const integrity = typeof dist?.integrity === 'string' && /^sha512-[A-Za-z0-9+/]+={0,2}$/.test(dist.integrity) ? dist.integrity : null;
+        const shasum = typeof dist?.shasum === 'string' && /^[a-f0-9]{40}$/.test(dist.shasum) ? dist.shasum : null;
+        if (tarballUrl && integrity && shasum) {
+          packageInfo.registryTarballUrl = tarballUrl; packageInfo.registryIntegrity = integrity; packageInfo.registryShasum = shasum;
+        } else {
+          issues.push({ severity: 'error', code: 'PACKAGE_RECYCLE_REGISTRY_INTEGRITY_MISSING', message: 'Registry metadata must identify a credential-free tarball URL, SHA-512 integrity and SHA-1 digest.', stepId: viewStep.id });
+          failStep(viewStep, 'Registry metadata did not provide the required immutable package identity.');
+        }
+        packageInfo.observedVersion = observedVersion;
+        if (npmView.status !== 0 || !observedVersion) {
+          failStep(viewStep, npmView.timedOut ? 'Registry version lookup timed out.' : 'Registry version lookup failed or returned no version.');
+          issues.push({
+            severity: 'error',
+            code: npmView.timedOut ? 'PACKAGE_RECYCLE_NPM_VIEW_TIMEOUT' : 'PACKAGE_RECYCLE_NPM_VIEW_FAILED',
+            message: npmView.timedOut ? 'npm view timed out during installed-package recycle.' : 'npm view failed or did not return a package version.',
+            stepId: viewStep.id
+          });
+        } else if (packageInfo.expectedVersion && packageInfo.expectedVersion !== observedVersion) {
+          failStep(viewStep, `Registry version ${observedVersion} did not match expected ${packageInfo.expectedVersion}.`);
+          issues.push({
+            severity: 'error',
+            code: 'PACKAGE_RECYCLE_VERSION_MISMATCH',
+            message: 'Registry package version did not match the expected version.',
+            stepId: viewStep.id
+          });
+        } else {
+          viewStep.summary = `Registry resolved package version ${observedVersion}.`;
+        }
+        steps.push(viewStep);
 
-      execution.npmDistTagExecuted = true;
-      const distTags = runner(npmCommand(), ['dist-tag', 'ls', packageInfo.name], {
-        cwd: workspaceSetup.path,
-        timeoutMs
-      });
-      const distTagStep = commandStep('npm-dist-tags', 'Verify registry dist-tags', `npm dist-tag ls ${packageInfo.name}`, distTags);
-      if (distTags.status !== 0) {
-        failStep(distTagStep, distTags.timedOut ? 'Registry dist-tag lookup timed out.' : 'Registry dist-tag lookup failed.');
-        issues.push({
-          severity: 'error',
-          code: distTags.timedOut ? 'PACKAGE_RECYCLE_DIST_TAG_TIMEOUT' : 'PACKAGE_RECYCLE_DIST_TAG_FAILED',
-          message: distTags.timedOut ? 'npm dist-tag lookup timed out.' : 'npm dist-tag lookup failed.',
-          stepId: distTagStep.id
+        execution.npmDistTagExecuted = true;
+        const distTags = runner(npmCommand(), ['dist-tag', 'ls', packageInfo.name, ...(registryUrl ? ['--registry', registryUrl] : [])], {
+          cwd: workspaceSetup.path,
+          timeoutMs
         });
-      } else {
-        packageInfo.distTags = parseDistTags(distTags.stdout);
-        packageInfo.latestVersion = packageInfo.distTags.latest ?? null;
-        distTagStep.summary = packageInfo.latestVersion
-          ? `Registry latest dist-tag points to ${packageInfo.latestVersion}.`
-          : 'Registry dist-tags were read; no latest tag was reported.';
+        const distTagStep = commandStep('npm-dist-tags', 'Verify registry dist-tags', `npm dist-tag ls ${packageInfo.name}`, distTags);
+        if (distTags.status !== 0) {
+          failStep(distTagStep, distTags.timedOut ? 'Registry dist-tag lookup timed out.' : 'Registry dist-tag lookup failed.');
+          issues.push({
+            severity: 'error',
+            code: distTags.timedOut ? 'PACKAGE_RECYCLE_DIST_TAG_TIMEOUT' : 'PACKAGE_RECYCLE_DIST_TAG_FAILED',
+            message: distTags.timedOut ? 'npm dist-tag lookup timed out.' : 'npm dist-tag lookup failed.',
+            stepId: distTagStep.id
+          });
+        } else {
+          packageInfo.distTags = parseDistTags(distTags.stdout);
+          packageInfo.latestVersion = packageInfo.distTags.latest ?? null;
+          distTagStep.summary = packageInfo.latestVersion
+            ? `Registry latest dist-tag points to ${packageInfo.latestVersion}.`
+            : 'Registry dist-tags were read; no latest tag was reported.';
+        }
+        steps.push(distTagStep);
+        if (observedVersion && !hasError(issues)) {
+          execution.npmPackExecuted = true;
+          const packed = runner(npmCommand(), ['pack', `${packageInfo.name}@${observedVersion}`, '--json', '--pack-destination', workspaceSetup.path, '--registry', registryUrl!], { cwd: workspaceSetup.path, timeoutMs });
+          const packStep = commandStep('registry-artifact', 'Verify exact public package bytes', 'npm pack <resolved-package-version> --json --pack-destination <temporary>', packed);
+          try {
+            const entry = JSON.parse(packed.stdout)?.[0];
+            if (packed.status !== 0 || entry?.name !== packageInfo.name || entry?.version !== observedVersion || typeof entry?.filename !== 'string'
+              || path.basename(entry.filename) !== entry.filename || !entry.filename.endsWith('.tgz')) throw new Error('Invalid package artifact report.');
+            installSpecifier = path.join(workspaceSetup.path, entry.filename);
+            packageBytes = fs.readFileSync(installSpecifier);
+            if (packageBytes.length === 0 || `sha512-${crypto.createHash('sha512').update(packageBytes).digest('base64')}` !== integrity
+              || crypto.createHash('sha1').update(packageBytes).digest('hex') !== shasum) throw new Error('Registry artifact integrity mismatch.');
+            packageInfo.tarballSha256 = `sha256:${crypto.createHash('sha256').update(packageBytes).digest('hex')}`;
+            packageInfo.tarballByteLength = packageBytes.length;
+            packStep.summary = 'Retained public package bytes match the registry SHA-512 integrity and SHA-1 digest.';
+          } catch {
+            failStep(packStep, 'The retained registry artifact did not match the reported package identity and integrity.');
+            issues.push({ severity: 'error', code: 'PACKAGE_RECYCLE_REGISTRY_ARTIFACT_MISMATCH', message: 'Exact registry bytes could not be verified before installation.', stepId: packStep.id });
+          }
+          steps.push(packStep);
+        }
       }
-      steps.push(distTagStep);
 
       if (!hasError(issues)) {
         execution.packageInstallExecuted = true;
         const prefix = path.join(workspaceSetup.path, 'prefix');
         fs.mkdirSync(prefix, { recursive: true });
-        const install = runner(npmCommand(), ['install', '-g', '--prefix', prefix, '--no-audit', '--no-fund', packageInfo.specifier], {
+        const install = runner(npmCommand(), ['install', '-g', '--prefix', prefix, '--no-audit', '--no-fund', installSpecifier], {
           cwd: workspaceSetup.path,
           timeoutMs
         });
-        const installStep = commandStep('install-package', 'Install package from registry into isolated prefix', `npm install -g --prefix <redacted-prefix> ${packageInfo.specifier}`, install);
+        const installStep = commandStep('install-package', 'Install selected package into isolated prefix', `npm install -g --prefix <redacted-prefix> ${packageInfo.specifier}`, install);
         if (install.status !== 0) {
           failStep(installStep, install.timedOut ? 'Isolated registry package install timed out.' : 'Isolated registry package install failed.');
           issues.push({
@@ -290,7 +371,9 @@ export function createPackageRecycleExecuteReport(options: PackageRecycleOptions
             stepId: installStep.id
           });
         } else {
-          installStep.summary = 'Package installed into an isolated temporary prefix from the registry.';
+          installStep.summary = packageInfo.source === 'tarball'
+            ? 'The byte-bound retained tarball was installed into an isolated temporary prefix.'
+            : 'The exact registry-resolved version was installed into an isolated temporary prefix.';
           artifacts.push({
             kind: 'install-tree',
             visibility: 'temporary',
@@ -302,6 +385,19 @@ export function createPackageRecycleExecuteReport(options: PackageRecycleOptions
         steps.push(installStep);
 
         if (install.status === 0) {
+          try {
+            const content = verifyInstalledPackageContents(packageBytes!, path.join(prefix, process.platform === 'win32' ? 'node_modules/hadara' : 'lib/node_modules/hadara'));
+            packageInfo.installedContentVerified = true;
+            packageInfo.installedContentDigest = content.digest;
+            packageInfo.installedFileCount = content.files;
+            steps.push({ id: 'installed-content', label: 'Compare installed files with retained artifact', status: 'passed', summary: `${content.files} installed package files match the retained tarball byte for byte.` });
+          } catch {
+            packageInfo.installedContentVerified = false;
+            issues.push({ severity: 'error', code: 'PACKAGE_RECYCLE_INSTALLED_CONTENT_MISMATCH', message: 'Installed package file contents did not match the retained artifact.', stepId: 'installed-content' });
+            steps.push({ id: 'installed-content', label: 'Compare installed files with retained artifact', status: 'failed', summary: 'Installed package contents could not be verified against the retained tarball.' });
+          }
+        }
+        if (install.status === 0 && packageInfo.installedContentVerified) {
           runInstalledSmokes({
             runner,
             installedBin: installedHadaraCommand(prefix),
@@ -424,6 +520,11 @@ function runInstalledSmokes(input: {
   });
   const versionStep = commandStep('installed-version', 'Verify installed CLI version', 'hadara version --json', version);
   const packageVersion = parsePackageVersion(version.stdout);
+  const versionJson = parseJsonObject(version.stdout);
+  const cliEntry = typeof versionJson?.cliEntry === 'string' ? versionJson.cliEntry : null;
+  const relativeEntry = cliEntry ? path.relative(input.installPrefix, cliEntry) : null;
+  input.packageInfo.installedOriginVerified = relativeEntry !== null && relativeEntry !== '' && !relativeEntry.startsWith('..') && !path.isAbsolute(relativeEntry);
+  if (packageVersion) input.packageInfo.installedVersion = packageVersion;
   if (version.status !== 0 || !packageVersion) {
     failStep(versionStep, version.timedOut ? 'Installed CLI version check timed out.' : 'Installed CLI version check failed or returned no packageVersion.');
     input.issues.push({
@@ -432,7 +533,11 @@ function runInstalledSmokes(input: {
       message: version.timedOut ? 'Installed hadara version check timed out.' : 'Installed hadara version check failed or returned no packageVersion.',
       stepId: versionStep.id
     });
-  } else if (input.packageInfo.expectedVersion && input.packageInfo.expectedVersion !== packageVersion) {
+  } else if (!input.packageInfo.installedOriginVerified) {
+    failStep(versionStep, 'The version report did not identify an entrypoint inside the isolated installed prefix.');
+    input.issues.push({ severity: 'error', code: 'PACKAGE_RECYCLE_INSTALLED_ORIGIN_MISMATCH', message: 'Installed CLI identity must name its entrypoint inside the isolated prefix.', stepId: versionStep.id });
+  } else if ((input.packageInfo.expectedVersion && input.packageInfo.expectedVersion !== packageVersion)
+    || (input.packageInfo.observedVersion && input.packageInfo.observedVersion !== packageVersion)) {
     failStep(versionStep, `Installed CLI version ${packageVersion} did not match expected ${input.packageInfo.expectedVersion}.`);
     input.issues.push({
       severity: 'error',
@@ -441,9 +546,15 @@ function runInstalledSmokes(input: {
       stepId: versionStep.id
     });
   } else {
+    input.packageInfo.observedVersion ??= packageVersion;
     versionStep.summary = `Installed CLI reports packageVersion ${packageVersion}.`;
   }
   input.steps.push(versionStep);
+  if (versionStep.status === 'failed') {
+    input.steps.push(...createSkippedInstalledSteps().filter(step => step.id !== 'installed-version')
+      .map(step => ({ ...step, summary: 'Skipped because isolated installed CLI identity was not verified.' })));
+    return;
+  }
 
   input.execution.commandSurfaceExecuted = true;
   const commandSurface = readInstalledCommandSurface(input);
@@ -476,7 +587,7 @@ function runInstalledSmokes(input: {
   const createTaskStep = commandStep('task-create', 'Create disposable task with installed CLI', 'hadara task create <title> --json', createTask);
   const createdTask = parseCreatedTask(createTask.stdout);
   const taskId = createdTask?.taskId;
-  if (!isOkJson(createTask) || !taskId || (input.terminalLifecycle && !createdTask?.capsule)) {
+  if (!isOkJson(createTask) || !taskId || (input.terminalLifecycle && createdTask?.storageBackend !== 'sqlite' && !createdTask?.capsule)) {
     failStep(createTaskStep, createTask.timedOut ? 'Installed task create timed out.' : 'Installed task create failed or returned no task id.');
     input.issues.push({
       severity: 'error',
@@ -504,7 +615,7 @@ function runInstalledSmokes(input: {
       args: ['task', 'status', '--json'],
       cwd: disposableProject
     });
-    if (input.terminalLifecycle && createdTask?.capsule) {
+    if (input.terminalLifecycle && createdTask) {
       input.execution.terminalLifecycleExecuted = true;
       const acceptance = runTerminalLifecycleAcceptance({
         runner: input.runner,
@@ -512,7 +623,8 @@ function runInstalledSmokes(input: {
         installPrefix: input.installPrefix,
         disposableProject,
         taskId,
-        taskCapsule: createdTask.capsule,
+        taskCapsule: createdTask.capsule ?? undefined,
+        storageBackend: createdTask.storageBackend,
         packageVersion: input.packageInfo.observedVersion,
         timeoutMs: input.timeoutMs,
         env
@@ -525,7 +637,7 @@ function runInstalledSmokes(input: {
         command: 'hadara package recycle --terminal-lifecycle',
         status: acceptance.ok ? 'passed' : 'failed',
         summary: acceptance.ok
-          ? 'Initial close, stale-plan fencing, fresh-plan zero-write execute, audit, and idle routing passed.'
+          ? 'Executed validation, initial close, stale-plan fencing, backend-specific terminal idempotency, public audit, and fresh routing passed.'
           : 'One or more required terminal lifecycle assertions failed.'
       });
       for (const issue of acceptance.issues) input.issues.push({ ...issue, stepId: 'terminal-lifecycle' });
@@ -554,8 +666,8 @@ function runInstalledSmokes(input: {
   pushJsonSmokeStep(input, {
     id: 'context-slice',
     label: 'Verify context slice raw adapter',
-    command: 'hadara context slice --path docs/TASK_BOARD.md --from 1 --to 20 --json',
-    args: ['context', 'slice', '--path', 'docs/TASK_BOARD.md', '--from', '1', '--to', '20', '--json'],
+    command: 'hadara context slice --path docs/HADARA_WORKFLOW.md --from 1 --to 20 --json',
+    args: ['context', 'slice', '--path', 'docs/HADARA_WORKFLOW.md', '--from', '1', '--to', '20', '--json'],
     cwd: disposableProject
   });
 }
@@ -672,9 +784,9 @@ function pushTaskCloseSmokeStep(
   });
   const reportStep = commandStep(step.id, step.label, step.command, result);
   const parsed = parseJsonObject(result.stdout);
-  const isTaskCloseReport = parsed
-    && (parsed.schemaVersion === 'hadara.task.close.v3' || parsed.schemaVersion === 'hadara.task.close.summary.v1')
-    && parsed.mode === 'dry-run';
+  const isTaskCloseReport = parsed && !result.timedOut && (result.status === 0 || result.status === 6)
+    && (((parsed.schemaVersion === 'hadara.task.close.v3' || parsed.schemaVersion === 'hadara.task.close.summary.v1') && parsed.mode === 'dry-run')
+      || (parsed.schemaVersion === 'hadara.project.workflow.v1' && (parsed.close as Record<string, unknown> | undefined)?.mode === 'dry-run'));
   if (!isTaskCloseReport) {
     failStep(reportStep, result.timedOut ? `${step.label} timed out.` : `${step.label} failed or returned no task close dry-run JSON report.`);
     input.issues.push({
@@ -692,9 +804,11 @@ function pushTaskCloseSmokeStep(
 
 function createPackageInfo(packageSpecifier: string | undefined, expectedVersion: string | undefined): PackageRecycleReport['package'] {
   const specifier = packageSpecifier ?? DEFAULT_PACKAGE_SPECIFIER;
+  const tarball = specifier.endsWith('.tgz') && !specifier.includes('://');
   return {
-    specifier,
-    name: packageNameFromSpecifier(specifier),
+    specifier: tarball ? '<retained-tarball>' : specifier,
+    name: tarball ? 'hadara' : packageNameFromSpecifier(specifier),
+    source: tarball ? 'tarball' : 'registry',
     expectedVersion: expectedVersion ?? null,
     observedVersion: null,
     latestVersion: null,
@@ -706,6 +820,8 @@ function createExecutionFlags(): PackageRecycleReport['execution'] {
   return {
     npmViewExecuted: false,
     npmDistTagExecuted: false,
+    registryIdentityExecuted: false,
+    npmPackExecuted: false,
     packageInstallExecuted: false,
     installedVersionExecuted: false,
     commandSurfaceExecuted: false,
@@ -873,11 +989,16 @@ function createPlannedSteps(packageInfo: PackageRecycleReport['package'], option
       summary: 'Would create an isolated install prefix and disposable initialized HADARA project.'
     },
     {
+      id: 'registry-identity', label: 'Observe effective package registry', command: 'npm config get registry',
+      status: packageInfo.source === 'tarball' ? 'skipped' : 'planned',
+      summary: packageInfo.source === 'tarball' ? 'Local candidate bytes do not identify a public registry.' : 'Would record the effective credential-free registry URL.'
+    },
+    {
       id: 'npm-view-version',
       label: 'Verify registry package version',
       command: `npm view ${packageInfo.specifier} version --json`,
-      status: 'planned',
-      summary: options.expectedVersion
+      status: packageInfo.source === 'tarball' ? 'skipped' : 'planned',
+      summary: packageInfo.source === 'tarball' ? 'Retained tarball qualification does not query the registry.' : options.expectedVersion
         ? `Would verify registry version equals ${options.expectedVersion}.`
         : 'Would read the registry package version.'
     },
@@ -885,15 +1006,23 @@ function createPlannedSteps(packageInfo: PackageRecycleReport['package'], option
       id: 'npm-dist-tags',
       label: 'Verify registry dist-tags',
       command: `npm dist-tag ls ${packageInfo.name}`,
-      status: 'planned',
-      summary: 'Would read npm dist-tags, including latest.'
+      status: packageInfo.source === 'tarball' ? 'skipped' : 'planned',
+      summary: packageInfo.source === 'tarball' ? 'Retained tarball qualification does not observe public dist-tags.' : 'Would read npm dist-tags, including latest.'
+    },
+    {
+      id: packageInfo.source === 'tarball' ? 'retained-tarball' : 'registry-artifact', label: 'Bind exact package bytes', status: 'planned',
+      summary: 'Would retain and hash the selected tarball, checking registry integrity when the source is a registry.'
     },
     {
       id: 'install-package',
-      label: 'Install package from registry into isolated prefix',
+      label: 'Install selected package into isolated prefix',
       command: `npm install -g --prefix <redacted-prefix> ${packageInfo.specifier}`,
       status: 'planned',
-      summary: 'Would install the published package into an isolated prefix.'
+      summary: packageInfo.source === 'tarball' ? 'Would hash and copy the retained tarball, then install those exact bytes into an isolated prefix.' : 'Would install the exact registry-resolved version into an isolated prefix.'
+    },
+    {
+      id: 'installed-content', label: 'Compare installed files with retained artifact', status: 'planned',
+      summary: 'Would compare every installed package file with the retained artifact and record a deterministic content digest.'
     },
     {
       id: 'installed-version',
@@ -973,7 +1102,7 @@ function createPlannedSteps(packageInfo: PackageRecycleReport['package'], option
     {
       id: 'context-slice',
       label: 'Verify context slice raw adapter',
-      command: 'hadara context slice --path docs/TASK_BOARD.md --from 1 --to 20 --json',
+      command: 'hadara context slice --path docs/HADARA_WORKFLOW.md --from 1 --to 20 --json',
       status: 'planned',
       summary: 'Would verify bounded raw context slicing on initialized docs.'
     },
@@ -1005,7 +1134,7 @@ function createSkippedInstalledSteps(): PackageRecycleStep[] {
     skippedStep('task-status', 'Verify task status read model', 'hadara task status --task <task-id> --json', 'Skipped because package install failed.'),
     skippedStep('status-ingress', 'Verify task status selection ingress', 'hadara task status --json', 'Skipped because package install failed.'),
     skippedStep('task-close', 'Verify task close dry-run report', 'hadara task close --task <task-id> --dry-run --json', 'Skipped because package install failed.'),
-    skippedStep('context-slice', 'Verify context slice raw adapter', 'hadara context slice --path docs/TASK_BOARD.md --from 1 --to 20 --json', 'Skipped because package install failed.')
+    skippedStep('context-slice', 'Verify context slice raw adapter', 'hadara context slice --path docs/HADARA_WORKFLOW.md --from 1 --to 20 --json', 'Skipped because package install failed.')
   ];
 }
 
@@ -1089,6 +1218,9 @@ function cleanupWorkspace(workspace: { ok: boolean; path: string }, keepTemp: bo
 }
 
 function validateOptions(options: PackageRecycleOptions, issues: PackageRecycleIssue[]): void {
+  if (options.packageSpecifier?.endsWith('.tgz') && !options.packageSpecifier.includes('://') && !options.expectedVersion) {
+    issues.push({ severity: 'error', code: 'PACKAGE_RECYCLE_TARBALL_VERSION_REQUIRED', message: 'A retained tarball requires --expected-version to verify installed candidate identity.' });
+  }
   if (options.taskId && !/^T-\d{4}$/.test(options.taskId)) {
     issues.push({
       severity: 'error',
@@ -1124,7 +1256,10 @@ function failStep(step: PackageRecycleStep, summary: string): void {
 
 function runCommand(command: string, args: string[], options: { cwd: string; timeoutMs: number; env?: NodeJS.ProcessEnv }): PackageRecycleCommandResult {
   const timer = startMonotonicTimer();
-  const result = spawnSync(command, args, {
+  let launch;
+  try { launch = preparePackageCommand(command, args, { env: options.env }); }
+  catch { return { status: null, stdout: '', stderr: 'The selected Windows package wrapper has no safe JavaScript entrypoint.', elapsedMs: timer.elapsedMs(), timedOut: false }; }
+  const result = spawnSync(launch.command, launch.args, {
     cwd: options.cwd,
     env: options.env ?? process.env,
     encoding: 'utf8',
@@ -1168,22 +1303,20 @@ function parseJsonObject(stdout: string): Record<string, unknown> | null {
   }
 }
 
+function safeRegistryUrl(value: string): string | null {
+  try {
+    const url = new URL(value);
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) return null;
+    return url.href;
+  } catch { return null; }
+}
+
 function packageNameFromSpecifier(specifier: string): string {
   if (specifier.startsWith('@')) {
     const parts = specifier.split('@');
     return `@${parts[1]}`;
   }
   return specifier.split('@')[0] || 'hadara';
-}
-
-function parseJsonString(stdout: string): string | null {
-  try {
-    const parsed = JSON.parse(stdout);
-    return typeof parsed === 'string' ? parsed : null;
-  } catch {
-    const trimmed = stdout.trim();
-    return trimmed.length > 0 ? trimmed.replace(/^"|"$/g, '') : null;
-  }
 }
 
 function parseDistTags(stdout: string): Record<string, string> {
@@ -1204,13 +1337,16 @@ function parsePackageVersion(stdout: string): string | null {
   }
 }
 
-function parseCreatedTask(stdout: string): { taskId: string; capsule: string | null } | null {
+function parseCreatedTask(stdout: string): { taskId: string; capsule: string | null; storageBackend: 'files' | 'sqlite' } | null {
   try {
     const parsed = JSON.parse(stdout);
-    const taskId = typeof parsed?.task?.id === 'string' ? parsed.task.id : typeof parsed?.id === 'string' ? parsed.id : null;
+    const native = parsed?.schemaVersion === 'hadara.project.workflow.v1' && parsed?.authority === 'project';
+    const taskId = native && typeof parsed?.operation?.receipt?.alias === 'string' ? parsed.operation.receipt.alias
+      : typeof parsed?.task?.id === 'string' ? parsed.task.id : typeof parsed?.id === 'string' ? parsed.id : null;
     if (!taskId) return null;
     return {
       taskId,
+      storageBackend: native ? 'sqlite' : 'files',
       capsule: typeof parsed?.task?.capsule === 'string' ? parsed.task.capsule : typeof parsed?.capsule === 'string' ? parsed.capsule : null
     };
   } catch {

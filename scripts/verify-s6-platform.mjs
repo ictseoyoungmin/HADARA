@@ -9,14 +9,16 @@ import { fileURLToPath } from 'node:url';
 // Run after npm run build. Every lifecycle/authority mutation below uses the
 // actual built CLI. Artifact exchange contains only synthetic sealed snapshots
 // and declared source files, never live DB sidecars, bindings or Git metadata.
-const require = createRequire(import.meta.url);
-const { argvReportFields } = require('../dist/services/validation-execution.js');
-const { captureValidationSubject } = require('../dist/services/validation-subject.js');
-const { VALIDATION_OPERATIONAL_SOURCE_POLICY } = require('../dist/evidence/validation-attempt.js');
-const { inspectOperationalBackupSnapshot } = require('../dist/storage/sqlite-operational-recovery.js');
-const { operationalDigest } = require('../dist/storage/operational-domain.js');
-const { sha256 } = require('../dist/storage/sqlite-runtime.js');
-const cliPath = fileURLToPath(new URL('../dist/cli/main.js', import.meta.url));
+const packageRoot = process.env.HADARA_S6_PACKAGE_ROOT
+  ? path.resolve(process.env.HADARA_S6_PACKAGE_ROOT) : fileURLToPath(new URL('../', import.meta.url));
+const require = createRequire(path.join(packageRoot, 'package.json'));
+const { argvReportFields } = require('./dist/services/validation-execution.js');
+const { captureValidationSubject } = require('./dist/services/validation-subject.js');
+const { VALIDATION_OPERATIONAL_SOURCE_POLICY } = require('./dist/evidence/validation-attempt.js');
+const { inspectOperationalBackupSnapshot } = require('./dist/storage/sqlite-operational-recovery.js');
+const { operationalDigest } = require('./dist/storage/operational-domain.js');
+const { sha256 } = require('./dist/storage/sqlite-runtime.js');
+const cliPath = path.join(packageRoot, 'dist/cli/main.js');
 const verifierDigest = sha256(fs.readFileSync(fileURLToPath(import.meta.url)));
 const cliDigest = sha256(fs.readFileSync(cliPath));
 const schemaCases = [];

@@ -13,7 +13,7 @@ Each started slice belongs to a Task Capsule. Record real validation and evidenc
 | 4 | S4 Shared Reads and Document Experience | T-0804 | Connect CLI/MCP/TUI to snapshots and provide deterministic Markdown rendering and revision-guarded editing/import. | Final validation: ev:T-0804:10f443a2a3c14278b0858b78 records 1409 product/contract/harness +145 maintainer tests; ev:T-0804:455fea801eb848f4b12d6091 verifies 50 actual CLI invocations, shared MCP/TUI reads, deterministic document re-export and guarded edits; ev:T-0804:4debf3ee849a4bf6a2b1c296 preserves 6778 prior capsule files and sealed S2 data; ev:T-0804:1c7f4f16f4674f8f92002220 verifies 52 standard-schema samples. Completion is governed by T-0804 guarded close; development-store selection remains explicit. |
 | 5 | S5 Transfer, Recovery, Worktrees, and CI | T-0805 | Provide consistent backup/restore, filtered exchange bundles, workspace binding, and explicit proof input for CI. | Final validation: ev:T-0805:efee71da91cc4478858a20ae records 1532 product/contract/harness +145 maintainer tests; ev:T-0805:723b7b56970c4a609b4ba2f7 verifies 45 actual CLI calls and 70 standard-schema samples; ev:T-0805:d27efb0cf8dc4c7da2248e35 preserves 6786 prior capsule files and sealed S2 bytes; ev:T-0805:66e12da8a5494183b71e0e96 records native Linux/Windows and both real closed-snapshot transfer directions. Four final gates share one source hash (ev:T-0805:969dc30b170243268616d246). Completion is governed by T-0805 guarded close; default file authority, WSL/unexecuted platform cases and S6 cutover remain separate gates. |
 | 6 | S6 Safe Cutover | T-0806 | Migrate legacy and fresh Init v1 projects through one writer authority, old-writer checks, retained originals, and optional reviewed Git cleanup. | Final validation: ev:T-0806:c396f8283e064eae97feeb96 records 1614 product/contract/harness +145 maintainer checks; ev:T-0806:9d9485834f3a465689eb2a5f verifies 52 actual CLI calls and 100 standard-schema cases; ev:T-0806:03528eb178e34848bd32a3aa preserves 6798 prior files and sealed S2 bytes while migrating/restoring 804 capsules with 4434 evidence rows and 115 unresolved references; ev:T-0806:33e43165e89c4c568fcf6277 records native Linux/Windows and both schema-4 closed-backup transfer directions. Four final gates share one source hash (ev:T-0806:e5b0d30d88a447959c980a66). Completion is governed by T-0806 guarded close; this repository retains file authority, and S7 owns external dogfood, measured cost, outstanding platform qualification and promotion. |
-| 7 | S7 External Dogfood and Release Candidate | TBD | Run real work in external projects, measure workflow cost, and validate the selected OS/runtime matrix before promotion. | Planned: file/read/manual-repair burden is reduced while evidence, resume, and recovery guarantees hold; package smoke, clean-checkout smoke, exact-artifact checks, and public consumer verification match the candidate. |
+| 7 | S7 External Dogfood and Release Candidate | T-0807 | Run real work in external projects, measure workflow cost, and validate the selected OS/runtime matrix before promotion. | In progress: installed external workflows, fixed-host read/file/context/manual-cost measurements and exact candidate qualification. Public package observations and publication remain separately identified. |
 
 ## Dependencies and Activation
 
@@ -31,7 +31,12 @@ The baseline inventory is a migration fixture, not a permanent expected total: n
 
 ## Separate Release Follow-up
 
-The published RC6 consumer recycle remains unresolved until a real installed-package run verifies it. Hosted CI and documentation-site deployment already have successful observations in the baseline; they do not substitute for consumer lifecycle acceptance or UI inspection. These follow-ups must not silently reopen closed capsules or replace the current user-selected storage program.
+T-0807 resolves the published RC6 consumer recycle through an actual official
+registry install, exact tarball/installed-file comparison and terminal lifecycle
+acceptance (`ev:T-0807:eb7845ca6c2a4800a6aaf10b`). Hosted CI and documentation-site
+deployment observations remain separate; they do not substitute for consumer
+lifecycle acceptance or UI inspection. The 0.6 candidate's public consumer gate
+requires its own future publication and matching observations.
 
 ## Completed Development History
 

@@ -42,12 +42,25 @@ unsupported or corrupt authority is an error; normal reads do not migrate,
 create an empty replacement, or use retained Markdown as fallback.
 
 Ordinary DB commands return `hadara.project.workflow.v1`, `authority:project`,
-`domainWrites`, `readEffects`, explicit issues and next actions. A read includes
+`domainWrites`, `readEffects`, explicit issues and next actions. Full reads include
 `readModel` (`hadara.store.read.v1`); a mutation includes `operation`
 (`hadara.store.development.v1`) and its immutable receipt; document work includes
 `document` with the corresponding S4 schema. Inspect nested receipts even when
 `ok:false`: a later projection or cleanup failure cannot undo an earlier commit.
 Successful reads may coordinate SQLite WAL files but do not change domain state.
+
+From the 0.6 alpha candidate, ordinary `task status` defaults to `detail:fast`:
+`summary` contains task/Board selection, total task count, explicit truncation,
+the same snapshot digest and compact task identities/revisions/status. Selected
+native tasks include current proof applicability, public evidence count and
+attempt count; preserved unresolved references remain visible. The verified full
+read and proof evaluation still occur. Compact output is a presentation boundary,
+not a weaker validation path. Use `--detail full` or `task read --task <id>` for
+the complete `readModel`; `detailCommand` is an informational route, not a new
+terminal action. Other read commands retain their full contract.
+An empty Board reports `phase:create-task` and an executable create action.
+A failed read never recommends selecting a nonexistent capsule. Creation returns
+an edit action; an idempotent create retry routes to current task status.
 
 | Ordinary DB command | Contract |
 |---|---|

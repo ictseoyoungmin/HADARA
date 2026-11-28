@@ -10,6 +10,7 @@ import { analyzeAcceptanceReadiness } from '../../src/task/acceptance';
 import { listTaskCapsules, TaskCapsule } from '../../src/task/task-capsule';
 import { readMarkdownSection } from '../../src/services/markdown-table';
 import { computeReleaseInputHash } from './release-input';
+import { isPublishableReleaseVersion } from './release-version';
 
 export interface OperationalDebtRecord {
   id: string;
@@ -452,7 +453,7 @@ function checkPackageMetadataReadiness(
     bin.hadara === './dist/cli/main.js';
   const publishablePackageMetadataOk =
     packageJson?.name === 'hadara' &&
-    /^0\.\d+\.\d+(?:-rc\.\d+)?$/.test(String(packageJson?.version ?? '')) &&
+    isPublishableReleaseVersion(String(packageJson?.version ?? '')) &&
     packageJson?.private === false &&
     packageJson?.license === 'MIT' &&
     bin.hadara === './dist/cli/main.js' &&

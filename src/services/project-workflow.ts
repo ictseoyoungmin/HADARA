@@ -27,6 +27,9 @@ export interface ProjectWorkflowReport {
   reference?: string;
   request?: { operationId: string; requestKey: string; expectedRevision?: number };
   readModel?: OperationalReadModel;
+  detail?: 'fast' | 'full';
+  detailCommand?: string;
+  summary?: ProjectWorkflowSummary;
   operation?: OperationalStoreReport;
   document?: OperationalDocumentReport;
   phase?: string;
@@ -36,7 +39,16 @@ export interface ProjectWorkflowReport {
 }
 export interface ProjectRequestOptions { requestKey?: string; actorId?: string; expectedRevision?: number }
 
-export function readProjectWorkflow(projectRoot: string, command: string, options: { taskId?: string; limit?: number } = {}): ProjectWorkflowReport {
+export interface ProjectWorkflowSummary {
+  selection: 'task' | 'board';
+  taskCount: number;
+  truncated: boolean;
+  snapshotDigest: string;
+  tasks: Array<{ taskId: string; alias: string; title: string; revision: number; recordedStatus: string | null; historical: boolean;
+    proofApplicability?: 'current' | 'stale' | 'not-evaluated' | 'unverifiable'; evidenceCount?: number; attemptCount?: number; unresolvedReferences?: number }>;
+}
+
+export function readProjectWorkflow(projectRoot: string, command: string, options: { taskId?: string; limit?: number; detail?: 'fast' | 'full' } = {}): ProjectWorkflowReport {
   return run(command, (report) => {
     const authority = selected(projectRoot);
     report.readModel = readOperationalReadModel(projectRoot, { dbPath: '@project', projectId: authority.projectId, ...options });
@@ -44,6 +56,7 @@ export function readProjectWorkflow(projectRoot: string, command: string, option
     report.readEffects = report.readModel.readEffects;
     report.store = report.readModel.store;
     report.issues.push(...report.readModel.issues);
+    if (!report.ok) return;
     const snapshot = report.readModel.snapshot;
     const historical = report.readModel.historical;
     if (snapshot) {
@@ -58,17 +71,51 @@ export function readProjectWorkflow(projectRoot: string, command: string, option
       report.reference = operationalCapsuleReference(historical.identity.id, historical.contentRevision.revision);
       report.phase = 'historical';
       report.nextActions.push({ command: `hadara task adopt-legacy --task ${historical.identity.alias} --expected-revision 1 --content-file <authored-content.json> --json`, message: 'Historical content and proofs are preserved. Explicitly author a native revision before resuming; unresolved references remain blockers.' });
+    } else if (report.readModel.inspection?.taskCount === 0) {
+      report.phase = 'create-task';
+      report.nextActions.push({ command: 'hadara task create "Describe the scoped work" --json', message: 'This project has no capsules. Create one to record the intended work.' });
     } else {
       report.phase = 'select-task';
       report.nextActions.push({ command: 'hadara task status --task <task-id> --json', message: 'Select a capsule from the bounded Board; truncation is reported explicitly.' });
     }
+    if (command === 'task.status') {
+      report.detail = options.detail ?? 'full';
+      if (report.detail === 'fast') {
+        report.summary = summarizeWorkflow(report.readModel);
+        report.detailCommand = options.taskId
+          ? `hadara task read --task ${(snapshot ?? historical)!.identity.alias} --json`
+          : `hadara task status --detail full --limit ${options.limit ?? 20} --json`;
+        delete report.readModel;
+      }
+    }
   });
 }
 
+/** Presentation only: compact status uses the same verified snapshot and proof evaluation. */
+function summarizeWorkflow(model: OperationalReadModel): ProjectWorkflowSummary {
+  const selected = model.snapshot ?? model.historical;
+  const inspection = model.inspection!;
+  const tasks: ProjectWorkflowSummary['tasks'] = selected ? [{ taskId: selected.identity.id, alias: selected.identity.alias,
+    title: selected.title, revision: selected.contentRevision.revision, recordedStatus: selected.lifecycle.recordedStatus,
+    historical: !model.snapshot, evidenceCount: selected.evidence.length,
+    unresolvedReferences: selected.importedHistory?.unresolvedReferences.filter(ref => !ref.resolved).length ?? 0,
+    ...(model.snapshot ? { proofApplicability: model.snapshot.proofApplicability, attemptCount: model.snapshot.attempts.length } : {}) }]
+    : inspection.tasks.map(task => ({ taskId: task.identity.id, alias: task.identity.alias, title: task.title,
+      revision: task.contentRevision.revision, recordedStatus: task.lifecycle.recordedStatus, historical: task.historical === true }));
+  return { selection: selected ? 'task' : 'board', taskCount: inspection.taskCount,
+    truncated: selected ? false : inspection.truncated, snapshotDigest: model.snapshotDigest!, tasks };
+}
+
 export function createProjectTask(projectRoot: string, title: string, options: ProjectRequestOptions = {}): ProjectWorkflowReport {
-  return mutateProject(projectRoot, 'task.create', { kind: 'capsule.create', content: {
+  const report = mutateProject(projectRoot, 'task.create', { kind: 'capsule.create', content: {
     title, goalMarkdown: '', scopeMarkdown: '', planMarkdown: '', notesMarkdown: '', acceptance: [], validationChecks: [], risks: [], handoff: []
   } }, options);
+  const receipt = report.operation?.receipt;
+  if (report.ok && receipt) report.nextActions.push(report.operation?.replayed
+    ? { command: `hadara task status --task ${receipt.alias} --json`, message: 'This request already created the capsule. Inspect its current state before further work.' }
+    : { command: `hadara task edit --task ${receipt.alias} --output .hadara/local/edits/${receipt.alias}.md --json`,
+      message: 'Author goal, acceptance, declared checks and handoff in a revision-bound draft.' });
+  return report;
 }
 
 export function updateProjectTask(projectRoot: string, options: ProjectRequestOptions & { taskId: string; contentFile: string; kind: 'update' | 'handoff' | 'adopt-legacy' }): ProjectWorkflowReport {

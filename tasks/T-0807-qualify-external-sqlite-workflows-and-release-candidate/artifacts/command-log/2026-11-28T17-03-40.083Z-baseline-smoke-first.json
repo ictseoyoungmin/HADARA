@@ -1,0 +1,167 @@
+{
+  "schemaVersion": "hadara.packageSmoke.v1",
+  "command": "package.smoke",
+  "ok": false,
+  "mode": "local",
+  "readOnly": false,
+  "provider": {
+    "ecosystem": "npm",
+    "smokeProfile": "npm-package-smoke",
+    "command": "package.smoke"
+  },
+  "networkPolicy": {
+    "mode": "environment-inherited",
+    "enforced": false,
+    "notes": [
+      "Package-smoke commands inherit the current environment network behavior.",
+      "HADARA does not enforce OS-level network isolation for local package tooling."
+    ]
+  },
+  "timeoutPolicy": {
+    "scope": "per-step",
+    "defaultTimeoutSeconds": 300,
+    "effectiveTimeoutSeconds": 300,
+    "timeoutStepIds": [],
+    "notes": [
+      "Timeouts are applied per subprocess step, not as one opaque package-smoke timeout.",
+      "When a timeout occurs, timeoutStepIds identifies the slow step such as npm-pack, install-cli, doctor, command-surface-drift, or generated-init-docs."
+    ]
+  },
+  "execution": {
+    "npmPackExecuted": false,
+    "packageInstallExecuted": true,
+    "featureSmokeExecuted": false,
+    "releaseMutationExecuted": false,
+    "publishExecuted": false
+  },
+  "workspace": {
+    "kind": "disposable",
+    "displayPath": "<redacted-disposable-workspace>",
+    "pathRedacted": true,
+    "retention": "deleted"
+  },
+  "rootRoles": {
+    "sourceRoot": {
+      "role": "sourceRoot",
+      "displayPath": ".",
+      "pathRedacted": true,
+      "fromOption": "--source-root"
+    },
+    "evidenceRoot": {
+      "role": "evidenceRoot",
+      "displayPath": ".",
+      "pathRedacted": true,
+      "fromOption": "--project"
+    },
+    "smokeProjectRoot": {
+      "role": "smokeProjectRoot",
+      "displayPath": "<redacted-disposable-workspace>/smoke-project",
+      "pathRedacted": true,
+      "fromOption": "default-disposable"
+    }
+  },
+  "source": {
+    "kind": "tarball",
+    "displayPath": "<redacted-package-source>",
+    "pathRedacted": true,
+    "tarballSha256": "sha256:71e647f7a32bd02312dbdac3d193d21f84d95e8928380f905df748338fdae922"
+  },
+  "steps": [
+    {
+      "id": "validate-source",
+      "label": "Validate package source",
+      "status": "passed",
+      "summary": "Package source metadata was checked without exposing package contents."
+    },
+    {
+      "id": "plan-workspace",
+      "label": "Prepare disposable workspace",
+      "status": "passed",
+      "summary": "Disposable package-smoke workspace was prepared outside the project source."
+    },
+    {
+      "id": "npm-pack",
+      "label": "npm pack",
+      "status": "skipped",
+      "summary": "Skipped because a package artifact source was provided."
+    },
+    {
+      "id": "install-cli",
+      "label": "Install package into isolated prefix",
+      "command": "npm install -g --prefix <redacted-prefix> <redacted-package-source>",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 1269,
+      "summary": "Package installed into an isolated temporary prefix."
+    },
+    {
+      "id": "generated-init-docs",
+      "label": "Generated init docs current UX check",
+      "command": "hadara init --preset standard --json + hadara init --preset standard --execute --plan-hash <plan-hash> --json + generated docs sanity checks",
+      "status": "failed",
+      "exitCode": 0,
+      "elapsedMs": 393,
+      "summary": "Generated init docs drift detected; see generated-init-docs issues."
+    },
+    {
+      "id": "doctor",
+      "label": "Installed HADARA doctor",
+      "command": "hadara doctor --json",
+      "status": "failed",
+      "exitCode": 7,
+      "elapsedMs": 226,
+      "summary": "Installed doctor did not return an ok JSON report."
+    },
+    {
+      "id": "command-surface-drift",
+      "label": "Command surface drift vs source registry",
+      "command": "hadara commands --json (installed) + installed dist routing parse",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 194,
+      "summary": "Installed command surface matches the source registry and installed routing parity holds."
+    },
+    {
+      "id": "cleanup",
+      "label": "Cleanup disposable workspace",
+      "status": "passed",
+      "summary": "Disposable workspace was removed."
+    }
+  ],
+  "artifacts": [
+    {
+      "kind": "summary",
+      "visibility": "temporary",
+      "pathRedacted": true,
+      "rawContentIncluded": false
+    },
+    {
+      "kind": "install-tree",
+      "visibility": "temporary",
+      "relativePath": "prefix",
+      "pathRedacted": true,
+      "rawContentIncluded": false
+    }
+  ],
+  "privacy": {
+    "rawLogsIncluded": false,
+    "rawPackageContentsIncluded": false,
+    "privatePathsIncluded": false,
+    "environmentSecretsIncluded": false,
+    "privateStorePathsIncluded": false
+  },
+  "issues": [
+    {
+      "severity": "error",
+      "code": "PACKAGE_SMOKE_INIT_DOCS_MISSING_CURRENT_GUIDANCE",
+      "message": "Generated workflow docs are missing the current Init v1 routing/ownership guidance.",
+      "stepId": "generated-init-docs"
+    },
+    {
+      "severity": "error",
+      "code": "PACKAGE_SMOKE_DOCTOR_FAILED",
+      "message": "Installed hadara doctor failed or returned non-ok JSON.",
+      "stepId": "doctor"
+    }
+  ]
+}
