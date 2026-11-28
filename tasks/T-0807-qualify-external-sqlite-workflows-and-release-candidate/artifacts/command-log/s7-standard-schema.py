@@ -137,13 +137,13 @@ def boundaries(cases):
         ]:
             yield changed(package, ["package", field], value, valid)
 
-    native = next((case for case in cases if case["schemaId"] == "hadara.packageRecycle.v1"
-                   and case["value"].get("terminalLifecycle", {}).get("native")), None)
+    native = next((case for case in cases if case["schemaId"] == "hadara.publicLifecycleAcceptance.v1"
+                   and case["value"].get("native")), None)
     if native:
-        yield changed(native, ["terminalLifecycle", "native", "initialRevision"], 0, False)
-        yield changed(native, ["terminalLifecycle", "native", "finalProofCount"], -1, False)
-        yield changed(native, ["terminalLifecycle", "freshTerminalExecute", "writesExecuted"], -1, False)
-        yield changed(native, ["terminalLifecycle", "freshTerminalExecute", "writeUnit"], "unknown-unit", False)
+        yield changed(native, ["native", "initialRevision"], 0, False)
+        yield changed(native, ["native", "finalProofCount"], -1, False)
+        yield changed(native, ["freshTerminalExecute", "writesExecuted"], -1, False)
+        yield changed(native, ["freshTerminalExecute", "writeUnit"], "unknown-unit", False)
 
     registry = next((case for case in cases if case["schemaId"] == "hadara.packageRecycle.v1"
                      and case["value"].get("package", {}).get("source") == "registry"), None)
@@ -159,6 +159,7 @@ def boundaries(cases):
 
 
 def main():
+    output_path = None
     report = {
         "schemaVersion": "hadara.s7.standard-schema-verification.v1",
         "validator": "jsonschema.Draft202012Validator",
@@ -182,7 +183,9 @@ def main():
         parser.add_argument("--external-commands", action="append", default=[], metavar="PRIVATE_DIRECTORY")
         parser.add_argument("--require-compact", action="store_true")
         parser.add_argument("--require-registry", action="store_true")
+        parser.add_argument("--output", metavar="JSON")
         options = parser.parse_args()
+        output_path = options.output
         schemas = {}
         schema_hashes = {}
         property_names = set()
@@ -238,6 +241,17 @@ def main():
             if len(cases) > MAX_CASES:
                 raise InputFailure()
 
+        # Recycle permits additional report data. Its lifecycle owner validates
+        # this actual nested value against its separate published contract.
+        cases.extend({"schemaId": "hadara.publicLifecycleAcceptance.v1",
+                      "value": case["value"]["terminalLifecycle"], "valid": True,
+                      "inputSha256": case["inputSha256"]}
+                     for case in list(cases)
+                     if case["schemaId"] == "hadara.packageRecycle.v1" and case["valid"]
+                     and isinstance(case["value"], dict) and "terminalLifecycle" in case["value"])
+        if len(cases) > MAX_CASES:
+            raise InputFailure()
+
         seen_ids = set()
         valid_actual = []
 
@@ -280,6 +294,11 @@ def main():
     except Exception:
         # Do not serialize exception messages: parsers/resolvers include values and filesystem paths.
         report["counts"]["inputErrors"] += 1
+    if output_path:
+        try:
+            Path(output_path).write_text(json.dumps(report, ensure_ascii=True, indent=2) + "\n", encoding="utf-8")
+        except Exception:
+            report["counts"]["inputErrors"] += 1
     print(json.dumps(report, ensure_ascii=True, indent=2))
     counts = report["counts"]
     return int(not counts["checks"] or any(counts[name] for name in ("failed", "inputErrors", "inputChanges", "coverageErrors")))

@@ -1,0 +1,2196 @@
+{
+  "schemaVersion": "hadara.s7.final-verification.v1",
+  "ok": true,
+  "taskId": "T-0807",
+  "verifierSha256": "sha256:67fa151796c020eee1c31bc6838109a5326c48aea2b7b07ce42ab5829ea1c1a2",
+  "checks": [
+    {
+      "name": "ledger",
+      "passed": true
+    },
+    {
+      "name": "source",
+      "passed": true
+    },
+    {
+      "name": "candidate",
+      "passed": true
+    },
+    {
+      "name": "correctedPackage",
+      "passed": true
+    },
+    {
+      "name": "ci",
+      "passed": true
+    },
+    {
+      "name": "schemas",
+      "passed": true
+    },
+    {
+      "name": "preservation",
+      "passed": true
+    },
+    {
+      "name": "currentPreservation",
+      "passed": true
+    },
+    {
+      "name": "external",
+      "passed": true
+    },
+    {
+      "name": "release",
+      "passed": true
+    },
+    {
+      "name": "publicConsumer",
+      "passed": true
+    },
+    {
+      "name": "measurements",
+      "passed": true
+    },
+    {
+      "name": "stability",
+      "passed": true
+    }
+  ],
+  "supportingEvidence": [
+    {
+      "id": "ev:T-0807:d9b77626d0f9467c926c0f24",
+      "fingerprint": "sha256:8186528984e9f48d40239dc9753c77b58a491cb388550b1a2593db293eec9ca7",
+      "validation": {
+        "check": "S7 source and contract validation",
+        "argvHash": "sha256:698d6dd5422de2503349def717b72b78035aad247ef33cb92b78a6b2f2ca956a",
+        "stdoutHash": "sha256:3dffedc636af5f5e71c224cd16e3f5ad0a2074a6cdac378123af258febbd6285",
+        "stderrHash": "sha256:3e13272f8facd5b4b54b18a6643d187af489d426f88e1634b31c42023af3ff44",
+        "sourcePolicy": "hadara.validation.git-inputs.v1",
+        "sourceManifestHash": "sha256:a9350e7226af52e5b3c7e1c2b0e17ef233a936d8e545c484ccf768d5c13a560a",
+        "sourceFileCount": 828,
+        "commandStarted": true,
+        "exitCode": 0,
+        "sourceRole": "frozen-candidate-observation"
+      }
+    },
+    {
+      "id": "ev:T-0807:492ff3a1cec94570bd45e9dd",
+      "fingerprint": "sha256:849c2e9bd032307e430c2e8e6b84948edc4cb8943c4f3d1c7563f01d2acedfbe",
+      "validation": {
+        "check": "S7 focused release policy",
+        "argvHash": "sha256:0fed0458a38cbb691439bf1c99957302469754e5a51d07b223142a506b2a2ea4",
+        "stdoutHash": "sha256:9ecfdf2513bda743f1a60576a6e077e192481e75bc09df4f717a69a143865205",
+        "stderrHash": "sha256:9aac3da9a7039a99c345545c32f286aa65c358d571bfce7e00d94625d095c829",
+        "sourcePolicy": "hadara.validation.git-inputs.v1",
+        "sourceManifestHash": "sha256:a9350e7226af52e5b3c7e1c2b0e17ef233a936d8e545c484ccf768d5c13a560a",
+        "sourceFileCount": 828,
+        "commandStarted": true,
+        "exitCode": 0,
+        "sourceRole": "frozen-candidate-observation"
+      }
+    },
+    {
+      "id": "ev:T-0807:0da805fa40804735b859bb7d",
+      "fingerprint": "sha256:17c91164114f2a0391779e6224d7d2e6243c01a66e1a9e6eb07db824a49a5209",
+      "validation": {
+        "check": "S7 focused read and doctor boundaries",
+        "argvHash": "sha256:46e004b2fa14e0decca3a02da30687cb371bc156ddeb62fc5ab74865ab9c84ad",
+        "stdoutHash": "sha256:146b2051d5e656df78e16b101290362b427a430fdad0c45b0c4b343ac5f67670",
+        "stderrHash": "sha256:fcbe6dc43937c142427eb8a2168e9e0b89856fa0333bd00b2c79e1ecdfa8e51c",
+        "sourcePolicy": "hadara.validation.git-inputs.v1",
+        "sourceManifestHash": "sha256:a9350e7226af52e5b3c7e1c2b0e17ef233a936d8e545c484ccf768d5c13a560a",
+        "sourceFileCount": 828,
+        "commandStarted": true,
+        "exitCode": 0,
+        "sourceRole": "frozen-candidate-observation"
+      }
+    },
+    {
+      "id": "ev:T-0807:f2d46977aa7043b08b19f061",
+      "fingerprint": "sha256:d9e5131423e1a0abb1c684322c3e3a1ae611bc7bf5343d9b389bde91e9b23fd6",
+      "validation": {
+        "check": "S7 source and contract validation",
+        "argvHash": "sha256:698d6dd5422de2503349def717b72b78035aad247ef33cb92b78a6b2f2ca956a",
+        "stdoutHash": "sha256:9a0e96df1d097816156412c9c6619250a5dcbff7dc90609c6b366debce4890fc",
+        "stderrHash": "sha256:bf881c2e8b54ddca5820a49de7e351fa8489a84972c673edd703b5de4f023785",
+        "sourcePolicy": "hadara.validation.git-inputs.v1",
+        "sourceManifestHash": "sha256:d8422d548a672bfbef266d62bc321d8fc5d5f4e12f7ee9d6eb79c091261674dd",
+        "sourceFileCount": 828,
+        "commandStarted": true,
+        "exitCode": 0,
+        "sourceRole": "current-source-verification"
+      }
+    },
+    {
+      "id": "ev:T-0807:25ece68547be42789d1108e7",
+      "fingerprint": "sha256:eabeb96ad9c82d5bf79bdc77036cd02e283155560316b29fb19de24debbe8778",
+      "artifacts": [
+        {
+          "sha256": "sha256:d00e4f24137abe13d92a213c566389b1886d36c4584d7846eac9434a9608056d",
+          "byteLength": 9562,
+          "schemaVersion": "hadara.s7.final-package-qualification.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:230cbe5341864656a1f6ace9",
+      "fingerprint": "sha256:f86bb480e3c9736ef3d1668a7d4caeaa15caccaf10ee15388a5e1c2cbe6b30c0",
+      "artifacts": [
+        {
+          "sha256": "sha256:65a9eef7ed1ab4280fc9fd00c60492b131f0fdcdc2b490fc979747d9b42b98d4",
+          "byteLength": 12023,
+          "schemaVersion": "hadara.packageRecycle.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:93c5be71de004aa88984f6c9",
+      "fingerprint": "sha256:2b42763278daa9ffd6f74cf96e154a65ea43c3d58ba9b0a7ed6aadf6c3206f82",
+      "artifacts": [
+        {
+          "sha256": "sha256:9b6933234a5d33b674d2f5b921a3191b4357a53e90a16b09d19d012d4eaecac2",
+          "byteLength": 3066,
+          "schemaVersion": "hadara.releaseArtifact.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:99deac0f45bb40108e2a17d8",
+      "fingerprint": "sha256:9b309272690a3a6178101ac8977b6e41b7632bfde147fb461d124bb4fd0053e2",
+      "artifacts": [
+        {
+          "sha256": "sha256:6ed1b7c99db947a257524f70d025654901f6c08a80d7582868946b42df66805d",
+          "byteLength": 3364,
+          "schemaVersion": "hadara.smokeEvidenceSummary.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:efd8fcd4c1f1487799053ba8",
+      "fingerprint": "sha256:ee47725946b4161504d81a6761d259cbb0ae92f6ae183f68f940daedb5bfaea2",
+      "artifacts": [
+        {
+          "sha256": "sha256:f0cf80f261b9ab2776f0838ef64cb24cf79b4421a3a0563c927b757ac5977536",
+          "byteLength": 2620,
+          "schemaVersion": "hadara.smokeEvidenceSummary.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:bf4192043bce43e5b99ceca8",
+      "fingerprint": "sha256:73ec77e91f47c4921e76a45db405f7b2a29e78d0b683ec945fe63a5c04506c71",
+      "artifacts": [
+        {
+          "sha256": "sha256:77929796bf42688e6c88448d3b18703b2f31a814f6842c709dd2b9a339d18eed",
+          "byteLength": 3066,
+          "schemaVersion": "hadara.releaseArtifact.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:e8ca923688ae44e5b95e68a5",
+      "fingerprint": "sha256:eda5eecff22e8562abaacdb13f7433d388ce79b058e32002b5bab7129c063f97",
+      "artifacts": [
+        {
+          "sha256": "sha256:a7b0d88539efdf779fbe9220804741e067bc67760cac2c0ae8cd94c008b82b3f",
+          "byteLength": 33685,
+          "schemaVersion": "hadara.s7.remote-ci-public.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:665a76c6961341a4b7701c6a",
+      "fingerprint": "sha256:69a491dd9c7e324c1c3d97bd7cccd01571341b028eb7c188b3e5c6469a21087a",
+      "artifacts": [
+        {
+          "sha256": "sha256:d655f692119236964bfd0a77f5f0ea12c3c3d4b5d2e95aeb51caff8e43b027ab",
+          "byteLength": 122705,
+          "schemaVersion": "hadara.s7.standard-schema-verification.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:7bbaec934d1b4b9580a7b5cf",
+      "fingerprint": "sha256:17143969a3be5075ef453c12b241bc4f8a1ff92bb0f1d30c2759e5a8a6f16dc1",
+      "validation": {
+        "check": "S7 independent standard schemas",
+        "argvHash": "sha256:841e54f24872880682d908c71ffaad4ddeb4dedaf547c19726cd533ffed32dea",
+        "stdoutHash": "sha256:d655f692119236964bfd0a77f5f0ea12c3c3d4b5d2e95aeb51caff8e43b027ab",
+        "stderrHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourcePolicy": "hadara.validation.git-inputs.v1",
+        "sourceManifestHash": "sha256:a9350e7226af52e5b3c7e1c2b0e17ef233a936d8e545c484ccf768d5c13a560a",
+        "sourceFileCount": 828,
+        "commandStarted": true,
+        "exitCode": 0,
+        "sourceRole": "frozen-candidate-observation"
+      }
+    },
+    {
+      "id": "ev:T-0807:d887f659a8a34344902c147f",
+      "fingerprint": "sha256:af46a60dfe4b3143a51fbc07f6e4e77d79b6a6e5cf7a388fab84c0a829e1cc95",
+      "artifacts": [
+        {
+          "sha256": "sha256:cf598bbab5d7e2537b3731d5abb61876674dc618742d0a74cd116800d472b127",
+          "byteLength": 1512,
+          "schemaVersion": "hadara.s7.preservation.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:57a1042fc2c749ad9dd9bb60",
+      "fingerprint": "sha256:1ed6a42d07d5978a3de02269471b99d57b349d832564ad621a17f89d63bee7db",
+      "validation": {
+        "check": "S7 preservation",
+        "argvHash": "sha256:f11dee5f6c61b47711c1b7a4f6b8446aad2629a79255e81937b031eab5f5a470",
+        "stdoutHash": "sha256:cf598bbab5d7e2537b3731d5abb61876674dc618742d0a74cd116800d472b127",
+        "stderrHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourcePolicy": "hadara.validation.git-inputs.v1",
+        "sourceManifestHash": "sha256:a9350e7226af52e5b3c7e1c2b0e17ef233a936d8e545c484ccf768d5c13a560a",
+        "sourceFileCount": 828,
+        "commandStarted": true,
+        "exitCode": 0,
+        "sourceRole": "frozen-candidate-observation"
+      }
+    },
+    {
+      "id": "ev:T-0807:073c02c5ef1e4d48b0e58460",
+      "fingerprint": "sha256:4890e8aff092b7ce9599264619bbbc1dab2a4693f39686340570ea31af96503f",
+      "validation": {
+        "check": "S7 preservation",
+        "argvHash": "sha256:f11dee5f6c61b47711c1b7a4f6b8446aad2629a79255e81937b031eab5f5a470",
+        "stdoutHash": "sha256:4c66887087eb3e23c21d00fa79a1516cefb0efa232b506f837de9f9a6c8f58a1",
+        "stderrHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourcePolicy": "hadara.validation.git-inputs.v1",
+        "sourceManifestHash": "sha256:d8422d548a672bfbef266d62bc321d8fc5d5f4e12f7ee9d6eb79c091261674dd",
+        "sourceFileCount": 828,
+        "commandStarted": true,
+        "exitCode": 0,
+        "sourceRole": "current-source-verification"
+      }
+    },
+    {
+      "id": "ev:T-0807:809c6a682ad0448c9aecef52",
+      "fingerprint": "sha256:78fa4bbcfea4f708d01660ba42623148463d9430027f98e4b7eca17ad895ffaf",
+      "artifacts": [
+        {
+          "sha256": "sha256:47ebd17afc21f40b050ed97d610320fa7130e9c8cf75b40b67f8da3dcb833810",
+          "byteLength": 7157,
+          "schemaVersion": "hadara.s7.external-workflows.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:40b55f451e2a4af88d61b0d8",
+      "fingerprint": "sha256:e820cf6659f32850589ee83daa26be883457a875af0c5c3b9cc07e8606586e7b",
+      "validation": {
+        "check": "S7 installed external workflows and recovery",
+        "argvHash": "sha256:3fcaf6668ffba16b2171f12acb4775b40ce9cd589813d0828d790d9e551f527c",
+        "stdoutHash": "sha256:47ebd17afc21f40b050ed97d610320fa7130e9c8cf75b40b67f8da3dcb833810",
+        "stderrHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourcePolicy": "hadara.validation.git-inputs.v1",
+        "sourceManifestHash": "sha256:a9350e7226af52e5b3c7e1c2b0e17ef233a936d8e545c484ccf768d5c13a560a",
+        "sourceFileCount": 828,
+        "commandStarted": true,
+        "exitCode": 0,
+        "sourceRole": "frozen-candidate-observation"
+      }
+    },
+    {
+      "id": "ev:T-0807:756123b62b234e2786208cf4",
+      "fingerprint": "sha256:d1ee8854b309e43e5048780e2d4ebd080aa307cd5181bc9abe42b6d2119221b4",
+      "artifacts": [
+        {
+          "sha256": "sha256:b579d364c72fa6e119fb9044dfafd588bb5377a761be766af63e046bdebb0230",
+          "byteLength": 4570,
+          "schemaVersion": "hadara.releaseGate.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:b2d3c0d323e440348f34a650",
+      "fingerprint": "sha256:6e703198392763aab93148e866adf274877309282f9995bbb32e862627acaf88",
+      "artifacts": [
+        {
+          "sha256": "sha256:da39bbc47fbf9baa0d286efcc0881d44071f23f37341b70a4e4cff91a64659a9",
+          "byteLength": 10053,
+          "schemaVersion": "hadara.releaseDryRun.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:366631d8695d4a46a8d92373",
+      "fingerprint": "sha256:516188eb0c1660213c180f3a974edf51f3121bdad606656c67adb585328a1906",
+      "artifacts": [
+        {
+          "sha256": "sha256:563f35bfe405053ea8cdc1cfec72f4e54e1500f13be30eeac13fa5b2f8495e8c",
+          "byteLength": 3204,
+          "schemaVersion": "hadara.releasePublish.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:e9460c4697d74bd2871a07f7",
+      "fingerprint": "sha256:f8ca00916f2867c7bfa90e032a90521e39b871faef741b0edc288a921fdd7460",
+      "validation": {
+        "check": "S7 release preparation dry-run",
+        "argvHash": "sha256:561bc7ac596120bcefdf8d827a631f07973b1b94605afb66af074d64ce61209d",
+        "stdoutHash": "sha256:da39bbc47fbf9baa0d286efcc0881d44071f23f37341b70a4e4cff91a64659a9",
+        "stderrHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourcePolicy": "hadara.validation.git-inputs.v1",
+        "sourceManifestHash": "sha256:a9350e7226af52e5b3c7e1c2b0e17ef233a936d8e545c484ccf768d5c13a560a",
+        "sourceFileCount": 828,
+        "commandStarted": true,
+        "exitCode": 0,
+        "sourceRole": "frozen-candidate-observation"
+      }
+    },
+    {
+      "id": "ev:T-0807:d475092218da40e99eb2eb55",
+      "fingerprint": "sha256:f1a9867ca4c01cdf01b0bf01c652f4f76788125d8e8999d0f1ac1c27703d40fb",
+      "validation": {
+        "check": "S7 publication readiness dry-run",
+        "argvHash": "sha256:309f2b2be8b314ed12f5aa0223890454e2e2f0f453be2601b4536cde7ab74356",
+        "stdoutHash": "sha256:563f35bfe405053ea8cdc1cfec72f4e54e1500f13be30eeac13fa5b2f8495e8c",
+        "stderrHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourcePolicy": "hadara.validation.git-inputs.v1",
+        "sourceManifestHash": "sha256:a9350e7226af52e5b3c7e1c2b0e17ef233a936d8e545c484ccf768d5c13a560a",
+        "sourceFileCount": 828,
+        "commandStarted": true,
+        "exitCode": 0,
+        "sourceRole": "frozen-candidate-observation"
+      }
+    },
+    {
+      "id": "ev:T-0807:eb7845ca6c2a4800a6aaf10b",
+      "fingerprint": "sha256:6bd6f5d9b9653d6b5c23b4e2952de555131b64ef2af022296fd008cb1b05b203",
+      "artifacts": [
+        {
+          "sha256": "sha256:eb9c5cf80f765d2dc08ec89f3b227334cdd2e45012ed94a000e6cfbdd2b5c953",
+          "byteLength": 12084,
+          "schemaVersion": "hadara.packageRecycle.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:8bf7d075ef8341178e66336b",
+      "fingerprint": "sha256:a9ba5abd8a17649880d37551588fdd4f5ced6c77f92b7dee1963481c3dded990",
+      "artifacts": [
+        {
+          "sha256": "sha256:9b198951dfdaf75cffe6f5042b13a82bbc89582b6b6b79c1e151d5d25a38ce42",
+          "byteLength": 157683,
+          "schemaVersion": "hadara.readWorkflow.measurement.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:2c7d4cd090124696a15080df",
+      "fingerprint": "sha256:b148c0872cb0b12052ef0c0928feffef3d4965683a9f6bc854a97027b20b50bd",
+      "artifacts": [
+        {
+          "sha256": "sha256:2a8b824fbe45513afb0631a3f1863f2578d1202363ba6a54714df29d4e8cb231",
+          "byteLength": 23616,
+          "schemaVersion": "hadara.readWorkflow.measurement.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:7c56212135264a1185f03553",
+      "fingerprint": "sha256:97f2c16eca232554b55ec56781c39d88241c59779ccfd60058a1562f169ffea6",
+      "artifacts": [
+        {
+          "sha256": "sha256:119b8de5b8cc708e30ad8f4d5238ba6db4e1dbec9d7b25661570cc8378055840",
+          "byteLength": 313130,
+          "schemaVersion": "hadara.readWorkflow.measurement.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:d3464dcfe25946b09ea6a897",
+      "fingerprint": "sha256:d263db5333edf0ec679c35199a5749b52357c3d9902834bcf5a55d49cb699f59",
+      "validation": {
+        "check": "S7 candidate native read measurements",
+        "argvHash": "sha256:312721666ca7ecb8d20ba95fd7ab560bbaad00302a02bef8d162876e96705545",
+        "stdoutHash": "sha256:119b8de5b8cc708e30ad8f4d5238ba6db4e1dbec9d7b25661570cc8378055840",
+        "stderrHash": "sha256:52e36187f496f6b69fd785e8b2f90409590dfeb71cab851d932d2e9bd577e984",
+        "sourcePolicy": "hadara.validation.git-inputs.v1",
+        "sourceManifestHash": "sha256:a9350e7226af52e5b3c7e1c2b0e17ef233a936d8e545c484ccf768d5c13a560a",
+        "sourceFileCount": 828,
+        "commandStarted": true,
+        "exitCode": 0,
+        "sourceRole": "frozen-candidate-observation"
+      }
+    },
+    {
+      "id": "ev:T-0807:6e6fbed983dd4340bffec330",
+      "fingerprint": "sha256:4cb29ee69acb02c4d3a68362d20eccb33920b71aae68fa4a53929c14c2f71c24",
+      "artifacts": [
+        {
+          "sha256": "sha256:3de624f76a6919dc27f1b36c3645ddc8df60d467f88e4768a7ffb0530f1c2f9d",
+          "byteLength": 230922,
+          "schemaVersion": "hadara.readWorkflow.measurement.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:cb97483eef3247228747981b",
+      "fingerprint": "sha256:a26075d92a89fb301c98da6463fc9c8a7745daa4235cb0142c75cbb9b0b5ab63",
+      "validation": {
+        "check": "S7 representative history measurements",
+        "argvHash": "sha256:dfc276c18263af9a4f30507f3cff1999a40ab9491ec9aca61516ddb1765741c1",
+        "stdoutHash": "sha256:3de624f76a6919dc27f1b36c3645ddc8df60d467f88e4768a7ffb0530f1c2f9d",
+        "stderrHash": "sha256:005e2a06513cd8e6fb7481a7ed19f423123870f21025940a4c0eed58f8a77648",
+        "sourcePolicy": "hadara.validation.git-inputs.v1",
+        "sourceManifestHash": "sha256:a9350e7226af52e5b3c7e1c2b0e17ef233a936d8e545c484ccf768d5c13a560a",
+        "sourceFileCount": 828,
+        "commandStarted": true,
+        "exitCode": 0,
+        "sourceRole": "frozen-candidate-observation"
+      }
+    },
+    {
+      "id": "ev:T-0807:f0740d1549624cffa1ad66bd",
+      "fingerprint": "sha256:e6f8151e34b0181e5b97936bec2b29b83e04cea9da945b321115e89ea435c7f9",
+      "artifacts": [
+        {
+          "sha256": "sha256:65d1e7ba917ab717cb01ee3946cdab3d040b3d375a2c91db5f65491af992f6d9",
+          "byteLength": 23111,
+          "schemaVersion": "hadara.readWorkflow.measurement.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:3c17cf60e2f546ba9398d02c",
+      "fingerprint": "sha256:b1012dd881cb7b2feb7fc70f2b54f6aa9fb1fb921484a9397ac42be154750a2e",
+      "validation": {
+        "check": "S7 representative history measurements",
+        "argvHash": "sha256:b0c27fa439eaf5ab1c7ca7c48104bdc6cf4e9d1815183ddbebfda249594efda7",
+        "stdoutHash": "sha256:65d1e7ba917ab717cb01ee3946cdab3d040b3d375a2c91db5f65491af992f6d9",
+        "stderrHash": "sha256:21c8657dd8938dcf061d111129b660df3294aca5389e8f7b0620259673e847b2",
+        "sourcePolicy": "hadara.validation.git-inputs.v1",
+        "sourceManifestHash": "sha256:a9350e7226af52e5b3c7e1c2b0e17ef233a936d8e545c484ccf768d5c13a560a",
+        "sourceFileCount": 828,
+        "commandStarted": true,
+        "exitCode": 0,
+        "sourceRole": "frozen-candidate-observation"
+      }
+    },
+    {
+      "id": "ev:T-0807:83636b94f5aa47e7abf37f4e",
+      "fingerprint": "sha256:13873497fe1ca16f8b98ce743acfd23e87a1aa935704c4b75508f2c1584b7d62",
+      "artifacts": [
+        {
+          "sha256": "sha256:88418a4f191ac14b435c480754435846ad2201db5da4a026c4dc46eadb40c9f5",
+          "byteLength": 387770,
+          "schemaVersion": "hadara.readWorkflow.measurement.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:4146a88ae51045599cecab26",
+      "fingerprint": "sha256:a8146d832893471499a8b7012a1a4c70ca9d1506feb89647fe1c43b971cb895d",
+      "validation": {
+        "check": "S7 representative history measurements",
+        "argvHash": "sha256:b5361bb28d4d3c95944e64b4306c45daac76f557d3a2341f256a2e768aa310a8",
+        "stdoutHash": "sha256:88418a4f191ac14b435c480754435846ad2201db5da4a026c4dc46eadb40c9f5",
+        "stderrHash": "sha256:52e36187f496f6b69fd785e8b2f90409590dfeb71cab851d932d2e9bd577e984",
+        "sourcePolicy": "hadara.validation.git-inputs.v1",
+        "sourceManifestHash": "sha256:a9350e7226af52e5b3c7e1c2b0e17ef233a936d8e545c484ccf768d5c13a560a",
+        "sourceFileCount": 828,
+        "commandStarted": true,
+        "exitCode": 0,
+        "sourceRole": "frozen-candidate-observation"
+      }
+    },
+    {
+      "id": "ev:T-0807:f478fd2cb8e2408897f55d11",
+      "fingerprint": "sha256:1eaed03498498bab40c1d90e1107fa82ea3dcaf2ce3a749013d63768d9799094",
+      "artifacts": [
+        {
+          "sha256": "sha256:33ec701f464dd5a5c1fbfac56160d67f9f39aa93b7760b7fffecd04bb0576d24",
+          "byteLength": 29211,
+          "schemaVersion": "hadara.s7.measurement-public-projection.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:f65f7b708de64890a78d1806",
+      "fingerprint": "sha256:6f0af905eb0049b991049d229320c869af8d55cacca4b7c209f54f39f9111eef",
+      "validation": {
+        "check": "S7 primary workflow measurement",
+        "argvHash": "sha256:c0cf64c6eeaf9641ffa76220f09754e7cc0b7a953b83048e9e17e9e7b168910f",
+        "stdoutHash": "sha256:33ec701f464dd5a5c1fbfac56160d67f9f39aa93b7760b7fffecd04bb0576d24",
+        "stderrHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourcePolicy": "hadara.validation.git-inputs.v1",
+        "sourceManifestHash": "sha256:a9350e7226af52e5b3c7e1c2b0e17ef233a936d8e545c484ccf768d5c13a560a",
+        "sourceFileCount": 828,
+        "commandStarted": true,
+        "exitCode": 0,
+        "sourceRole": "frozen-candidate-observation"
+      }
+    },
+    {
+      "id": "ev:T-0807:21ba224def3a4e03adbf4b26",
+      "fingerprint": "sha256:fcf435695e83278906f7115a7bf5c425a89335d015565a1e14f8739cd7276ba6",
+      "artifacts": [
+        {
+          "sha256": "sha256:3f4b3cc8cafed3a64005dc5170352e9ebfdde2b14d191fd60d5c9d08a4cb2242",
+          "byteLength": 15919,
+          "schemaVersion": "hadara.s7.measurement-public-projection.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:fa8e9a3323da4141a585a7fc",
+      "fingerprint": "sha256:dad4c123afd07753546e86dfaa33d12f5a0481cdc573742987a8e6d0f7208529",
+      "validation": {
+        "check": "S7 primary workflow measurement",
+        "argvHash": "sha256:879f6e45cf5dfc531c0fcb74770b854fbc39300af44cf357ff2585921fd2b0aa",
+        "stdoutHash": "sha256:3f4b3cc8cafed3a64005dc5170352e9ebfdde2b14d191fd60d5c9d08a4cb2242",
+        "stderrHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourcePolicy": "hadara.validation.git-inputs.v1",
+        "sourceManifestHash": "sha256:a9350e7226af52e5b3c7e1c2b0e17ef233a936d8e545c484ccf768d5c13a560a",
+        "sourceFileCount": 828,
+        "commandStarted": true,
+        "exitCode": 0,
+        "sourceRole": "frozen-candidate-observation"
+      }
+    },
+    {
+      "id": "ev:T-0807:a3966cf260864f49a8a5f646",
+      "fingerprint": "sha256:da1018b642c56f975141ec0584331723fb5760bf552adb648dd6fd93ca0b188a",
+      "artifacts": [
+        {
+          "sha256": "sha256:92737cf61a4ab4b629f8141ab3ae3a59c8eeccfe3960de6f86c46ffc16e92029",
+          "byteLength": 28704,
+          "schemaVersion": "hadara.s7.measurement-public-projection.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:140de3fad13146df9a00b5ae",
+      "fingerprint": "sha256:b967f4b92dc604d732f37d0ecfc02591534b56a08e56f05e7394c024f912eaa7",
+      "validation": {
+        "check": "S7 primary workflow measurement",
+        "argvHash": "sha256:a6b42b656a33da2dff5e836288965571ea50b58e720578cbc2887c7e134a2229",
+        "stdoutHash": "sha256:92737cf61a4ab4b629f8141ab3ae3a59c8eeccfe3960de6f86c46ffc16e92029",
+        "stderrHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourcePolicy": "hadara.validation.git-inputs.v1",
+        "sourceManifestHash": "sha256:a9350e7226af52e5b3c7e1c2b0e17ef233a936d8e545c484ccf768d5c13a560a",
+        "sourceFileCount": 828,
+        "commandStarted": true,
+        "exitCode": 0,
+        "sourceRole": "frozen-candidate-observation"
+      }
+    },
+    {
+      "id": "ev:T-0807:5b879ac6d8e64450947cbf10",
+      "fingerprint": "sha256:344e1d7cb339b3b7b4cff5f3f0b27efa108269fc77f74f185eb04b56563c2d9a",
+      "artifacts": [
+        {
+          "sha256": "sha256:e5a76bffc94b4a80a2463b4c27480db01ba5b3469c479b9120a7aeaf45b53654",
+          "byteLength": 15922,
+          "schemaVersion": "hadara.s7.measurement-public-projection.v1"
+        }
+      ]
+    },
+    {
+      "id": "ev:T-0807:806d304f7159430385f50803",
+      "fingerprint": "sha256:3a5210a4e75440b08d814d8450b2782013553ab7a7e4cd2c9ed16b01adb025ea",
+      "validation": {
+        "check": "S7 primary workflow measurement",
+        "argvHash": "sha256:f655bad3373020f7fa2e0cce8966f9804e535ba50de51ee77045dda1bda2ceed",
+        "stdoutHash": "sha256:e5a76bffc94b4a80a2463b4c27480db01ba5b3469c479b9120a7aeaf45b53654",
+        "stderrHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourcePolicy": "hadara.validation.git-inputs.v1",
+        "sourceManifestHash": "sha256:a9350e7226af52e5b3c7e1c2b0e17ef233a936d8e545c484ccf768d5c13a560a",
+        "sourceFileCount": 828,
+        "commandStarted": true,
+        "exitCode": 0,
+        "sourceRole": "frozen-candidate-observation"
+      }
+    }
+  ],
+  "inputs": {
+    "files": 2554,
+    "uniqueHashes": 893,
+    "hashInventorySha256": "sha256:3c62f9f2355b14541910dbe7e3158ce5df27cbc2d4e851af80ca5f7f86ed78a3"
+  },
+  "issues": [],
+  "limits": [
+    "This verifies retained observations and their byte bindings; it does not repeat qualification commands.",
+    "The original executions retain their frozen 13d403c source subjects. Current full-source and preservation executions plus an exact three-file documentation/test transition and byte-identical rebuild qualify the corrected source; the old measurements are not relabeled as new executions.",
+    "Candidate source identity and public registry package identity are separate. The candidate is retained locally and publication was not executed.",
+    "Native Linux and Windows observations do not qualify WSL, macOS, network live stores, or removable-device durability.",
+    "External-original preservation covers exact HEAD, tracked Git status, and changed-owner source SHA-256. Untracked and private assets were not inventoried.",
+    "Process-cold means a fresh Node process, not a cold operating-system cache. Shared-host timings do not establish hardware-general performance.",
+    "Historical file reads retain repair-evidence findings, and migrated historical reads retain IMPORT_NEEDS_RESOLUTION. Successful read measurements do not claim closed-valid work.",
+    "Synthetic native scale and scripted bookkeeping observations do not replace executed external work or human usability evidence."
+  ],
+  "ledger": {
+    "sha256": "sha256:bccbf6c2082ba321dd5f0252e0312dea41d0d851ab54519015d3bdfd854584e1",
+    "records": 73,
+    "publicArtifactsVerified": 37
+  },
+  "source": {
+    "frozenQualification": {
+      "sourceCommit": "13d403c903bed2503194a47e36d8806d3a12795b",
+      "validationSubject": {
+        "policy": "hadara.validation.git-inputs.v1",
+        "manifestHash": "sha256:a9350e7226af52e5b3c7e1c2b0e17ef233a936d8e545c484ccf768d5c13a560a",
+        "fileCount": 828,
+        "headCommit": "13d403c903bed2503194a47e36d8806d3a12795b"
+      },
+      "operationalSubject": {
+        "policy": "hadara.validation.git-inputs.v2",
+        "manifestHash": "sha256:dec86714b9f8a37bc2de318ed7ca9654b6d883fd66e6a68e1f4ef599e98d31bf",
+        "fileCount": 828,
+        "headCommit": "13d403c903bed2503194a47e36d8806d3a12795b"
+      },
+      "runs": [
+        {
+          "check": "S7 source and contract validation",
+          "evidenceId": "ev:T-0807:d9b77626d0f9467c926c0f24",
+          "wrapperSha256": "sha256:420d39d1b663879a9b9763ca4356d4d9d60156213b5186023614738b9e0449b9",
+          "stdoutSha256": "sha256:3dffedc636af5f5e71c224cd16e3f5ad0a2074a6cdac378123af258febbd6285",
+          "stdoutByteLength": 887,
+          "passingGroups": [
+            1651,
+            189
+          ],
+          "totalPassed": 1840
+        },
+        {
+          "check": "S7 focused release policy",
+          "evidenceId": "ev:T-0807:492ff3a1cec94570bd45e9dd",
+          "wrapperSha256": "sha256:2c532bb1d990dff0706d09a406461175da98651378384c79daadc25f3ce13879",
+          "stdoutSha256": "sha256:9ecfdf2513bda743f1a60576a6e077e192481e75bc09df4f717a69a143865205",
+          "stdoutByteLength": 226,
+          "passingGroups": [
+            52
+          ],
+          "totalPassed": 52
+        },
+        {
+          "check": "S7 focused read and doctor boundaries",
+          "evidenceId": "ev:T-0807:0da805fa40804735b859bb7d",
+          "wrapperSha256": "sha256:480041ef2a0f1b989d68eb88e99faf5dc9e46913f45547122e2aded53e181379",
+          "stdoutSha256": "sha256:146b2051d5e656df78e16b101290362b427a430fdad0c45b0c4b343ac5f67670",
+          "stdoutByteLength": 226,
+          "passingGroups": [
+            47
+          ],
+          "totalPassed": 47
+        }
+      ],
+      "fullSourcePassed": 1840
+    },
+    "currentQualification": {
+      "validationSubject": {
+        "policy": "hadara.validation.git-inputs.v1",
+        "manifestHash": "sha256:d8422d548a672bfbef266d62bc321d8fc5d5f4e12f7ee9d6eb79c091261674dd",
+        "fileCount": 828,
+        "headCommit": "21f9d0cd57e0f41e01882ba65d32deabf87f41d0"
+      },
+      "operationalSubject": {
+        "policy": "hadara.validation.git-inputs.v2",
+        "manifestHash": "sha256:f6dc0bfc59ce3f9dc7b14db577aeb8bd84a83e6a8522077060db44f0f4cfe9be",
+        "fileCount": 828,
+        "headCommit": "21f9d0cd57e0f41e01882ba65d32deabf87f41d0"
+      },
+      "cleanRebuildCommit": "21f9d0cd57e0f41e01882ba65d32deabf87f41d0",
+      "sourceExecutionEvidenceId": "ev:T-0807:f2d46977aa7043b08b19f061",
+      "sourceExecutionWrapperSha256": "sha256:758efa9593c892c65468ea950ef457e0c139858edf262f7809440ed60ceba4f2",
+      "stdoutSha256": "sha256:9a0e96df1d097816156412c9c6619250a5dcbff7dc90609c6b366debce4890fc",
+      "stdoutByteLength": 887,
+      "passingGroups": [
+        1651,
+        189
+      ],
+      "fullSourcePassed": 1840
+    },
+    "transition": {
+      "totalSourceFiles": 828,
+      "changedFiles": [
+        {
+          "path": "docs/CLI_JSON_CONTRACT.md",
+          "before": {
+            "sha256": "sha256:213cbf1c37ad8eefbb99b6cfd506e541cfda51a98e6ac926d79089a32aa9f738",
+            "byteLength": 66384,
+            "executableBits": 0
+          },
+          "after": {
+            "sha256": "sha256:987fdc2ae544686911283f8d397f27451f650bc69f1b19d01cf4a20a8cd946ef",
+            "byteLength": 66411,
+            "executableBits": 0
+          }
+        },
+        {
+          "path": "docs/TASK_WORKFLOW_COMMANDS.md",
+          "before": {
+            "sha256": "sha256:3a5cde378393bc44a2c8d2775c72fee8d9b38255809f1d48dbf7557a0c10621e",
+            "byteLength": 36524,
+            "executableBits": 0
+          },
+          "after": {
+            "sha256": "sha256:011e895c749e691a70c9f1f7138606e3b3400cd2881f733a4b32b1b071bf1796",
+            "byteLength": 36968,
+            "executableBits": 0
+          }
+        },
+        {
+          "path": "tests/unit/task-workflow-docs.test.ts",
+          "before": {
+            "sha256": "sha256:fc4376d3fcd1ca8d35f83ab01ab6013bb677ecc2cf5443f560a53d2a251103a1",
+            "byteLength": 9614,
+            "executableBits": 0
+          },
+          "after": {
+            "sha256": "sha256:931646d514a34deb0bc37ff65b2dbc28db9ef807d0cb1edeb3252cde0fdc12fe",
+            "byteLength": 9605,
+            "executableBits": 0
+          }
+        }
+      ],
+      "unchangedFiles": 825,
+      "executableBitsUnchanged": true,
+      "inputPathsUnchanged": true,
+      "sourcePoliciesUnchanged": true,
+      "cleanCommittedRebuildInputsMatch": true,
+      "frozenSourceClean": true,
+      "rebuildSourceClean": true,
+      "releaseInputs": {
+        "sha256": "sha256:e3a6f975d985b912a1fb6b8c23b54c0847da9d31c42141b986d9bf544f56f8c2",
+        "fileCount": 413,
+        "relevantUntrackedFiles": 0
+      }
+    }
+  },
+  "candidate": {
+    "packageVersion": "0.6.0-alpha.1",
+    "sourceCommit": "13d403c903bed2503194a47e36d8806d3a12795b",
+    "sha256": "sha256:e2fad397f82e8bedf06b6407689cd56a443043c6731d06ff3321fcbac4a33055",
+    "byteLength": 662676,
+    "installedContentDigest": "sha256:5c068b6b64186bfdcc7c1a756e7dc5fba1a653861e4a0b1c966845510629a7ac",
+    "installedFileCount": 352,
+    "releaseInputHash": "sha256:e3a6f975d985b912a1fb6b8c23b54c0847da9d31c42141b986d9bf544f56f8c2",
+    "lifecycle": {
+      "assertions": 9,
+      "actualValidationExecutions": 1,
+      "retryExecutions": 0,
+      "finalRevision": 5,
+      "finalProofCount": 1,
+      "capsuleMarkdownFiles": 0
+    },
+    "evidenceIds": [
+      "ev:T-0807:25ece68547be42789d1108e7",
+      "ev:T-0807:230cbe5341864656a1f6ace9",
+      "ev:T-0807:93c5be71de004aa88984f6c9",
+      "ev:T-0807:99deac0f45bb40108e2a17d8",
+      "ev:T-0807:efd8fcd4c1f1487799053ba8"
+    ]
+  },
+  "correctedPackage": {
+    "sourceCommit": "21f9d0cd57e0f41e01882ba65d32deabf87f41d0",
+    "evidenceId": "ev:T-0807:bf4192043bce43e5b99ceca8",
+    "journalSha256": "sha256:0bc945fc20593d6accd763b46cfa9884a78561f6093c9eaa8a52b0c91616614e",
+    "attachedReportSha256": "sha256:77929796bf42688e6c88448d3b18703b2f31a814f6842c709dd2b9a339d18eed",
+    "releaseInputHash": "sha256:e3a6f975d985b912a1fb6b8c23b54c0847da9d31c42141b986d9bf544f56f8c2",
+    "retainedCandidateSha256": "sha256:e2fad397f82e8bedf06b6407689cd56a443043c6731d06ff3321fcbac4a33055",
+    "rebuiltSha256": "sha256:e2fad397f82e8bedf06b6407689cd56a443043c6731d06ff3321fcbac4a33055",
+    "byteLength": 662676,
+    "exactTarballBytesEqual": true,
+    "installedContentDigest": "sha256:5c068b6b64186bfdcc7c1a756e7dc5fba1a653861e4a0b1c966845510629a7ac",
+    "verifiedPackageFiles": 352,
+    "publicationPerformed": false
+  },
+  "ci": {
+    "evidenceId": "ev:T-0807:e8ca923688ae44e5b95e68a5",
+    "sourceHead": "13d403c903bed2503194a47e36d8806d3a12795b",
+    "rawSummarySha256": "sha256:829d2e7480c9e491b8dee05a070185906c591ae382d289b77a60a0dba79339e0",
+    "rawSummaryByteLength": 66378,
+    "runs": [
+      {
+        "id": 46170928862,
+        "event": "pull_request",
+        "name": "S7 installed candidate qualification"
+      },
+      {
+        "id": 46170928870,
+        "event": "pull_request",
+        "name": "S6 default authority qualification"
+      },
+      {
+        "id": 46170928966,
+        "event": "pull_request",
+        "name": "S5 native storage qualification"
+      },
+      {
+        "id": 46170928895,
+        "event": "pull_request",
+        "name": "CI"
+      },
+      {
+        "id": 46170889463,
+        "event": "push",
+        "name": "S7 installed candidate qualification"
+      },
+      {
+        "id": 46170889373,
+        "event": "push",
+        "name": "S6 default authority qualification"
+      },
+      {
+        "id": 46170889323,
+        "event": "push",
+        "name": "S5 native storage qualification"
+      },
+      {
+        "id": 46170889417,
+        "event": "push",
+        "name": "CI"
+      }
+    ],
+    "successfulRuns": 8,
+    "successfulJobs": 24,
+    "candidateByteParity": true,
+    "platforms": [
+      {
+        "platform": "linux",
+        "actualCliInvocations": 53,
+        "helperTerminalAssertions": 9,
+        "installedFileCount": 352,
+        "reportHashes": [
+          {
+            "name": "qualification.json",
+            "sha256": "sha256:ed5749c84d9cc5d4513da23a80875a635ddc1fcac5a081f815586b34907a647f",
+            "byteLength": 5484
+          },
+          {
+            "name": "recycle.json",
+            "sha256": "sha256:e124d9af2822a186c08d6fd10f5b76f6db2eb056b275c9ce1e10c88a664f8b50",
+            "byteLength": 12257
+          },
+          {
+            "name": "package-smoke.json",
+            "sha256": "sha256:2b0d269c4ea4beab78bc45571e447971061938444f961dcc2c92821503ed3c24",
+            "byteLength": 5119
+          }
+        ]
+      },
+      {
+        "platform": "win32",
+        "actualCliInvocations": 53,
+        "helperTerminalAssertions": 9,
+        "installedFileCount": 352,
+        "reportHashes": [
+          {
+            "name": "qualification.json",
+            "sha256": "sha256:4aa289b8b34044210e0e8301477e5b33d58c9398c16d52b3693ec867927411c4",
+            "byteLength": 5484
+          },
+          {
+            "name": "recycle.json",
+            "sha256": "sha256:d9b7244f4d7fefc92514ab86bf07020191e64aee94048fb5efc9d19696c1b2f1",
+            "byteLength": 12272
+          },
+          {
+            "name": "package-smoke.json",
+            "sha256": "sha256:d95b4a69060bda1d2760f84fc24aa1d1f1f3c15481fe3a72d16c528d5e978922",
+            "byteLength": 5123
+          }
+        ]
+      }
+    ]
+  },
+  "schemas": {
+    "evidenceId": "ev:T-0807:665a76c6961341a4b7701c6a",
+    "executionEvidenceId": "ev:T-0807:7bbaec934d1b4b9580a7b5cf",
+    "actualCases": 254,
+    "boundaryCases": 31,
+    "passed": 285,
+    "verifierSha256": "sha256:22c7a0eaff9a7cea1f2d16bf0eb18de6bbd835d14942752f22bc4f53b8bece30",
+    "schemaInventorySha256": "sha256:12aeea78216addd70554c5eaf0ee97928795251293ca1039735a4c8956b5c049",
+    "schemaIds": [
+      "hadara.cli.error.v1",
+      "hadara.documents.v1",
+      "hadara.init.report.v1",
+      "hadara.packageRecycle.v1",
+      "hadara.packageSmoke.v1",
+      "hadara.project.v1",
+      "hadara.project.workflow.v1",
+      "hadara.publicLifecycleAcceptance.v1",
+      "hadara.runtime.version.v1",
+      "hadara.store.apply_edit.v1",
+      "hadara.store.backup.v1",
+      "hadara.store.backup_inspect.v1",
+      "hadara.store.cutover.v1",
+      "hadara.store.development.v1",
+      "hadara.store.edit.v1",
+      "hadara.store.export.v1",
+      "hadara.store.read.v1",
+      "hadara.store.render.v1"
+    ],
+    "preservedFailureEvidenceId": "ev:T-0807:68919f45a4734236a3a9f097"
+  },
+  "preservation": {
+    "evidenceId": "ev:T-0807:d887f659a8a34344902c147f",
+    "executionEvidenceId": "ev:T-0807:57a1042fc2c749ad9dd9bb60",
+    "baseline": "daf144a69692235e5f422d1b39af2751f9307b16",
+    "priorCapsuleFiles": 6827,
+    "priorCapsules": 804,
+    "gitInventoryDigest": "sha256:b88bbfaf3337bd6e5fc0392c0a02f0542cded1666ffd1825ddcabde69b388243",
+    "sealedS2": {
+      "byteLength": 46690304,
+      "sha256": "sha256:09fffee4eb754444ccd5c84be52d590894c713b3f5b1b31de8ffe3cf70b21965",
+      "sidecars": []
+    },
+    "repositoryAuthority": "legacy-files"
+  },
+  "currentPreservation": {
+    "executionEvidenceId": "ev:T-0807:073c02c5ef1e4d48b0e58460",
+    "wrapperSha256": "sha256:9a2e203dfa77a06e6a493ba4b83341948f5c2ae53b94d0f053a232b01579f5ec",
+    "stdoutSha256": "sha256:4c66887087eb3e23c21d00fa79a1516cefb0efa232b506f837de9f9a6c8f58a1",
+    "stdoutByteLength": 1512,
+    "validationSource": {
+      "policy": "hadara.validation.git-inputs.v1",
+      "manifestHash": "sha256:d8422d548a672bfbef266d62bc321d8fc5d5f4e12f7ee9d6eb79c091261674dd",
+      "fileCount": 828,
+      "headCommit": "21f9d0cd57e0f41e01882ba65d32deabf87f41d0"
+    },
+    "operationalSource": {
+      "policy": "hadara.validation.git-inputs.v2",
+      "manifestHash": "sha256:f6dc0bfc59ce3f9dc7b14db577aeb8bd84a83e6a8522077060db44f0f4cfe9be",
+      "fileCount": 828,
+      "headCommit": "21f9d0cd57e0f41e01882ba65d32deabf87f41d0"
+    },
+    "priorCapsuleFiles": 6827,
+    "priorCapsules": 804,
+    "gitInventoryDigest": "sha256:b88bbfaf3337bd6e5fc0392c0a02f0542cded1666ffd1825ddcabde69b388243",
+    "sealedS2": {
+      "byteLength": 46690304,
+      "sha256": "sha256:09fffee4eb754444ccd5c84be52d590894c713b3f5b1b31de8ffe3cf70b21965",
+      "sidecars": []
+    },
+    "repositoryAuthority": "legacy-files"
+  },
+  "external": {
+    "evidenceId": "ev:T-0807:809c6a682ad0448c9aecef52",
+    "executionEvidenceId": "ev:T-0807:40b55f451e2a4af88d61b0d8",
+    "cliInvocations": 76,
+    "cases": [
+      {
+        "case": 1,
+        "cliInvocations": 38,
+        "regressionTests": 2,
+        "existingFocusedTests": 5,
+        "finalRevision": 9,
+        "retainedProofs": 2,
+        "finalProofApplicability": "current",
+        "physicalCapsuleMarkdownFiles": 0,
+        "ordinaryTrackedMarkdownChurn": 0,
+        "originalPreservedWithinDeclaredScope": true
+      },
+      {
+        "case": 2,
+        "cliInvocations": 38,
+        "regressionTests": 3,
+        "existingFocusedTests": 34,
+        "finalRevision": 9,
+        "retainedProofs": 2,
+        "finalProofApplicability": "current",
+        "physicalCapsuleMarkdownFiles": 0,
+        "ordinaryTrackedMarkdownChurn": 0,
+        "originalPreservedWithinDeclaredScope": true
+      }
+    ],
+    "commandIndexDigest": "sha256:df683335ccbb6b5cb947d380b2c8576f0aa9619453497d15d3bb000c9a87a7d0"
+  },
+  "release": {
+    "strictChecksPassed": 18,
+    "evidenceIds": [
+      "ev:T-0807:756123b62b234e2786208cf4",
+      "ev:T-0807:b2d3c0d323e440348f34a650",
+      "ev:T-0807:366631d8695d4a46a8d92373"
+    ],
+    "executionEvidenceIds": [
+      "ev:T-0807:e9460c4697d74bd2871a07f7",
+      "ev:T-0807:d475092218da40e99eb2eb55"
+    ],
+    "preparationMode": "dry-run",
+    "publicationMode": "dry-run",
+    "publicationPerformed": false
+  },
+  "publicConsumer": {
+    "evidenceId": "ev:T-0807:eb7845ca6c2a4800a6aaf10b",
+    "version": "0.5.0-rc.6",
+    "registry": "https://registry.npmjs.org/",
+    "tarballSha256": "sha256:f078d6edc4529943dd0842b787a6dc98fb04e4bdbefbd7e138dbcfe6c4202e1f",
+    "tarballByteLength": 437608,
+    "installedFileCount": 265
+  },
+  "measurements": {
+    "reports": [
+      {
+        "schemaVersion": "hadara.readWorkflow.measurement.v1",
+        "side": "baseline",
+        "sha256": "sha256:9b198951dfdaf75cffe6f5042b13a82bbc89582b6b6b79c1e151d5d25a38ce42",
+        "byteLength": 157683,
+        "evidenceIds": [
+          "ev:T-0807:8bf7d075ef8341178e66336b"
+        ],
+        "executionEvidenceId": null,
+        "projection": null,
+        "provenance": "standalone-harness-observation"
+      },
+      {
+        "schemaVersion": "hadara.readWorkflow.measurement.v1",
+        "side": "baseline",
+        "sha256": "sha256:2a8b824fbe45513afb0631a3f1863f2578d1202363ba6a54714df29d4e8cb231",
+        "byteLength": 23616,
+        "evidenceIds": [
+          "ev:T-0807:2c7d4cd090124696a15080df"
+        ],
+        "executionEvidenceId": null,
+        "projection": null,
+        "provenance": "standalone-harness-observation"
+      },
+      {
+        "schemaVersion": "hadara.readWorkflow.measurement.v1",
+        "side": "candidate",
+        "sha256": "sha256:119b8de5b8cc708e30ad8f4d5238ba6db4e1dbec9d7b25661570cc8378055840",
+        "byteLength": 313130,
+        "evidenceIds": [
+          "ev:T-0807:7c56212135264a1185f03553"
+        ],
+        "executionEvidenceId": "ev:T-0807:d3464dcfe25946b09ea6a897",
+        "projection": null,
+        "provenance": "canonical-executed-validation"
+      },
+      {
+        "schemaVersion": "hadara.readWorkflow.measurement.v1",
+        "side": "baseline",
+        "sha256": "sha256:3de624f76a6919dc27f1b36c3645ddc8df60d467f88e4768a7ffb0530f1c2f9d",
+        "byteLength": 230922,
+        "evidenceIds": [
+          "ev:T-0807:6e6fbed983dd4340bffec330"
+        ],
+        "executionEvidenceId": "ev:T-0807:cb97483eef3247228747981b",
+        "projection": null,
+        "provenance": "canonical-executed-validation"
+      },
+      {
+        "schemaVersion": "hadara.readWorkflow.measurement.v1",
+        "side": "baseline",
+        "sha256": "sha256:65d1e7ba917ab717cb01ee3946cdab3d040b3d375a2c91db5f65491af992f6d9",
+        "byteLength": 23111,
+        "evidenceIds": [
+          "ev:T-0807:f0740d1549624cffa1ad66bd"
+        ],
+        "executionEvidenceId": "ev:T-0807:3c17cf60e2f546ba9398d02c",
+        "projection": null,
+        "provenance": "canonical-executed-validation"
+      },
+      {
+        "schemaVersion": "hadara.readWorkflow.measurement.v1",
+        "side": "candidate",
+        "sha256": "sha256:88418a4f191ac14b435c480754435846ad2201db5da4a026c4dc46eadb40c9f5",
+        "byteLength": 387770,
+        "evidenceIds": [
+          "ev:T-0807:83636b94f5aa47e7abf37f4e"
+        ],
+        "executionEvidenceId": "ev:T-0807:4146a88ae51045599cecab26",
+        "projection": null,
+        "provenance": "canonical-executed-validation"
+      },
+      {
+        "schemaVersion": "hadara.primaryWorkflow.measurement.v3",
+        "side": "baseline",
+        "sha256": "sha256:86aa588d2ca50e21ebd6cb743da07fd336eac628234f1c49f1379828f31af832",
+        "byteLength": 26316,
+        "evidenceIds": [],
+        "executionEvidenceId": "ev:T-0807:f65f7b708de64890a78d1806",
+        "projection": {
+          "evidenceId": "ev:T-0807:f478fd2cb8e2408897f55d11",
+          "sha256": "sha256:33ec701f464dd5a5c1fbfac56160d67f9f39aa93b7760b7fffecd04bb0576d24",
+          "byteLength": 29211,
+          "substitutions": 2,
+          "projectorSha256": "sha256:445fbd411110fdfdcd06235383f09d8b04e4141120e8649034b3ad180144f33d",
+          "rawStdoutSha256": "sha256:86aa588d2ca50e21ebd6cb743da07fd336eac628234f1c49f1379828f31af832"
+        },
+        "provenance": "canonical-executed-public-projection-of-private-child-output"
+      },
+      {
+        "schemaVersion": "hadara.primaryWorkflow.measurement.v3",
+        "side": "baseline",
+        "sha256": "sha256:ac623289c30d095510bdadfb2ace3f4a76c017575f36c806fe8a7d903d85e031",
+        "byteLength": 13990,
+        "evidenceIds": [],
+        "executionEvidenceId": "ev:T-0807:fa8e9a3323da4141a585a7fc",
+        "projection": {
+          "evidenceId": "ev:T-0807:21ba224def3a4e03adbf4b26",
+          "sha256": "sha256:3f4b3cc8cafed3a64005dc5170352e9ebfdde2b14d191fd60d5c9d08a4cb2242",
+          "byteLength": 15919,
+          "substitutions": 1,
+          "projectorSha256": "sha256:445fbd411110fdfdcd06235383f09d8b04e4141120e8649034b3ad180144f33d",
+          "rawStdoutSha256": "sha256:ac623289c30d095510bdadfb2ace3f4a76c017575f36c806fe8a7d903d85e031"
+        },
+        "provenance": "canonical-executed-public-projection-of-private-child-output"
+      },
+      {
+        "schemaVersion": "hadara.primaryWorkflow.measurement.v3",
+        "side": "candidate",
+        "sha256": "sha256:f94c059feee5b4bb017283f9168e96ce9bd26a8bae5e1fff1de14c9d4dcec85c",
+        "byteLength": 25849,
+        "evidenceIds": [],
+        "executionEvidenceId": "ev:T-0807:140de3fad13146df9a00b5ae",
+        "projection": {
+          "evidenceId": "ev:T-0807:a3966cf260864f49a8a5f646",
+          "sha256": "sha256:92737cf61a4ab4b629f8141ab3ae3a59c8eeccfe3960de6f86c46ffc16e92029",
+          "byteLength": 28704,
+          "substitutions": 2,
+          "projectorSha256": "sha256:445fbd411110fdfdcd06235383f09d8b04e4141120e8649034b3ad180144f33d",
+          "rawStdoutSha256": "sha256:f94c059feee5b4bb017283f9168e96ce9bd26a8bae5e1fff1de14c9d4dcec85c"
+        },
+        "provenance": "canonical-executed-public-projection-of-private-child-output"
+      },
+      {
+        "schemaVersion": "hadara.primaryWorkflow.measurement.v3",
+        "side": "candidate",
+        "sha256": "sha256:5e72d1b14337a86dad1088dff929ce0c2d40bdd004e3ea97719bf02c51f1a8bb",
+        "byteLength": 13993,
+        "evidenceIds": [],
+        "executionEvidenceId": "ev:T-0807:806d304f7159430385f50803",
+        "projection": {
+          "evidenceId": "ev:T-0807:5b879ac6d8e64450947cbf10",
+          "sha256": "sha256:e5a76bffc94b4a80a2463b4c27480db01ba5b3469c479b9120a7aeaf45b53654",
+          "byteLength": 15922,
+          "substitutions": 1,
+          "projectorSha256": "sha256:445fbd411110fdfdcd06235383f09d8b04e4141120e8649034b3ad180144f33d",
+          "rawStdoutSha256": "sha256:5e72d1b14337a86dad1088dff929ce0c2d40bdd004e3ea97719bf02c51f1a8bb"
+        },
+        "provenance": "canonical-executed-public-projection-of-private-child-output"
+      }
+    ],
+    "matchedHost": true,
+    "readGroups": [
+      {
+        "side": "baseline",
+        "inputSha256": "sha256:9b198951dfdaf75cffe6f5042b13a82bbc89582b6b6b79c1e151d5d25a38ce42",
+        "workload": "status",
+        "statusDetail": "full",
+        "fixtureKind": "synthetic-native-scale",
+        "nativeCapsules": 1000,
+        "historicalCapsules": 0,
+        "fixtureIdentitySha256": "sha256:18e873a1274ef6f2be5b8d2c6ee441105dad4f68a1909cb516f0036a4f2d570e",
+        "excludedWarmups": 3,
+        "functionalSamplesVerified": 63,
+        "fullOutcomeSha256": "sha256:97f40f09adf2ebfc2f67306c3b510cec6c093ca38cea7349d71412c47584df26",
+        "fullOutcome": {
+          "schemaVersion": "hadara.project.workflow.v1",
+          "command": "task.status",
+          "phase": "work",
+          "totalTasks": 1000,
+          "returnedTasks": 100,
+          "truncated": true,
+          "commitSequence": 1000,
+          "selectedAlias": "T-1000",
+          "selectedRevision": 1,
+          "proofApplicability": "not-evaluated",
+          "counts": {
+            "tasks": 1000,
+            "revisions": 1000,
+            "evidence": 0,
+            "objects": 0,
+            "attempts": 0,
+            "pendingAttempts": 0,
+            "proofs": 0,
+            "operations": 1000,
+            "auditEvents": 1000
+          },
+          "issueCodeCounts": {}
+        },
+        "defaultContext": {
+          "stdoutBytes": 93813,
+          "outcomeSha256": "sha256:97f40f09adf2ebfc2f67306c3b510cec6c093ca38cea7349d71412c47584df26",
+          "schemaVersion": "hadara.project.workflow.v1",
+          "command": "task.status",
+          "phase": "work",
+          "totalTasks": 1000,
+          "returnedTasks": 100,
+          "truncated": true,
+          "commitSequence": 1000,
+          "selectedAlias": "T-1000",
+          "selectedRevision": 1,
+          "proofApplicability": "not-evaluated",
+          "counts": {
+            "tasks": 1000,
+            "revisions": 1000,
+            "evidence": 0,
+            "objects": 0,
+            "attempts": 0,
+            "pendingAttempts": 0,
+            "proofs": 0,
+            "operations": 1000,
+            "auditEvents": 1000
+          },
+          "issueCodeCounts": {}
+        },
+        "separateDiagnosticAndDefaultInvocations": 2,
+        "defaultStatusContextBytes": 93813,
+        "processCold": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 581.646,
+          "p95Ms": 739.02,
+          "sufficientForP95": true
+        },
+        "processWarm": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 344.657,
+          "p95Ms": 418.783,
+          "sufficientForP95": true
+        }
+      },
+      {
+        "side": "baseline",
+        "inputSha256": "sha256:9b198951dfdaf75cffe6f5042b13a82bbc89582b6b6b79c1e151d5d25a38ce42",
+        "workload": "list",
+        "statusDetail": "full",
+        "fixtureKind": "synthetic-native-scale",
+        "nativeCapsules": 1000,
+        "historicalCapsules": 0,
+        "fixtureIdentitySha256": "sha256:18e873a1274ef6f2be5b8d2c6ee441105dad4f68a1909cb516f0036a4f2d570e",
+        "excludedWarmups": 3,
+        "functionalSamplesVerified": 63,
+        "fullOutcomeSha256": "sha256:f5d82f8525b7c522621b85ce6ab59880cffbcb47ce46a74e6a9324ecd5a16922",
+        "fullOutcome": {
+          "schemaVersion": "hadara.project.workflow.v1",
+          "command": "task.list",
+          "phase": "select-task",
+          "totalTasks": 1000,
+          "returnedTasks": 100,
+          "truncated": true,
+          "commitSequence": 1000,
+          "selectedAlias": null,
+          "selectedRevision": null,
+          "proofApplicability": null,
+          "counts": {
+            "tasks": 1000,
+            "revisions": 1000,
+            "evidence": 0,
+            "objects": 0,
+            "attempts": 0,
+            "pendingAttempts": 0,
+            "proofs": 0,
+            "operations": 1000,
+            "auditEvents": 1000
+          },
+          "issueCodeCounts": {}
+        },
+        "defaultContext": null,
+        "separateDiagnosticAndDefaultInvocations": 1,
+        "defaultStatusContextBytes": null,
+        "processCold": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 557.524,
+          "p95Ms": 709.052,
+          "sufficientForP95": true
+        },
+        "processWarm": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 307.87,
+          "p95Ms": 381.387,
+          "sufficientForP95": true
+        }
+      },
+      {
+        "side": "baseline",
+        "inputSha256": "sha256:2a8b824fbe45513afb0631a3f1863f2578d1202363ba6a54714df29d4e8cb231",
+        "workload": "status",
+        "statusDetail": "full",
+        "fixtureKind": "synthetic-native-scale",
+        "nativeCapsules": 10000,
+        "historicalCapsules": 0,
+        "fixtureIdentitySha256": "sha256:a86d7092df354a8169059429a44023a1f732ddf9141e13cf7279992d62483b67",
+        "excludedWarmups": 1,
+        "functionalSamplesVerified": 7,
+        "fullOutcomeSha256": "sha256:f2284c0e9349471d39186d33eb7aca91864394c4eb370323b4a4e6b7a7c15b45",
+        "fullOutcome": {
+          "schemaVersion": "hadara.project.workflow.v1",
+          "command": "task.status",
+          "phase": "work",
+          "totalTasks": 10000,
+          "returnedTasks": 100,
+          "truncated": true,
+          "commitSequence": 10000,
+          "selectedAlias": "T-9999",
+          "selectedRevision": 1,
+          "proofApplicability": "not-evaluated",
+          "counts": {
+            "tasks": 10000,
+            "revisions": 10000,
+            "evidence": 0,
+            "objects": 0,
+            "attempts": 0,
+            "pendingAttempts": 0,
+            "proofs": 0,
+            "operations": 10000,
+            "auditEvents": 10000
+          },
+          "issueCodeCounts": {}
+        },
+        "defaultContext": null,
+        "separateDiagnosticAndDefaultInvocations": 0,
+        "defaultStatusContextBytes": null,
+        "processCold": {
+          "count": 3,
+          "failed": 0,
+          "p50Ms": 29051.635,
+          "p95Ms": null,
+          "sufficientForP95": false
+        },
+        "processWarm": {
+          "count": 3,
+          "failed": 0,
+          "p50Ms": 28198.463,
+          "p95Ms": null,
+          "sufficientForP95": false
+        }
+      },
+      {
+        "side": "baseline",
+        "inputSha256": "sha256:2a8b824fbe45513afb0631a3f1863f2578d1202363ba6a54714df29d4e8cb231",
+        "workload": "list",
+        "statusDetail": "full",
+        "fixtureKind": "synthetic-native-scale",
+        "nativeCapsules": 10000,
+        "historicalCapsules": 0,
+        "fixtureIdentitySha256": "sha256:a86d7092df354a8169059429a44023a1f732ddf9141e13cf7279992d62483b67",
+        "excludedWarmups": 1,
+        "functionalSamplesVerified": 7,
+        "fullOutcomeSha256": "sha256:54acf3b104730119a14bc0aa272097f730eacbd2c316f8d12df64d1383691e7a",
+        "fullOutcome": {
+          "schemaVersion": "hadara.project.workflow.v1",
+          "command": "task.list",
+          "phase": "select-task",
+          "totalTasks": 10000,
+          "returnedTasks": 100,
+          "truncated": true,
+          "commitSequence": 10000,
+          "selectedAlias": null,
+          "selectedRevision": null,
+          "proofApplicability": null,
+          "counts": {
+            "tasks": 10000,
+            "revisions": 10000,
+            "evidence": 0,
+            "objects": 0,
+            "attempts": 0,
+            "pendingAttempts": 0,
+            "proofs": 0,
+            "operations": 10000,
+            "auditEvents": 10000
+          },
+          "issueCodeCounts": {}
+        },
+        "defaultContext": null,
+        "separateDiagnosticAndDefaultInvocations": 0,
+        "defaultStatusContextBytes": null,
+        "processCold": {
+          "count": 3,
+          "failed": 0,
+          "p50Ms": 28427.845,
+          "p95Ms": null,
+          "sufficientForP95": false
+        },
+        "processWarm": {
+          "count": 3,
+          "failed": 0,
+          "p50Ms": 28084.957,
+          "p95Ms": null,
+          "sufficientForP95": false
+        }
+      },
+      {
+        "side": "candidate",
+        "inputSha256": "sha256:119b8de5b8cc708e30ad8f4d5238ba6db4e1dbec9d7b25661570cc8378055840",
+        "workload": "status",
+        "statusDetail": "full",
+        "fixtureKind": "synthetic-native-scale",
+        "nativeCapsules": 1000,
+        "historicalCapsules": 0,
+        "fixtureIdentitySha256": "sha256:18e873a1274ef6f2be5b8d2c6ee441105dad4f68a1909cb516f0036a4f2d570e",
+        "excludedWarmups": 3,
+        "functionalSamplesVerified": 63,
+        "fullOutcomeSha256": "sha256:97f40f09adf2ebfc2f67306c3b510cec6c093ca38cea7349d71412c47584df26",
+        "fullOutcome": {
+          "schemaVersion": "hadara.project.workflow.v1",
+          "command": "task.status",
+          "phase": "work",
+          "totalTasks": 1000,
+          "returnedTasks": 100,
+          "truncated": true,
+          "commitSequence": 1000,
+          "selectedAlias": "T-1000",
+          "selectedRevision": 1,
+          "proofApplicability": "not-evaluated",
+          "counts": {
+            "tasks": 1000,
+            "revisions": 1000,
+            "evidence": 0,
+            "objects": 0,
+            "attempts": 0,
+            "pendingAttempts": 0,
+            "proofs": 0,
+            "operations": 1000,
+            "auditEvents": 1000
+          },
+          "issueCodeCounts": {}
+        },
+        "defaultContext": {
+          "stdoutBytes": 1450,
+          "outcomeSha256": "sha256:f1f1b0beab15b9bf18e6f8dd017a5ee8dedf95de25df2fb253cdb68276460a8e",
+          "schemaVersion": "hadara.project.workflow.v1",
+          "command": "task.status",
+          "phase": "work",
+          "totalTasks": 1000,
+          "returnedTasks": 1,
+          "truncated": false,
+          "commitSequence": null,
+          "selectedAlias": "T-1000",
+          "selectedRevision": 1,
+          "proofApplicability": "not-evaluated",
+          "counts": null,
+          "issueCodeCounts": {}
+        },
+        "separateDiagnosticAndDefaultInvocations": 2,
+        "defaultStatusContextBytes": 1450,
+        "processCold": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 384.501,
+          "p95Ms": 442.942,
+          "sufficientForP95": true
+        },
+        "processWarm": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 136.461,
+          "p95Ms": 155.943,
+          "sufficientForP95": true
+        }
+      },
+      {
+        "side": "candidate",
+        "inputSha256": "sha256:119b8de5b8cc708e30ad8f4d5238ba6db4e1dbec9d7b25661570cc8378055840",
+        "workload": "list",
+        "statusDetail": "full",
+        "fixtureKind": "synthetic-native-scale",
+        "nativeCapsules": 1000,
+        "historicalCapsules": 0,
+        "fixtureIdentitySha256": "sha256:18e873a1274ef6f2be5b8d2c6ee441105dad4f68a1909cb516f0036a4f2d570e",
+        "excludedWarmups": 3,
+        "functionalSamplesVerified": 63,
+        "fullOutcomeSha256": "sha256:f5d82f8525b7c522621b85ce6ab59880cffbcb47ce46a74e6a9324ecd5a16922",
+        "fullOutcome": {
+          "schemaVersion": "hadara.project.workflow.v1",
+          "command": "task.list",
+          "phase": "select-task",
+          "totalTasks": 1000,
+          "returnedTasks": 100,
+          "truncated": true,
+          "commitSequence": 1000,
+          "selectedAlias": null,
+          "selectedRevision": null,
+          "proofApplicability": null,
+          "counts": {
+            "tasks": 1000,
+            "revisions": 1000,
+            "evidence": 0,
+            "objects": 0,
+            "attempts": 0,
+            "pendingAttempts": 0,
+            "proofs": 0,
+            "operations": 1000,
+            "auditEvents": 1000
+          },
+          "issueCodeCounts": {}
+        },
+        "defaultContext": null,
+        "separateDiagnosticAndDefaultInvocations": 1,
+        "defaultStatusContextBytes": null,
+        "processCold": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 350.268,
+          "p95Ms": 500.523,
+          "sufficientForP95": true
+        },
+        "processWarm": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 111.966,
+          "p95Ms": 127.837,
+          "sufficientForP95": true
+        }
+      },
+      {
+        "side": "candidate",
+        "inputSha256": "sha256:119b8de5b8cc708e30ad8f4d5238ba6db4e1dbec9d7b25661570cc8378055840",
+        "workload": "status",
+        "statusDetail": "full",
+        "fixtureKind": "synthetic-native-scale",
+        "nativeCapsules": 10000,
+        "historicalCapsules": 0,
+        "fixtureIdentitySha256": "sha256:a86d7092df354a8169059429a44023a1f732ddf9141e13cf7279992d62483b67",
+        "excludedWarmups": 3,
+        "functionalSamplesVerified": 63,
+        "fullOutcomeSha256": "sha256:f2284c0e9349471d39186d33eb7aca91864394c4eb370323b4a4e6b7a7c15b45",
+        "fullOutcome": {
+          "schemaVersion": "hadara.project.workflow.v1",
+          "command": "task.status",
+          "phase": "work",
+          "totalTasks": 10000,
+          "returnedTasks": 100,
+          "truncated": true,
+          "commitSequence": 10000,
+          "selectedAlias": "T-9999",
+          "selectedRevision": 1,
+          "proofApplicability": "not-evaluated",
+          "counts": {
+            "tasks": 10000,
+            "revisions": 10000,
+            "evidence": 0,
+            "objects": 0,
+            "attempts": 0,
+            "pendingAttempts": 0,
+            "proofs": 0,
+            "operations": 10000,
+            "auditEvents": 10000
+          },
+          "issueCodeCounts": {}
+        },
+        "defaultContext": {
+          "stdoutBytes": 1451,
+          "outcomeSha256": "sha256:c0884c36c4a16d601b13f65eb4bda00efa0a98e13cd6dcf51158bb2aa549cb51",
+          "schemaVersion": "hadara.project.workflow.v1",
+          "command": "task.status",
+          "phase": "work",
+          "totalTasks": 10000,
+          "returnedTasks": 1,
+          "truncated": false,
+          "commitSequence": null,
+          "selectedAlias": "T-9999",
+          "selectedRevision": 1,
+          "proofApplicability": "not-evaluated",
+          "counts": null,
+          "issueCodeCounts": {}
+        },
+        "separateDiagnosticAndDefaultInvocations": 2,
+        "defaultStatusContextBytes": 1451,
+        "processCold": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 1216.092,
+          "p95Ms": 1432.137,
+          "sufficientForP95": true
+        },
+        "processWarm": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 927.281,
+          "p95Ms": 1020.238,
+          "sufficientForP95": true
+        }
+      },
+      {
+        "side": "candidate",
+        "inputSha256": "sha256:119b8de5b8cc708e30ad8f4d5238ba6db4e1dbec9d7b25661570cc8378055840",
+        "workload": "list",
+        "statusDetail": "full",
+        "fixtureKind": "synthetic-native-scale",
+        "nativeCapsules": 10000,
+        "historicalCapsules": 0,
+        "fixtureIdentitySha256": "sha256:a86d7092df354a8169059429a44023a1f732ddf9141e13cf7279992d62483b67",
+        "excludedWarmups": 3,
+        "functionalSamplesVerified": 63,
+        "fullOutcomeSha256": "sha256:54acf3b104730119a14bc0aa272097f730eacbd2c316f8d12df64d1383691e7a",
+        "fullOutcome": {
+          "schemaVersion": "hadara.project.workflow.v1",
+          "command": "task.list",
+          "phase": "select-task",
+          "totalTasks": 10000,
+          "returnedTasks": 100,
+          "truncated": true,
+          "commitSequence": 10000,
+          "selectedAlias": null,
+          "selectedRevision": null,
+          "proofApplicability": null,
+          "counts": {
+            "tasks": 10000,
+            "revisions": 10000,
+            "evidence": 0,
+            "objects": 0,
+            "attempts": 0,
+            "pendingAttempts": 0,
+            "proofs": 0,
+            "operations": 10000,
+            "auditEvents": 10000
+          },
+          "issueCodeCounts": {}
+        },
+        "defaultContext": null,
+        "separateDiagnosticAndDefaultInvocations": 1,
+        "defaultStatusContextBytes": null,
+        "processCold": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 1110.444,
+          "p95Ms": 1319.857,
+          "sufficientForP95": true
+        },
+        "processWarm": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 887.81,
+          "p95Ms": 997.025,
+          "sufficientForP95": true
+        }
+      },
+      {
+        "side": "baseline",
+        "inputSha256": "sha256:3de624f76a6919dc27f1b36c3645ddc8df60d467f88e4768a7ffb0530f1c2f9d",
+        "workload": "status",
+        "statusDetail": "full",
+        "fixtureKind": "historical-files",
+        "nativeCapsules": 0,
+        "historicalCapsules": 804,
+        "fixtureIdentitySha256": "sha256:27c007f5b917a9ff5acf40fc7d4ed5d2dedb3b1d3ef9b895b434436e40c85f03",
+        "excludedWarmups": 3,
+        "functionalSamplesVerified": 63,
+        "fullOutcomeSha256": "sha256:d1ee9701868d4bda8992206b47be7179d554e1736689653a5be498878f538d23",
+        "fullOutcome": {
+          "schemaVersion": "hadara.task.status.v2",
+          "command": "task.status",
+          "phase": "repair-evidence",
+          "totalTasks": null,
+          "returnedTasks": null,
+          "truncated": false,
+          "commitSequence": null,
+          "selectedAlias": "T-0806",
+          "selectedRevision": null,
+          "proofApplicability": null,
+          "counts": null,
+          "issueCodeCounts": {
+            "PROTOCOL_DOCS_TASK_STRUCTURED_EVIDENCE_REF_MALFORMED": 14,
+            "PROTOCOL_DOCS_TASK_STRUCTURED_EVIDENCE_REF_MISSING": 10,
+            "PROTOCOL_PROFILE_PROFILE_REQUIRED_READING_DRIFT": 1
+          }
+        },
+        "defaultContext": {
+          "stdoutBytes": 3844,
+          "outcomeSha256": "sha256:a7c1b7ffb07e5c04eb5d0f2f9932fc66ea5fd54b9f2a04e5f0b587be3dddb441",
+          "schemaVersion": "hadara.task.status.v2",
+          "command": "task.status",
+          "phase": "repair-evidence",
+          "totalTasks": null,
+          "returnedTasks": null,
+          "truncated": false,
+          "commitSequence": null,
+          "selectedAlias": "T-0806",
+          "selectedRevision": null,
+          "proofApplicability": null,
+          "counts": null,
+          "issueCodeCounts": {}
+        },
+        "separateDiagnosticAndDefaultInvocations": 2,
+        "defaultStatusContextBytes": 3844,
+        "processCold": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 2132.276,
+          "p95Ms": 2373.43,
+          "sufficientForP95": true
+        },
+        "processWarm": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 1684.591,
+          "p95Ms": 1849.244,
+          "sufficientForP95": true
+        }
+      },
+      {
+        "side": "baseline",
+        "inputSha256": "sha256:3de624f76a6919dc27f1b36c3645ddc8df60d467f88e4768a7ffb0530f1c2f9d",
+        "workload": "list",
+        "statusDetail": "full",
+        "fixtureKind": "historical-files",
+        "nativeCapsules": 0,
+        "historicalCapsules": 804,
+        "fixtureIdentitySha256": "sha256:27c007f5b917a9ff5acf40fc7d4ed5d2dedb3b1d3ef9b895b434436e40c85f03",
+        "excludedWarmups": 3,
+        "functionalSamplesVerified": 63,
+        "fullOutcomeSha256": "sha256:46908e34bab0c36a405a9bb7a686dd507e7f12c4ba1bfa9522e71b6e574e5b02",
+        "fullOutcome": {
+          "schemaVersion": "hadara.task.list.v1",
+          "command": "task.list",
+          "phase": null,
+          "totalTasks": 804,
+          "returnedTasks": 804,
+          "truncated": false,
+          "commitSequence": null,
+          "selectedAlias": null,
+          "selectedRevision": null,
+          "proofApplicability": null,
+          "counts": null,
+          "issueCodeCounts": {}
+        },
+        "defaultContext": null,
+        "separateDiagnosticAndDefaultInvocations": 1,
+        "defaultStatusContextBytes": null,
+        "processCold": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 235.151,
+          "p95Ms": 358.263,
+          "sufficientForP95": true
+        },
+        "processWarm": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 27.173,
+          "p95Ms": 33.593,
+          "sufficientForP95": true
+        }
+      },
+      {
+        "side": "baseline",
+        "inputSha256": "sha256:65d1e7ba917ab717cb01ee3946cdab3d040b3d375a2c91db5f65491af992f6d9",
+        "workload": "status",
+        "statusDetail": "full",
+        "fixtureKind": "historical-migrated",
+        "nativeCapsules": 0,
+        "historicalCapsules": 804,
+        "fixtureIdentitySha256": "sha256:7a2ff8653076b48cce92e7d1a3f6f292342baecb59ad2d76bee7136cabba1182",
+        "excludedWarmups": 1,
+        "functionalSamplesVerified": 7,
+        "fullOutcomeSha256": "sha256:e97fe70abd869449c7cd718dfbee3563a3eaf46cb1c7bc1355409914b6aec0fd",
+        "fullOutcome": {
+          "schemaVersion": "hadara.project.workflow.v1",
+          "command": "task.status",
+          "phase": "historical",
+          "totalTasks": 804,
+          "returnedTasks": 100,
+          "truncated": true,
+          "commitSequence": 0,
+          "selectedAlias": "T-0806",
+          "selectedRevision": 1,
+          "proofApplicability": null,
+          "counts": {
+            "tasks": 804,
+            "revisions": 804,
+            "evidence": 4443,
+            "objects": 0,
+            "attempts": 0,
+            "pendingAttempts": 0,
+            "proofs": 0,
+            "operations": 0,
+            "auditEvents": 0
+          },
+          "issueCodeCounts": {
+            "IMPORT_NEEDS_RESOLUTION": 1
+          }
+        },
+        "defaultContext": null,
+        "separateDiagnosticAndDefaultInvocations": 0,
+        "defaultStatusContextBytes": null,
+        "processCold": {
+          "count": 3,
+          "failed": 0,
+          "p50Ms": 19841.553,
+          "p95Ms": null,
+          "sufficientForP95": false
+        },
+        "processWarm": {
+          "count": 3,
+          "failed": 0,
+          "p50Ms": 15137.624,
+          "p95Ms": null,
+          "sufficientForP95": false
+        }
+      },
+      {
+        "side": "baseline",
+        "inputSha256": "sha256:65d1e7ba917ab717cb01ee3946cdab3d040b3d375a2c91db5f65491af992f6d9",
+        "workload": "list",
+        "statusDetail": "full",
+        "fixtureKind": "historical-migrated",
+        "nativeCapsules": 0,
+        "historicalCapsules": 804,
+        "fixtureIdentitySha256": "sha256:7a2ff8653076b48cce92e7d1a3f6f292342baecb59ad2d76bee7136cabba1182",
+        "excludedWarmups": 1,
+        "functionalSamplesVerified": 7,
+        "fullOutcomeSha256": "sha256:7b037b796b7981e5734b3a624fbf633151ffeca4b6b644b725240af351b7cdec",
+        "fullOutcome": {
+          "schemaVersion": "hadara.project.workflow.v1",
+          "command": "task.list",
+          "phase": "select-task",
+          "totalTasks": 804,
+          "returnedTasks": 100,
+          "truncated": true,
+          "commitSequence": 0,
+          "selectedAlias": null,
+          "selectedRevision": null,
+          "proofApplicability": null,
+          "counts": {
+            "tasks": 804,
+            "revisions": 804,
+            "evidence": 4443,
+            "objects": 0,
+            "attempts": 0,
+            "pendingAttempts": 0,
+            "proofs": 0,
+            "operations": 0,
+            "auditEvents": 0
+          },
+          "issueCodeCounts": {}
+        },
+        "defaultContext": null,
+        "separateDiagnosticAndDefaultInvocations": 0,
+        "defaultStatusContextBytes": null,
+        "processCold": {
+          "count": 3,
+          "failed": 0,
+          "p50Ms": 17899.287,
+          "p95Ms": null,
+          "sufficientForP95": false
+        },
+        "processWarm": {
+          "count": 3,
+          "failed": 0,
+          "p50Ms": 16383.912,
+          "p95Ms": null,
+          "sufficientForP95": false
+        }
+      },
+      {
+        "side": "candidate",
+        "inputSha256": "sha256:88418a4f191ac14b435c480754435846ad2201db5da4a026c4dc46eadb40c9f5",
+        "workload": "status",
+        "statusDetail": "full",
+        "fixtureKind": "historical-files",
+        "nativeCapsules": 0,
+        "historicalCapsules": 804,
+        "fixtureIdentitySha256": "sha256:27c007f5b917a9ff5acf40fc7d4ed5d2dedb3b1d3ef9b895b434436e40c85f03",
+        "excludedWarmups": 3,
+        "functionalSamplesVerified": 63,
+        "fullOutcomeSha256": "sha256:d1ee9701868d4bda8992206b47be7179d554e1736689653a5be498878f538d23",
+        "fullOutcome": {
+          "schemaVersion": "hadara.task.status.v2",
+          "command": "task.status",
+          "phase": "repair-evidence",
+          "totalTasks": null,
+          "returnedTasks": null,
+          "truncated": false,
+          "commitSequence": null,
+          "selectedAlias": "T-0806",
+          "selectedRevision": null,
+          "proofApplicability": null,
+          "counts": null,
+          "issueCodeCounts": {
+            "PROTOCOL_DOCS_TASK_STRUCTURED_EVIDENCE_REF_MALFORMED": 14,
+            "PROTOCOL_DOCS_TASK_STRUCTURED_EVIDENCE_REF_MISSING": 10,
+            "PROTOCOL_PROFILE_PROFILE_REQUIRED_READING_DRIFT": 1
+          }
+        },
+        "defaultContext": {
+          "stdoutBytes": 3844,
+          "outcomeSha256": "sha256:a7c1b7ffb07e5c04eb5d0f2f9932fc66ea5fd54b9f2a04e5f0b587be3dddb441",
+          "schemaVersion": "hadara.task.status.v2",
+          "command": "task.status",
+          "phase": "repair-evidence",
+          "totalTasks": null,
+          "returnedTasks": null,
+          "truncated": false,
+          "commitSequence": null,
+          "selectedAlias": "T-0806",
+          "selectedRevision": null,
+          "proofApplicability": null,
+          "counts": null,
+          "issueCodeCounts": {}
+        },
+        "separateDiagnosticAndDefaultInvocations": 2,
+        "defaultStatusContextBytes": 3844,
+        "processCold": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 2291.121,
+          "p95Ms": 3912.392,
+          "sufficientForP95": true
+        },
+        "processWarm": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 1866.332,
+          "p95Ms": 2181.65,
+          "sufficientForP95": true
+        }
+      },
+      {
+        "side": "candidate",
+        "inputSha256": "sha256:88418a4f191ac14b435c480754435846ad2201db5da4a026c4dc46eadb40c9f5",
+        "workload": "list",
+        "statusDetail": "full",
+        "fixtureKind": "historical-files",
+        "nativeCapsules": 0,
+        "historicalCapsules": 804,
+        "fixtureIdentitySha256": "sha256:27c007f5b917a9ff5acf40fc7d4ed5d2dedb3b1d3ef9b895b434436e40c85f03",
+        "excludedWarmups": 3,
+        "functionalSamplesVerified": 63,
+        "fullOutcomeSha256": "sha256:46908e34bab0c36a405a9bb7a686dd507e7f12c4ba1bfa9522e71b6e574e5b02",
+        "fullOutcome": {
+          "schemaVersion": "hadara.task.list.v1",
+          "command": "task.list",
+          "phase": null,
+          "totalTasks": 804,
+          "returnedTasks": 804,
+          "truncated": false,
+          "commitSequence": null,
+          "selectedAlias": null,
+          "selectedRevision": null,
+          "proofApplicability": null,
+          "counts": null,
+          "issueCodeCounts": {}
+        },
+        "defaultContext": null,
+        "separateDiagnosticAndDefaultInvocations": 1,
+        "defaultStatusContextBytes": null,
+        "processCold": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 232.05,
+          "p95Ms": 560.263,
+          "sufficientForP95": true
+        },
+        "processWarm": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 32.961,
+          "p95Ms": 48.073,
+          "sufficientForP95": true
+        }
+      },
+      {
+        "side": "candidate",
+        "inputSha256": "sha256:88418a4f191ac14b435c480754435846ad2201db5da4a026c4dc46eadb40c9f5",
+        "workload": "status",
+        "statusDetail": "full",
+        "fixtureKind": "historical-migrated",
+        "nativeCapsules": 0,
+        "historicalCapsules": 804,
+        "fixtureIdentitySha256": "sha256:7a2ff8653076b48cce92e7d1a3f6f292342baecb59ad2d76bee7136cabba1182",
+        "excludedWarmups": 3,
+        "functionalSamplesVerified": 63,
+        "fullOutcomeSha256": "sha256:e97fe70abd869449c7cd718dfbee3563a3eaf46cb1c7bc1355409914b6aec0fd",
+        "fullOutcome": {
+          "schemaVersion": "hadara.project.workflow.v1",
+          "command": "task.status",
+          "phase": "historical",
+          "totalTasks": 804,
+          "returnedTasks": 100,
+          "truncated": true,
+          "commitSequence": 0,
+          "selectedAlias": "T-0806",
+          "selectedRevision": 1,
+          "proofApplicability": null,
+          "counts": {
+            "tasks": 804,
+            "revisions": 804,
+            "evidence": 4443,
+            "objects": 0,
+            "attempts": 0,
+            "pendingAttempts": 0,
+            "proofs": 0,
+            "operations": 0,
+            "auditEvents": 0
+          },
+          "issueCodeCounts": {
+            "IMPORT_NEEDS_RESOLUTION": 1
+          }
+        },
+        "defaultContext": {
+          "stdoutBytes": 1791,
+          "outcomeSha256": "sha256:897c561fbb0d395591b6f456d829dad5edf12581d8484000763255c8dfaa65b7",
+          "schemaVersion": "hadara.project.workflow.v1",
+          "command": "task.status",
+          "phase": "historical",
+          "totalTasks": 804,
+          "returnedTasks": 1,
+          "truncated": false,
+          "commitSequence": null,
+          "selectedAlias": "T-0806",
+          "selectedRevision": 1,
+          "proofApplicability": null,
+          "counts": null,
+          "issueCodeCounts": {
+            "IMPORT_NEEDS_RESOLUTION": 1
+          }
+        },
+        "separateDiagnosticAndDefaultInvocations": 2,
+        "defaultStatusContextBytes": 1791,
+        "processCold": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 17266.5,
+          "p95Ms": 20688.101,
+          "sufficientForP95": true
+        },
+        "processWarm": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 15916.175,
+          "p95Ms": 17742.87,
+          "sufficientForP95": true
+        }
+      },
+      {
+        "side": "candidate",
+        "inputSha256": "sha256:88418a4f191ac14b435c480754435846ad2201db5da4a026c4dc46eadb40c9f5",
+        "workload": "list",
+        "statusDetail": "full",
+        "fixtureKind": "historical-migrated",
+        "nativeCapsules": 0,
+        "historicalCapsules": 804,
+        "fixtureIdentitySha256": "sha256:7a2ff8653076b48cce92e7d1a3f6f292342baecb59ad2d76bee7136cabba1182",
+        "excludedWarmups": 3,
+        "functionalSamplesVerified": 63,
+        "fullOutcomeSha256": "sha256:7b037b796b7981e5734b3a624fbf633151ffeca4b6b644b725240af351b7cdec",
+        "fullOutcome": {
+          "schemaVersion": "hadara.project.workflow.v1",
+          "command": "task.list",
+          "phase": "select-task",
+          "totalTasks": 804,
+          "returnedTasks": 100,
+          "truncated": true,
+          "commitSequence": 0,
+          "selectedAlias": null,
+          "selectedRevision": null,
+          "proofApplicability": null,
+          "counts": {
+            "tasks": 804,
+            "revisions": 804,
+            "evidence": 4443,
+            "objects": 0,
+            "attempts": 0,
+            "pendingAttempts": 0,
+            "proofs": 0,
+            "operations": 0,
+            "auditEvents": 0
+          },
+          "issueCodeCounts": {}
+        },
+        "defaultContext": null,
+        "separateDiagnosticAndDefaultInvocations": 1,
+        "defaultStatusContextBytes": null,
+        "processCold": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 17343.933,
+          "p95Ms": 18846.245,
+          "sufficientForP95": true
+        },
+        "processWarm": {
+          "count": 30,
+          "failed": 0,
+          "p50Ms": 16169.728,
+          "p95Ms": 19683.674,
+          "sufficientForP95": true
+        }
+      }
+    ],
+    "workflows": [
+      {
+        "side": "baseline",
+        "backend": "sqlite",
+        "inputSha256": "sha256:86aa588d2ca50e21ebd6cb743da07fd336eac628234f1c49f1379828f31af832",
+        "actualCliInvocations": 12,
+        "primaryInvocations": 6,
+        "finalState": "closed-valid",
+        "actualValidationExecutions": 1,
+        "authoredContentWrites": 3,
+        "manualBookkeepingWrites": 0,
+        "trackedMarkdownChanged": 0,
+        "untrackedMarkdownCreated": 0,
+        "operationalMarkdownChangedOrCreated": 0,
+        "responseBytes": 42975,
+        "observedHumanDecisions": 0
+      },
+      {
+        "side": "baseline",
+        "backend": "legacy",
+        "inputSha256": "sha256:ac623289c30d095510bdadfb2ace3f4a76c017575f36c806fe8a7d903d85e031",
+        "actualCliInvocations": 6,
+        "primaryInvocations": 6,
+        "finalState": "closed-valid",
+        "actualValidationExecutions": 1,
+        "authoredContentWrites": 3,
+        "manualBookkeepingWrites": 1,
+        "trackedMarkdownChanged": 1,
+        "untrackedMarkdownCreated": 3,
+        "operationalMarkdownChangedOrCreated": 4,
+        "responseBytes": 11795,
+        "observedHumanDecisions": 0
+      },
+      {
+        "side": "candidate",
+        "backend": "sqlite",
+        "inputSha256": "sha256:f94c059feee5b4bb017283f9168e96ce9bd26a8bae5e1fff1de14c9d4dcec85c",
+        "actualCliInvocations": 12,
+        "primaryInvocations": 6,
+        "finalState": "closed-valid",
+        "actualValidationExecutions": 1,
+        "authoredContentWrites": 3,
+        "manualBookkeepingWrites": 0,
+        "trackedMarkdownChanged": 0,
+        "untrackedMarkdownCreated": 0,
+        "operationalMarkdownChangedOrCreated": 0,
+        "responseBytes": 38436,
+        "observedHumanDecisions": 0
+      },
+      {
+        "side": "candidate",
+        "backend": "legacy",
+        "inputSha256": "sha256:5e72d1b14337a86dad1088dff929ce0c2d40bdd004e3ea97719bf02c51f1a8bb",
+        "actualCliInvocations": 6,
+        "primaryInvocations": 6,
+        "finalState": "closed-valid",
+        "actualValidationExecutions": 1,
+        "authoredContentWrites": 3,
+        "manualBookkeepingWrites": 1,
+        "trackedMarkdownChanged": 1,
+        "untrackedMarkdownCreated": 3,
+        "operationalMarkdownChangedOrCreated": 4,
+        "responseBytes": 11798,
+        "observedHumanDecisions": 0
+      }
+    ],
+    "recordedReadSamples": 744,
+    "excludedWarmups": 40,
+    "separateDiagnosticAndDefaultInvocations": 18,
+    "primaryScenarios": 4,
+    "primaryCliInvocations": 36,
+    "actualWorkflowValidationExecutions": 4,
+    "insufficientP95Groups": 4
+  },
+  "stability": {
+    "inputFilesUnchanged": 2554,
+    "currentSourceUnchanged": true,
+    "frozenSourceUnchanged": true,
+    "rebuildSourceUnchanged": true
+  }
+}

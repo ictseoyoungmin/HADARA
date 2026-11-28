@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "hadara.s7.preservation.v1",
+  "ok": true,
+  "baseline": "daf144a69692235e5f422d1b39af2751f9307b16",
+  "priorCapsuleFiles": 6827,
+  "priorCapsules": 804,
+  "gitInventoryDigest": "sha256:b88bbfaf3337bd6e5fc0392c0a02f0542cded1666ffd1825ddcabde69b388243",
+  "failures": [],
+  "sealedS2": {
+    "byteLength": 46690304,
+    "sha256": "sha256:09fffee4eb754444ccd5c84be52d590894c713b3f5b1b31de8ffe3cf70b21965",
+    "sidecars": []
+  },
+  "repositoryAuthority": "legacy-files",
+  "sourceSubject": {
+    "state": "available",
+    "kind": "git-worktree-input-manifest",
+    "policy": "hadara.validation.git-inputs.v2",
+    "manifestHash": "sha256:dec86714b9f8a37bc2de318ed7ca9654b6d883fd66e6a68e1f4ef599e98d31bf",
+    "fileCount": 828,
+    "headCommit": "13d403c903bed2503194a47e36d8806d3a12795b",
+    "scope": {
+      "trackedFiles": true,
+      "nonIgnoredUntrackedFiles": true,
+      "ignoredFiles": "excluded",
+      "gitMetadata": "excluded",
+      "symlinksAndSubmodules": "unsupported",
+      "fileMode": "executable-bit",
+      "excludedPrefixes": [
+        "tasks/",
+        ".hadara/local/",
+        ".hadara/store/",
+        ".hadara/objects/",
+        ".hadara/backups/",
+        ".hadara/exports/"
+      ],
+      "excludedPaths": [
+        "docs/TASK_BOARD.md",
+        "docs/DEVELOPMENT_SLICES.md",
+        "docs/VALIDATION_HISTORY.md",
+        "docs/RELEASE_READINESS.md"
+      ]
+    }
+  },
+  "verifierDigest": "sha256:a04cb196e258204b85b1427747ad963fb4682c055d24b7fecea4643fb8722cc8"
+}

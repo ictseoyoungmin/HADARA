@@ -1,0 +1,3380 @@
+{
+  "schemaVersion": "hadara.s7.standard-schema-verification.v1",
+  "validator": "jsonschema.Draft202012Validator",
+  "counts": {
+    "inputs": 83,
+    "actualCases": 251,
+    "boundaryCases": 18,
+    "checks": 269,
+    "passed": 265,
+    "failed": 4,
+    "expectedValid": 253,
+    "expectedInvalid": 16,
+    "inputErrors": 0,
+    "inputChanges": 0,
+    "coverageErrors": 1,
+    "compactReports": 0,
+    "registryReports": 1
+  },
+  "inputSha256": [
+    "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+    "sha256:4c924c03b46e4d00c12744ccfcc9717bc81a67881b75e173b2a420ad50a18a3b",
+    "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+    "sha256:6cc12a0352a1393a45a46f7a45293a14b06d61c0fc355c0888d226b89ee4fa01",
+    "sha256:54750dddb23043b75e80fec94a8448209902ba4c5c0edfedaac7619926578024",
+    "sha256:65a9eef7ed1ab4280fc9fd00c60492b131f0fdcdc2b490fc979747d9b42b98d4",
+    "sha256:eb9c5cf80f765d2dc08ec89f3b227334cdd2e45012ed94a000e6cfbdd2b5c953",
+    "sha256:7b4048b4325c5b1955f7c852f65118074766ec43457d854724e72b14b030645d",
+    "sha256:2af70daba75b6e0dd52b5b925082cce1ab26b20f41c3701e018275892381b4af",
+    "sha256:e7708542afc45985e4e95077b0e5caccbcada37cab84ff2f49bba906126a77cd",
+    "sha256:94df060888051ac53aa74fad881b3810750314b0cea30b902e95df2e6fed5683",
+    "sha256:e4802983aa4d700cd7adb14f495e99a492ba7807b227072c0a5b3d844d1ffce9",
+    "sha256:b5b4560c661fb485d8b3243e68948a8869c3f815eb36cb817ba61bc5fde4ecd7",
+    "sha256:b490166a883fefc32a099a4a644859e6ff256eb775f60836d0aab66dcf770a10",
+    "sha256:5a1dc01f0345e973816c14a9dc682aa090a2b7a99fb5524493f9a76388b6725e",
+    "sha256:45d8887f787baf20f9ed73fc65cc89fc4c40f7ea39ae71ffa48cb51535ece45d",
+    "sha256:1a3a93403deda82399b02086470fc6ea0490a2ed268eee2921835c215d85c228",
+    "sha256:6067c17e3a25af401972eceb8ce48df2349790ea5857edd7e88c7747c7e2babf",
+    "sha256:c2ac7183108766f2819d4d5028658a989dd4036258ca307ceff16bef9e993f63",
+    "sha256:0566d85a4e164df0e9e7b9aa72d5c576b00a0fdf399a2b200f500371c06c7ce0",
+    "sha256:610b6c884845df32381311f5c6ff1ed5a775aecd3688c6332d510c34d8e03ead",
+    "sha256:2ff8d65ade0314e6af8108f58617804e72d3b7205f31a590a6d05e2fa31146bb",
+    "sha256:2a117d9c9e53673859d327982760376e0f8b9d82fe6574e6c79e6a02645da986",
+    "sha256:373d749eb3eddb7e0ad64a9dbac2297caff448b8508526aff2abee9bc8790f6c",
+    "sha256:b8bfdc874df159b46ea8748593ceb0aa14e6d69bca4cfd010e645fb0f551308a",
+    "sha256:4902dc51476de7e38194c56de75f9f57f298322a038fdccba7f844c4c5cfccb9",
+    "sha256:3fb2363142dd7c46b30ed39b5d931bf335a8e39074b84c1caa28c6fa7d91c6b0",
+    "sha256:ad09a80c830040ab63a6ca3f6cfdbb96cd10cc26f2761b66d635e38b0fa89b60",
+    "sha256:4915b2b13e86b36a5565561de6cfa6c8191a6718a002c91d0666915577ae345e",
+    "sha256:84e8060c1cacf9d15715536f7087035e1dd576d4c5a09d91006aa826bcffb1ec",
+    "sha256:6c3ecc798a7f3e53cce7b85d1ab7040282891a5a86cb8c41af64778a37cd003f",
+    "sha256:ef9cca6792fbe41d9008c8ed38eaa22d6e78ea77231b191ba8a1d01135e91cf9",
+    "sha256:a4cd341f8a4ed20b7f1ab4a362729f33e603284ed3c43da26669c9e86df3beae",
+    "sha256:573ba226827d0af279f5cf816b91fdd7bdd5b29fb5c1783fc07be4b5b6bb4553",
+    "sha256:b9ab03d1848fce02c532d419cd7451cd6bc95762d6147cac50477d730c5c1e74",
+    "sha256:e597b0c15cecc57ae1c8dd427b6e523a45088c3391feb195bfbfbee5b4f05899",
+    "sha256:50c06f282d12b13de4e2332c3ec5f98ee15d99045f4b4d0b0390a38eb0a9430a",
+    "sha256:c2b8e5060c32a1b24c9d833f535d684c63dc15b93d09d62e19c335b3951b53a0",
+    "sha256:936edc1cce6b8f3b201785dfc95f99763fe46f0da80a7bc5676424198ab602d2",
+    "sha256:e12047bc20e6a1c1f09c7ccc5d5a88e2e7658a618245f29e18bad775057a15cb",
+    "sha256:c1721407788208d8c54bc896ae2302b2e20ee54a80efb4fddcec493f4214bfb7",
+    "sha256:f6521eb80065573e1a378f94fec8556198115eda3987b4cdd590fad0486ee33e",
+    "sha256:81286f1f2d1f28c24d7dc6ae61538941a83261436326bdb5bdfe8a3ecd161963",
+    "sha256:fc60951c49573e08e036d728e464f16fd22180b05c364b08fdbca8b189eac09f",
+    "sha256:426ceef4eae619b937850e22fbe3365a38baf9d51f9f34f106fc7058c3557cd6",
+    "sha256:61f29e3e30fa2631e4d92f439af94ee1d431b20f77549516eba515d466052ffb",
+    "sha256:48e9c7720c22702c7842413da406da30f283e78362a02e21a4b23ac7e2138511",
+    "sha256:9c7016243c9cf55071e98b5af52c3188b0a48097a4fc52b170449bcc985e4536",
+    "sha256:1ef198b31a6c28843f879e2648a6ba77d4cdd0fdeb048e3563298efcf0815d58",
+    "sha256:6bcaba06e572d33f8a5e07d7bce4f4e6bc12f8346b460512aa784b28279f868d",
+    "sha256:9ca7b4ebab0a43eae285828fe0ce4b5654dfa78da80946d3bff1e6e8d0e81a1b",
+    "sha256:de3b5daee97bdba3c64c93608aadd2187cb4484d2709a62469164ffa275622ef",
+    "sha256:bed9d8cb0298e8af733ed3b63ab1ed08cf991b7f1b07d6897c6da9d14d72e405",
+    "sha256:f48f7441dc7af0b599c07afb17b33072ed126f4d376fd0ea234b51fa7879c2c2",
+    "sha256:71120883bbcab8f6eec7c7e4f0ff7133182e287efc1f89c0afdedee902408c3c",
+    "sha256:234158dee3e6d598d7ae5e861fb4edaaf1cb836bcc5c4e32b618d1a3eeba2a78",
+    "sha256:354b8beb3b8a23d59753132f56183fa07a6cd53b297a8bcc04e7f10ff304a881",
+    "sha256:2bb38dac26bbd6c31a0a08bff9cbd09b89e5e2a34824ce3aa12513b6a73703a6",
+    "sha256:a962a624fb43f6a767a2ce6c688d05ab0c571d1be60225f029361b713ac24585",
+    "sha256:df8bcc01b6a101f2e83cf48ca2c75d44b1e5e1d32855b9a1bcf042f1b7415937",
+    "sha256:d8d918acad7570db2faaa2fe75e5da360e3306412afe6be04af6f873c0561bf1",
+    "sha256:851b00ba59e0605d3d562722f7cc4588bda902fa3ecb5e23eebe9f4ae3fe71b2",
+    "sha256:75f37fe1900fde74e75244a0e138311c9ed8fd779347427399811c06fdc74da7",
+    "sha256:d90eb245fb35defbbc0fc8132f57b084efd8a32c728bba6049efbe68155a3ce9",
+    "sha256:041d82c9ef1bf50b17d7c343e80dcf44b46db7bf3ba74c1b611359aab3c7aea6",
+    "sha256:2c8553a2118e5f67702a18ed810a6e3be33b02c5a92c348ce540548b9d2e3e68",
+    "sha256:e8c25213afba616b265439f2800ee507553d6fd3f8b1766138c3a54bd5799c7a",
+    "sha256:96206c68f7d9a8fcbd84b8dad27126984b4cd7a53680a69803d43c7fafc146e6",
+    "sha256:9e8bd9484e3f49e78f286f4095df82ecff94210fb4a5d6031d67aa10add9ddcc",
+    "sha256:ef9cca6792fbe41d9008c8ed38eaa22d6e78ea77231b191ba8a1d01135e91cf9",
+    "sha256:ebfdd19fca4eb3fc1683b64460106832862eaf92eab1f5234b9807f4dabd6773",
+    "sha256:1f62262a1fa990cba4b5f689488fe4294323dd1b4089030b5cc8678c7e738110",
+    "sha256:5f2c06e36f7b3a7d36504755f312bb8dfd14b317e0ccb6b947048c6a3e3cdbd3",
+    "sha256:6168ec4181cb284206fd77867f60ef5830307a142c68dd50dabdabad47202dfd",
+    "sha256:7c428a040f0aaae8e21de5d86a626fa3081ac172f10cea5b730802cb9bc201bb",
+    "sha256:a306c3edc14416ede4c11152575035bd3541470ee9d5658579278c60904ec553",
+    "sha256:55181d0ada6e98d8efa5912ab3017490bd9c5f7b42cf83d8245752846b50463c",
+    "sha256:dd8675dc2e7c5af3f0a080d4e4f11b531b8330e28957b609e47f788dfad079a4",
+    "sha256:c5d12d8cef1fb506b4edc9402e05aabbaec0dfb21221adee42c1b0b3836f7c32",
+    "sha256:5499c6c32ff42d4bfe9505265999522b4b7d5e2efaeb0e5414884e3752f29a19",
+    "sha256:1b5769067520a25e0f69b004c724d764d13ef314c13d11f6ade49b458cb48d90",
+    "sha256:50b7f3df789e404b02382420b4e8ca0edb7ce45f9b8e28950fb951bc9ffd3cf2",
+    "sha256:060e763e2d0e9e92db6aef15fb4d39bcd1b8767338a083b8c42cb09df385dc60"
+  ],
+  "schemaIds": [
+    "hadara.cli.error.v1",
+    "hadara.documents.v1",
+    "hadara.init.report.v1",
+    "hadara.packageRecycle.v1",
+    "hadara.packageSmoke.v1",
+    "hadara.project.v1",
+    "hadara.project.workflow.v1",
+    "hadara.runtime.version.v1",
+    "hadara.store.apply_edit.v1",
+    "hadara.store.backup.v1",
+    "hadara.store.backup_inspect.v1",
+    "hadara.store.cutover.v1",
+    "hadara.store.development.v1",
+    "hadara.store.edit.v1",
+    "hadara.store.export.v1",
+    "hadara.store.read.v1",
+    "hadara.store.render.v1"
+  ],
+  "observations": [
+    {
+      "schemaId": "hadara.init.report.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:3265e448192c72673690c9d7237cb5e9144178eb8307431f663403951166b678",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.init.report.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:8f231ce895cb122fe2e5c983b9b236cb466d6fe23983201b2db2a84db93afc6e",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.runtime.version.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:85bbce7d3a8eb75e046e43cdd755a408843b5dfac328d0da4e81fcc2dab05445",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:78fe04fa8aecc0c53913747e95d02071e9bd52088dc9a512bb0e3867ccde70f0",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:6f090db71195b47cd441b1bac09aed553a9e8b08e33dcc56a1061b9caa71a3c2",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.documents.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:eb6555c98e7510577b86d743df94cf1b61355288cd8a8b951834fcb93cfff510",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:b0e0b25478a37953f01761940a3fdc30b1f8c7f87a4313b5a5584e2af73efc6a",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:534090d491d247fea6cac716537d8af00c803db17525af6f2360c99858adee60",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:52494c4a79290880c8972d9997736d008cfd4d0f3efa29440d4adad62966681d",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:7f7218f35bd1ccfff5795ec5419838793c7f6c48660d9f3f5a01bce907d3070e",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:e39618172f0baf4e330d266f97606caa28b9065c91c0539de6e2acef59c8ac23",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.edit.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:6b30ac3a365f03bca863c48c64c124728d5a90f17f2b3f9c4c9de3820bfe9952",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:cacc80de7a6cd3835ae5a2c654b120e7aa9cc5bc66e618110aae0b93a24543a1",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.apply_edit.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:6e1d54d0a8b54c5bec6d985a309e2941d8766beeff224fb9690934ac69437f95",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:b064bc18ea629ed06d6b80d5d79faecb9958128deb63cb4888ecd13c5acc19ae",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.apply_edit.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:f172ef55994ce9d2409d4ca16fc48873bb3fc983f67987ac5d939c8c4eec0591",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:8d612781fa56ac65807e56cd796eb898237e354aec13f60cbba07c29fc09c57e",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:5ad12e901e628f39bcad7f1fa40fd7d98c0f66d0c913e3fe8b54077f1eba55fd",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:21817a716e3d88cada6f9325b31209a7612cdaadc857f72e11a6cd268bc27a82",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:7ea97bfc24c801027682cee583a4436ebc1cbaa00cd2da29ac5d0e3019e9bcb2",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:9d7ec841dc5936f9e422a9f9311637e79ad231d47cad89eb55bc734a406092a5",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:9ed997132808cab81477f39c9b3176d59365456fd547d584c19e74decd6863b8",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:82275a379cf73142bbb2489364bf0d081a4118fa3734478b3860666378a93c50",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.read.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:3b29bb86104e35452bd7b1db8e45890c3326eaa0bd65e75b73686ce93822e8f4",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:a69df3b88db055b0866411360513fbf204022df417f50d71f3925a7e8c8b8dbd",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:b4f4b3c5f434b3b3297ef8e22898b9f7e23c9e309e38b6d378557c916290f735",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:f253c24d292e2579de52f64512c71cf60c113ea446b92ffc6a2f2068f6586439",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:b34099e10dbc6fdb0b5a25f99e7d5b2f0dc68801d197e9b165bb5df4a90189ca",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:a0cf307c48b5002c6b7f881d7da91007ab08b92f17331a3144b6fcd146ae7185",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:8ca4be53436891cb38a8c60c67ea1285c3dc8a68956560f0e728bfbb505ac3a3",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:a1ebeb6bbaf2f858f39ccfacf42abaf199bf56649815d2f1580eb45f604169b3",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.read.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:b0d259f1c4dc75a10e03cc8734113bcb79e6e2f3ac38c494545b76270e4ff02f",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:a785a7bfceb61222a17f3e5c3685b5c01ded2270468be675e6e10ace3b224173",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.render.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:2f07956627e9e2335f0c056d52fbac62b0f07bb21fccedfc2199a498768457f0",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:8a13b54902782c6244aba43a2ccfb78216ce996e068494b7cc08cbc36948b6c0",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.export.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:d91a8b8e210c19c8e0ea5f068f376eb2d06348965f1493f0b6e74acfd6323898",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:809e992d23e7072883da8cc0bd04666dfcadd3f50a94c58d63ca1d20b51683d4",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.render.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:c8a415118176c4cd076f525e40f342b5f19c1209972c7b31fc05d1aa605e0865",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:d7c36a690ca80f58dd20680fd5035a1b8e6779a2477b2f368a757363a0e95e50",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.export.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:d90513a7a1e2087500a67cbcfe71a93965348e7a2a815f03d6d768acbc008cf0",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:fb0fadf6c30d1317111a88c04ef1268d9690aa7a84d595b968649146cc4d1b0d",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.render.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:883f8474c50b23e1bf243b79a486d1c2d3ae286dfd15be64f321bc1e00adc23b",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:08ff4ac03385fe8dc00762b2e9c03152461c77a458bde4e8763be1809959c436",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.export.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:efeea621b62e350e4a0f5278ac5ef08687ba7e31d43b3cea109781ab9a27ea86",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:ef6e8611aa23a9a9a5d48c11c2bf6fff1fef22c53c167c5ae09f773d8bde2db4",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.render.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:8e021c1a8c40f45d116ccc3b33886aeb89bf2b37a991a1113d993c4d1541bd30",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:f83c3db11001f345931182a7163e2e49d3e2845de79e5c9c3106d2709ed03d87",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.export.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:5199773b9f243a877f6a1081f05ebf1273e5776b8c0c564d104d32edeee58c3f",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:a1ebeb6bbaf2f858f39ccfacf42abaf199bf56649815d2f1580eb45f604169b3",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.read.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:b0d259f1c4dc75a10e03cc8734113bcb79e6e2f3ac38c494545b76270e4ff02f",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.backup.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:bc7e62f8f267f5a9d4718c8830b10577fdacbea73efc69f5eda26fde9e09d0ae",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.backup_inspect.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:be428d4dfdc7fea1e47de651b450e5b76d7f8fdf650b6281cd4097b39b71a473",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:e018e08c5473dd81f5cc0a2341aefe64fce5f346f602103a393683a919f212a5",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:f30b612c3fb92829858203478af9506eec27cc9ac363c620652bb37676000f2e",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:96e72da7fac4db9b9ee11746706b4844a80e4a5dbf8cac72b75a0fadb916281e",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.read.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:cbb6cc418aa14cad2c0ca19d9894e51d3e4db4dc62d5b553f527e7ebda82fe12",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:2d10e00cf84013f1776c91421cf2421d202293afdcd20da0988e8d225768832e",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:f2991914505ddf1cb0b21f7c10f42aeef4ed904689c54e39862f3e10f16bccb1",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:5b998e3f3b923c097399d7295c130aeacbba3885e43b6694d38d08355f4df63c",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:96e72da7fac4db9b9ee11746706b4844a80e4a5dbf8cac72b75a0fadb916281e",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.read.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:cbb6cc418aa14cad2c0ca19d9894e51d3e4db4dc62d5b553f527e7ebda82fe12",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:c42b7e857eaee4d9e4dca32d21ad3857459c176d6d074136f370006c168c31fa",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:05bdb377a7dd9ebbbca093250202f21fb5d57faa3da287d7d556a85c26cd0228",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:78266a3724b850a90deec1f0926ec345e64f1e278d70008ec69a9ef0ee890a35",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.read.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:dfab22edd8f2c2fa64aa54b2f2bfe0b1ee29d913603b4510e223c1a2a2a48736",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:bcf95d3c39711161b9966d81984b9a633f5e7a23dc6c02400638712005bc0031",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:4c2037aa086e1e03590f2e813d1ab30993c94865db2ee35077a32aae2b65e069",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:4cfc54bd722d4920a99de7cfea79f50c5daf3a42413e77220bd0f49f73a4f0d6",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:4051bbb64961f35585db3f6f2088c1e6f74e320377089df34cc9476a0662880a",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:faba44b3abd49a177c857829db5c7f2655f8720785a6050973611196c03e12ae",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:44622c27ef0952d67ca7d8bc6042e24ec2a5daf3db64a0b15eb0789dc37143c3",
+      "valueSha256": "sha256:e37c17b8e5b45242070f0aedfa16b4fe6b699fb636cd5deba3b1bbe7b8b69c4f",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.cli.error.v1",
+      "inputSha256": "sha256:4c924c03b46e4d00c12744ccfcc9717bc81a67881b75e173b2a420ad50a18a3b",
+      "valueSha256": "sha256:b12b2f8e90e88b0b34f558f84722f1c1aae56fe4f3d1faae267c49e6d06cee80",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.backup_inspect.v1",
+      "inputSha256": "sha256:4c924c03b46e4d00c12744ccfcc9717bc81a67881b75e173b2a420ad50a18a3b",
+      "valueSha256": "sha256:be428d4dfdc7fea1e47de651b450e5b76d7f8fdf650b6281cd4097b39b71a473",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:4c924c03b46e4d00c12744ccfcc9717bc81a67881b75e173b2a420ad50a18a3b",
+      "valueSha256": "sha256:69507f8fd918e3988b66f148ea19dec2028a9b6f48b5f26a0ce613fdfd793c3b",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:4c924c03b46e4d00c12744ccfcc9717bc81a67881b75e173b2a420ad50a18a3b",
+      "valueSha256": "sha256:7b477949999ea9d6d055893c2876fea94391f9f31751c25379078c5d638e206c",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:4c924c03b46e4d00c12744ccfcc9717bc81a67881b75e173b2a420ad50a18a3b",
+      "valueSha256": "sha256:2a136445c81ec150945ce62387d5b53cd90f773a9b66bd96f745dac468897876",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.read.v1",
+      "inputSha256": "sha256:4c924c03b46e4d00c12744ccfcc9717bc81a67881b75e173b2a420ad50a18a3b",
+      "valueSha256": "sha256:403cf69c28f35216129e6f888fd313107d1f3dd0847941c50729847bcd1d8885",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:4c924c03b46e4d00c12744ccfcc9717bc81a67881b75e173b2a420ad50a18a3b",
+      "valueSha256": "sha256:2d10e00cf84013f1776c91421cf2421d202293afdcd20da0988e8d225768832e",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:4c924c03b46e4d00c12744ccfcc9717bc81a67881b75e173b2a420ad50a18a3b",
+      "valueSha256": "sha256:8b20da2d274a9646c6abaaf42f3bfabe0a0a22692c8b7951c8bc6e9e3bf03d8b",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:4c924c03b46e4d00c12744ccfcc9717bc81a67881b75e173b2a420ad50a18a3b",
+      "valueSha256": "sha256:04c535c043df9785f0dbe95bffd5f2b1f5e17e8bd072498a88832d8a6e2bd87f",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:4c924c03b46e4d00c12744ccfcc9717bc81a67881b75e173b2a420ad50a18a3b",
+      "valueSha256": "sha256:2a136445c81ec150945ce62387d5b53cd90f773a9b66bd96f745dac468897876",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.read.v1",
+      "inputSha256": "sha256:4c924c03b46e4d00c12744ccfcc9717bc81a67881b75e173b2a420ad50a18a3b",
+      "valueSha256": "sha256:403cf69c28f35216129e6f888fd313107d1f3dd0847941c50729847bcd1d8885",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:4c924c03b46e4d00c12744ccfcc9717bc81a67881b75e173b2a420ad50a18a3b",
+      "valueSha256": "sha256:ccc5c6e46ccda9984f6cae18d3df9f9815c5dcc2f401fc07f789694f82bbcfe3",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:4c924c03b46e4d00c12744ccfcc9717bc81a67881b75e173b2a420ad50a18a3b",
+      "valueSha256": "sha256:515c2d7ed3c3a4e227d48d13bee7f3746335e16a19e6547a91e89cbd0f68e68d",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:4c924c03b46e4d00c12744ccfcc9717bc81a67881b75e173b2a420ad50a18a3b",
+      "valueSha256": "sha256:dcf1f113d4041de69dc19fffc8ffc4f294178cb3c88ca9ef6a301738383e79b9",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.read.v1",
+      "inputSha256": "sha256:4c924c03b46e4d00c12744ccfcc9717bc81a67881b75e173b2a420ad50a18a3b",
+      "valueSha256": "sha256:8d174b7f51304ae2a5e9f85b2dff88280d856d9b5fd2ff65d92cb2664ad3db95",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.init.report.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:af4f1fabd4d941cd6eba6ade232ccbd062f45e4acfdc245920d19147dea44075",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.init.report.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:2dc87ec5233928228132336e9eeb505735dafc364bfa9606431240528c87aa63",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.runtime.version.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:37c455507419f8f60dec1da1d644a0c36451ea7a06293894d09aef6fc9dae587",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:50a3f9942701957c9a309d215e468ebc2ed7610c30e2b514fd639900df601f01",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:74b95d2f44477b971049c31517f0deb7cc946c8d5fbb802e5436b0fc1053f18d",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.documents.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:eb6555c98e7510577b86d743df94cf1b61355288cd8a8b951834fcb93cfff510",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:0b45a9732cea0dac126d052f54700747e882a3371b93c1df0352030b90734b57",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:9288b6b71483633e1671eb487d6fe3f7cbc86a697556158351bdeb3528042767",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:f78bdc249b9a67000a92fb6d37855c04e1a18c05f393eaeb133aec9e8cdc132f",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:1ec481cf41ab39cb9c5eab5fa0a0cf0313b4732d482748ad73af95c87b54b7d9",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:31c47e3ab0e54b955d6f4ea7aa7d035584b66394bf8a532e0fa240b6a849bf33",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.edit.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:33743e3227218e46640742cef6af84a513d374a4d7616c66cc07d60a779ae4c7",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:b57fd155884ed57c21223fc1194e5d3781159ca188e3b2513fde23a59b918481",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.apply_edit.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:982952343afba9e05b8a887853a624259cc635aacb48de6a36637b4ff8d06726",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:ecbd69e1a91822699d3c29be7cfe14011bedc4973ea69445ac73471d5d55ce43",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.apply_edit.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:ceb587fd81153fd7cce20e88844954763f09317a5b22bae545976155894d3e94",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:e57c2362b736e0d9f13c691898fe913a55baf1661dc747023331be2982ea8f07",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:ceff515862b7227a3b15e167696cea605439a7caeadb65eea32441a5b688c272",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:13e3b41650aeaa17dcda48aa695fd24fdee505542b66a20dd49f6426e9bb7bf2",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:0de74329ce068f5bb5b7571078f927b3d3c6761c9520f18766710f9c7c0b1ad9",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:9bceb3a970a5edd2d434d87fcfa9488df26f20b12f46c52a8c3101222b3e28f4",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:0a0bb54d7fd56d08ad6ebe7a6812cefa670eca182d234377c0949c663b82985c",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:7992b29adec9cc39bfc03152997dbfcf5e973c5f16e427f6428e30895d10b2de",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.read.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:38a2e937e658673a0312f61a6e9d1982439673dc956a228749d8453ea325cafb",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:6d68d04e608e7d4d57209be74ec2f18ca7e187e7c8aa92a3dbcf8cb5599f86bc",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:177a4c929fa0d072ca71e1cd2ad9060ffbac15588db2624936713a0655b5449f",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:f1090c73443621bc5cbb0d54a8cde3ab30bffc2df644d1bc55ab0bd309e7f153",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:72a457e091554b4fce4328bb9223f022c7f81c7df027d2c40f33c270b1029d44",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:5e02e6cf0a09e56fd236a33b13b6a8b9c7f9cee073ea044b8a01cab19a36d8e7",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:66f0fe795f2191c3d4412d0f783d5b38c31b803520f22da6300b11532569aeb8",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:c2a904c93f3eac3587aba8ba332b494ce3b951d1f2e4fdbc3ef45d998c995d5e",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.read.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:edb4deff3480e654bd47c7ff765086063e9b54340a0f7148c7e51e998d0be846",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:c05f3bc1edfc59051c4984d851795d0d2f10c0aa870ab12ee01b4008694996d4",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.render.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:67853ff2a9152988998e497817fdc909e34ee4ecac4b1b6f346de665ec46bd74",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:5f3eae34014d3dc6f25c202c9b167dc4a72372b5b842ff7e19477131f9eec812",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.export.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:8a18bfe0cc8ed2bc32ec6966227518681e8d4d68dccdb4ce9cacde44cdb8f90d",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:739be348b2402911262b7b9769125a038f7b5f1440b0e2eb7de490467130f742",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.render.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:1f181eee09281bcf802d226a3dc0033e0974308c41b9b7cdc092cecfddf5ead1",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:114fb2a8f902c7dcee9852555f67a40bf4ea5d9f8d94055fb4461284c4c73209",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.export.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:fca62fef817aecef55230d757d8db4609fc1105157bc96b3d289567abbaf944a",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:cfe4c9b55f03459c0746251ce733ac164e5197e70a30dc7eb47dad85a0f47e26",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.render.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:c7d305f1cedc89db6af112e3565bc41afb8df1b3cdcbd8dcc6114a3065adefd8",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:cbb8b009944b99e1a826a509ef49426ae21658980583bab261af34d40237706d",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.export.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:7d235441de79e43e17159c6056cc19836a3bf72ffa486d8b6f02b13c5b9dfb53",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:2334c89e90c92cfdb55a0025188c2ea91108bfd0128eece3a1534dd78fac83cb",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.render.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:aca7a681a86776735b82524c2a23995f579fcb574420429e0b66eaf337239658",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:819a960e56c5c69d4da89992284b119ffc629cd780cd0b90fd89747d90cc12ef",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.export.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:0226b58764b7305a7d625292684c5ff0d5a00032b0ac5a65718aa57907923f6f",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:c2a904c93f3eac3587aba8ba332b494ce3b951d1f2e4fdbc3ef45d998c995d5e",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.read.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:edb4deff3480e654bd47c7ff765086063e9b54340a0f7148c7e51e998d0be846",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.backup.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:04bc45fb1ea2a0af167395a5daf8636808a8f867de286bf1fd5234bc7464435d",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.backup_inspect.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:1037cd7fa0b4c84b8fb661bd8e78e25e0724a1c09772f910a3b9a5a458f81cbb",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:4b972285de21ff5155b7d7a49a0288bf18753036e2fa6dcce8a3195d0bd5b933",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:f69278369f32906a113ba7f3c0548202cedef8868a149cbbccbdc942a4674d17",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:6c7c1a7c50b17dc6533be3525fe1493fb65e174cc4d05f29a9cf0047045203e8",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.read.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:201751f6ab132404ed6ea97c9bdbdcc82b4f08b9aa6371b8d02bebe10e493311",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:2d10e00cf84013f1776c91421cf2421d202293afdcd20da0988e8d225768832e",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:601f09996520cef1f33f14ae8ad2097c37c73820a49bfaa3d9d2acded43d3b28",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:937901c4bc161309c72b29c3c7fae83a2dc8fbc338c6b9f76c1e15e47661dc44",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:6c7c1a7c50b17dc6533be3525fe1493fb65e174cc4d05f29a9cf0047045203e8",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.read.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:201751f6ab132404ed6ea97c9bdbdcc82b4f08b9aa6371b8d02bebe10e493311",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:183ec4c3873eee0f9860431bed8cbe3f434434755a6ec2b8868c2030b9882d7d",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:ddfb5a14ada8d458b462e7924c00a6a2a7eb992634c19783f816f810f2c161f1",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:ef172942c6e479728fabcb9f70b68a854079f056303b5df3d1e4e9c60b9f99f3",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.read.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:26913325f12eb18b02e281c678100adeb5be0fa473d287b6d882dfe99164c69c",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:bcf95d3c39711161b9966d81984b9a633f5e7a23dc6c02400638712005bc0031",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:a67ba7ed6fbd912dee9b1ea13316a6b03859584e251131042435a89b267b082d",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:ef13fa84c9f198273c1774129541937712091986523c961c65fe585d156f4e4a",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:171206e3737ff992fc576c53b09c901b60b6da8bdb71c411319dd21f9328cfda",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:82571f7140c004bc4b05e4b990e7c00cda312b81a22aebd76d04069086f960e4",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:56458ebde97826dc1a0c353ecfb77dffda15c0f310bbf4f01adf9e576f69ed7f",
+      "valueSha256": "sha256:ed158f82947ce9309d1f5a4069177868ebc4308a8eb010b4000a7af101913b86",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.cli.error.v1",
+      "inputSha256": "sha256:6cc12a0352a1393a45a46f7a45293a14b06d61c0fc355c0888d226b89ee4fa01",
+      "valueSha256": "sha256:b12b2f8e90e88b0b34f558f84722f1c1aae56fe4f3d1faae267c49e6d06cee80",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.backup_inspect.v1",
+      "inputSha256": "sha256:6cc12a0352a1393a45a46f7a45293a14b06d61c0fc355c0888d226b89ee4fa01",
+      "valueSha256": "sha256:1037cd7fa0b4c84b8fb661bd8e78e25e0724a1c09772f910a3b9a5a458f81cbb",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:6cc12a0352a1393a45a46f7a45293a14b06d61c0fc355c0888d226b89ee4fa01",
+      "valueSha256": "sha256:7dc64edfc9eaf12bb40117bcc937d4d84505c2b60028c6b22a84a7a3a26b53cb",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:6cc12a0352a1393a45a46f7a45293a14b06d61c0fc355c0888d226b89ee4fa01",
+      "valueSha256": "sha256:bcc54621eb70ef82c053a9cc56eae61a8304f1f99d365daa0b772d9aea6c1de9",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:6cc12a0352a1393a45a46f7a45293a14b06d61c0fc355c0888d226b89ee4fa01",
+      "valueSha256": "sha256:4b507e5739e6b49a1233674a5ac206c2a8a9be43b5437673c4c7b6fe7e292c75",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.read.v1",
+      "inputSha256": "sha256:6cc12a0352a1393a45a46f7a45293a14b06d61c0fc355c0888d226b89ee4fa01",
+      "valueSha256": "sha256:a85b6132d69459799dca9e0ebc43cf0c59973399eba0048ed0869b74c51ed603",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:6cc12a0352a1393a45a46f7a45293a14b06d61c0fc355c0888d226b89ee4fa01",
+      "valueSha256": "sha256:2d10e00cf84013f1776c91421cf2421d202293afdcd20da0988e8d225768832e",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:6cc12a0352a1393a45a46f7a45293a14b06d61c0fc355c0888d226b89ee4fa01",
+      "valueSha256": "sha256:f2718eecce6e519f0621f36043f47effb0ac7428fbf9523217c9fc9d93b92653",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:6cc12a0352a1393a45a46f7a45293a14b06d61c0fc355c0888d226b89ee4fa01",
+      "valueSha256": "sha256:7d94e9ddbba6e15d52a20ae932441a592599ae23f55e7a9d978c8a8f5e8fe9e3",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:6cc12a0352a1393a45a46f7a45293a14b06d61c0fc355c0888d226b89ee4fa01",
+      "valueSha256": "sha256:4b507e5739e6b49a1233674a5ac206c2a8a9be43b5437673c4c7b6fe7e292c75",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.read.v1",
+      "inputSha256": "sha256:6cc12a0352a1393a45a46f7a45293a14b06d61c0fc355c0888d226b89ee4fa01",
+      "valueSha256": "sha256:a85b6132d69459799dca9e0ebc43cf0c59973399eba0048ed0869b74c51ed603",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:6cc12a0352a1393a45a46f7a45293a14b06d61c0fc355c0888d226b89ee4fa01",
+      "valueSha256": "sha256:623d50a11f7eb6cfbad577cbc4391effcec065e6ce759792bf349324d5154950",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.development.v1",
+      "inputSha256": "sha256:6cc12a0352a1393a45a46f7a45293a14b06d61c0fc355c0888d226b89ee4fa01",
+      "valueSha256": "sha256:cc7712d496b0dfd1bcf0cb46c7dd372afea5a638a832739c14faaf2445548b95",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:6cc12a0352a1393a45a46f7a45293a14b06d61c0fc355c0888d226b89ee4fa01",
+      "valueSha256": "sha256:2cc8a0051b756e4b8486f829aa3301d1be49e8db9d44e4a165cf0609cea77e3e",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.read.v1",
+      "inputSha256": "sha256:6cc12a0352a1393a45a46f7a45293a14b06d61c0fc355c0888d226b89ee4fa01",
+      "valueSha256": "sha256:7934027c9fc2faf9ea658bc7cee368e84ac7d95669cfb3ca5c9431cf90c99043",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.packageSmoke.v1",
+      "inputSha256": "sha256:54750dddb23043b75e80fec94a8448209902ba4c5c0edfedaac7619926578024",
+      "valueSha256": "sha256:310565b41267b22b3fd916705aadaed484e176f2df8a921088ea83940b50313d",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:65a9eef7ed1ab4280fc9fd00c60492b131f0fdcdc2b490fc979747d9b42b98d4",
+      "valueSha256": "sha256:1f4d124bde7b4876183f4c568bdb4495fd66d039f1755a5624f0dd1bec614af7",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:eb9c5cf80f765d2dc08ec89f3b227334cdd2e45012ed94a000e6cfbdd2b5c953",
+      "valueSha256": "sha256:08b9acb65c179f633adfa51cf7e8779f6220be074b89413de1aa5943b20b5d44",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.runtime.version.v1",
+      "inputSha256": "sha256:7b4048b4325c5b1955f7c852f65118074766ec43457d854724e72b14b030645d",
+      "valueSha256": "sha256:b7fb2872ed725601ce1cafe81c5e55b7ea0280bc7387e0c991d5eb0c9a701750",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.init.report.v1",
+      "inputSha256": "sha256:2af70daba75b6e0dd52b5b925082cce1ab26b20f41c3701e018275892381b4af",
+      "valueSha256": "sha256:0dfb4f0c21f48224551bb1dd2a0a70920997c402ed88030b5fde1a73d85382b7",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.init.report.v1",
+      "inputSha256": "sha256:e7708542afc45985e4e95077b0e5caccbcada37cab84ff2f49bba906126a77cd",
+      "valueSha256": "sha256:52c6022730ff82e0968ea59c973c2967a4a52ee1b8382fb23c8cae1d92a3156c",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:94df060888051ac53aa74fad881b3810750314b0cea30b902e95df2e6fed5683",
+      "valueSha256": "sha256:ad97ae56f16b980f5708538e81fe0e8221484b6a8dace9b18ceb9712e4433055",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:e4802983aa4d700cd7adb14f495e99a492ba7807b227072c0a5b3d844d1ffce9",
+      "valueSha256": "sha256:d5ef5dd80ef93a99adaae8810b2ad115d6ffdeebce87a1a4bcd51edf08377004",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:b5b4560c661fb485d8b3243e68948a8869c3f815eb36cb817ba61bc5fde4ecd7",
+      "valueSha256": "sha256:e3e180c005aca8621f95983c7a03c0ebf6d73def8ff87c1fea823ae0920fa82b",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:b490166a883fefc32a099a4a644859e6ff256eb775f60836d0aab66dcf770a10",
+      "valueSha256": "sha256:af1fd181ddd8792c974d638143f85981fb9d62067b95e8aac6438810fc55e703",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:5a1dc01f0345e973816c14a9dc682aa090a2b7a99fb5524493f9a76388b6725e",
+      "valueSha256": "sha256:081fa3876d83dcd061754d6ed95abce16844a652263a962adbc82a9f0da4f328",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:45d8887f787baf20f9ed73fc65cc89fc4c40f7ea39ae71ffa48cb51535ece45d",
+      "valueSha256": "sha256:b27a88361e8be9ede36658841076c92e270b246467e823396161f78e4797d326",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:1a3a93403deda82399b02086470fc6ea0490a2ed268eee2921835c215d85c228",
+      "valueSha256": "sha256:79cbb615bce9df3b85d50d22f0317f283c9a11420467e99da4344fa6c0eb2d2c",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:6067c17e3a25af401972eceb8ce48df2349790ea5857edd7e88c7747c7e2babf",
+      "valueSha256": "sha256:ff0a1ed710afbc4ba8634909fdbc38c57dae6ff3dde9088e5c35da2e148ed7b9",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:c2ac7183108766f2819d4d5028658a989dd4036258ca307ceff16bef9e993f63",
+      "valueSha256": "sha256:c45698e2c30164e3a77c39c4d8bd393e6cbe033809bda7f43dbde45b60b77ec7",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:0566d85a4e164df0e9e7b9aa72d5c576b00a0fdf399a2b200f500371c06c7ce0",
+      "valueSha256": "sha256:77cda27d65ab7c9e60abab5f02d4c837c4010aa2b3b24f5c022b646259a0f757",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:610b6c884845df32381311f5c6ff1ed5a775aecd3688c6332d510c34d8e03ead",
+      "valueSha256": "sha256:bc3aa8ac9288618441aa0993ebbd9fbb5a4682fd4cf25053c69079b3dd3edb3e",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:2ff8d65ade0314e6af8108f58617804e72d3b7205f31a590a6d05e2fa31146bb",
+      "valueSha256": "sha256:0a011a3e78c37dac4ad6a587e71b531e5f38d10cd60a221759bc430bfd9993e0",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:2a117d9c9e53673859d327982760376e0f8b9d82fe6574e6c79e6a02645da986",
+      "valueSha256": "sha256:0f1063ec53d537d943b21b6806c6bbb84253e9fc90e4ae7d159448db9590cbd6",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:373d749eb3eddb7e0ad64a9dbac2297caff448b8508526aff2abee9bc8790f6c",
+      "valueSha256": "sha256:3c15fd56a7fbe8d144bee5aa687ef64762bebbe10d774ad32a59f3b80318229c",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:b8bfdc874df159b46ea8748593ceb0aa14e6d69bca4cfd010e645fb0f551308a",
+      "valueSha256": "sha256:32aa93b75821795b85aa24a4b49b1ff120b84e4a08f486edf9873efe6887ac46",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:4902dc51476de7e38194c56de75f9f57f298322a038fdccba7f844c4c5cfccb9",
+      "valueSha256": "sha256:0a36aba2f536a8a0d25bb662c4c597496e69e01573e35cf4a905505b2dc1348b",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:3fb2363142dd7c46b30ed39b5d931bf335a8e39074b84c1caa28c6fa7d91c6b0",
+      "valueSha256": "sha256:c5c64ed191cf702f8d82f250ddfe357715f7cd038cb622e4f609a48aa4d3c360",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:ad09a80c830040ab63a6ca3f6cfdbb96cd10cc26f2761b66d635e38b0fa89b60",
+      "valueSha256": "sha256:892dd75229aca5f305effbdd05aa2b4415c84e860d10505d5ee7a0191aed59bb",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:4915b2b13e86b36a5565561de6cfa6c8191a6718a002c91d0666915577ae345e",
+      "valueSha256": "sha256:1dbde9f8de4a50902d08fdb8b79980356f893e82897314a7f6ee5b32ddd6fb00",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.backup.v1",
+      "inputSha256": "sha256:84e8060c1cacf9d15715536f7087035e1dd576d4c5a09d91006aa826bcffb1ec",
+      "valueSha256": "sha256:792d19a79aec41e9812fe95eb21fabcfa1aaa44df6799ad38e8f2709b0a2465f",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.backup_inspect.v1",
+      "inputSha256": "sha256:6c3ecc798a7f3e53cce7b85d1ab7040282891a5a86cb8c41af64778a37cd003f",
+      "valueSha256": "sha256:b7fac13132375670ceb6142c5b74036e280696704d73ebd9e18cf28b9c77c7a5",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.cli.error.v1",
+      "inputSha256": "sha256:ef9cca6792fbe41d9008c8ed38eaa22d6e78ea77231b191ba8a1d01135e91cf9",
+      "valueSha256": "sha256:b12b2f8e90e88b0b34f558f84722f1c1aae56fe4f3d1faae267c49e6d06cee80",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:a4cd341f8a4ed20b7f1ab4a362729f33e603284ed3c43da26669c9e86df3beae",
+      "valueSha256": "sha256:39905617f37a61ab5fb2926adb272f517197dc9d4b35ca3878e5fbbc8ac767fc",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:573ba226827d0af279f5cf816b91fdd7bdd5b29fb5c1783fc07be4b5b6bb4553",
+      "valueSha256": "sha256:fb7603e1b7a210cb24c9a923b9ded8b5776b8cce4f20e343f1bd388dc47fc7d0",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:b9ab03d1848fce02c532d419cd7451cd6bc95762d6147cac50477d730c5c1e74",
+      "valueSha256": "sha256:a10c5bee397ddbddebbd419094cb37e3e6181b72a8532bb13710df1e501c9bd4",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:e597b0c15cecc57ae1c8dd427b6e523a45088c3391feb195bfbfbee5b4f05899",
+      "valueSha256": "sha256:5190194ebf59526f5d2b77deab2748b5048395a5813332f505325c2f944aea86",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:50c06f282d12b13de4e2332c3ec5f98ee15d99045f4b4d0b0390a38eb0a9430a",
+      "valueSha256": "sha256:bde0d39beb055cbc3778e56c17ba3303cf0a4883ca20a8484d3eac4e9e3feb1a",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:c2b8e5060c32a1b24c9d833f535d684c63dc15b93d09d62e19c335b3951b53a0",
+      "valueSha256": "sha256:428c41d3dd019355af8b4293c01d17b782585275230b40c74c082bb4af739fac",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:936edc1cce6b8f3b201785dfc95f99763fe46f0da80a7bc5676424198ab602d2",
+      "valueSha256": "sha256:6161e4470ae909222538862ff71e326e69245bcdf1bc15196781b997f412d101",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:e12047bc20e6a1c1f09c7ccc5d5a88e2e7658a618245f29e18bad775057a15cb",
+      "valueSha256": "sha256:4df6e0cfe13296a1f6269a8c22b04df61c4ef520d41e950b27e6d46e2bedc06c",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:c1721407788208d8c54bc896ae2302b2e20ee54a80efb4fddcec493f4214bfb7",
+      "valueSha256": "sha256:78eb13edf743a87a6cff83950fb24e89b759f137dfd6068a8b57125aa8e99652",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:f6521eb80065573e1a378f94fec8556198115eda3987b4cdd590fad0486ee33e",
+      "valueSha256": "sha256:5de17977be21ba2f4b859a2dd15abe93ec38f1633f7040b0a03ea7de7140f798",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:81286f1f2d1f28c24d7dc6ae61538941a83261436326bdb5bdfe8a3ecd161963",
+      "valueSha256": "sha256:7a42c1879be619742841fa33d72d51d541964727b91bbf09405ece484ff9a3ff",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:fc60951c49573e08e036d728e464f16fd22180b05c364b08fdbca8b189eac09f",
+      "valueSha256": "sha256:3bfa164087d464a5803e11420ef65de9ec414dd4655cd526a3ef54926de6880c",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:426ceef4eae619b937850e22fbe3365a38baf9d51f9f34f106fc7058c3557cd6",
+      "valueSha256": "sha256:fd01e1f9f2d0d81e62d27e91d89db6ca8a1d214065e912b8b446f910f22fa75c",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.runtime.version.v1",
+      "inputSha256": "sha256:61f29e3e30fa2631e4d92f439af94ee1d431b20f77549516eba515d466052ffb",
+      "valueSha256": "sha256:286fedd93d31a95ee236682970baeda2992ac7628c54aec3eb298b154af1289a",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.init.report.v1",
+      "inputSha256": "sha256:48e9c7720c22702c7842413da406da30f283e78362a02e21a4b23ac7e2138511",
+      "valueSha256": "sha256:0db3fa97834629ea3fdd0653dc60edb84320183a4ec9371a214282418b0e6e40",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.init.report.v1",
+      "inputSha256": "sha256:9c7016243c9cf55071e98b5af52c3188b0a48097a4fc52b170449bcc985e4536",
+      "valueSha256": "sha256:777c84a4642c5e738e015bfe4d33cd89df8322d0888e972a61070e073813a87a",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:1ef198b31a6c28843f879e2648a6ba77d4cdd0fdeb048e3563298efcf0815d58",
+      "valueSha256": "sha256:c51f7a2be14950c574ad86e6cd5adb4ded00dcedc3121e7fc10acf278684dd8c",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:6bcaba06e572d33f8a5e07d7bce4f4e6bc12f8346b460512aa784b28279f868d",
+      "valueSha256": "sha256:38d32d3aba555eea7b8628825b12a195439073afd44b17326cff6a9dc4a585de",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:9ca7b4ebab0a43eae285828fe0ce4b5654dfa78da80946d3bff1e6e8d0e81a1b",
+      "valueSha256": "sha256:8997123ff07ba98f085bb13c0905076a4d2354458e6687ee9f9ee459dae7e869",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:de3b5daee97bdba3c64c93608aadd2187cb4484d2709a62469164ffa275622ef",
+      "valueSha256": "sha256:9f15b753aeb2dcf3f4e0d2a69b5c3fa357e5a7ad39c87417ce606d54c6acaea5",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:bed9d8cb0298e8af733ed3b63ab1ed08cf991b7f1b07d6897c6da9d14d72e405",
+      "valueSha256": "sha256:fa5fb4b0fabd1a21acd8d3ffbd50c96b1fe3ec54c037326ba5f5cb29747c57c8",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:f48f7441dc7af0b599c07afb17b33072ed126f4d376fd0ea234b51fa7879c2c2",
+      "valueSha256": "sha256:7850587bab6270af6d3f699d323b675aa3ce728dbe78a671bc232f36bc469f9e",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:71120883bbcab8f6eec7c7e4f0ff7133182e287efc1f89c0afdedee902408c3c",
+      "valueSha256": "sha256:6bf734231b01b6e126387862c8f1ffe0e52e94e84b2d922b71c86a988a666079",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:234158dee3e6d598d7ae5e861fb4edaaf1cb836bcc5c4e32b618d1a3eeba2a78",
+      "valueSha256": "sha256:cdcd8f2033b3620ac78c1c543522f6fd0580d7d441550711d1c92e874c58f296",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:354b8beb3b8a23d59753132f56183fa07a6cd53b297a8bcc04e7f10ff304a881",
+      "valueSha256": "sha256:fbb64d1663bad2751aef97fc21ab4e1f760bcad100a76e33b9352a2d7b4b657a",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:2bb38dac26bbd6c31a0a08bff9cbd09b89e5e2a34824ce3aa12513b6a73703a6",
+      "valueSha256": "sha256:1e6414425d96f7a1cf7e09856549033e574f46dcfe1e34532bdc2036f993fb0f",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:a962a624fb43f6a767a2ce6c688d05ab0c571d1be60225f029361b713ac24585",
+      "valueSha256": "sha256:5e4cdb0dba5d2ed907e51d4748a3d284d65d8e8f697f5a11f6a7f92d17cd6296",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:df8bcc01b6a101f2e83cf48ca2c75d44b1e5e1d32855b9a1bcf042f1b7415937",
+      "valueSha256": "sha256:7b4b62192bc560b7e296c9c52765ed504c9538fdeef54144bbd0f7aa0403d250",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:d8d918acad7570db2faaa2fe75e5da360e3306412afe6be04af6f873c0561bf1",
+      "valueSha256": "sha256:178516c3a4640ca4e9fdd3c8ce25361a94a884b996220a8d72d7947accde2c86",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:851b00ba59e0605d3d562722f7cc4588bda902fa3ecb5e23eebe9f4ae3fe71b2",
+      "valueSha256": "sha256:b74eb67f67ee31c07ccfc48c656284903ab15e39c0d105ae7b3958bf01812843",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:75f37fe1900fde74e75244a0e138311c9ed8fd779347427399811c06fdc74da7",
+      "valueSha256": "sha256:ba1433210e04d13ffe66641c81c0b8a1c05e3887455b0acf7a086245d8b28fe9",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:d90eb245fb35defbbc0fc8132f57b084efd8a32c728bba6049efbe68155a3ce9",
+      "valueSha256": "sha256:53e9aca8023e3f2cd41746a568f3ff9ac40927f78f4bc2c0fce73d4a88ca2055",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:041d82c9ef1bf50b17d7c343e80dcf44b46db7bf3ba74c1b611359aab3c7aea6",
+      "valueSha256": "sha256:87b2674aa6a64993c8af342ed7272e7c4e54feb9f5636fa0be8cd79f1dce9736",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:2c8553a2118e5f67702a18ed810a6e3be33b02c5a92c348ce540548b9d2e3e68",
+      "valueSha256": "sha256:d954cf155d8007d117548cdf812ab114bc571aa435b5e35e4eecd8ade4621d44",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:e8c25213afba616b265439f2800ee507553d6fd3f8b1766138c3a54bd5799c7a",
+      "valueSha256": "sha256:9c22113a9f676fc2b8b03b6fdb8f2218341e2e15ac23eec8dd9fa97a2156c0d7",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.backup.v1",
+      "inputSha256": "sha256:96206c68f7d9a8fcbd84b8dad27126984b4cd7a53680a69803d43c7fafc146e6",
+      "valueSha256": "sha256:ae3ebe0b76ee6f0e12eb01bfbc93f478a989100d3abd3634bade3284bbd6a9fe",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.backup_inspect.v1",
+      "inputSha256": "sha256:9e8bd9484e3f49e78f286f4095df82ecff94210fb4a5d6031d67aa10add9ddcc",
+      "valueSha256": "sha256:c68147dc275c30c2af71ef6309f38813bfe9ea6fed1c7a81b4f1d873665753e3",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.cli.error.v1",
+      "inputSha256": "sha256:ef9cca6792fbe41d9008c8ed38eaa22d6e78ea77231b191ba8a1d01135e91cf9",
+      "valueSha256": "sha256:b12b2f8e90e88b0b34f558f84722f1c1aae56fe4f3d1faae267c49e6d06cee80",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:ebfdd19fca4eb3fc1683b64460106832862eaf92eab1f5234b9807f4dabd6773",
+      "valueSha256": "sha256:afa38608b8eac289d3b6674eb3d61c25014197f45cb6d2e93871d25c738e53db",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.store.cutover.v1",
+      "inputSha256": "sha256:1f62262a1fa990cba4b5f689488fe4294323dd1b4089030b5cc8678c7e738110",
+      "valueSha256": "sha256:d96f251699d036d4cca5f5dc50b915602386ed4a0884247896d81c26b1c6f2b3",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:5f2c06e36f7b3a7d36504755f312bb8dfd14b317e0ccb6b947048c6a3e3cdbd3",
+      "valueSha256": "sha256:09e8d930611dc85f668ca75c03e8f83812e4302dc5b3b6364c03be53d0b898b6",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:6168ec4181cb284206fd77867f60ef5830307a142c68dd50dabdabad47202dfd",
+      "valueSha256": "sha256:d22985d4f64b4ea7663345700f6d12cc988634f54b4c510d68ddd1799bd32127",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:7c428a040f0aaae8e21de5d86a626fa3081ac172f10cea5b730802cb9bc201bb",
+      "valueSha256": "sha256:a1e1e150b7397347caca17a7e983512feabd93e2567433bfe38f6182e987b2f4",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:a306c3edc14416ede4c11152575035bd3541470ee9d5658579278c60904ec553",
+      "valueSha256": "sha256:cd09d6f94928b6342399508751229f82552d0161241ca9dcdb13987a5e4712f4",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:55181d0ada6e98d8efa5912ab3017490bd9c5f7b42cf83d8245752846b50463c",
+      "valueSha256": "sha256:36a5150dfd5339cc3200a614ee1e35026832cd9a3929532e89b3f327e89c725f",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:dd8675dc2e7c5af3f0a080d4e4f11b531b8330e28957b609e47f788dfad079a4",
+      "valueSha256": "sha256:055bbab095741cd477c10ffbc9d83203df097504679c4aa0bc7bc872aebb1aef",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:c5d12d8cef1fb506b4edc9402e05aabbaec0dfb21221adee42c1b0b3836f7c32",
+      "valueSha256": "sha256:b581b9d21abc1c358d2939b9ea832f5e0a063a00db08f87857ceb592d1ed57d5",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:5499c6c32ff42d4bfe9505265999522b4b7d5e2efaeb0e5414884e3752f29a19",
+      "valueSha256": "sha256:1d81d0db857c8de4802888b153dfb1866e0dd262691bd6c39cc1145b5b389722",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:1b5769067520a25e0f69b004c724d764d13ef314c13d11f6ade49b458cb48d90",
+      "valueSha256": "sha256:2db2ebdbd23bee038e175343ad667825f28b9538a9f5359b971e0f4d71f236b2",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:50b7f3df789e404b02382420b4e8ca0edb7ce45f9b8e28950fb951bc9ffd3cf2",
+      "valueSha256": "sha256:d0f8f5c41b329808eb6b6eafff006edb85d21465ecc862d882177dc0d1bb6124",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.project.workflow.v1",
+      "inputSha256": "sha256:060e763e2d0e9e92db6aef15fb4d39bcd1b8767338a083b8c42cb09df385dc60",
+      "valueSha256": "sha256:6e570ed3cec7c27b9d5d5b6d7c9c1377041f867d2931c2580f545a8edfd085f6",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:65a9eef7ed1ab4280fc9fd00c60492b131f0fdcdc2b490fc979747d9b42b98d4",
+      "valueSha256": "sha256:580806721cd42a48e458eebfe481d01b6e7a55d0d53323854bf04842f28540eb",
+      "counts": {
+        "expectedValid": 0,
+        "observedValid": 0,
+        "passed": 1,
+        "errors": 1
+      },
+      "errorPaths": [
+        "/package/source"
+      ]
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:65a9eef7ed1ab4280fc9fd00c60492b131f0fdcdc2b490fc979747d9b42b98d4",
+      "valueSha256": "sha256:dd0cc84e33ceff99379dd060f612e761788170e68709831cb88d2d5f6672e17d",
+      "counts": {
+        "expectedValid": 0,
+        "observedValid": 0,
+        "passed": 1,
+        "errors": 1
+      },
+      "errorPaths": [
+        "/package/tarballSha256"
+      ]
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:65a9eef7ed1ab4280fc9fd00c60492b131f0fdcdc2b490fc979747d9b42b98d4",
+      "valueSha256": "sha256:a2c085e97037f36b64d026e159e5a73fdcdb0d7e9ea827905f57d124eed2e8ae",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:65a9eef7ed1ab4280fc9fd00c60492b131f0fdcdc2b490fc979747d9b42b98d4",
+      "valueSha256": "sha256:46b2135c5b6b2e74a8f3cf8652cf50cae50a6ae3e1c9c479b7b67f547c631052",
+      "counts": {
+        "expectedValid": 0,
+        "observedValid": 0,
+        "passed": 1,
+        "errors": 1
+      },
+      "errorPaths": [
+        "/package/tarballByteLength"
+      ]
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:65a9eef7ed1ab4280fc9fd00c60492b131f0fdcdc2b490fc979747d9b42b98d4",
+      "valueSha256": "sha256:4e5776bfb6d17a8938715329bf8ad2a58a6a239c9e78fb00e21a7a60d4da81b9",
+      "counts": {
+        "expectedValid": 0,
+        "observedValid": 0,
+        "passed": 1,
+        "errors": 1
+      },
+      "errorPaths": [
+        "/package/installedContentDigest"
+      ]
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:65a9eef7ed1ab4280fc9fd00c60492b131f0fdcdc2b490fc979747d9b42b98d4",
+      "valueSha256": "sha256:47e3416e7361e1d5bb2390321a6668c6a415c69d04640b5832a5edcec454df46",
+      "counts": {
+        "expectedValid": 1,
+        "observedValid": 1,
+        "passed": 1,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:65a9eef7ed1ab4280fc9fd00c60492b131f0fdcdc2b490fc979747d9b42b98d4",
+      "valueSha256": "sha256:784fc94220c9bb08def760ad7a3234a49b727b2dfd7000d7e07e6646431eba83",
+      "counts": {
+        "expectedValid": 0,
+        "observedValid": 0,
+        "passed": 1,
+        "errors": 1
+      },
+      "errorPaths": [
+        "/package/installedFileCount"
+      ]
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:65a9eef7ed1ab4280fc9fd00c60492b131f0fdcdc2b490fc979747d9b42b98d4",
+      "valueSha256": "sha256:0e8e3a65237c31cb479276bfca9795f737897642a40b69290fdbed5963c9558d",
+      "counts": {
+        "expectedValid": 0,
+        "observedValid": 0,
+        "passed": 1,
+        "errors": 1
+      },
+      "errorPaths": [
+        "/package/installedOriginVerified"
+      ]
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:65a9eef7ed1ab4280fc9fd00c60492b131f0fdcdc2b490fc979747d9b42b98d4",
+      "valueSha256": "sha256:524b16eb28824a71cc64468f7c04f9448a1e09da45984603b77f6953a7ee2a16",
+      "counts": {
+        "expectedValid": 0,
+        "observedValid": 0,
+        "passed": 1,
+        "errors": 1
+      },
+      "errorPaths": [
+        "/package/installedContentVerified"
+      ]
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:65a9eef7ed1ab4280fc9fd00c60492b131f0fdcdc2b490fc979747d9b42b98d4",
+      "valueSha256": "sha256:93aad5afeabc682d0f14a9a1cf6085c612c0983b66328bbec89f09a026571ab9",
+      "counts": {
+        "expectedValid": 0,
+        "observedValid": 1,
+        "passed": 0,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:65a9eef7ed1ab4280fc9fd00c60492b131f0fdcdc2b490fc979747d9b42b98d4",
+      "valueSha256": "sha256:c6425a6bbe532afbcc22f931afa5e3b59ac23899bcb7e1e6b5b2bd700e4bcdc4",
+      "counts": {
+        "expectedValid": 0,
+        "observedValid": 1,
+        "passed": 0,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:65a9eef7ed1ab4280fc9fd00c60492b131f0fdcdc2b490fc979747d9b42b98d4",
+      "valueSha256": "sha256:e6f3e8736d7701b7976de474935444aefbfcd8b337df0ad6bdbfce7164f0f901",
+      "counts": {
+        "expectedValid": 0,
+        "observedValid": 1,
+        "passed": 0,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:65a9eef7ed1ab4280fc9fd00c60492b131f0fdcdc2b490fc979747d9b42b98d4",
+      "valueSha256": "sha256:26eef180d98488c96733ed22c40e751fcd5acba05eacb02068170844c2300c8a",
+      "counts": {
+        "expectedValid": 0,
+        "observedValid": 1,
+        "passed": 0,
+        "errors": 0
+      },
+      "errorPaths": []
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:eb9c5cf80f765d2dc08ec89f3b227334cdd2e45012ed94a000e6cfbdd2b5c953",
+      "valueSha256": "sha256:cc3e10dd2aec4bb3c8a9db8fb2957f57b6251b351378b78fc903c2aefea7e1b3",
+      "counts": {
+        "expectedValid": 0,
+        "observedValid": 0,
+        "passed": 1,
+        "errors": 1
+      },
+      "errorPaths": [
+        "/package/registryUrl"
+      ]
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:eb9c5cf80f765d2dc08ec89f3b227334cdd2e45012ed94a000e6cfbdd2b5c953",
+      "valueSha256": "sha256:f5d42aea004d171a56cb5d9b09efb3cbad50d29a098027644da324331d874dd5",
+      "counts": {
+        "expectedValid": 0,
+        "observedValid": 0,
+        "passed": 1,
+        "errors": 1
+      },
+      "errorPaths": [
+        "/package/registryTarballUrl"
+      ]
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:eb9c5cf80f765d2dc08ec89f3b227334cdd2e45012ed94a000e6cfbdd2b5c953",
+      "valueSha256": "sha256:d972edeea09baf28c0081ea5d6d959d85874d8a760f5deec260ac713b568bee4",
+      "counts": {
+        "expectedValid": 0,
+        "observedValid": 0,
+        "passed": 1,
+        "errors": 1
+      },
+      "errorPaths": [
+        "/package/registryIntegrity"
+      ]
+    },
+    {
+      "schemaId": "hadara.packageRecycle.v1",
+      "inputSha256": "sha256:eb9c5cf80f765d2dc08ec89f3b227334cdd2e45012ed94a000e6cfbdd2b5c953",
+      "valueSha256": "sha256:bb10e10a6aa220976182703a529d5f878e16fd011968f24fb713bd34b040f6fc",
+      "counts": {
+        "expectedValid": 0,
+        "observedValid": 0,
+        "passed": 1,
+        "errors": 1
+      },
+      "errorPaths": [
+        "/package/registryShasum"
+      ]
+    },
+    {
+      "schemaId": "hadara.packageSmoke.v1",
+      "inputSha256": "sha256:54750dddb23043b75e80fec94a8448209902ba4c5c0edfedaac7619926578024",
+      "valueSha256": "sha256:64b913f97fe1b2b20176b7c910f2d5eeb3aedc3d5cbab62cc93c62f4052f290d",
+      "counts": {
+        "expectedValid": 0,
+        "observedValid": 0,
+        "passed": 1,
+        "errors": 1
+      },
+      "errorPaths": [
+        "/source/tarballSha256"
+      ]
+    }
+  ],
+  "validatorVersion": "4.26.0",
+  "verifierSha256": "sha256:87c7b0bd9ca8c9ba959b88175dbb91201e29cb57542b9d73f26f36a9b8d60931",
+  "schemaInventorySha256": "sha256:12aeea78216addd70554c5eaf0ee97928795251293ca1039735a4c8956b5c049"
+}

@@ -22,6 +22,34 @@ The block below is command-owned and derives from typed, byte-bound publication 
 
 The source version is read from package metadata. A published artifact keeps its original source commit and byte digests; later source or documentation changes do not retroactively enter that artifact. T-0807 prepares `0.6.0-alpha.1` as a separately retained SQLite candidate. Source qualification and local installed acceptance do not publish it or replace public RC6 observations.
 
+## Retained SQLite Candidate Qualification
+
+T-0807 retains `hadara-0.6.0-alpha.1.tgz` from source
+`13d403c903bed2503194a47e36d8806d3a12795b`, with SHA-256
+`e2fad397f82e8bedf06b6407689cd56a443043c6731d06ff3321fcbac4a33055`
+and length 662,676 bytes. The independently downloaded native-CI artifact is
+byte-identical. Linux and Windows installations match all 352 package files.
+
+The [S7 qualification record](../tasks/T-0807-qualify-external-sqlite-workflows-and-release-candidate/QUALIFICATION.md)
+links source checks, actual external development, installed package smoke and
+terminal recycle, separate clean-checkout validation, standard-schema checks,
+preservation, measurements and their limits. Final package evidence is
+`ev:T-0807:25ece68547be42789d1108e7`; the native platform observation is
+`ev:T-0807:e8ca923688ae44e5b95e68a5`.
+A later correction to two contract documents and their existing assertion at
+`21f9d0cd57e0f41e01882ba65d32deabf87f41d0` passed a fresh 1840-test source gate.
+Its clean rebuild produced the identical retained tarball; release inputs and
+all package files remain unchanged. Final verification `ev:T-0807:4f59c8d08ccd4790a78a5e3a`
+retains the original execution subjects and separately binds the corrected source.
+
+
+The strict release gate and release dry-run passed against matching typed
+artifact, package-smoke and clean-checkout evidence. Publication dry-run also
+passed its prerequisite plan, while reporting absent npm/GitHub release tokens
+and no supplied publication approval. No candidate publication or promotion was
+executed. A later authorized release must use the retained bytes and matching
+source lineage, then record registry and newly published consumer verification.
+
 ## Release Follow-ups
 
 The inspected RC6 publication and its separately executed public installed-package

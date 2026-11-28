@@ -1,0 +1,467 @@
+{
+  "schemaVersion": "hadara.s7.measurement-public-projection.v1",
+  "raw": {
+    "schemaVersion": "hadara.primaryWorkflow.measurement.v3",
+    "sha256": "sha256:5e72d1b14337a86dad1088dff929ce0c2d40bdd004e3ea97719bf02c51f1a8bb",
+    "byteLength": 13993
+  },
+  "childExecution": {
+    "commandStarted": true,
+    "exitCode": 0,
+    "signal": null,
+    "timedOut": false,
+    "stdoutSha256": "sha256:5e72d1b14337a86dad1088dff929ce0c2d40bdd004e3ea97719bf02c51f1a8bb",
+    "stdoutByteLength": 13993,
+    "stderrSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrByteLength": 0
+  },
+  "report": {
+    "schemaVersion": "hadara.primaryWorkflow.measurement.v3",
+    "command": "primary.workflow.measurement",
+    "ok": true,
+    "backend": "legacy",
+    "profile": "standard",
+    "host": {
+      "node": "v22.23.5",
+      "executableSha256": "sha256:2f822d544601dfff107f57d945b649d15c5bf6302595735a6bd9cdc7ee9669bd",
+      "platform": "linux",
+      "architecture": "x64",
+      "osRelease": "6.18.57",
+      "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "logicalCpus": 9,
+      "availableParallelism": 9,
+      "totalMemoryBytes": 10475802624,
+      "hostFingerprint": "sha256:a9f4e75a8c943b939fd811fe3eead4ac5a8b874930f3d846e00de50c6f204821",
+      "loadAverage": [
+        0.34,
+        0.75,
+        0.97
+      ],
+      "note": "One shared host; scheduler load and OS page cache are uncontrolled. No OS-cache-cold or hardware-general speed claim."
+    },
+    "package": {
+      "name": "hadara",
+      "version": "0.6.0-alpha.1",
+      "cliEntry": "dist/cli/main.js",
+      "cliSha256": "sha256:a11559a23ee5f1692a391899be6add204b491a629f1439276acf9d2777a4abff",
+      "distDigest": "sha256:74c23732f356976787b1ceaa66605bad7d515034b29ed14a2b74e187f9276e57",
+      "distFiles": 349,
+      "packageJsonSha256": "sha256:1d4b5eb60a6cea1fa741ae554a6f9e36eca546d2740045f0294e2026d7651eb0",
+      "artifact": {
+        "filename": "hadara-0.6.0-alpha.1.tgz",
+        "sha256": "sha256:e2fad397f82e8bedf06b6407689cd56a443043c6731d06ff3321fcbac4a33055",
+        "byteLength": 662676
+      },
+      "publication": "No registry publication is inferred from a package version or local tarball."
+    },
+    "scenario": "Synthetic executed lifecycle fixture. Actual external project work is a separate acceptance gate.",
+    "setupMethod": "Retained installed legacy initProject API constructs a file fixture; subsequent lifecycle calls use the installed CLI.",
+    "taskId": "T-0001",
+    "finalState": "closed-valid",
+    "metrics": {
+      "availableCliToFirstCapsuleMs": 483.772,
+      "installation": {
+        "mode": "available-cli",
+        "reportedDurationMs": null,
+        "provenance": "Caller-supplied metadata; this harness does not install the package or infer registry provenance."
+      },
+      "firstCurrentState": {
+        "method": "actual CLI JSON read",
+        "schemaVersion": "hadara.task.status.summary.v1",
+        "command": "task.status",
+        "physicalStateDocumentRequired": true,
+        "responseBytes": 1052
+      },
+      "cliCallsToCleanClose": 6,
+      "primaryInvocations": 6,
+      "totalCliDurationMs": 1876.24,
+      "advisoryDurationTargetMs": 15000,
+      "withinAdvisoryDurationTarget": true,
+      "authoredContentWrites": 3,
+      "manualBookkeepingWrites": 1,
+      "bookkeepingDefinition": "Direct author edits to lifecycle identity/history, revision, proof, evidence ledger/projection or Board state. Intent, acceptance judgment and handoff remain counted authored work.",
+      "actionCoverage": "Every script write is in actions; lifecycle writes are invoked through recorded CLI calls. Zero bookkeeping describes this observed scripted route, not human usability.",
+      "markdownChurn": {
+        "baseline": "After init and source fixture creation; before capsule lifecycle.",
+        "trackedAdded": [],
+        "trackedModified": [
+          "docs/TASK_BOARD.md"
+        ],
+        "trackedDeleted": [],
+        "trackedChangedCount": 1,
+        "untrackedMarkdownCreated": [
+          "tasks/T-0001-measured-native-and-file-lifecycle/EVIDENCE.md",
+          "tasks/T-0001-measured-native-and-file-lifecycle/HANDOFF.md",
+          "tasks/T-0001-measured-native-and-file-lifecycle/TASK.md"
+        ],
+        "operationalMarkdownChangedOrCreated": [
+          "docs/TASK_BOARD.md",
+          "tasks/T-0001-measured-native-and-file-lifecycle/EVIDENCE.md",
+          "tasks/T-0001-measured-native-and-file-lifecycle/HANDOFF.md",
+          "tasks/T-0001-measured-native-and-file-lifecycle/TASK.md"
+        ]
+      },
+      "executionCount": 1,
+      "responseBytes": 11798,
+      "recommendationBehavior": {
+        "observedHumanDecisions": 0,
+        "acceptanceRate": null,
+        "reason": "Scripted command ordering is not observed human acceptance."
+      }
+    },
+    "calls": [
+      {
+        "step": "inspect-empty",
+        "kind": "primary",
+        "argv": [
+          "task",
+          "status"
+        ],
+        "durationMs": 189.878,
+        "exitCode": 0,
+        "signal": null,
+        "processError": null,
+        "parseError": null,
+        "stdoutBytes": 1052,
+        "stdoutSha256": "sha256:aa46eb01c964be7773b16930a113c81502207d3ab99c794fd67a09497a0fbb27",
+        "stderrBytes": 0,
+        "outcome": {
+          "ok": true,
+          "schemaVersion": "hadara.task.status.summary.v1",
+          "command": "task.status",
+          "phase": "select-work",
+          "totalTasks": null,
+          "returnedTasks": null,
+          "truncated": false,
+          "commitSequence": null,
+          "selectedAlias": null,
+          "selectedRevision": null,
+          "proofApplicability": null,
+          "counts": null,
+          "issueCodes": []
+        }
+      },
+      {
+        "step": "create",
+        "kind": "primary",
+        "argv": [
+          "task",
+          "create",
+          "Measured native and file lifecycle"
+        ],
+        "durationMs": 188.113,
+        "exitCode": 0,
+        "signal": null,
+        "processError": null,
+        "parseError": null,
+        "stdoutBytes": 452,
+        "stdoutSha256": "sha256:6fac866bfcf2e0289f6fe87f2b211088167a2e936e33467a511c2758317a9bef",
+        "stderrBytes": 0,
+        "outcome": {
+          "ok": true,
+          "schemaVersion": "hadara.task.create.v1",
+          "command": "task.create",
+          "phase": null,
+          "totalTasks": null,
+          "returnedTasks": null,
+          "truncated": false,
+          "commitSequence": null,
+          "selectedAlias": "T-0001",
+          "selectedRevision": null,
+          "proofApplicability": null,
+          "counts": null,
+          "issueCodes": []
+        }
+      },
+      {
+        "step": "inspect-task",
+        "kind": "primary",
+        "argv": [
+          "task",
+          "status",
+          "--task",
+          "T-0001"
+        ],
+        "durationMs": 200.264,
+        "exitCode": 0,
+        "signal": null,
+        "processError": null,
+        "parseError": null,
+        "stdoutBytes": 3163,
+        "stdoutSha256": "sha256:a22141449e8e44a1782407acddb903bdaa79de75fcda5615909d41d694a17ecc",
+        "stderrBytes": 0,
+        "outcome": {
+          "ok": true,
+          "schemaVersion": "hadara.task.status.v2",
+          "command": "task.status",
+          "phase": "author-task",
+          "totalTasks": null,
+          "returnedTasks": null,
+          "truncated": false,
+          "commitSequence": null,
+          "selectedAlias": "T-0001",
+          "selectedRevision": null,
+          "proofApplicability": null,
+          "counts": null,
+          "issueCodes": []
+        }
+      },
+      {
+        "step": "validate",
+        "kind": "primary",
+        "argv": [
+          "validation",
+          "run",
+          "--task",
+          "T-0001",
+          "--check",
+          "Addition assertions",
+          "--update-task",
+          "--",
+          "<node-executable>",
+          "check.cjs"
+        ],
+        "durationMs": 331.866,
+        "exitCode": 0,
+        "signal": null,
+        "processError": null,
+        "parseError": null,
+        "stdoutBytes": 4753,
+        "stdoutSha256": "sha256:f5a81aff6cef0f5506cfd6ce468c149c1b977b8b9c7e3c0e16a8518b99a43af9",
+        "stderrBytes": 0,
+        "outcome": {
+          "ok": true,
+          "schemaVersion": "hadara.validation.run.v2",
+          "command": "validation.run",
+          "phase": null,
+          "totalTasks": null,
+          "returnedTasks": null,
+          "truncated": false,
+          "commitSequence": null,
+          "selectedAlias": null,
+          "selectedRevision": null,
+          "proofApplicability": null,
+          "counts": null,
+          "issueCodes": []
+        }
+      },
+      {
+        "step": "close-review",
+        "kind": "primary",
+        "argv": [
+          "task",
+          "close",
+          "--task",
+          "T-0001",
+          "--dry-run"
+        ],
+        "durationMs": 329.9,
+        "exitCode": 6,
+        "signal": null,
+        "processError": null,
+        "parseError": null,
+        "stdoutBytes": 1738,
+        "stdoutSha256": "sha256:c1f13ddac648eaf60bb9b27d2f453a144da1c7bab43c63fc63bca76ba19a6df0",
+        "stderrBytes": 0,
+        "outcome": {
+          "ok": false,
+          "schemaVersion": "hadara.task.close.summary.v1",
+          "command": "task.close",
+          "phase": null,
+          "totalTasks": null,
+          "returnedTasks": null,
+          "truncated": false,
+          "commitSequence": null,
+          "selectedAlias": null,
+          "selectedRevision": null,
+          "proofApplicability": null,
+          "counts": null,
+          "issueCodes": [
+            "TASK_CLOSE_EVIDENCE_MISSING",
+            "TASK_CLOSE_PLAN_DEFERRED_CHECKS"
+          ]
+        }
+      },
+      {
+        "step": "close-execute",
+        "kind": "primary",
+        "argv": [
+          "task",
+          "close",
+          "--task",
+          "T-0001",
+          "--execute",
+          "--plan-hash",
+          "sha256:eef750fd43297f320b3f6be6e5f50904ea6244d1991eaa2a9035cd55ffa001ae"
+        ],
+        "durationMs": 636.219,
+        "exitCode": 0,
+        "signal": null,
+        "processError": null,
+        "parseError": null,
+        "stdoutBytes": 640,
+        "stdoutSha256": "sha256:bc9044aa7eda29fa55875deb24a63a843bc1a9b3bfd3ec06555d76b10f616061",
+        "stderrBytes": 0,
+        "outcome": {
+          "ok": true,
+          "schemaVersion": "hadara.task.close.summary.v1",
+          "command": "task.close",
+          "phase": null,
+          "totalTasks": null,
+          "returnedTasks": null,
+          "truncated": false,
+          "commitSequence": null,
+          "selectedAlias": null,
+          "selectedRevision": null,
+          "proofApplicability": null,
+          "counts": null,
+          "issueCodes": []
+        }
+      }
+    ],
+    "actions": [
+      {
+        "order": 1,
+        "actor": "installed-legacy-owner-api",
+        "category": "fixture-setup",
+        "step": "legacy-fixture-init",
+        "schemaVersion": "hadara.init.v1",
+        "writtenPaths": [
+          ".hadara/scaffold.json",
+          ".hadara/docs-registry.json",
+          ".hadara/slot-registry.json",
+          "docs/TASK_BOARD.md",
+          "docs/HADARA_WORKFLOW.md",
+          "AGENTS.md",
+          ".gitignore",
+          ".hadara/context/HADARA_CONTEXT.md"
+        ]
+      },
+      {
+        "order": 2,
+        "actor": "scripted-author",
+        "category": "fixture-setup",
+        "path": "numbers.cjs",
+        "reason": "Synthetic substantive source used by the real child check.",
+        "before": null,
+        "after": "sha256:0659a52c4b3d1b07ee5e761ead225df8f5b30544b8434bdbdbef19713a2f3267",
+        "byteLength": 52
+      },
+      {
+        "order": 3,
+        "actor": "scripted-author",
+        "category": "fixture-setup",
+        "path": "check.cjs",
+        "reason": "Execute real assertions and retain an invocation counter outside source inputs.",
+        "before": null,
+        "after": "sha256:17226ec9f6ec94c7c8c1679819fa19751a994a69488aa98f7ff475fe4ea151b6",
+        "byteLength": 281
+      },
+      {
+        "order": 4,
+        "actor": "cli",
+        "category": "primary",
+        "step": "inspect-empty",
+        "domainWrites": null,
+        "evidenceId": null,
+        "receipt": null
+      },
+      {
+        "order": 5,
+        "actor": "cli",
+        "category": "primary",
+        "step": "create",
+        "domainWrites": null,
+        "evidenceId": null,
+        "receipt": null
+      },
+      {
+        "order": 6,
+        "actor": "cli",
+        "category": "primary",
+        "step": "inspect-task",
+        "domainWrites": null,
+        "evidenceId": null,
+        "receipt": null
+      },
+      {
+        "order": 7,
+        "actor": "scripted-author",
+        "category": "domain-authoring",
+        "path": "tasks/T-0001-measured-native-and-file-lifecycle/TASK.md",
+        "reason": "Author intent and check; preserve command-owned Identity.",
+        "before": "sha256:e9e7521d6d59372da444e32ca9d54867afcc4897e660f38ea276c7ae22f06a19",
+        "after": "sha256:0910a81ee0e2b9e45a99318e86310ef3381477efe2bfa17bafcdfdf933e77786",
+        "byteLength": 1737
+      },
+      {
+        "order": 8,
+        "actor": "cli",
+        "category": "primary",
+        "step": "validate",
+        "domainWrites": null,
+        "evidenceId": "ev:T-0001:a543545872924945a4519d73",
+        "receipt": null
+      },
+      {
+        "order": 9,
+        "actor": "scripted-author",
+        "category": "domain-authoring",
+        "path": "tasks/T-0001-measured-native-and-file-lifecycle/TASK.md",
+        "reason": "Bind acceptance to real evidence; preserve command-owned Identity.",
+        "before": "sha256:e3b7b6ccdc877c2791b33445343eb6aa734feebf402415092adad5713675473b",
+        "after": "sha256:ef0d7e5aa0b8215f5bc4014c2361f9b4b37d6a5317517526991e0285e8365154",
+        "byteLength": 1791
+      },
+      {
+        "order": 10,
+        "actor": "scripted-author",
+        "category": "domain-authoring",
+        "path": "tasks/T-0001-measured-native-and-file-lifecycle/HANDOFF.md",
+        "reason": "Author handoff prose and preserve command-owned Identity.",
+        "before": "sha256:3c20fedcdd0a659acaf339b91ae29d745225aee651ae3c75657b01c0cf6ee7ae",
+        "after": "sha256:b291fa11623efc8fe34646f0796e898f0f828e9e19f6aa6aa5bff3e7799ca895",
+        "byteLength": 935
+      },
+      {
+        "order": 11,
+        "actor": "scripted-author",
+        "category": "manual-bookkeeping",
+        "path": "tasks/T-0001-measured-native-and-file-lifecycle/TASK.md",
+        "reason": "The retained file close contract requires an authored Done History row; command-owned Identity is preserved.",
+        "before": "sha256:ef0d7e5aa0b8215f5bc4014c2361f9b4b37d6a5317517526991e0285e8365154",
+        "after": "sha256:8f7a524496bbd2c9d614347c49708e63dca044ed669bca5f032599d452d11028",
+        "byteLength": 1871
+      },
+      {
+        "order": 12,
+        "actor": "cli",
+        "category": "primary",
+        "step": "close-review",
+        "domainWrites": null,
+        "evidenceId": null,
+        "receipt": null
+      },
+      {
+        "order": 13,
+        "actor": "cli",
+        "category": "primary",
+        "step": "close-execute",
+        "domainWrites": null,
+        "evidenceId": null,
+        "receipt": null
+      }
+    ],
+    "validationEvidence": "ev:T-0001:a543545872924945a4519d73",
+    "issues": []
+  },
+  "substitutions": [
+    {
+      "pointer": "/calls/3/argv/8",
+      "beforeSha256": "sha256:010e6ea42345eed19772a1a7713df71b61ad4fccc9d20195b749123bc37c72de",
+      "afterSha256": "sha256:7aa5e879a123952690c97df207a638dc86bd2b840f1e565b32a486598bb59890"
+    }
+  ],
+  "projectorSha256": "sha256:445fbd411110fdfdcd06235383f09d8b04e4141120e8649034b3ad180144f33d",
+  "harnessSha256": "sha256:19823c927d472e0df518773c326318bc7b632e2fb0e15daadc272ff7490f495c"
+}

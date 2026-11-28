@@ -1,0 +1,156 @@
+{
+  "schemaVersion": "hadara.s7.external-workflows.v1",
+  "ok": true,
+  "verifierDigest": "sha256:60c2425c66518a28530e59649c75269f5b578625cc230120d52cb5f7fc7cdb69",
+  "contentVerifierDigest": "sha256:4e0fa9f3452d2ccb780373ebb83fe0c1fd2b175be9e399c08a9accc502ab08f0",
+  "runtime": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "x64",
+    "python": "Python 3.12.14"
+  },
+  "candidate": {
+    "packageVersion": "0.6.0-alpha.1",
+    "cliDigest": "sha256:a11559a23ee5f1692a391899be6add204b491a629f1439276acf9d2777a4abff",
+    "tarballDigest": "sha256:e2fad397f82e8bedf06b6407689cd56a443043c6731d06ff3321fcbac4a33055",
+    "scope": "retained-installed-candidate",
+    "installedContentVerified": true,
+    "installedContentDigest": "sha256:5c068b6b64186bfdcc7c1a756e7dc5fba1a653861e4a0b1c966845510629a7ac",
+    "installedFileCount": 352,
+    "tarballByteLength": 662676,
+    "identityChecked": "Every installed package file and its bytes match the retained candidate tarball."
+  },
+  "projects": [
+    {
+      "project": "private-1",
+      "visibility": "private",
+      "sourceSelection": "complete-committed-source-snapshot",
+      "sourceFiles": 480,
+      "sourceInventoryDigest": "sha256:253b9445549b8fe758371ab33603fbb1e809c509d70fd4dd88f066e631faa403",
+      "archiveDigest": "sha256:713ddcf7d4185365f6ccd41ba18b4bfb1c2ef68dd993c3f8a6c3f866ca6a0cb8",
+      "originalSourceDigest": "sha256:cdfec5a32451a381661c61120fa3989b6ce5d983c2f2645ff3a7e508c43fbf57",
+      "fixedSourceDigest": "sha256:318b2f43fa33de978cb3e5f93600781e834d35a8ba0929e9f1956cd13da66821",
+      "patchDigest": "sha256:7ef9c10c689a21069b9661c14023eab7954300f942ecc70f9174fe410ec8068d",
+      "regressionDigest": "sha256:16865f08c332730fb9d7323010d6486fc9fddcda85af78956a1c0870fea01fd7",
+      "regressionTests": 2,
+      "existingFocusedTests": 5,
+      "regressionFailedBeforeFix": true,
+      "failedEvidenceRetainedAndResolved": true,
+      "passingCheckAutoAuthoredAcceptance": false,
+      "validationRetryExecuted": false,
+      "physicalCapsuleMarkdownFiles": 0,
+      "ordinaryTrackedMarkdownChurn": 0,
+      "machineOwnedMetadataEdits": 0,
+      "authoredDraftApplications": 3,
+      "explicitHandoffWrites": 2,
+      "authoringDefinitionLookups": 2,
+      "unexpectedManualRepairs": 0,
+      "plannedRecoveryExecutions": 1,
+      "initialEmptyStatus": {
+        "phase": "create-task",
+        "nextActions": [
+          {
+            "command": "hadara task create \"Describe the scoped work\" --json",
+            "message": "This project has no capsules. Create one to record the intended work."
+          }
+        ]
+      },
+      "sourceManifestHash": "sha256:858b5bc91409044d06d792082f76f85a9838bc3eaaf632f56720feb5c348418f",
+      "firstClosedRevision": 5,
+      "firstCloseProofId": "proof:bf128820-520f-47eb-a82b-f6ed100576db",
+      "restoredGenerationChanged": true,
+      "restoredSnapshotMatches": true,
+      "inheritedRetryRejected": true,
+      "reopenedRevision": 6,
+      "reclosedRevision": 9,
+      "retainedProofs": 2,
+      "finalProofApplicability": "current",
+      "backupManifestDigest": "sha256:cb4e3c12bdb9e13438b18af488802b5e0f5f55f82ce30cb00af0115e5242f956",
+      "cliInvocations": 38,
+      "statusReadBytes": [
+        2631,
+        12381,
+        28325,
+        436
+      ],
+      "originalPreserved": true,
+      "originalPreservationScope": "Exact HEAD, tracked Git status and changed-owner source SHA-256; no original writes. Untracked/private assets are not inventoried.",
+      "originalBeforeDigest": "sha256:2debc7bf5d678ac48bb2e56ac190cc7b4a8b64266812431a2a373b408a2503c2",
+      "originalAfterDigest": "sha256:2debc7bf5d678ac48bb2e56ac190cc7b4a8b64266812431a2a373b408a2503c2"
+    },
+    {
+      "project": "refas",
+      "visibility": "public",
+      "origin": "https://github.com/ictseoyoungmin/refas",
+      "originalCommit": "285413169bf8fd5aeb666061ff6a113ef364f6f3",
+      "selectedPaths": [
+        "AGENTS.md",
+        "LICENSE",
+        "package.json",
+        "skills/refas/scripts/produce.py",
+        "skills/refas/scripts/production",
+        "tests/test_production_project.py",
+        "docs/github-governance.md",
+        "docs/development/refas-2-skill-map.md"
+      ],
+      "sourcePath": "skills/refas/scripts/production/project.py",
+      "localBaselineCommit": "b0532f6fec4197c3e7caaf534214a70241ef66a7",
+      "sourceSelection": "bounded-committed-source-selection",
+      "sourceFiles": 15,
+      "sourceInventoryDigest": "sha256:ba9d8c9105ef5fa492dcaf0b09b78e9ea790e75dc09c998cb7f8654f4f6774f2",
+      "archiveDigest": "sha256:8d390781ab480f9b339890cea55958c2a1d79fed0df69edddcd625cd27c7ae25",
+      "originalSourceDigest": "sha256:7d16ca5f051d3523226aed6fa2a2b0980a6edaea8f752a5b6fbe5741e8c17b0f",
+      "fixedSourceDigest": "sha256:f24562e37483088ab430143e3e748f0a4d66b442dcb0cb9758c8e9b0a48503fc",
+      "patchDigest": "sha256:1a2ce8d07e535f8a841fdb1af38ad3edc27af094bdf1d8408c2a180ece28d79a",
+      "regressionDigest": "sha256:d0824b961be5848c3625c3b2c4d796dbb0111c7b258b03dd1efa8f8cc5a7872c",
+      "regressionTests": 3,
+      "existingFocusedTests": 34,
+      "regressionFailedBeforeFix": true,
+      "failedEvidenceRetainedAndResolved": true,
+      "passingCheckAutoAuthoredAcceptance": false,
+      "validationRetryExecuted": false,
+      "physicalCapsuleMarkdownFiles": 0,
+      "ordinaryTrackedMarkdownChurn": 0,
+      "machineOwnedMetadataEdits": 0,
+      "authoredDraftApplications": 3,
+      "explicitHandoffWrites": 2,
+      "authoringDefinitionLookups": 2,
+      "unexpectedManualRepairs": 0,
+      "plannedRecoveryExecutions": 1,
+      "initialEmptyStatus": {
+        "phase": "create-task",
+        "nextActions": [
+          {
+            "command": "hadara task create \"Describe the scoped work\" --json",
+            "message": "This project has no capsules. Create one to record the intended work."
+          }
+        ]
+      },
+      "sourceManifestHash": "sha256:0c08c6b32e04b0489989aad6bbb118e54c8b6eda3cf7b03d8b79b9068c7e878d",
+      "firstClosedRevision": 5,
+      "firstCloseProofId": "proof:318d41da-0053-4474-8522-a1ff8bb02cd5",
+      "restoredGenerationChanged": true,
+      "restoredSnapshotMatches": true,
+      "inheritedRetryRejected": true,
+      "reopenedRevision": 6,
+      "reclosedRevision": 9,
+      "retainedProofs": 2,
+      "finalProofApplicability": "current",
+      "backupManifestDigest": "sha256:4cb9826fb464f03a7719c15df1eac1e7fc81d182a6d0b7595d98597342e7e092",
+      "cliInvocations": 38,
+      "statusReadBytes": [
+        2631,
+        12420,
+        28357,
+        436
+      ],
+      "originalPreserved": true,
+      "originalPreservationScope": "Exact HEAD, tracked Git status and changed-owner source SHA-256; no original writes. Untracked/private assets are not inventoried.",
+      "originalBeforeDigest": "sha256:197a7326894baedde247520525eb368c51a7dae1854ffb674e5d0a529c2a9745",
+      "originalAfterDigest": "sha256:197a7326894baedde247520525eb368c51a7dae1854ffb674e5d0a529c2a9745"
+    }
+  ],
+  "failures": [],
+  "cliInvocations": 76,
+  "commandIndexDigest": "sha256:df683335ccbb6b5cb947d380b2c8576f0aa9619453497d15d3bb000c9a87a7d0"
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "hadara.task.close.summary.v1",
+  "command": "task.close",
+  "ok": false,
+  "taskId": "T-0807",
+  "mode": "dry-run",
+  "closeState": "blocked",
+  "terminal": false,
+  "planStatus": "blocked",
+  "planHash": "sha256:5832262a417b1f17172a6b72fd9ef618f203925b294f80cc3c82e432489d9468",
+  "writes": {
+    "planned": 0,
+    "executed": 0,
+    "closeProofAppended": false
+  },
+  "primaryNextAction": {
+    "id": "closePlan-execute-reviewed-plan",
+    "kind": "command",
+    "required": true,
+    "command": "hadara task close --task T-0807 --execute --plan-hash sha256:5832262a417b1f17172a6b72fd9ef618f203925b294f80cc3c82e432489d9468 --json",
+    "summary": "Apply close-plan guarded writes. Then closePlan will re-evaluate ready, close, audit-close and may stop if blockers appear.",
+    "writeBoundary": "task-close-transaction",
+    "recommendedActorRole": "worker",
+    "requiresBeforeHash": false,
+    "stalePlanRisk": "low"
+  },
+  "issues": [
+    {
+      "severity": "error",
+      "code": "TASK_VALIDATION_TASK_DONE_WITH_FAILED_EVIDENCE",
+      "message": "Task has unresolved failed evidence while marked Done.",
+      "path": "tasks/T-0807-qualify-external-sqlite-workflows-and-release-candidate/evidence.jsonl"
+    },
+    {
+      "severity": "error",
+      "code": "EVIDENCE_LINT_TASK_DONE_WITH_FAILED_EVIDENCE",
+      "message": "Task has unresolved failed evidence while marked Done.",
+      "path": "tasks/T-0807-qualify-external-sqlite-workflows-and-release-candidate/evidence.jsonl"
+    },
+    {
+      "severity": "error",
+      "code": "PROTOCOL_TASK_DONE_WITH_FAILED_EVIDENCE",
+      "message": "Task has unresolved failed evidence while marked Done.",
+      "path": "tasks/T-0807-qualify-external-sqlite-workflows-and-release-candidate/evidence.jsonl"
+    }
+  ],
+  "diagnostics": {
+    "generatedBy": "cli",
+    "commandPath": "task.close",
+    "durationMs": 1205,
+    "slowThresholdMs": 10000,
+    "slow": false
+  },
+  "detailCommand": "hadara task close --task T-0807 --detail full --json"
+}
