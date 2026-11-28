@@ -1,10 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { spawnSync } from 'node:child_process';
 import { redactSecrets } from '../core/redaction';
 import { assertInitProjectConfig } from '../init/model';
 import { assertNoSymlinkComponents, isSafeRelativePath } from '../storage/legacy-import-capture';
+import type { OperationalMutationContext } from '../storage/sqlite-operational-types';
+import { OperationalDomainError } from '../storage/operational-domain';
+import { assertPrivateOperationalPathIgnored } from './operational-private-path';
 
 const MAX_REQUEST_BYTES = 16 * 1024 * 1024;
 
@@ -13,6 +15,20 @@ export class OperationalInputError extends Error {
     super(message);
     this.name = 'OperationalInputError';
   }
+}
+
+/** Shared request identity rules for typed writes and revision-guarded edit imports. */
+export function assertOperationalMutationContext(value: unknown): asserts value is OperationalMutationContext {
+  const required = ['projectId', 'storeId', 'storeGeneration', 'actorId', 'workspaceId', 'operationId', 'requestKey'];
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new OperationalInputError('STORE_CONTEXT_INVALID', 'The request must bind complete store, actor, workspace, and operation identities.');
+  }
+  const context = value as Record<string, unknown>;
+  if (Object.keys(context).some((key) => ![...required, 'runId'].includes(key))
+    || [...required, ...(context.runId === undefined ? [] : ['runId'])].some((key) => {
+      const item = context[key];
+      return typeof item !== 'string' || !item || item !== item.trim() || item.length > 256 || /[\x00-\x1f\x7f]/.test(item) || redactSecrets(item) !== item;
+    })) throw new OperationalInputError('STORE_CONTEXT_INVALID', 'The request must bind complete store, actor, workspace, and operation identities.');
 }
 
 /** An explicit development store cannot select or overwrite the project's live authority. */
@@ -50,16 +66,12 @@ export function prepareOperationalStoreDirectory(projectRoot: string, dbPath: st
   if (!stat.isFile() || stat.size > 1024 || fs.readFileSync(ignorePath, 'utf8') !== expected) {
     throw new OperationalInputError('STORE_IGNORE_CONFLICT', 'The development-store directory has a different ignore policy. Review it before creating private store data; it was not overwritten.');
   }
-  const gitOptions = { encoding: 'utf8' as const, timeout: 5000, maxBuffer: 1024 * 1024, windowsHide: true };
-  const repository = spawnSync('git', ['-C', projectRoot, 'rev-parse', '--show-toplevel'], gitOptions);
-  if (repository.status === 0) {
-    for (const suffix of ['', '-wal', '-shm', '-journal']) {
-      // Without --no-index: an absent working-tree file can still be tracked.
-      const ignored = spawnSync('git', ['-C', projectRoot, 'check-ignore', '--quiet', '--', dbPath + suffix], gitOptions);
-      if (ignored.status !== 0) {
-        throw new OperationalInputError('STORE_TRACKED_TARGET_CONFLICT', 'The selected database or a SQLite sidecar is tracked or not excluded by Git. No private database was published.');
-      }
+  try { assertPrivateOperationalPathIgnored(projectRoot, ['', '-wal', '-shm', '-journal'].map((suffix) => dbPath + suffix)); }
+  catch (error) {
+    if (error instanceof OperationalDomainError && error.code === 'PRIVATE_PATH_NOT_IGNORED') {
+      throw new OperationalInputError('STORE_TRACKED_TARGET_CONFLICT', 'The selected database or a SQLite sidecar is tracked or not excluded by Git. No private database was published.');
     }
+    throw error;
   }
 }
 
@@ -99,12 +111,30 @@ export function readOperationalRequest(projectRoot: string, requestPath: string)
   return readBoundedJson(absolute, MAX_REQUEST_BYTES);
 }
 
+/** Stable bounded text input for explicit edit documents; never follows symlinks. */
+export function readOperationalText(projectRoot: string, relativePath: string, maxBytes: number): string {
+  if (typeof relativePath !== 'string' || !isSafeRelativePath(relativePath)
+    || !Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > MAX_REQUEST_BYTES) {
+    throw new OperationalInputError('STORE_REQUEST_PATH_INVALID', 'The input must be a bounded relative file inside the project.');
+  }
+  const absolute = path.resolve(projectRoot, relativePath);
+  assertSafeComponents(absolute);
+  return readBoundedText(absolute, maxBytes);
+}
+
 function assertSafeComponents(absolute: string): void {
   try { assertNoSymlinkComponents(absolute); }
   catch { throw new OperationalInputError('STORE_PATH_UNSAFE', 'Store and request paths must not traverse symbolic links.'); }
 }
 
 function readBoundedJson(absolute: string, limit: number): unknown {
+  try { return JSON.parse(readBoundedText(absolute, limit)) as unknown; }
+  catch {
+    throw new OperationalInputError('STORE_REQUEST_INVALID', 'The input must be a complete, bounded UTF-8 JSON file that remains unchanged while read.');
+  }
+}
+
+function readBoundedText(absolute: string, limit: number): string {
   let fd: number | undefined;
   try {
     const before = fs.lstatSync(absolute, { bigint: true });
@@ -122,9 +152,8 @@ function readBoundedJson(absolute: string, limit: number): unknown {
     const after = fs.fstatSync(fd, { bigint: true });
     if (size !== Number(opened.size) || after.size !== opened.size || after.mtimeNs !== opened.mtimeNs
       || after.ctimeNs !== opened.ctimeNs) throw new Error('Input changed');
-    const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes.subarray(0, size));
-    return JSON.parse(text) as unknown;
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes.subarray(0, size));
   } catch {
-    throw new OperationalInputError('STORE_REQUEST_INVALID', 'The input must be a complete, bounded UTF-8 JSON file that remains unchanged while read.');
+    throw new OperationalInputError('STORE_REQUEST_INVALID', 'The input must be a complete, bounded UTF-8 file that remains unchanged while read.');
   } finally { if (fd !== undefined) fs.closeSync(fd); }
 }

@@ -803,3 +803,4 @@
 | T-0801 | Establish typed capsule storage boundary and reliable validation attempts | Done | tasks/T-0801-establish-typed-capsule-storage-boundary-and-reliable-validation | |
 | T-0802 | Implement staged SQLite capsule import and inspection | Done | tasks/T-0802-implement-staged-sqlite-capsule-import-and-inspection | |
 | T-0803 | Implement transactional SQLite capsule writes and close | Done | tasks/T-0803-implement-transactional-sqlite-capsule-writes-and-close | |
+| T-0804 | Implement shared SQLite reads and revision-guarded documents | Done | tasks/T-0804-implement-shared-sqlite-reads-and-revision-guarded-documents | |

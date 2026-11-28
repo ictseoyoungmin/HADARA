@@ -27,7 +27,7 @@ Assisted mode.
 - Init v1 upgrade cannot change presets, features, document packs, project configuration, existing document-registry bytes, Task Board content, or optional user-authored documents. Malformed AGENTS managed markers and invalid canonical authority files block the whole upgrade before writes.
 - Init v1 Task Board `Result` may come only from the exact optional `TASK.md` Close Summary during a valid close. Lifecycle writers must not infer it from Notes, evidence bodies, or handoff prose, and legacy Board cells must remain byte-preserved when command-owned cells change.
 
-## S2 Staging, S3 Development Stores, and DB-Mode Constraints
+## Staging, Development Stores, and DB-Mode Constraints
 
 [D-0018](DECISIONS.md#d-0018-project-owned-capsule-store-with-on-demand-document-views) and [DB Capsule Store](design/DB_CAPSULE_STORE.md) govern the planned storage transition. Current file authority, public-artifact rules, and read-only TUI/default MCP permissions remain active until the relevant implementation and migration gates pass.
 
@@ -67,6 +67,32 @@ keep their original policy. Live WAL readers can create coordination sidecars
 and explicitly report that effect while remaining domain-read-only. Operational
 backup, restore, worktree fencing, and default activation still require later
 gates.
+
+S4 selects development DB reads explicitly in CLI/MCP/TUI. The DB MCP profile
+has read/render tools only plus policy/discovery; it cannot attach evidence,
+materialize files, import edits, or fall back to legacy task paths. DB TUI reads
+also bypass legacy caches/workers and remove control bytes from terminal display.
+Public document rendering applies the shared field allowlist and secret-pattern
+redaction to authored prose and evidence metadata; private attachment bytes and
+locators are never materialized by these views.
+
+Public Markdown exports are restricted to `.hadara/exports/`; original private
+edit text is restricted to `.hadara/local/edits/`. Symlink traversal, unsafe path
+components and replacement of different bytes are rejected. Edit files are
+created with private permissions and an owned ignore policy. Git inspection
+must distinguish a genuine non-repository from missing/broken/timed-out Git;
+unavailable inspection cannot authorize private publication. This common rule
+also protects development-store creation, including indexed-but-deleted targets.
+These path checks protect the declared local boundary, not a hostile file owner
+who concurrently replaces the whole project or database.
+
+Edit import validates the exact historical project/store/generation/task/revision
+and digest, accepts only authored fields, and delegates CAS and idempotency to
+the transactional store. A submitted draft is never modified or deleted on either
+success or conflict. Generic imports cannot reopen completed work, forge execution
+facts, or replace close proofs. Ordinary exports are not watched and cannot be
+imported as edit documents. Local drafts may contain original private authored
+text; report JSON includes only their identity, path and digest.
 
 - Project-owned DB, objects, durable store/worktree bindings, and backups are ignored but persistent data. Cache cleanup must never delete them. Static project/document configuration remains tracked and cannot become a second task-state store.
 - A new writer must match tracked configuration, durable binding, DB project/store identity, generation, and supported schema. Branch checkout, missing DB, or incompatible metadata must not silently select a legacy writer or create an empty store.

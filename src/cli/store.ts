@@ -3,6 +3,7 @@ import { renderCommandHelp } from './help';
 import { executeLegacyImport, planLegacyImport } from '../storage/legacy-import';
 import { createStoreInspectReport } from '../services/store-inspect';
 import { handleDevelopmentStoreCommand } from './store-development';
+import { handleStoreDocumentCommand } from './store-documents';
 
 export interface StoreCommandInput {
   args: string[];
@@ -20,6 +21,7 @@ export function handleStoreCommand(input: StoreCommandInput): boolean {
   if (['create', 'write', 'read', 'validate'].includes(sub)) {
     return handleDevelopmentStoreCommand(input);
   }
+  if (handleStoreDocumentCommand(input)) return true;
   if (sub !== 'import-legacy' && sub !== 'inspect') return false;
   const flags = sub === 'import-legacy' ? ['--json', '--dry-run', '--execute'] : ['--json'];
   const options = sub === 'import-legacy'

@@ -1,0 +1,322 @@
+{
+  "schemaVersion": "hadara.s4.final-verification.v1",
+  "taskId": "T-0804",
+  "ok": true,
+  "baselineCommit": "cd1fabcd405329223075a34fb85833b1d60c2260",
+  "sourceSubject": {
+    "state": "available",
+    "kind": "git-worktree-input-manifest",
+    "policy": "hadara.validation.git-inputs.v1",
+    "manifestHash": "sha256:7361ec1e6d95fd92dfaf1371fd0025ca4abfae56a19080edb60abdb7278c172d",
+    "fileCount": 755,
+    "headCommit": "cd1fabcd405329223075a34fb85833b1d60c2260",
+    "scope": {
+      "trackedFiles": true,
+      "nonIgnoredUntrackedFiles": true,
+      "ignoredFiles": "excluded",
+      "gitMetadata": "excluded",
+      "symlinksAndSubmodules": "unsupported",
+      "fileMode": "executable-bit",
+      "excludedPrefixes": [
+        "tasks/",
+        ".hadara/local/"
+      ],
+      "excludedPaths": [
+        "docs/TASK_BOARD.md",
+        "docs/DEVELOPMENT_SLICES.md",
+        "docs/VALIDATION_HISTORY.md",
+        "docs/RELEASE_READINESS.md"
+      ]
+    }
+  },
+  "sameStableSubjectAcrossFourExecutedGates": true,
+  "runtime": {
+    "node": "22.23.5",
+    "platform": "linux",
+    "sqlite": "3.54.1"
+  },
+  "environmentNotes": [
+    "Docker was unavailable. Final qualification ran on local Linux x64 with the cached official Node 22.23.5 runtime.",
+    "NODE_USE_ENV_PROXY remained enabled. Only the environment-specific UNDICI-EHPA process warning was silenced using --disable-warning=UNDICI-EHPA; SQLite and product diagnostics remained enabled.",
+    "Hosted PR and merged-main CI are delivery gates recorded in the PR after task close. They are not asserted by this pre-close report."
+  ],
+  "executedGates": [
+    {
+      "evidenceId": "ev:T-0804:10f443a2a3c14278b0858b78",
+      "argv": [
+        "npm",
+        "run",
+        "check"
+      ],
+      "argvHash": "sha256:698d6dd5422de2503349def717b72b78035aad247ef33cb92b78a6b2f2ca956a",
+      "provenance": {
+        "kind": "executed",
+        "executor": "node-child-process",
+        "recorder": {
+          "nodeVersion": "v22.23.5",
+          "platform": "linux",
+          "arch": "x64"
+        },
+        "environment": "inherited-not-captured"
+      },
+      "result": {
+        "build": "passed",
+        "toolsTypecheck": "passed",
+        "productContractHarnessTests": 1409,
+        "maintainerTests": 145,
+        "totalPassed": 1554,
+        "failed": 0
+      },
+      "name": "Source checks",
+      "observedAt": "2026-11-28T13:52:55.098Z",
+      "completedAt": "2026-11-28T13:54:01.652Z",
+      "execution": {
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "durationMs": 66553,
+        "stdoutHash": "sha256:3717f040d91b7feb78dcebf1a1442157dfcdd80c97d8b25ddf17fd6e0706fc99",
+        "stderrHash": "sha256:a38830d3f1642413fa379f0dbb9866e9a6eff932a202415f7703ba4f1a83fc40",
+        "commandStarted": true,
+        "failureKind": "none",
+        "failureClass": "none"
+      }
+    },
+    {
+      "evidenceId": "ev:T-0804:455fea801eb848f4b12d6091",
+      "argv": [
+        "node",
+        "tasks/T-0804-implement-shared-sqlite-reads-and-revision-guarded-documents/artifacts/command-log/s4-cli-verifier.cjs"
+      ],
+      "argvHash": "sha256:f4c05f1e5d258e6469af890c5fcc00d1ebce0308fc6458424f7859a31594fc3f",
+      "provenance": {
+        "kind": "executed",
+        "executor": "node-child-process",
+        "recorder": {
+          "nodeVersion": "v22.23.5",
+          "platform": "linux",
+          "arch": "x64"
+        },
+        "environment": "inherited-not-captured"
+      },
+      "result": {
+        "schemaVersion": "hadara.s4.cli.verification.v1",
+        "ok": true,
+        "runtime": {
+          "node": "22.23.5",
+          "platform": "linux",
+          "sqlite": "3.54.1"
+        },
+        "cliInvocations": 50,
+        "task": {
+          "alias": "T-0001",
+          "finalRevision": 5,
+          "revisionDigest": "sha256:13d0b2ff0f9b6a06ebf438cb369f50106393d3bc291fb42312fc927ed8b24725"
+        },
+        "close": {
+          "proofCount": 1,
+          "verdict": "closed-valid",
+          "applicability": "current",
+          "basisDigest": "sha256:cc2aaad53a8fc74910a80853c86447a6a8384c68353ccaf29f63abd6f4e82c38"
+        },
+        "validation": {
+          "actualChildExecutions": 1,
+          "pendingAttempts": 0,
+          "sourceManifestHash": "sha256:ccad07ad4ad3408f104accefaa521b2fa5708827ec2c502d4480a7c44724ac8e",
+          "requestReplayPreserved": true,
+          "acceptanceRemainedPendingUntilExplicitUpdate": true
+        },
+        "edits": {
+          "appliedRevision": 2,
+          "replayPreserved": true,
+          "staleConflict": "REVISION_CONFLICT",
+          "bothInputsPreserved": true
+        },
+        "documents": {
+          "TASK": {
+            "sha256": "sha256:33bece33183cef87bc7820396d4b3db9f5f98df85ed0fcddf04eb30b597fe44a",
+            "byteLength": 2534,
+            "snapshotDigest": "sha256:eb8a0a06cfc6b232617d09e62ecde3ed3bb49feb7f5680331d5f32a066a302f9"
+          },
+          "HANDOFF": {
+            "sha256": "sha256:c8ca46bcf535ba864c9ab638580dd3571a7c89a944656c440581556b3d3c9abc",
+            "byteLength": 2047,
+            "snapshotDigest": "sha256:eb8a0a06cfc6b232617d09e62ecde3ed3bb49feb7f5680331d5f32a066a302f9"
+          },
+          "EVIDENCE": {
+            "sha256": "sha256:ce70562c9f617c8cb63b6fbd7c5bb70674b2bc3393a1dc78f3f094602ba585e7",
+            "byteLength": 3184,
+            "snapshotDigest": "sha256:eb8a0a06cfc6b232617d09e62ecde3ed3bb49feb7f5680331d5f32a066a302f9"
+          },
+          "BOARD": {
+            "sha256": "sha256:6435382692c99666b170de13c7933631dde1f2b76aea1a324ceb164cc2a7d2b3",
+            "byteLength": 1085,
+            "snapshotDigest": "sha256:6a0974a6049e2122d999cd4345517b33a7dca7dbbec2ac23cc2678bc5d45af1d"
+          }
+        },
+        "exports": {
+          "views": 4,
+          "repeated": true,
+          "deletedAndReexported": true,
+          "domainAndProofUnchanged": true
+        },
+        "transports": {
+          "tui": "hadara.tui.store.snapshot.v1",
+          "mcpTools": [
+            "hadara.store.read",
+            "hadara.store.render",
+            "hadara.policy.evaluate",
+            "hadara.tools.list"
+          ],
+          "actualStdioRoundTrip": true,
+          "sharedSnapshotParity": true,
+          "renderParity": true
+        },
+        "counts": {
+          "tasks": 1,
+          "revisions": 5,
+          "evidence": 2,
+          "objects": 2,
+          "attempts": 1,
+          "pendingAttempts": 0,
+          "proofs": 1,
+          "operations": 8,
+          "auditEvents": 8
+        },
+        "invariants": {
+          "capsuleMarkdownRequired": false,
+          "defaultBindingCreated": false,
+          "trackedMarkdownFiles": 0,
+          "sourceUnchanged": true,
+          "privateObservationOmitted": true
+        }
+      },
+      "name": "S4 CLI lifecycle",
+      "observedAt": "2026-11-28T13:53:19.483Z",
+      "completedAt": "2026-11-28T13:53:44.336Z",
+      "execution": {
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "durationMs": 24852,
+        "stdoutHash": "sha256:12e5be9386651e73d3b47a7b5cd785c037554247deb999357b3a44becc4d5308",
+        "stderrHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "commandStarted": true,
+        "failureKind": "none",
+        "failureClass": "none"
+      }
+    },
+    {
+      "evidenceId": "ev:T-0804:4debf3ee849a4bf6a2b1c296",
+      "argv": [
+        "node",
+        "tasks/T-0804-implement-shared-sqlite-reads-and-revision-guarded-documents/artifacts/command-log/s4-preservation-verifier.cjs"
+      ],
+      "argvHash": "sha256:16381de92d957a1fd9b15505f0e5d736859fb698c937e8d6a97eafcba1274206",
+      "provenance": {
+        "kind": "executed",
+        "executor": "node-child-process",
+        "recorder": {
+          "nodeVersion": "v22.23.5",
+          "platform": "linux",
+          "arch": "x64"
+        },
+        "environment": "inherited-not-captured"
+      },
+      "result": {
+        "schemaVersion": "hadara.s4.preservation-verification.v1",
+        "ok": true,
+        "baseline": "cd1fabcd405329223075a34fb85833b1d60c2260",
+        "unchangedTrackedCapsuleFiles": 6778,
+        "inventoryDigest": "sha256:e19e6d947495ade51cb026a0080b6b103ee2c204f00dfa4213e1215cfed36881",
+        "packageAndStaticRegistryPreserved": true,
+        "sealedS2BytesPreserved": true,
+        "sealedS2ReadNoSidecars": true,
+        "sealedS2Digest": "sha256:09fffee4eb754444ccd5c84be52d590894c713b3f5b1b31de8ffe3cf70b21965",
+        "nodeVersion": "22.23.5",
+        "platform": "linux"
+      },
+      "name": "Preservation and contracts",
+      "observedAt": "2026-11-28T13:53:18.767Z",
+      "completedAt": "2026-11-28T13:53:30.124Z",
+      "execution": {
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "durationMs": 11357,
+        "stdoutHash": "sha256:9c3446e5532abb5931820e0069db4c90f46bbf5e1d2e2be17dc0f069fb01c970",
+        "stderrHash": "sha256:5aaf171abfeecfc2dff7b34b1acb6af4e3299ddd922128fb4a4547b32ade2ef1",
+        "commandStarted": true,
+        "failureKind": "none",
+        "failureClass": "none"
+      }
+    },
+    {
+      "evidenceId": "ev:T-0804:1c7f4f16f4674f8f92002220",
+      "argv": [
+        "node",
+        "tasks/T-0804-implement-shared-sqlite-reads-and-revision-guarded-documents/artifacts/command-log/s4-schema-verifier.cjs"
+      ],
+      "argvHash": "sha256:7c7428a803a19014e7cad8f340ff49eca2965ac7dd29fe6b4307b084d49ceb8f",
+      "provenance": {
+        "kind": "executed",
+        "executor": "node-child-process",
+        "recorder": {
+          "nodeVersion": "v22.23.5",
+          "platform": "linux",
+          "arch": "x64"
+        },
+        "environment": "inherited-not-captured"
+      },
+      "result": {
+        "ok": true,
+        "nodeVersion": "22.23.5",
+        "validator": "Draft202012Validator",
+        "registeredSchemas": 11,
+        "samples": 52,
+        "valid": 35,
+        "invalid": 17,
+        "agreement": true
+      },
+      "name": "Schema compatibility",
+      "observedAt": "2026-11-28T13:53:19.324Z",
+      "completedAt": "2026-11-28T13:53:21.997Z",
+      "execution": {
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "durationMs": 2670,
+        "stdoutHash": "sha256:403bac297f4ff8ecc56df301e1caefa77100f55477e934871878bde59b238beb",
+        "stderrHash": "sha256:5aaf171abfeecfc2dff7b34b1acb6af4e3299ddd922128fb4a4547b32ade2ef1",
+        "commandStarted": true,
+        "failureKind": "none",
+        "failureClass": "none"
+      }
+    }
+  ],
+  "retainedFailureResolutions": [
+    {
+      "failedEvidenceId": "ev:T-0804:83b4ef3c5d894f01b45be2c7",
+      "resolvedBy": "ev:T-0804:788ebee62d10402c92120408",
+      "cause": "Integration build lacked two new command write-boundary type declarations.",
+      "fix": "Declared document-export and private-edit-document in the capability registry owner."
+    },
+    {
+      "failedEvidenceId": "ev:T-0804:0c2bc31bdc844013813721b7",
+      "resolvedBy": "ev:T-0804:10f443a2a3c14278b0858b78",
+      "cause": "Four install-plan assertions required Node 22 but ran under Node 24; one tools-list assertion retained old MCP/TUI usage strings.",
+      "fix": "Ran the supported Node 22 runtime and updated exact usage-string assertions without weakening their capability checks."
+    },
+    {
+      "failedEvidenceId": "ev:T-0804:34287d39a87340b78aef00a7",
+      "resolvedBy": "ev:T-0804:10f443a2a3c14278b0858b78",
+      "cause": "Node 22 inherited NODE_USE_ENV_PROXY and wrote the environment-specific UNDICI-EHPA warning into a legacy harness CLI stderr assertion.",
+      "fix": "Silenced only that process warning while retaining proxy behavior, the exact empty-stderr assertion, and all product diagnostics."
+    }
+  ],
+  "limitations": [
+    "Explicit development-store selection only; default file authority remains active.",
+    "Public rendered views are reports, not S5 backup or transfer bundles.",
+    "Broader OS/runtime qualification, recovery, worktree attachment, and default cutover remain S5/S6 gates."
+  ]
+}

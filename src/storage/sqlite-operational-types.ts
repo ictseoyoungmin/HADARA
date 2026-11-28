@@ -154,6 +154,14 @@ export interface OperationalStoreInspection {
   runtime: { driver: 'node:sqlite'; nodeVersion: string; sqliteVersion: string; platform: 'linux'; journalMode: 'wal'; foreignKeys: true; synchronous: 'full'; busyTimeoutMs: number; readOnly: boolean; readEffects: 'sqlite-wal-coordination' };
 }
 
+export type OperationalAuthoredRevision = Pick<OperationalCapsuleSnapshot, 'identity' | 'lifecycle' | 'contentRevision' | 'content'>;
+
+/** A single committed database view, independent of materialized document files. */
+export interface OperationalStoreView {
+  inspection: OperationalStoreInspection;
+  snapshot?: OperationalCapsuleSnapshot;
+}
+
 export interface OperationalOpenOptions {
   expectedProjectId: string;
   expectedStoreId?: string;
@@ -164,6 +172,8 @@ export interface OperationalOpenOptions {
 export interface OperationalCapsuleStore extends CapsuleReader<OperationalCapsuleSnapshot> {
   readonly identity: OperationalStoreIdentity;
   inspect(options?: { taskId?: string; limit?: number }): OperationalStoreInspection;
+  readAuthoredRevision(taskId: string, revision: number): OperationalAuthoredRevision;
+  readView(options?: { taskId?: string; limit?: number; includePrivate?: boolean; currentSubject?: ValidationSubjectSnapshot }): OperationalStoreView;
   readSnapshot(query: { kind: 'list' }): CapsuleListSnapshot;
   readSnapshot(query: { kind: 'task'; taskId: string; includePrivate?: boolean; currentSubject?: ValidationSubjectSnapshot }): CapsuleReadSnapshot<OperationalCapsuleSnapshot>;
   mutate(command: OperationalMutationCommand, context: OperationalMutationContext, observation?: OperationalMutationObservation): OperationalMutationResult;

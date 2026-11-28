@@ -1,4 +1,4 @@
-import { HADARA_MCP_EVIDENCE_ATTACH_CAPABILITY, HADARA_MCP_READ_CAPABILITIES } from '../services/capability-registry';
+import { HADARA_MCP_EVIDENCE_ATTACH_CAPABILITY, HADARA_MCP_READ_CAPABILITIES, HADARA_MCP_STORE_READ_CAPABILITIES } from '../services/capability-registry';
 
 export interface McpToolMetadata {
   name: string;
@@ -27,6 +27,18 @@ export type McpSchemaProperty =
   | { type: 'object'; additionalProperties: boolean; required?: string[]; properties: Record<string, McpSchemaProperty> };
 
 export const HADARA_MCP_TOOL_SCHEMAS: McpToolMetadata[] = HADARA_MCP_READ_CAPABILITIES.map((capability) => ({
+  name: capability.name,
+  description: capability.description,
+  inputSchema: capability.inputSchema,
+  annotations: { readOnlyHint: true },
+  _meta: { 'hadara/readOnly': true, 'hadara/implemented': true }
+}));
+
+/** An explicitly selected DB has no legacy physical-path or active-run tools. */
+export const HADARA_MCP_STORE_TOOL_SCHEMAS: McpToolMetadata[] = [
+  ...HADARA_MCP_STORE_READ_CAPABILITIES,
+  ...HADARA_MCP_READ_CAPABILITIES.filter(({ name }) => name === 'hadara.policy.evaluate' || name === 'hadara.tools.list')
+].map((capability) => ({
   name: capability.name,
   description: capability.description,
   inputSchema: capability.inputSchema,

@@ -1,11 +1,12 @@
 import { redactSecrets } from '../core/redaction';
+import { readOperationalReadModel } from './operational-read-model';
 import { VALIDATION_OPERATIONAL_SOURCE_POLICY } from '../evidence/validation-attempt';
 import { OperationalDomainError, type OperationalEvidenceRecord } from '../storage/operational-domain';
 import { createOperationalSqliteStore, openOperationalSqliteStore, OperationalCloseBlockedError } from '../storage/sqlite-operational-store';
 import { OperationalCommitError, OperationalPublicationError, OperationalStoreError } from '../storage/sqlite-operational-runtime';
 import { SqliteStoreError } from '../storage/sqlite-runtime';
 import type { OperationalBeginValidationCommand, OperationalCapsuleSnapshot, OperationalCapsuleStore, OperationalMutationCommand, OperationalMutationContext, OperationalMutationReceipt, OperationalStoreIdentity, OperationalStoreInspection, OperationalValidationIntent } from '../storage/sqlite-operational-types';
-import { assertOperationalProjectIdentity, OperationalInputError, prepareOperationalStoreDirectory, readOperationalRequest, resolveOperationalTarget } from './operational-store-input';
+import { assertOperationalMutationContext, assertOperationalProjectIdentity, OperationalInputError, prepareOperationalStoreDirectory, readOperationalRequest, resolveOperationalTarget } from './operational-store-input';
 import { argvReportFields, executeValidationObservation, ValidationExecutionInputError, type ValidationObservation } from './validation-execution';
 import { captureValidationSubject } from './validation-subject';
 
@@ -61,33 +62,21 @@ export function createOperationalStoreReport(projectRoot: string, options: Store
 }
 
 export function readOperationalStoreReport(projectRoot: string, options: StoreSelection & { taskId?: string; limit?: number }): OperationalStoreReport {
+  const model = readOperationalReadModel(projectRoot, options);
   const report = baseReport('store.read', options.dbPath);
-  let store: OperationalCapsuleStore | undefined;
-  try {
-    if (options.limit !== undefined && (!Number.isSafeInteger(options.limit) || options.limit < 1 || options.limit > 100)) {
-      throw new OperationalInputError('STORE_INSPECTION_LIMIT_INVALID', 'The read limit must be an integer from 1 to 100.');
-    }
-    const target = resolveOperationalTarget(projectRoot, options.dbPath);
-    assertOperationalProjectIdentity(projectRoot, options.projectId);
-    report.readEffects = 'sqlite-wal-coordination';
-    store = openOperationalSqliteStore(target, { expectedProjectId: options.projectId, readOnly: true });
-    report.store = store.identity;
-    const inspection = store.inspect({ taskId: options.taskId, limit: options.limit ?? 20 });
-    report.inspection = redactValue({
-      authority: inspection.authority, identity: inspection.identity, commitSequence: inspection.commitSequence,
-      counts: inspection.counts, taskCount: inspection.taskCount, truncated: inspection.truncated,
-      tasks: inspection.tasks.map((task) => ({ identity: task.identity, title: task.title, lifecycle: task.lifecycle,
-        contentRevision: task.contentRevision, evidenceFrontier: task.evidenceFrontier, ...(task.proofId ? { proofId: task.proofId } : {}) })),
-      runtime: inspection.runtime
-    });
-    if (options.taskId !== undefined) {
-      const read = store.readSnapshot({ kind: 'task', taskId: options.taskId, currentSubject: currentSubject(projectRoot) });
-      if (!read.ok || !read.snapshot) throw new OperationalInputError('STORE_TASK_NOT_FOUND', 'The requested capsule is not present in the selected store.');
-      report.snapshot = publicSnapshot(read.snapshot);
-    }
-    report.ok = true;
-  } catch (error) { addError(report, error); }
-  finally { closeStore(store, report); }
+  report.ok = model.ok;
+  report.readEffects = model.readEffects;
+  if (model.store) report.store = model.store;
+  if (model.inspection) report.inspection = model.inspection;
+  if (model.snapshot) report.snapshot = model.snapshot;
+  report.issues = model.issues;
+  // S3's selected read returned a one-task inspection. Preserve that published envelope.
+  if (options.taskId !== undefined && model.snapshot && model.inspection) {
+    const task = model.snapshot;
+    report.inspection = { ...model.inspection, taskCount: 1, truncated: false, tasks: [{ identity: task.identity,
+      title: task.title, lifecycle: task.lifecycle, contentRevision: task.contentRevision, evidenceFrontier: task.evidenceFrontier,
+      ...(task.proof ? { proofId: task.proof.id } : {}) }] };
+  }
   return report;
 }
 
@@ -180,12 +169,7 @@ function loadRequest(projectRoot: string, requestFile: string, validation: boole
     || value.schemaVersion !== 'hadara.store.request.v1' || !isObject(value.context) || !isObject(value.command)) {
     throw new OperationalInputError('STORE_REQUEST_INVALID', 'Use a versioned store request with exactly context and command fields.');
   }
-  const required = ['projectId', 'storeId', 'storeGeneration', 'actorId', 'workspaceId', 'operationId', 'requestKey'];
-  if (Object.keys(value.context).some((key) => ![...required, 'runId'].includes(key))
-    || [...required, ...(value.context.runId === undefined ? [] : ['runId'])].some((key) => {
-      const item = value.context[key];
-      return typeof item !== 'string' || !item || item !== item.trim() || item.length > 256 || /[\x00-\x1f\x7f]/.test(item) || redactSecrets(item) !== item;
-    })) throw new OperationalInputError('STORE_CONTEXT_INVALID', 'The request must bind complete store, actor, workspace, and operation identities.');
+  assertOperationalMutationContext(value.context);
   if (validation ? value.command.kind !== 'validation.begin' : !PUBLIC_MUTATIONS.has(String(value.command.kind))) {
     throw new OperationalInputError('STORE_COMMAND_UNSUPPORTED', validation ? 'store validate requires a validation.begin request.' : 'This typed command is not available through store write. Executed results belong to store validate.');
   }
@@ -215,41 +199,6 @@ function outcomeStatus(evidence: OperationalEvidenceRecord): 'Passed' | 'Failed'
   return evidence.outcome === 'passed' ? 'Passed' : evidence.outcome === 'failed' ? 'Failed' : 'Blocked';
 }
 
-function publicSnapshot(snapshot: OperationalCapsuleSnapshot): OperationalCapsuleSnapshot {
-  const content = snapshot.content;
-  return redactValue({
-    identity: snapshot.identity, title: snapshot.title, lifecycle: snapshot.lifecycle, contentRevision: snapshot.contentRevision,
-    content: { title: content.title, goalMarkdown: content.goalMarkdown, scopeMarkdown: content.scopeMarkdown, planMarkdown: content.planMarkdown,
-      notesMarkdown: content.notesMarkdown, acceptance: content.acceptance, validationChecks: content.validationChecks, risks: content.risks,
-      handoff: content.handoff, ...(content.decisions ? { decisions: content.decisions } : {}) },
-    evidenceFrontier: snapshot.evidenceFrontier, evidenceVisibility: 'public' as const,
-    evidence: snapshot.evidence.filter((item) => item.visibility === 'public').map((item) => ({
-      id: item.id, taskId: item.taskId, sequence: item.sequence, payloadDigest: item.payloadDigest, recordedAt: item.recordedAt,
-      category: item.category, outcome: item.outcome, visibility: item.visibility, summary: item.summary, provenance: item.provenance,
-      ...(item.attemptId ? { attemptId: item.attemptId } : {}),
-      ...(item.checkId ? { checkId: item.checkId } : {}), ...(item.definitionDigest ? { definitionDigest: item.definitionDigest } : {}),
-      ...(item.validation ? { validation: item.validation } : {}),
-      artifacts: item.artifacts.filter((artifact) => artifact.visibility === 'public').map((artifact) => ({
-        reference: artifact.reference, visibility: artifact.visibility, artifactType: artifact.artifactType,
-        sha256: artifact.sha256, byteLength: artifact.byteLength, availability: artifact.availability
-      })), resolves: item.resolves, supersedes: item.supersedes
-    })),
-    attempts: snapshot.attempts,
-    ...(snapshot.proof ? { proof: { id: snapshot.proof.id, taskId: snapshot.proof.taskId, finalRevision: snapshot.proof.finalRevision,
-      recordedAt: snapshot.proof.recordedAt, verdict: snapshot.proof.verdict, evaluation: {
-        ok: snapshot.proof.evaluation.ok,
-        issues: snapshot.proof.evaluation.issues.map((issue) => ({ severity: issue.severity, code: issue.code, message: issue.message,
-          ...(issue.reference ? { reference: issue.reference } : {}) })),
-        finalRevision: snapshot.proof.evaluation.finalRevision, finalRevisionDigest: snapshot.proof.evaluation.finalRevisionDigest,
-        evidenceFrontier: snapshot.proof.evaluation.evidenceFrontier,
-        qualifyingEvidenceIds: snapshot.proof.evaluation.qualifyingEvidenceIds, relevantEvidenceIds: snapshot.proof.evaluation.relevantEvidenceIds,
-        evidenceDigest: snapshot.proof.evaluation.evidenceDigest, policyDigest: snapshot.proof.evaluation.policyDigest,
-        verifier: { id: snapshot.proof.evaluation.verifier.id, version: snapshot.proof.evaluation.verifier.version },
-        subject: snapshot.proof.evaluation.subject, basisDigest: snapshot.proof.evaluation.basisDigest
-      } } } : {}),
-    proofApplicability: snapshot.proofApplicability
-  });
-}
 
 function publicObservation(observed: ValidationObservation): ValidationObservation {
   const { rawArgv: _raw, ...withoutRaw } = observed;

@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hadara:schema:store.edit.v1",
+  "x-hadara-schema-id": "hadara.store.edit.v1",
+  "title": "HADARA Revision-bound Editable Document Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "command",
+    "ok",
+    "authority",
+    "activationChanged",
+    "restoreQualified",
+    "domainWrites",
+    "readEffects",
+    "dbPath",
+    "issues"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.store.edit.v1"
+    },
+    "command": {
+      "const": "store.edit"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "authority": {
+      "const": "development-only"
+    },
+    "activationChanged": {
+      "const": false
+    },
+    "restoreQualified": {
+      "const": false
+    },
+    "domainWrites": {
+      "const": false
+    },
+    "readEffects": {
+      "enum": [
+        "none",
+        "sqlite-wal-coordination"
+      ]
+    },
+    "dbPath": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "store": {
+      "$ref": "hadara.store.development.v1#/$defs/identity"
+    },
+    "issues": {
+      "$ref": "hadara.store.development.v1#/properties/issues"
+    },
+    "output": {
+      "$ref": "urn:hadara:schema:store.export.v1#/$defs/output"
+    },
+    "edit": {
+      "$ref": "urn:hadara:schema:store.edit.v1#/$defs/edit"
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "store",
+        "output",
+        "edit"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "readEffects": {
+          "const": "sqlite-wal-coordination"
+        }
+      }
+    },
+    {
+      "properties": {
+        "ok": {
+          "const": false
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "edit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "taskId",
+        "baseRevision",
+        "inputPreserved"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "taskId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "baseRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "inputPreserved": {
+          "const": true
+        }
+      }
+    }
+  }
+}

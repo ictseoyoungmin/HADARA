@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hadara:schema:store.apply_edit.v1",
+  "x-hadara-schema-id": "hadara.store.apply_edit.v1",
+  "title": "HADARA Revision-guarded Edit Apply Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "command",
+    "ok",
+    "authority",
+    "activationChanged",
+    "restoreQualified",
+    "domainWrites",
+    "readEffects",
+    "dbPath",
+    "issues"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.store.apply_edit.v1"
+    },
+    "command": {
+      "const": "store.apply-edit"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "authority": {
+      "const": "development-only"
+    },
+    "activationChanged": {
+      "const": false
+    },
+    "restoreQualified": {
+      "const": false
+    },
+    "domainWrites": {
+      "type": "boolean"
+    },
+    "readEffects": {
+      "enum": [
+        "none",
+        "sqlite-wal-coordination"
+      ]
+    },
+    "dbPath": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "store": {
+      "$ref": "hadara.store.development.v1#/$defs/identity"
+    },
+    "issues": {
+      "$ref": "hadara.store.development.v1#/properties/issues"
+    },
+    "edit": {
+      "$ref": "urn:hadara:schema:store.edit.v1#/$defs/edit"
+    },
+    "receipt": {
+      "$ref": "hadara.store.development.v1#/$defs/receipt",
+      "properties": {
+        "commandKind": {
+          "const": "capsule.update"
+        }
+      }
+    },
+    "replayed": {
+      "type": "boolean"
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "store",
+        "edit",
+        "receipt",
+        "replayed"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "domainWrites": {
+          "const": true
+        },
+        "replayed": {
+          "const": false
+        },
+        "readEffects": {
+          "const": "sqlite-wal-coordination"
+        }
+      }
+    },
+    {
+      "required": [
+        "store",
+        "edit",
+        "receipt",
+        "replayed"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "domainWrites": {
+          "const": false
+        },
+        "replayed": {
+          "const": true
+        },
+        "readEffects": {
+          "const": "sqlite-wal-coordination"
+        }
+      }
+    },
+    {
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "domainWrites": {
+          "const": false
+        }
+      }
+    },
+    {
+      "required": [
+        "receipt"
+      ],
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "domainWrites": {
+          "const": true
+        }
+      }
+    }
+  ]
+}

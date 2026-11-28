@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hadara:schema:capsule.edit.v1",
+  "x-hadara-schema-id": "hadara.capsule.edit.v1",
+  "title": "HADARA Decoded Authored Capsule Edit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "base",
+    "content"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.capsule.edit.v1"
+    },
+    "base": {
+      "$ref": "urn:hadara:schema:capsule.edit.v1#/$defs/base"
+    },
+    "content": {
+      "$ref": "hadara.store.request.v1#/$defs/content"
+    }
+  },
+  "$defs": {
+    "base": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "projectId",
+        "storeId",
+        "generation",
+        "taskId",
+        "alias",
+        "revision",
+        "revisionDigest",
+        "lifecycle"
+      ],
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "storeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "generation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "taskId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "alias": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "revisionDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "lifecycle": {
+          "enum": [
+            "Draft",
+            "In Progress",
+            "Blocked",
+            "Done",
+            "Partial",
+            "Superseded",
+            "Archived"
+          ]
+        }
+      }
+    }
+  }
+}

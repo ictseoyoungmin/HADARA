@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hadara:schema:store.render.v1",
+  "x-hadara-schema-id": "hadara.store.render.v1",
+  "title": "HADARA On-demand Document Render Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "command",
+    "ok",
+    "authority",
+    "activationChanged",
+    "restoreQualified",
+    "domainWrites",
+    "readEffects",
+    "dbPath",
+    "issues"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hadara.store.render.v1"
+    },
+    "command": {
+      "const": "store.render"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "authority": {
+      "const": "development-only"
+    },
+    "activationChanged": {
+      "const": false
+    },
+    "restoreQualified": {
+      "const": false
+    },
+    "domainWrites": {
+      "const": false
+    },
+    "readEffects": {
+      "enum": [
+        "none",
+        "sqlite-wal-coordination"
+      ]
+    },
+    "dbPath": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "store": {
+      "$ref": "hadara.store.development.v1#/$defs/identity"
+    },
+    "issues": {
+      "$ref": "hadara.store.development.v1#/properties/issues"
+    },
+    "document": {
+      "$ref": "urn:hadara:schema:store.document.v1"
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "store",
+        "document"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "readEffects": {
+          "const": "sqlite-wal-coordination"
+        }
+      }
+    },
+    {
+      "properties": {
+        "ok": {
+          "const": false
+        }
+      }
+    }
+  ]
+}

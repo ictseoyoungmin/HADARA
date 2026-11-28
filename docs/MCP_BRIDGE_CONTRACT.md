@@ -1,6 +1,6 @@
 # MCP_BRIDGE_CONTRACT
 
-This document describes the implemented HADARA MCP server and its eight default read-only tools. The authoritative tool names and input schemas are `HADARA_MCP_READ_CAPABILITIES` and `HADARA_MCP_EVIDENCE_ATTACH_CAPABILITY` in `src/services/capability-registry.ts`; `src/mcp/tool-registry.ts` binds them to handlers.
+This document describes the implemented HADARA MCP server and its default and explicitly selected development-store profiles. The authoritative tool names and input schemas are `HADARA_MCP_READ_CAPABILITIES`, `HADARA_MCP_STORE_READ_CAPABILITIES` and `HADARA_MCP_EVIDENCE_ATTACH_CAPABILITY` in `src/services/capability-registry.ts`; `src/mcp/tool-registry.ts` binds them to handlers.
 
 ## Current Boundary
 
@@ -8,7 +8,39 @@ This document describes the implemented HADARA MCP server and its eight default 
 
 The implemented `hadara.evidence.attach` tool is available only when the server starts with `--enable-evidence-attach`. Its write behavior and per-call approval metadata are defined separately in `docs/MCP_EVIDENCE_ATTACH_CONTRACT.md`. The default server does not register this tool.
 
-The DB-backed capsule design in the current roadmap does not change this API or its file-backed storage behavior. New tools and schema revisions require their own implementation and compatibility gates.
+The unselected server retains its file-backed behavior and existing v1 contracts.
+S4 adds the explicit profile below; it does not activate a project-wide DB backend.
+
+### Explicit Development-Store Profile
+
+```bash
+hadara mcp serve --db .hadara/store/development/work.sqlite3 --project-id example
+```
+
+Both selection options are required together and fixed for the server process.
+The DB cannot be changed through tool arguments. This profile registers exactly
+`hadara.store.read`, `hadara.store.render`, `hadara.policy.evaluate`, and
+`hadara.tools.list`. Legacy task/evidence/context/active-run tools are absent;
+calling them fails with `TOOL_NOT_FOUND` rather than reading different authority.
+`--enable-evidence-attach` is rejected for the DB profile.
+
+| Tool | Arguments | Payload |
+|---|---|---|
+| `hadara.store.read` | Optional `taskId`, optional integer `limit` from 1 to 100, default 20 | `hadara.store.read.v1` from the shared read service. |
+| `hadara.store.render` | Required `view` (`TASK`, `HANDOFF`, `EVIDENCE`, `BOARD`), optional `taskId` and bounded `limit` | `hadara.store.render.v1`, identical to CLI rendering's JSON envelope. Capsule views require `taskId`. |
+
+Both operations are public, domain-read-only projections. The snapshot includes
+logical references, immutable revision identity, explicit visibility and proof
+applicability. Private evidence/locators are omitted and authored prose is
+secret-pattern redacted. Rendering stays in memory: no output path or edit/import
+argument is accepted. Missing/corrupt/incompatible stores return their actual
+error without initialization or fallback. SQLite may create WAL coordination
+sidecars; both initialization metadata and read reports disclose that read effect.
+
+`tools/list` reports only callable profile tools. `hadara.tools.list` reflects
+the selected DB profile and does not advertise legacy evidence attachment as
+available within that profile. It remains discovery metadata, not authorization
+for any mutation.
 
 ## Non-Goals
 

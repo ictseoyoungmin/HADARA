@@ -137,6 +137,90 @@ excludes the declared store/object/backup/export paths and preserves v1 semantic
 for historical and ordinary legacy observations. Native close separates its
 recorded verdict from current source applicability and object availability.
 
+### S4 Shared Reads, Documents, and Guarded Edits
+
+The shared native read report is `hadara.store.read.v1`. It includes one coherent
+Board/selected-capsule snapshot, explicit truncation, logical capsule references,
+snapshot digest, public visibility and SQLite WAL coordination effects. Existing
+CLI `store read` keeps its S3 `hadara.store.development.v1` envelope for compatibility,
+but delegates to this same service; DB MCP and TUI expose the new shared model.
+
+| Command | Report | Effect |
+|---|---|---|
+| `store render --db <db> --project-id <id> --view <TASK\|HANDOFF\|EVIDENCE\|BOARD> [--task <id>] [--limit <1-100>]` | `hadara.store.render.v1` | Render in memory. Plain output is Markdown; `--json` returns the document envelope. |
+| `store export` with the same selection plus `--output .hadara/exports/<name>.md` | `hadara.store.export.v1` | Publish a complete public view without replacing a different existing file. |
+| `store edit --db <db> --project-id <id> --task <id> --output .hadara/local/edits/<name>.md` | `hadara.store.edit.v1` | Create a private authored-content draft. Does not launch an editor or change the DB. |
+| `store apply-edit --db <db> --request-file <relative.json>` | `hadara.store.apply_edit.v1` | Validate the draft and apply one S3 `capsule.update` with expected revision and request identity. |
+
+All commands accept `--json`. TASK/HANDOFF/EVIDENCE require a selected task;
+BOARD reports a bounded list (default 20, maximum 100). Safe nested output
+directories are allowed inside the declared namespaces. Paths cannot traverse
+symlinks or `..`; output files end in `.md`. Rendered documents include
+`schemaVersion:hadara.store.document.v1`, `templateVersion:hadara.markdown.v1`,
+`view`, `content`, `sha256`, `byteLength`, `snapshotDigest`, and task/revision for
+capsule views. Byte determinism applies to the complete snapshot, including
+evidence/proof applicability, not to revision alone after independent facts change.
+
+`domainWrites` remains false for read/render/export/edit preparation. Output
+publication reports its relative `path`, SHA-256, byte length, `created`,
+`reused`, and `complete`. Different existing bytes cause
+`DOCUMENT_TARGET_CONFLICT`; no previous export or draft is overwritten. A failure
+after completed publication retains `output` even with `ok:false`. Deleting or
+regenerating exports cannot affect capsule revision or proof. Export documents
+exclude private evidence and use secret-pattern redaction; they are not backups.
+
+`store edit` preserves the original authored revision, including text that public
+rendering would redact. Its file is private, ignored, and never echoed in report
+JSON. The draft begins with immutable base metadata followed by named Markdown
+narratives and JSON collections with stable IDs. Only these authored sections
+are writable. Add arbitrary new prose within Notes; unknown/missing/duplicate
+sections, unknown fields or duplicate JSON keys fail visibly. The codec preserves
+empty collections, absent optional decisions, Unicode and authored line breaks;
+editor CRLF/BOM transport is accepted. Control text requiring exact preservation
+uses a JSON-string section. Draft size is bounded to 8 MiB and content retains the
+S3 native limits. Published views are bounded to 16 MiB.
+
+Apply requests have exactly this shape (replace identities with the actual store
+response and use a unique request key for a deliberate new edit):
+
+```json
+{
+  "schemaVersion": "hadara.store.edit.request.v1",
+  "context": {
+    "projectId": "example",
+    "storeId": "the-created-store-id",
+    "storeGeneration": "the-created-generation",
+    "actorId": "operator",
+    "workspaceId": "local-workspace",
+    "operationId": "edit-0001",
+    "requestKey": "edit-0001"
+  },
+  "editFile": ".hadara/local/edits/T-0001.md"
+}
+```
+
+The service verifies every immutable base field against the historical revision
+and matches project/store/generation with the mutation context. The original
+S3 writer then owns expected-revision checking, strict content validation, audit
+and operation receipt. An identical request replay works after the revision
+advanced; a changed authored payload under the same key conflicts. A stale new
+request returns `REVISION_CONFLICT`. On both success and failure the submitted
+file is retained; the report's `edit` metadata includes its digest and base
+revision. Resolve a conflict by preparing a new draft and deliberately reapplying
+the intended changes. The service does not perform a silent merge. Lifecycle,
+evidence provenance and proof are not editable; completed tasks require an
+explicit `capsule.reopen` before further authoring.
+
+For read-only transports, start `hadara mcp serve --db <db> --project-id <id>` or
+`hadara tui --db <db> --project-id <id>`. DB MCP exposes `hadara.store.read`,
+`hadara.store.render`, policy and discovery tools; legacy file-based tools and
+evidence attachment are unavailable in this selected profile. DB TUI accepts
+`--task`, `--view`, and `--snapshot --json`, returning
+`hadara.tui.store.snapshot.v1` with the exact shared read model. Its Board is
+bounded to 100 capsules; an explicit `--task` can select one outside that page.
+The interactive DB view supports navigation, scrolling and refresh, without the
+legacy cache. Failed reads produce `ok:false` and no fallback view.
+
 ### Existing Command Reports
 
 If a command can safely construct its normal report, it should return that command's JSON schema even when `ok` is `false`.

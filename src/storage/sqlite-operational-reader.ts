@@ -7,7 +7,7 @@ import type { CapsuleListSnapshot, CapsuleReadSnapshot, OperationalCapsuleCapabi
 import { canonicalOperationalJson, operationalDigest, operationalRevisionDigest, type OperationalAttemptState, type OperationalCapsuleContent, type OperationalCloseInput, type OperationalEvidenceRecord } from './operational-domain';
 import { assertOperationalCloseEvaluation, assertOperationalContent, assertOperationalEvidenceRecord, evaluateOperationalProofApplicability } from './operational-policy';
 import { assertOperationalHeader, configureOperationalSqlite, OperationalStoreError, operationalSqliteError } from './sqlite-operational-runtime';
-import type { OperationalCapsuleSnapshot, OperationalCloseProof, OperationalMutationReceipt, OperationalOpenOptions, OperationalStoreIdentity, OperationalStoreInspection, OperationalValidationIntent } from './sqlite-operational-types';
+import type { OperationalAuthoredRevision, OperationalCapsuleSnapshot, OperationalCloseProof, OperationalMutationReceipt, OperationalOpenOptions, OperationalStoreIdentity, OperationalStoreInspection, OperationalStoreView, OperationalValidationIntent } from './sqlite-operational-types';
 import { pragmaNumber, sha256, sqliteDriver } from './sqlite-runtime';
 import { SQLITE_STORE_APPLICATION_ID, SQLITE_STORE_BUSY_TIMEOUT_MS } from './sqlite-schema';
 
@@ -103,52 +103,88 @@ export class OperationalSqliteReader {
   readSnapshot(query: { kind: 'list' }): CapsuleListSnapshot;
   readSnapshot(query: { kind: 'task'; taskId: string; includePrivate?: boolean; currentSubject?: ValidationSubjectSnapshot }): CapsuleReadSnapshot<OperationalCapsuleSnapshot>;
   readSnapshot(query: { kind: 'list' } | { kind: 'task'; taskId: string; includePrivate?: boolean; currentSubject?: ValidationSubjectSnapshot }): CapsuleListSnapshot | CapsuleReadSnapshot<OperationalCapsuleSnapshot> {
+    return this.readTransaction(() => query.kind === 'list'
+      ? { ok: true, capsules: this.taskIds().map((taskId) => ({ snapshot: this.summary(this.taskState(taskId)) })) }
+      : this.taskSnapshot(query));
+  }
+
+  /** Historical authored state is immutable and can validate an edit after its first apply. */
+  readAuthoredRevision(taskId: string, revision: number): OperationalAuthoredRevision {
+    if (!Number.isSafeInteger(revision) || revision < 1) throw new OperationalStoreError('REVISION_INVALID', 'An authored revision must be a positive safe integer.');
     return this.readTransaction(() => {
-      if (query.kind === 'list') return { ok: true, capsules: this.taskIds().map((taskId) => ({ snapshot: this.summary(this.taskState(taskId)) })) };
-      let task: OperationalTaskState;
-      try { task = this.taskState(query.taskId); } catch (error) {
-        if (error instanceof OperationalStoreError && error.code === 'TASK_NOT_FOUND') return { ok: false, taskId: query.taskId, issues: [{ severity: 'error', code: error.code, message: error.message }] };
-        throw error;
-      }
-      const evidence = this.evidenceForTask(task.taskId);
-      const attempts = this.attemptsForTask(task.taskId);
-      const proof = this.latestProof(task.taskId);
-      const proofApplicability = !proof ? 'not-evaluated' : query.currentSubject
-        ? evaluateOperationalProofApplicability(proof.evaluation, this.closeInput(task, query.currentSubject, evidence, attempts))
-        : task.revision === proof.finalRevision ? 'not-evaluated' : 'stale';
-      const visible = evidence.filter((record) => query.includePrivate === true || record.visibility !== 'private').map((record) => ({ ...record, artifacts: record.artifacts.filter((artifact) => query.includePrivate === true || artifact.visibility !== 'private') }));
+      const task = this.taskState(taskId);
+      const row = this.db.prepare('SELECT digest, lifecycle, content_json, title FROM capsule_revisions WHERE task_id = ? AND revision = ?').get(task.taskId, revision);
+      if (!row) throw new OperationalStoreError('REVISION_NOT_FOUND', 'The requested authored revision is not present in this capsule.');
+      const content: unknown = JSON.parse(String(row.content_json));
+      assertOperationalContent(content);
+      const lifecycle = row.lifecycle as CapsuleLifecycleStatus;
+      if (content.title !== row.title || operationalRevisionDigest(content, lifecycle) !== row.digest) throw new OperationalStoreError('STORE_CORRUPT', 'An immutable authored revision does not match its digest.');
       return {
-        ok: true, taskId: task.taskId,
-        snapshot: {
-          ...this.summary(task), contentRevision: { kind: 'stored-revision', revision: task.revision, digest: task.digest, scope: 'capsule-revision', persisted: true },
-          content: task.content, evidenceFrontier: task.evidenceFrontier, evidence: visible,
-          evidenceVisibility: query.includePrivate === true ? 'including-private' : 'public', attempts,
-          ...(proof ? { proof } : {}), proofApplicability
-        }, issues: []
+        identity: this.summary(task).identity,
+        lifecycle: { owner: 'lifecycle-writer', recordedStatus: lifecycle, rawStatus: lifecycle },
+        contentRevision: { kind: 'stored-revision', revision, digest: String(row.digest), scope: 'capsule-revision', persisted: true },
+        content
       };
     });
   }
 
-  inspect(options: { taskId?: string; limit?: number } = {}): OperationalStoreInspection {
+  /** Board metadata and selected task are observed under one SQLite read transaction. */
+  readView(options: { taskId?: string; limit?: number; includePrivate?: boolean; currentSubject?: ValidationSubjectSnapshot } = {}): OperationalStoreView {
     return this.readTransaction(() => {
-      const meta = readOperationalMeta(this.db);
-      const limit = Math.min(100, Math.max(0, Math.floor(options.limit ?? 100)));
-      const ids = options.taskId === undefined ? this.taskIds(limit) : [this.taskState(options.taskId).taskId];
-      const count = (table: string) => Number(this.db.prepare(`SELECT COUNT(*) AS value FROM ${table}`).get()?.value);
-      const counts = {
-        tasks: count('tasks'), revisions: count('capsule_revisions'), evidence: count('evidence_records'), objects: count('evidence_objects'),
-        attempts: count('validation_intents'), pendingAttempts: Number(this.db.prepare('SELECT COUNT(*) AS value FROM validation_intents i LEFT JOIN validation_results r ON r.attempt_id = i.attempt_id LEFT JOIN validation_interruptions x ON x.attempt_id = i.attempt_id WHERE r.attempt_id IS NULL AND x.attempt_id IS NULL').get()?.value),
-        proofs: count('close_proofs'), operations: count('operations'), auditEvents: count('audit_events')
-      };
-      const taskCount = options.taskId === undefined ? counts.tasks : ids.length;
-      const tasks = ids.slice(0, limit).map((taskId) => {
-        const task = this.taskState(taskId);
-        const proof = this.latestProof(taskId);
-        return { ...this.summary(task), title: redactSecrets(task.content.title), contentRevision: { kind: 'stored-revision' as const, revision: task.revision, digest: task.digest, scope: 'capsule-revision' as const, persisted: true as const }, evidenceFrontier: task.evidenceFrontier, ...(proof ? { proofId: proof.id } : {}) };
-      });
-      return { authority: 'development-only', identity: { ...this.identity }, commitSequence: meta.commit_sequence, counts, taskCount, truncated: taskCount > tasks.length, tasks,
-        runtime: { driver: 'node:sqlite', nodeVersion: process.versions.node, sqliteVersion: this.sqliteVersion, platform: 'linux', journalMode: 'wal', foreignKeys: true, synchronous: 'full', busyTimeoutMs: SQLITE_STORE_BUSY_TIMEOUT_MS, readOnly: this.readOnly, readEffects: 'sqlite-wal-coordination' } };
+      const inspection = this.inspection({ limit: options.limit });
+      if (options.taskId === undefined) return { inspection };
+      const read = this.taskSnapshot({ ...options, taskId: options.taskId });
+      if (!read.ok || !read.snapshot) throw new OperationalStoreError('TASK_NOT_FOUND', 'The requested task is not present in this development store.');
+      return { inspection, snapshot: read.snapshot };
     });
+  }
+
+  inspect(options: { taskId?: string; limit?: number } = {}): OperationalStoreInspection {
+    return this.readTransaction(() => this.inspection(options));
+  }
+
+  private taskSnapshot(query: { taskId: string; includePrivate?: boolean; currentSubject?: ValidationSubjectSnapshot }): CapsuleReadSnapshot<OperationalCapsuleSnapshot> {
+    let task: OperationalTaskState;
+    try { task = this.taskState(query.taskId); } catch (error) {
+      if (error instanceof OperationalStoreError && error.code === 'TASK_NOT_FOUND') return { ok: false, taskId: query.taskId, issues: [{ severity: 'error', code: error.code, message: error.message }] };
+      throw error;
+    }
+    const evidence = this.evidenceForTask(task.taskId);
+    const attempts = this.attemptsForTask(task.taskId);
+    const proof = this.latestProof(task.taskId);
+    const proofApplicability = !proof ? 'not-evaluated' : query.currentSubject
+      ? evaluateOperationalProofApplicability(proof.evaluation, this.closeInput(task, query.currentSubject, evidence, attempts))
+      : task.revision === proof.finalRevision ? 'not-evaluated' : 'stale';
+    const visible = evidence.filter((record) => query.includePrivate === true || record.visibility !== 'private').map((record) => ({ ...record, artifacts: record.artifacts.filter((artifact) => query.includePrivate === true || artifact.visibility !== 'private') }));
+    return {
+      ok: true, taskId: task.taskId,
+      snapshot: {
+        ...this.summary(task), contentRevision: { kind: 'stored-revision', revision: task.revision, digest: task.digest, scope: 'capsule-revision', persisted: true },
+        content: task.content, evidenceFrontier: task.evidenceFrontier, evidence: visible,
+        evidenceVisibility: query.includePrivate === true ? 'including-private' : 'public', attempts,
+        ...(proof ? { proof } : {}), proofApplicability
+      }, issues: []
+    };
+  }
+
+  private inspection(options: { taskId?: string; limit?: number }): OperationalStoreInspection {
+    const meta = readOperationalMeta(this.db);
+    const limit = Math.min(100, Math.max(0, Math.floor(options.limit ?? 100)));
+    const ids = options.taskId === undefined ? this.taskIds(limit) : [this.taskState(options.taskId).taskId];
+    const count = (table: string) => Number(this.db.prepare(`SELECT COUNT(*) AS value FROM ${table}`).get()?.value);
+    const counts = {
+      tasks: count('tasks'), revisions: count('capsule_revisions'), evidence: count('evidence_records'), objects: count('evidence_objects'),
+      attempts: count('validation_intents'), pendingAttempts: Number(this.db.prepare('SELECT COUNT(*) AS value FROM validation_intents i LEFT JOIN validation_results r ON r.attempt_id = i.attempt_id LEFT JOIN validation_interruptions x ON x.attempt_id = i.attempt_id WHERE r.attempt_id IS NULL AND x.attempt_id IS NULL').get()?.value),
+      proofs: count('close_proofs'), operations: count('operations'), auditEvents: count('audit_events')
+    };
+    const taskCount = options.taskId === undefined ? counts.tasks : ids.length;
+    const tasks = ids.slice(0, limit).map((taskId) => {
+      const task = this.taskState(taskId);
+      const proof = this.latestProof(taskId);
+      return { ...this.summary(task), title: redactSecrets(task.content.title), contentRevision: { kind: 'stored-revision' as const, revision: task.revision, digest: task.digest, scope: 'capsule-revision' as const, persisted: true as const }, evidenceFrontier: task.evidenceFrontier, ...(proof ? { proofId: proof.id } : {}) };
+    });
+    return { authority: 'development-only', identity: { ...this.identity }, commitSequence: meta.commit_sequence, counts, taskCount, truncated: taskCount > tasks.length, tasks,
+      runtime: { driver: 'node:sqlite', nodeVersion: process.versions.node, sqliteVersion: this.sqliteVersion, platform: 'linux', journalMode: 'wal', foreignKeys: true, synchronous: 'full', busyTimeoutMs: SQLITE_STORE_BUSY_TIMEOUT_MS, readOnly: this.readOnly, readEffects: 'sqlite-wal-coordination' } };
   }
 
   protected taskState(taskId: string): OperationalTaskState {
